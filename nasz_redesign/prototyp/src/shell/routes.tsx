@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import type { Screen, SheetState, Tab } from '../state/types';
 import { TodayScreen } from '../screens/TodayScreen';
 import { SourcesSheet } from '../screens/sheets/SourcesSheet';
+import { CaseScreen } from '../screens/CaseScreen';
+import { LetterSheet } from '../screens/sheets/LetterSheet';
+import { HistorySheet } from '../screens/sheets/HistorySheet';
 import { LargeTitle } from '../ui/LargeTitle';
 
 /** Ekran w budowie (do czasu kolejnych zadań). */
@@ -26,6 +29,8 @@ export function renderTab(tab: Tab): ReactNode {
 
 export function renderScreen(screen: Screen): ReactNode {
   switch (screen.name) {
+    case 'case':
+      return <CaseScreen caseId={screen.caseId} />;
     default:
       return <Placeholder title="W przygotowaniu" />;
   }
@@ -38,6 +43,10 @@ export function renderSheet(sheet: SheetState): ReactNode {
       return <SourcesSheet itemId={sheet.itemId} />;
     case 'caseSources':
       return <SourcesSheet caseId={sheet.caseId} />;
+    case 'letter':
+      return <LetterSheet letterId={sheet.letterId} />;
+    case 'history':
+      return <HistorySheet caseId={sheet.caseId} />;
     default:
       return null;
   }

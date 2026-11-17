@@ -1,0 +1,120 @@
+import { useEffect, useRef, useState } from 'react';
+import { heroAction, reviewRows, stageStates } from '../domain/caseSelectors';
+import { addDays, formatShort, relativeDue } from '../lib/dates';
+import { byGender } from '../lib/text';
+import { fillTemplate } from '../lib/template';
+import { useApp, useCase } from '../state/AppProvider';
+import { Button } from '../ui/Button';
+import { Callout } from '../ui/Callout';
+import { Group } from '../ui/Group';
+import { NavBar } from '../ui/NavBar';
+import { StatusRow } from '../ui/StatusRow';
+import { Timeline } from '../ui/Timeline';
+import { useNav } from './useNav';
+
+const STAGE_ACTION = { start: 'Zacznij', resume: 'Dokończ', check: 'Sprawdź status' } as const;
+
+export function CaseScreen({ caseId }: { caseId: string }) {
+  const { persona, now, dispatch } = useApp();
+  const { def, state, send } = useCase(caseId);
+  const nav = useNav();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const [showSent, setShowSent] = useState(false);
+  const t = (s: string) => fillTemplate(s, now);
+
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  const isSent = state.status === 'sent' || state.status === 'delivered';
+  const action = heroAction(def, state);
+  const states = stageStates(def, state);
+
+  const openFlow = () => {
+    if (action === 'start') send({ type: 'start', at: now.toISOString() });
+    nav.push({ name: 'flow', caseId });
+  };
+
+  const stages = def.stages.map((s, i) => ({
+    label: s.label,
+    note: s.note,
+    state: states[i]!,
+    action: states[i] === 'now' && action && action !== 'details'
+      ? <Button onClick={openFlow}>{STAGE_ACTION[action]}</Button>
+      : undefined,
+  }));
+
+  const openSource = () => {
+    if (def.letterId) nav.sheet({ name: 'letter', letterId: def.letterId });
+    else nav.sheet({ name: 'caseSources', caseId });
+  };
+
+  const sentLabel = byGender(persona.gender, 'Pokaż, co wysłałam', 'Pokaż, co wysłałem');
+
+  return (
+    <div className="screen case">
+      <NavBar title="Sprawa" onBack={nav.pop} />
+      <div className="n-pad">
+        <div>
+          <h1 className="n-h2" ref={headingRef} tabIndex={-1}>{t(def.title)}</h1>
+          <p className="n-sub">Sprawa: {persona.firstName} {persona.lastName}, {def.authority}</p>
+        </div>
+
+        {isSent ? (
+          <Group>
+            <StatusRow tone="ok" title={def.sentTitle}
+              subtitle={`${def.refLabel} ${state.reference ?? ''}${state.status === 'delivered' ? '. Urząd potwierdził odbiór.' : ''}`} />
+          </Group>
+        ) : null}
+
+        <Callout kind="info">
+          <p>
+            <b>W skrócie:</b> {t(def.summary)}{' '}
+            <button type="button" className="n-link" onClick={openSource}>{def.sourceLinkLabel}</button>
+          </p>
+        </Callout>
+
+        <Group>
+          <Timeline stages={stages} />
+        </Group>
+
+        {isSent && def.userActsAfterSend && state.status === 'sent' ? (
+          <Callout kind="info"><p>{t(def.afterNote)}</p></Callout>
+        ) : isSent ? (
+          <p className="n-note">{t(def.afterNote)}</p>
+        ) : null}
+
+        {!isSent ? (
+          <div className="n-due">
+            <span>Termin</span>
+            <b>{formatShort(addDays(now, def.deadlineInDays))}, {relativeDue(def.deadlineInDays)}</b>
+          </div>
+        ) : null}
+
+        {isSent && showSent ? (
+          <Group label={byGender(persona.gender, 'Co wysłałaś', 'Co wysłałeś')}>
+            {reviewRows(def, state, persona, now).map((r) => (
+              <div className="n-r n-kv" key={r.label}>
+                <span className="tx"><small>{r.label}, {r.source}</small><b>{r.value}</b></span>
+              </div>
+            ))}
+          </Group>
+        ) : null}
+
+        <div className="case-links">
+          <Button variant="link" icon="spark" onClick={() => nav.push({ name: 'assistant', context: { caseId } })}>
+            Zapytaj o tę sprawę
+          </Button>
+          <Button variant="link" icon="cal" onClick={() => nav.sheet({ name: 'history', caseId })}>Historia działań</Button>
+        </div>
+      </div>
+
+      {isSent ? (
+        <div className="n-end">
+          <Button onClick={() => dispatch({ type: 'selectTab', tab: 'today' })}>Wróć do Dziś</Button>
+          {!showSent ? <Button variant="secondary" onClick={() => setShowSent(true)}>{sentLabel}</Button> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

@@ -10,3 +10,16 @@
 .sheet-body .n-grp-wrap .n-sec{padding:0 6px 8px}
 .sheet-body .n-note{padding:0 6px}
 .sheet-actions{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+
+/* sprawa */
+.case .n-pad{padding-bottom:8px}
+.case-links{display:flex;flex-wrap:wrap;gap:0 22px;padding:0 4px}
+.case .n-end{padding-top:6px}
+
+/* pismo */
+.letter{background:var(--n-sf);border-radius:var(--r-card);padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.letter-from{font-size:var(--fs-13);font-weight:650}
+.letter-meta{font-size:var(--fs-11);color:var(--n-mut)}
+.letter-body{display:flex;flex-direction:column;gap:10px;font-size:var(--fs-13);line-height:1.5;margin-top:4px}
+.letter-note{font-size:var(--fs-10);color:var(--n-mut);margin-top:4px}
+.history{display:block}
