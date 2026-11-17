@@ -4,6 +4,8 @@ import type { CSSProperties, KeyboardEvent } from 'react';
 /**
  * Potwierdzenie przez przytrzymanie (mysz, dotyk, spacja lub Enter).
  * Puszczenie przed czasem nic nie robi. Po potwierdzeniu przycisk się blokuje.
+ * Czytnik ekranu aktywuje przycisk samym kliknięciem, bez wciśnięcia wskaźnika
+ * ani klawisza; takie kliknięcie potwierdza od razu, bo przytrzymać się nie da.
  */
 export function HoldButton(p: { label: string; holdLabel: string; onConfirm: () => void; holdMs?: number; disabled?: boolean }) {
   const holdMs = p.holdMs ?? 1200;
@@ -12,6 +14,8 @@ export function HoldButton(p: { label: string; holdLabel: string; onConfirm: () 
   const [done, setDone] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const doneRef = useRef(false);
+  // Czy kliknięcie poprzedziło wciśnięcie wskaźnika albo klawisza.
+  const pressed = useRef(false);
   const confirmRef = useRef(p.onConfirm);
   confirmRef.current = p.onConfirm;
 
@@ -21,16 +25,26 @@ export function HoldButton(p: { label: string; holdLabel: string; onConfirm: () 
     setHolding(false);
   };
 
+  const confirm = () => {
+    timer.current = null;
+    doneRef.current = true;
+    setDone(true);
+    setHolding(false);
+    confirmRef.current();
+  };
+
   const start = () => {
+    pressed.current = true;
     if (p.disabled || doneRef.current || timer.current) return;
     setHolding(true);
-    timer.current = setTimeout(() => {
-      timer.current = null;
-      doneRef.current = true;
-      setDone(true);
-      setHolding(false);
-      confirmRef.current();
-    }, holdMs);
+    timer.current = setTimeout(confirm, holdMs);
+  };
+
+  const onClick = () => {
+    const wasPressed = pressed.current;
+    pressed.current = false;
+    if (wasPressed || p.disabled || doneRef.current || timer.current) return;
+    confirm();
   };
 
   useEffect(() => () => {
@@ -46,6 +60,8 @@ export function HoldButton(p: { label: string; holdLabel: string; onConfirm: () 
   const onKeyUp = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key !== ' ' && e.key !== 'Enter') return;
     e.preventDefault();
+    // Klawisz z wyłączonym domyślnym działaniem nie wywoła kliknięcia.
+    pressed.current = false;
     cancel();
   };
 
@@ -64,6 +80,7 @@ export function HoldButton(p: { label: string; holdLabel: string; onConfirm: () 
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}
         onBlur={cancel}
+        onClick={onClick}
         onContextMenu={(e) => e.preventDefault()}
       >
         <span className="hold-fill" aria-hidden="true" />

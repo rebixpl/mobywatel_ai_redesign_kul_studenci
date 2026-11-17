@@ -103,6 +103,8 @@ export const janVat: CaseDef = {
   refLabel: 'Numer nadania',
   refPrefix: 'ED',
   afterNote: 'Teraz nie musisz nic robić. Dam znać, gdy urząd potwierdzi odbiór.',
+  deliveredLabel: 'Urząd potwierdził odbiór',
+  deliveredNote: 'Dam znać, gdy urząd odpowie.',
   userActsAfterSend: false,
   serviceId: 'odpowiedz-na-pismo',
 };

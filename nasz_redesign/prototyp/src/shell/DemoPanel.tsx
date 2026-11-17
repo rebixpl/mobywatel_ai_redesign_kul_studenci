@@ -9,8 +9,8 @@ import { NavBar } from '../ui/NavBar';
 import { Switch } from '../ui/Switch';
 
 const ADVANCE_HINT: Partial<Record<CaseStatus, string>> = {
-  sent: 'Pokaże, co osoba widzi, gdy urząd potwierdzi odbiór.',
-  delivered: 'Urząd już potwierdził odbiór.',
+  sent: 'Pokaże następny etap sprawy po wysłaniu.',
+  delivered: 'Ten etap jest już pokazany.',
 };
 
 /**
@@ -73,7 +73,7 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
           <div>
             <button type="button" className="n-btn sec" disabled={status !== 'sent'} aria-describedby={ids.adv}
               onClick={() => hero.send({ type: 'advance', at: now.toISOString() })}>
-              Urząd potwierdził odbiór
+              {hero.def.deliveredLabel}
             </button>
             <p id={ids.adv} className="demo-note">{ADVANCE_HINT[status] ?? 'Działa po wysłaniu sprawy.'}</p>
           </div>

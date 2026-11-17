@@ -33,7 +33,8 @@ function caseFor(input: AssistantInput): CaseDef {
 /** Po wysłaniu termin przestaje być ważny: mówimy, co dalej. */
 function afterSend(def: CaseDef, input: AssistantInput): string | null {
   const status = input.caseStates[def.id]?.status;
-  return status === 'sent' || status === 'delivered' ? `${def.sentTitle}. ${def.afterNote}` : null;
+  if (status === 'delivered') return `${def.deliveredLabel}. ${def.deliveredNote}`;
+  return status === 'sent' ? `${def.sentTitle}. ${def.afterNote}` : null;
 }
 
 /** „pon. 23.11" bez łamania wiersza po skrócie dnia. */

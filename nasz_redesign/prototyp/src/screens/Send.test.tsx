@@ -37,6 +37,7 @@ test('wysyłka kończy się statusem z numerem, a dwa przytrzymania dają jedną
   fireEvent.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
   hold(/Podpisz i wyślij do urzędu/);
   expect(screen.getByText('Wysyłam…')).toBeInTheDocument();
+  expect(screen.getByText('Symulacja. Nic nie wychodzi poza tę przeglądarkę.')).toBeInTheDocument();
   act(() => vi.advanceTimersByTime(900));
   expect(await screen.findByText('Wysłane')).toBeInTheDocument();
   expect(screen.getByText('Wysłane')).toHaveFocus();

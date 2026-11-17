@@ -56,3 +56,40 @@ test('safeLocalStorage zwraca null, gdy dostęp rzuca', () => {
   expect(safeLocalStorage()).toBe(working);
   spy.mockRestore();
 });
+
+describe('sprawa o złym kształcie wraca do początku, reszta zostaje', () => {
+  const withMartaCase = (patch: Record<string, unknown>) => {
+    const st = mem();
+    let s = initialAppState('marta');
+    s = appReducer(s, { type: 'case', caseId: 'marta-us', action: { type: 'start', at: 'x' } });
+    s = appReducer(s, { type: 'markLetterRead', letterId: 'marta-us-wezwanie' });
+    s = appReducer(s, { type: 'selectPersona', personaId: 'jan' });
+    s = appReducer(s, { type: 'case', caseId: 'jan-vat', action: { type: 'start', at: 'x' } });
+    const raw = JSON.parse(JSON.stringify({ ...s, nav: undefined }));
+    Object.assign(raw.byPersona.marta.cases['marta-us'], patch);
+    st.setItem(STORAGE_KEY, JSON.stringify(raw));
+    return loadState(st)!;
+  };
+
+  test.each([
+    ['answers: null', { answers: null }],
+    ['stepIndex poza zakresem', { stepIndex: 99 }],
+    ['nieznany status', { status: 'zgubione' }],
+    ['odpowiedź na nieistniejące pytanie', { answers: { stareId: { kind: 'confirm', value: true } }, stepIndex: 1 }],
+    ['odpowiedź złego rodzaju', { answers: { potwierdzenie: { kind: 'text', value: 'x', edited: false } }, stepIndex: 1 }],
+    ['pytanie przed bieżącym bez odpowiedzi', { stepIndex: 2, answers: {} }],
+    ['wysłane bez numeru', { status: 'sent', stepIndex: 3, reference: undefined }],
+    ['log nie jest listą', { log: 'x' }],
+  ])('%s', (_name, patch) => {
+    const back = withMartaCase(patch);
+    expect(back).not.toBeNull();
+    expect(back.byPersona.marta.cases['marta-us']!.status).toBe('new');
+    expect(back.byPersona.marta.readLetters).toContain('marta-us-wezwanie');
+    expect(back.byPersona.jan.cases['jan-vat']!.status).toBe('draft');
+  });
+
+  test('poprawny szkic zostaje bez zmian', () => {
+    const back = withMartaCase({});
+    expect(back.byPersona.marta.cases['marta-us']!.status).toBe('draft');
+  });
+});

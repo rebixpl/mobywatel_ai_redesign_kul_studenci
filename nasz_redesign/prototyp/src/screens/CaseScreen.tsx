@@ -66,8 +66,13 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
         {isSent ? (
           <Group>
             <StatusRow tone="ok" title={def.sentTitle} titleRef={statusRef}
-              subtitle={`${def.refLabel} ${state.reference ?? ''}${state.status === 'delivered' ? '. Urząd potwierdził odbiór.' : ''}`} />
+              subtitle={`${def.refLabel} ${state.reference ?? ''}${state.status === 'delivered' ? `. ${def.deliveredLabel}.` : ''}`} />
           </Group>
+        ) : null}
+        {isSent ? (
+          <p className="n-note sim-note">
+            {def.kind === 'payment' ? 'Symulacja. Żadne pieniądze nie zostały pobrane.' : 'Symulacja. Nic nie zostało wysłane do urzędu.'}
+          </p>
         ) : null}
 
         <Callout kind="info">
@@ -84,7 +89,7 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
         {isSent && def.userActsAfterSend && state.status === 'sent' ? (
           <Callout kind="info"><p>{t(def.afterNote)}</p></Callout>
         ) : isSent ? (
-          <p className="n-note">{t(def.afterNote)}</p>
+          <p className="n-note">{t(state.status === 'delivered' ? def.deliveredNote : def.afterNote)}</p>
         ) : null}
 
         {!isSent ? (

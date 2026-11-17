@@ -53,3 +53,13 @@ test('u Ewy po wysłaniu jest ramka z jej następnym krokiem', () => {
   expect(screen.getByText(/Teraz Twoja kolej/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Pokaż, co wysłałam' })).toBeInTheDocument();
 });
+
+test('status po wysłaniu pisma mówi, że to symulacja', () => {
+  renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
+  expect(screen.getByText('Symulacja. Nic nie zostało wysłane do urzędu.')).toBeInTheDocument();
+});
+
+test('status po płatności mówi, że pieniądze nie zostały pobrane', () => {
+  renderWithApp(<CaseScreen caseId="kacper-mandat" />, { persona: 'kacper', now, storage: storageWithSentCase('kacper', 'kacper-mandat') });
+  expect(screen.getByText('Symulacja. Żadne pieniądze nie zostały pobrane.')).toBeInTheDocument();
+});

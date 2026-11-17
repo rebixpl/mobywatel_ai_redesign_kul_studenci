@@ -8,6 +8,7 @@ export function SendingView({ label = 'Wysyłam…' }: { label?: string }) {
     <div className="n-pad sending">
       <span className="spinner" aria-hidden="true" />
       <p aria-live="polite">{label}</p>
+      <p className="n-note">Symulacja. Nic nie wychodzi poza tę przeglądarkę.</p>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import type { Answer, CaseAction, CaseDef, CaseState, LogEntry } from './types';
+import type { Answer, Answers, CaseAction, CaseDef, CaseState, LogEntry, StepDef } from './types';
 import { canSubmit } from './caseSelectors';
 
 export function initialCaseState(def: CaseDef): CaseState {
@@ -12,6 +12,28 @@ const same = (a: Answer | undefined, b: Answer | undefined) => JSON.stringify(a)
  * Czysty reduktor sprawy. Niedozwolona akcja zwraca ten sam obiekt stanu.
  * Identyfikatory i numery przychodzą w akcji, nic tu nie jest losowane.
  */
+/** Wstawia odpowiedź i czyści treści zależne od zmienionego pytania. */
+function withAnswer(def: CaseDef, current: Answers, step: StepDef, answer: Answer): Answers {
+  const answers = { ...current, [step.id]: answer };
+  if (!same(current[step.id], answer)) {
+    for (const other of def.steps) {
+      if (other.kind === 'text' && other.dependsOn === step.id) delete answers[other.id];
+    }
+  }
+  return answers;
+}
+
+/** Czy niezatwierdzoną odpowiedź da się zapisać w szkicu (bez potwierdzeń i bez „nie wiem"). */
+function pendingFits(step: StepDef, answer: Answer): boolean {
+  if (step.kind !== answer.kind || answer.kind === 'confirm') return false;
+  if (answer.kind === 'choice' && step.kind === 'choice') {
+    const option = step.options.find((o) => o.id === answer.optionId);
+    return Boolean(option && !option.defer);
+  }
+  if (answer.kind === 'text') return answer.value.trim() !== '';
+  return true;
+}
+
 export function caseReducer(def: CaseDef, state: CaseState, action: CaseAction): CaseState {
   switch (action.type) {
     case 'start':
@@ -41,12 +63,7 @@ export function caseReducer(def: CaseDef, state: CaseState, action: CaseAction):
         };
       }
 
-      const answers = { ...state.answers, [step.id]: action.answer };
-      if (!same(state.answers[step.id], action.answer)) {
-        for (const other of def.steps) {
-          if (other.kind === 'text' && other.dependsOn === step.id) delete answers[other.id];
-        }
-      }
+      const answers = withAnswer(def, state.answers, step, action.answer);
 
       let stepIndex = index + 1;
       if (state.returnToReview) {
@@ -68,9 +85,13 @@ export function caseReducer(def: CaseDef, state: CaseState, action: CaseAction):
       return { ...state, status: 'draft', stepIndex: index, returnToReview: true };
     }
 
-    case 'saveAndExit':
+    case 'saveAndExit': {
       if (state.status !== 'draft') return state;
-      return { ...state, log: log(state, 'saved', action.at) };
+      const step = def.steps[state.stepIndex];
+      const keep = step && action.pending && pendingFits(step, action.pending);
+      const answers = keep ? withAnswer(def, state.answers, step, action.pending!) : state.answers;
+      return { ...state, answers, log: log(state, 'saved', action.at) };
+    }
 
     case 'reopen': {
       if (state.status !== 'exited') return state;

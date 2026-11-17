@@ -4,12 +4,13 @@ import { fillTemplate } from '../../lib/template';
 import { useApp } from '../../state/AppProvider';
 import { Button } from '../../ui/Button';
 import type { StepProps } from './types';
-import { StepBody, StepFooter } from './StepFrame';
+import { StepBody, StepFooter, usePendingAnswer } from './StepFrame';
 
 export function ChoiceStep({ def, answer, onAnswer, onDefer }: StepProps<Def>) {
   const { now } = useApp();
   const labelId = useId();
   const [selected, setSelected] = useState<string | null>(answer?.kind === 'choice' ? answer.optionId : null);
+  usePendingAnswer(selected ? { kind: 'choice', optionId: selected } : null);
   return (
     <>
       <StepBody>

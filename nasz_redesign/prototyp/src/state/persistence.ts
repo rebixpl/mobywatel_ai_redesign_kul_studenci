@@ -1,23 +1,93 @@
+import { CASES } from '../domain/cases';
+import { initialCaseState } from '../domain/caseEngine';
 import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
-import type { PersonaId } from '../domain/types';
+import type { Answers, CaseDef, CaseState, CaseStatus, LogEntry, PersonaId, StepDef } from '../domain/types';
 import { DEFAULT_SETTINGS, defaultNav } from './appReducer';
-import type { AppState, PersonaState } from './types';
+import type { AppState, ChatMessage, PersonaState } from './types';
 
 export const STORAGE_KEY = 'sprawy-na-dzis:v1';
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isPersonaId = (v: unknown): v is PersonaId => typeof v === 'string' && (PERSONA_ORDER as string[]).includes(v);
 
+const STATUSES: CaseStatus[] = ['new', 'draft', 'exited', 'unknown', 'notSent', 'sent', 'delivered'];
+const LOG_TYPES: LogEntry['type'][] = ['started', 'saved', 'exited', 'sendFailed', 'checkedOffline', 'checkedNotSent', 'sent', 'delivered'];
+const str = (v: unknown): v is string => typeof v === 'string';
+
+function validAnswer(step: StepDef, a: unknown): boolean {
+  if (!isObject(a) || a.kind !== step.kind) return false;
+  switch (step.kind) {
+    case 'confirm':
+      return typeof a.value === 'boolean';
+    case 'attachments':
+      return Array.isArray(a.selected) && a.selected.every((id) => step.items.some((i) => i.id === id));
+    case 'choice':
+      return step.options.some((o) => o.id === a.optionId && !o.defer);
+    case 'text':
+      return str(a.value) && typeof a.edited === 'boolean';
+    case 'upload':
+      return str(a.fileName);
+  }
+}
+
+/**
+ * Sprawa z zapisu albo, gdy zapis nie pasuje do obecnej definicji (inny kształt,
+ * zmienione pytania po aktualizacji prototypu), sprawa od początku.
+ */
+function readCase(def: CaseDef, raw: unknown): CaseState {
+  const fresh = initialCaseState(def);
+  if (!isObject(raw)) return fresh;
+  const { status, stepIndex, answers, log } = raw;
+  if (!STATUSES.includes(status as CaseStatus)) return fresh;
+  if (typeof stepIndex !== 'number' || !Number.isInteger(stepIndex) || stepIndex < 0 || stepIndex > def.steps.length) return fresh;
+  if (!isObject(answers) || !Array.isArray(log)) return fresh;
+  if (!log.every((e) => isObject(e) && str(e.at) && LOG_TYPES.includes(e.type as LogEntry['type']))) return fresh;
+  for (const [id, a] of Object.entries(answers)) {
+    const step = def.steps.find((s) => s.id === id);
+    if (!step || !validAnswer(step, a)) return fresh;
+  }
+  if (def.steps.slice(0, stepIndex).some((s) => !answers[s.id])) return fresh;
+  const afterReview = status === 'unknown' || status === 'notSent' || status === 'sent' || status === 'delivered';
+  if (afterReview && def.steps.some((s) => !answers[s.id])) return fresh;
+  if ((status === 'sent' || status === 'delivered') && !str(raw.reference)) return fresh;
+  if (status === 'exited' && !def.steps.some((s) => s.id === raw.exitStepId && s.kind === 'confirm')) return fresh;
+  const state: CaseState = {
+    caseId: def.id,
+    status: status as CaseStatus,
+    stepIndex,
+    answers: answers as Answers,
+    returnToReview: raw.returnToReview === true,
+    attempts: typeof raw.attempts === 'number' && raw.attempts >= 0 ? raw.attempts : 0,
+    log: log as LogEntry[],
+  };
+  if (str(raw.exitStepId)) state.exitStepId = raw.exitStepId;
+  if (str(raw.submissionId)) state.submissionId = raw.submissionId;
+  if (str(raw.reference)) state.reference = raw.reference;
+  if (str(raw.sentAt)) state.sentAt = raw.sentAt;
+  return state;
+}
+
+function readChat(raw: unknown): ChatMessage[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((m): m is ChatMessage =>
+    isObject(m) && str(m.id) && (m.role === 'user' || m.role === 'assistant') && str(m.text)
+    && (m.sources === undefined || (Array.isArray(m.sources) && m.sources.every((x) => isObject(x) && str(x.label))))
+    && (m.actions === undefined || (Array.isArray(m.actions) && m.actions.every((x) => isObject(x) && str(x.label) && str(x.kind)))));
+}
+
 function readPersona(id: PersonaId, raw: unknown): PersonaState | null {
   if (!isObject(raw) || !isObject(raw.cases)) return null;
-  const hero = raw.cases[PERSONAS[id].heroCaseId];
-  if (!isObject(hero) || typeof hero.status !== 'string' || typeof hero.stepIndex !== 'number') return null;
-  const arr = (v: unknown) => (Array.isArray(v) ? v : []);
+  if (!isObject(raw.cases[PERSONAS[id].heroCaseId])) return null;
+  const cases: PersonaState['cases'] = {};
+  for (const def of Object.values(CASES)) {
+    if (def.personaId === id && raw.cases[def.id] !== undefined) cases[def.id] = readCase(def, raw.cases[def.id]);
+  }
+  const strings = (v: unknown) => (Array.isArray(v) ? v.filter(str) : []);
   return {
-    cases: raw.cases as PersonaState['cases'],
-    readLetters: arr(raw.readLetters) as string[],
-    hiddenItems: arr(raw.hiddenItems) as string[],
-    chat: arr(raw.chat) as PersonaState['chat'],
+    cases,
+    readLetters: strings(raw.readLetters),
+    hiddenItems: strings(raw.hiddenItems),
+    chat: readChat(raw.chat),
   };
 }
 

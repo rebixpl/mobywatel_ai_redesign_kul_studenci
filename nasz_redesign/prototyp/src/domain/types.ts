@@ -82,6 +82,8 @@ export interface CaseDef {
   steps: StepDef[]; review: ReviewRowDef[];
   effect: string; confirmLabel: string; holdLabel: string;
   sentTitle: string; refLabel: string; refPrefix: string; afterNote: string;
+  /** Następny etap po wysyłce (przycisk w panelu, status, historia) i co wtedy mówi aplikacja. */
+  deliveredLabel: string; deliveredNote: string;
   /** true tylko dla ewa-dowod */
   userActsAfterSend: boolean;
   serviceId: string;
@@ -99,7 +101,8 @@ export type CaseAction =
   | { type: 'answer'; stepId: string; answer: Answer; at: string }
   | { type: 'back' }
   | { type: 'edit'; stepId: string }
-  | { type: 'saveAndExit'; at: string }
+  /** `pending`: odpowiedź bieżącego pytania jeszcze niezatwierdzona przyciskiem (np. wpisany tekst). */
+  | { type: 'saveAndExit'; at: string; pending?: Answer }
   | { type: 'reopen' }
   | { type: 'submit'; at: string; online: boolean; submissionId: string; reference: string }
   | { type: 'checkStatus'; at: string; online: boolean }

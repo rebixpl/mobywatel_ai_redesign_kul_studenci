@@ -4,11 +4,12 @@ import { useApp } from '../../state/AppProvider';
 import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
 import type { StepProps } from './types';
-import { StepBody, StepFooter } from './StepFrame';
+import { StepBody, StepFooter, usePendingAnswer } from './StepFrame';
 
 export function UploadStep({ def, answer, onAnswer }: StepProps<Def>) {
   const { persona } = useApp();
   const [file, setFile] = useState<string | null>(answer?.kind === 'upload' ? answer.fileName : null);
+  usePendingAnswer(file ? { kind: 'upload', fileName: file } : null);
   return (
     <>
       <StepBody>

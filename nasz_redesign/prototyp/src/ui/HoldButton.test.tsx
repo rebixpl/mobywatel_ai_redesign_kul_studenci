@@ -48,3 +48,21 @@ test('pod przyciskiem jest stała podpowiedź', () => {
   render(<HoldButton label="Zapłać" holdLabel="Przytrzymaj, żeby zapłacić" onConfirm={() => {}} />);
   expect(screen.getByText('Przytrzymaj, żeby zapłacić')).toBeInTheDocument();
 });
+
+test('czytnik ekranu: aktywacja bez przytrzymania (samo kliknięcie) potwierdza raz', () => {
+  const onConfirm = vi.fn();
+  render(<HoldButton label="Zapłać" holdLabel="Przytrzymaj" onConfirm={onConfirm} />);
+  const b = screen.getByRole('button', { name: /Zapłać/ });
+  fireEvent.click(b);
+  expect(onConfirm).toHaveBeenCalledTimes(1);
+  expect(b).toBeDisabled();
+});
+
+test('krótkie kliknięcie myszą lub palcem nadal nie potwierdza', () => {
+  const onConfirm = vi.fn();
+  render(<HoldButton label="Zapłać" holdLabel="Przytrzymaj" onConfirm={onConfirm} />);
+  const b = screen.getByRole('button', { name: /Zapłać/ });
+  fireEvent.pointerDown(b); fireEvent.pointerUp(b); fireEvent.click(b);
+  act(() => vi.advanceTimersByTime(2000));
+  expect(onConfirm).not.toHaveBeenCalled();
+});

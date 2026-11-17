@@ -94,3 +94,29 @@ test('zapis szkicu, doręczenie i reset', () => {
   expect(currentStage(def, s)).toBe(4);
   expect(r(def, s, { type: 'reset' })).toEqual(initialCaseState(def));
 });
+
+test('zapis szkicu zachowuje niezatwierdzoną odpowiedź bieżącego pytania, bez przejścia dalej', () => {
+  const atText = run(
+    { type: 'start', at },
+    { type: 'answer', stepId: 'potwierdzenie', answer: { kind: 'confirm', value: true }, at },
+    { type: 'answer', stepId: 'zalaczniki', answer: { kind: 'attachments', selected: ['sciany', 'okna', 'dach'] }, at },
+  );
+  const saved = r(def, atText, { type: 'saveAndExit', at, pending: { kind: 'text', value: 'Moja treść', edited: true } });
+  expect(saved.stepIndex).toBe(atText.stepIndex);
+  expect(saved.answers.tresc).toEqual({ kind: 'text', value: 'Moja treść', edited: true });
+  // odpowiedź innego rodzaju niż bieżące pytanie jest pomijana
+  const wrong = r(def, atText, { type: 'saveAndExit', at, pending: { kind: 'confirm', value: true } });
+  expect(wrong.answers.tresc).toBeUndefined();
+});
+
+test('zapis szkicu nie zapisuje opcji „nie wiem” jako odpowiedzi', () => {
+  const jan = CASES['jan-vat']!;
+  let s = initialCaseState(jan);
+  s = r(jan, s, { type: 'start', at });
+  s = r(jan, s, { type: 'answer', stepId: 'potwierdzenie', answer: { kind: 'confirm', value: true }, at });
+  const deferred = r(jan, s, { type: 'saveAndExit', at, pending: { kind: 'choice', optionId: 'nie-wiem' } });
+  expect(deferred.answers.kwota).toBeUndefined();
+  const picked = r(jan, s, { type: 'saveAndExit', at, pending: { kind: 'choice', optionId: 'kwota-1230' } });
+  expect(picked.answers.kwota).toEqual({ kind: 'choice', optionId: 'kwota-1230' });
+  expect(picked.stepIndex).toBe(1);
+});

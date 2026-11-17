@@ -7,7 +7,7 @@ import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
 import type { StepProps } from './types';
-import { StepBody, StepFooter } from './StepFrame';
+import { StepBody, StepFooter, usePendingAnswer } from './StepFrame';
 
 export function AttachmentsStep({ def, answer, onAnswer }: StepProps<Def>) {
   const { now } = useApp();
@@ -15,6 +15,8 @@ export function AttachmentsStep({ def, answer, onAnswer }: StepProps<Def>) {
   const all = def.items.map((i) => i.id);
   const [selected, setSelected] = useState<string[]>(answer?.kind === 'attachments' ? answer.selected : all);
   const [preview, setPreview] = useState(false);
+  // Przy pytaniu z decyzją odpowiedź daje tylko przycisk, więc nie ma czego zapisywać.
+  usePendingAnswer(def.decision ? null : { kind: 'attachments', selected: all.filter((id) => selected.includes(id)) });
   const meta = (m: string, amount?: number, flag?: string) =>
     [t(m), amount !== undefined ? formatPLN(amount) : null, flag].filter(Boolean).join(', ');
 

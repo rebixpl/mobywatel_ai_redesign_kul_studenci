@@ -71,6 +71,8 @@ export const kacperMandat: CaseDef = {
   refLabel: 'Numer płatności',
   refPrefix: 'MP',
   afterNote: 'Teraz nie musisz nic robić. Dam znać, gdy płatność zostanie zaksięgowana.',
+  deliveredLabel: 'Płatność zaksięgowana',
+  deliveredNote: 'Sprawa jest zamknięta. Nie musisz nic robić.',
   userActsAfterSend: false,
   serviceId: 'mandaty',
 };

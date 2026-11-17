@@ -79,3 +79,27 @@ test('wstecz wraca do poprzedniego pytania bez utraty odpowiedzi, „Dlaczego”
   expect(screen.getByRole('status')).toHaveTextContent('Szkic zapisany. Wrócisz do tego samego pytania.');
   expect(screen.getByRole('heading', { level: 1, name: /Urząd prosi o 3 faktury/ })).toBeInTheDocument();
 });
+
+test('„Zapisz i wyjdź” zachowuje tekst wpisany w polu i wybór bez zatwierdzenia', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 2) });
+  await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  await user.click(screen.getByRole('button', { name: 'Popraw treść' }));
+  const field = screen.getByRole('textbox', { name: 'Treść odpowiedzi' });
+  await user.clear(field);
+  await user.type(field, 'Moja własna odpowiedź');
+  await user.click(screen.getByRole('button', { name: 'Zapisz i wyjdź' }));
+  await user.click(screen.getByRole('button', { name: 'Wstecz' }));
+  await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  expect(screen.getByText('Moja własna odpowiedź')).toBeInTheDocument();
+  expect(screen.getByText('Twoja treść')).toBeInTheDocument();
+});
+
+test('„Zapisz i wyjdź” zachowuje zaznaczoną kwotę u Jana', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now, storage: storageWithDraft('jan', 'jan-vat', 1) });
+  await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  await user.click(screen.getByRole('radio', { name: /1 230/ }));
+  await user.click(screen.getByRole('button', { name: 'Zapisz i wyjdź' }));
+  await user.click(screen.getByRole('button', { name: 'Wstecz' }));
+  await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  expect(screen.getByRole('radio', { name: /1 230/ })).toHaveAttribute('aria-checked', 'true');
+});

@@ -34,7 +34,7 @@ test('„Urząd potwierdził odbiór” jest aktywne dopiero po wysłaniu', asyn
 });
 
 test('przed wysłaniem „Urząd potwierdził odbiór” jest nieaktywne', () => {
-  renderWithApp(app(), { persona: 'ewa', now });
+  renderWithApp(app(), { persona: 'jan', now });
   expect(screen.getByRole('button', { name: 'Urząd potwierdził odbiór' })).toBeDisabled();
 });
 

@@ -45,6 +45,8 @@ export function FlowScreen({ caseId }: { caseId: string }) {
   const sender = useSubmitCase(caseId);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const at = () => now.toISOString();
+  // Odpowiedź widoczna w bieżącym kroku, jeszcze niezatwierdzona. Zeruje się przy zmianie kroku.
+  const pendingRef = useRef<{ stepId: string; answer: Answer } | null>(null);
 
   useEffect(() => {
     if (state.status === 'new') send({ type: 'start', at: at() });
@@ -78,8 +80,11 @@ export function FlowScreen({ caseId }: { caseId: string }) {
     nav.push({ name: 'case', caseId, focusStatus: true });
   }, [isSent]); // eslint-disable-line
 
-  const saveAndExit = (message: string) => {
-    send({ type: 'saveAndExit', at: at() });
+  const saveAndExit = (message: string, withPending = true) => {
+    const current = def.steps[state.stepIndex];
+    const held = pendingRef.current;
+    const pending = withPending && held && held.stepId === current?.id ? held.answer : undefined;
+    send({ type: 'saveAndExit', at: at(), pending });
     leaveToCase();
     announce(message);
   };
@@ -151,14 +156,16 @@ export function FlowScreen({ caseId }: { caseId: string }) {
     <div className="screen flow">
       <NavBar title={KIND_TITLE[def.kind]} onBack={onBack} trailing={`${index + 1} z ${total}`} />
       <ProgressBar current={index + 1} total={total} />
-      <StepFrameContext.Provider value={{ head, links, foot: saveLink }}>
+      <StepFrameContext.Provider value={{ head, links, foot: saveLink, setPending: (answer) => {
+        pendingRef.current = answer ? { stepId: step.id, answer } : null;
+      } }}>
         <StepView
           key={step.id}
           step={step}
           answer={state.answers[step.id]}
           answers={state.answers}
           onAnswer={(answer) => send({ type: 'answer', stepId: step.id, answer, at: at() })}
-          onDefer={() => saveAndExit('Szkic zapisany. Wróć, gdy sprawdzisz fakturę.')}
+          onDefer={() => saveAndExit('Szkic zapisany. Wróć, gdy sprawdzisz fakturę.', false)}
         />
       </StepFrameContext.Provider>
     </div>

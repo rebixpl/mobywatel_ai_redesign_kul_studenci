@@ -39,7 +39,7 @@ export function HistorySheet({ caseId }: { caseId: string }) {
           <ul className="history">
             {[...log].reverse().map((e, i) => (
               <li key={i} className="n-r">
-                <span className="tx"><b>{TEXT[e.type]}</b><small>{when(e.at, now)}</small></span>
+                <span className="tx"><b>{e.type === 'delivered' ? def.deliveredLabel : TEXT[e.type]}</b><small>{when(e.at, now)}</small></span>
               </li>
             ))}
           </ul>

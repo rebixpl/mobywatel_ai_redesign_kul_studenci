@@ -4,7 +4,7 @@ import { fillTemplate } from '../../lib/template';
 import { useApp } from '../../state/AppProvider';
 import { Button } from '../../ui/Button';
 import type { StepProps } from './types';
-import { StepBody, StepFooter } from './StepFrame';
+import { StepBody, StepFooter, usePendingAnswer } from './StepFrame';
 
 export function TextStep({ def, answer, answers, onAnswer }: StepProps<Def>) {
   const { now } = useApp();
@@ -14,6 +14,7 @@ export function TextStep({ def, answer, answers, onAnswer }: StepProps<Def>) {
   const shown = own ?? draft;
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(shown);
+  usePendingAnswer(editing && value.trim() !== '' ? { kind: 'text', value: value.trim(), edited: value.trim() !== draft.trim() } : null);
 
   if (editing) {
     return (

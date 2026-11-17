@@ -74,6 +74,8 @@ export const ewaDowod: CaseDef = {
   refLabel: 'Numer wniosku',
   refPrefix: 'DO',
   afterNote: 'Teraz Twoja kolej: przyjdź do wybranego urzędu w ciągu 30 dni. Weź dotychczasowy dowód.',
+  deliveredLabel: 'Dowód gotowy do odbioru',
+  deliveredNote: 'Odbierz go w urzędzie, w którym składałaś odciski palców. Weź dotychczasowy dowód.',
   userActsAfterSend: true,
   serviceId: 'dowod-osobisty',
 };
