@@ -115,3 +115,10 @@ export function storageWithSentCase(persona: PersonaId, caseId: string): Storage
   actions.push({ type: 'submit', at: AT, online: true, submissionId: 'test-submission', reference: `${def.refPrefix}-${TEST_NOW.getFullYear()}-4471` });
   return storageFrom(stateWith(persona, caseId, actions));
 }
+
+/** Jedna wiadomość osoby zapisana w jej rozmowie z asystentem. */
+export function storageWithChat(persona: PersonaId, text: string): Storage {
+  return storageFrom(appReducer(initialAppState(persona), {
+    type: 'chatAppend', message: { id: 'test-chat', role: 'user', text, at: AT },
+  }));
+}

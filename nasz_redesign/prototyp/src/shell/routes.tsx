@@ -15,6 +15,7 @@ import { InboxScreen } from '../screens/InboxScreen';
 import { AboutScreen } from '../screens/AboutScreen';
 import { ProfileSheet } from '../screens/sheets/ProfileSheet';
 import { WhySheet } from '../screens/sheets/WhySheet';
+import { AssistantScreen } from '../screens/AssistantScreen';
 import { LargeTitle } from '../ui/LargeTitle';
 
 /** Ekran w budowie (do czasu kolejnych zadań). */
@@ -57,6 +58,8 @@ export function renderScreen(screen: Screen): ReactNode {
       return <AboutScreen />;
     case 'document':
       return <DocumentScreen documentId={screen.documentId} reveal={screen.reveal} />;
+    case 'assistant':
+      return <AssistantScreen context={screen.context} ask={screen.ask} />;
     default:
       return <Placeholder title="W przygotowaniu" />;
   }

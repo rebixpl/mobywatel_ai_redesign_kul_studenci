@@ -1,0 +1,82 @@
+import { PERSONAS } from '../domain/personas';
+import type { PersonaId } from '../domain/types';
+import { initialAppState } from '../state/appReducer';
+import type { AssistantContext } from '../state/types';
+import { matchRule, scriptedProvider } from './scripted';
+import type { AssistantInput } from './types';
+
+const base = (persona: PersonaId, text: string, context?: AssistantContext): AssistantInput => ({
+  persona: PERSONAS[persona], caseStates: initialAppState(persona).byPersona[persona].cases,
+  context, history: [], text, now: new Date(2026, 10, 17) });
+
+test.each([
+  ['marta', 'Co to za pismo z Urzędu Skarbowego?', 'case-what'],
+  ['marta', 'co bedzie jesli nie odpowiem w terminie', 'case-ignore'],
+  ['kacper', 'ILE MAM PUNKTÓW KARNYCH?', 'points'],
+  ['jan', 'Kiedy kończy się OC Transportera?', 'oc'],
+  ['ewa', 'Dostałam dziwnego SMS-a', 'sms'],
+  ['jan', 'Zgubiłem portfel', 'lost'],
+  ['marta', 'jaka będzie jutro pogoda', 'fallback'],
+  ['jan', 'Czego chce ode mnie Urząd Skarbowy?', 'case-what'],
+  ['ewa', 'Mój dowód traci ważność, co mam zrobić?', 'case-how'],
+  ['ewa', 'Kiedy mam badanie techniczne?', 'inspection'],
+  ['jan', 'Ile mam do zapłaty w ZUS?', 'zus'],
+  ['marta', 'Ile mam do zapłaty w ZUS?', 'fallback'],
+  ['kacper', 'Do kiedy ważna jest legitymacja?', 'student'],
+  ['marta', 'Do kiedy ważny jest mój dowód?', 'id-valid'],
+  ['marta', 'Dzień dobry', 'hello'],
+  ['marta', 'Potrzebuję pomocy z dociepleniem', 'fallback'],
+] as const)('%s: „%s” → %s', (p, text, rule) => expect(matchRule(base(p, text))).toBe(rule));
+
+test('kontekst sprawy wystarcza do pytania o sprawę', () =>
+  expect(matchRule(base('kacper', 'o co chodzi?', { caseId: 'kacper-mandat' }))).toBe('case-what'));
+
+test('odpowiedź o punktach bierze dane właściwej osoby', async () => {
+  const k = await scriptedProvider.reply(base('kacper', 'ile mam punktów?'));
+  expect(k.text).toMatch(/3/); expect(k.text).toMatch(/20/);
+  expect(k.actions).toContainEqual({ kind: 'openDocument', documentId: 'prawo-jazdy', label: 'Pokaż dokument' });
+  const m = await scriptedProvider.reply(base('marta', 'ile mam punktów?'));
+  expect(m.text).toMatch(/5/); expect(m.text).not.toMatch(/20/);
+});
+
+test('pytanie o legitymację u osoby bez legitymacji', async () => {
+  const r = await scriptedProvider.reply(base('marta', 'do kiedy ważna jest legitymacja?'));
+  expect(r.text).toBe('Nie widzę legitymacji studenckiej w Twoich dokumentach.');
+  expect(r.actions).toEqual([]);
+});
+
+test('odpowiedź zastępcza nie udaje wiedzy', async () => {
+  const r = await scriptedProvider.reply(base('marta', 'jaka będzie pogoda'));
+  expect(r.text).toMatch(/nie mam przygotowanej odpowiedzi/);
+  expect(r.mode).toBe('scripted');
+  expect(r.actions).toContainEqual({ kind: 'openTab', tab: 'services', label: 'Otwórz Usługi' });
+});
+
+test('skrót sprawy zawiera termin i źródła', async () => {
+  const r = await scriptedProvider.reply(base('marta', 'Co to za pismo z Urzędu Skarbowego?'));
+  expect(r.text).toMatch(/faktury za docieplenie domu/);
+  expect(r.text).toMatch(/Termin: pon\.\u00a023\.11, zostało 6 dni\./);
+  expect(r.sources.map((s) => s.label)).toContain('Pismo z e-Doręczeń, odebrane pon. 16.11');
+  expect(r.actions).toEqual([{ kind: 'openCase', caseId: 'marta-us', label: 'Otwórz sprawę' }]);
+});
+
+test('osobiste podpowiedzi każdej osoby mają przygotowaną odpowiedź', () => {
+  for (const p of ['marta', 'jan', 'ewa', 'kacper'] as const) {
+    for (const s of PERSONAS[p].assistantSuggestions) expect([p, s, matchRule(base(p, s))]).not.toContain('fallback');
+  }
+});
+
+test('po wysłaniu sprawy asystent mówi, co dalej, zamiast o terminie', async () => {
+  const input = base('kacper', 'co bedzie jesli nie zaplace?');
+  const sent = { ...input.caseStates['kacper-mandat']!, status: 'sent' as const };
+  const r = await scriptedProvider.reply({ ...input, caseStates: { ...input.caseStates, 'kacper-mandat': sent } });
+  expect(r.text).toMatch(/^Zapłacone\. Teraz nie musisz nic robić/);
+  expect(r.text).not.toMatch(/Termin mija/);
+});
+
+test('OC każdego pojazdu osoby', async () => {
+  const r = await scriptedProvider.reply(base('jan', 'kiedy konczy sie oc?'));
+  expect(r.text).toMatch(/OC Skody: PZU, do 02\.03\.2027/);
+  expect(r.text).toMatch(/OC Transportera: Allianz, do 03\.12\.2026/);
+  expect(r.actions).toEqual([{ kind: 'openDocument', documentId: 'pojazd', label: 'Pokaż dokument' }]);
+});
