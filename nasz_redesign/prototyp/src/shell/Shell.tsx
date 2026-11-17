@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import type { ReactNode } from 'react';
 import { useApp } from '../state/AppProvider';
 import { PhoneFrame } from './PhoneFrame';
+import { IconSprite } from '../ui/Icon';
 
 type Announce = (text: string) => void;
 const AnnounceContext = createContext<Announce>(() => {});
@@ -44,6 +45,7 @@ export function Shell({ children }: { children?: ReactNode }) {
 
   return (
     <AnnounceContext.Provider value={announce}>
+      <IconSprite />
       <PhoneFrame>
         <div className="app" data-contrast={contrast ? 'on' : 'off'} data-large={largeText ? 'on' : 'off'}>
           <StatusBar now={now} />
