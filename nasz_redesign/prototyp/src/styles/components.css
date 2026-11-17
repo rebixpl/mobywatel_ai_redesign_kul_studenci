@@ -30,8 +30,10 @@
 .n-ht{display:block;width:100%;font-size:var(--fs-19);font-weight:700;letter-spacing:-.015em;line-height:1.18;text-align:left;color:inherit}
 .n-hdue{font-size:var(--fs-12);font-weight:700;color:var(--h-note)}
 .n-hdraft{font-size:var(--fs-11);font-weight:600;color:var(--h-sub)}
-.n-steps{margin:2px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.n-steps li{border-top:3px solid var(--h-rest);border-radius:1px;padding-top:6px;font-size:var(--fs-10);color:var(--h-sub);overflow-wrap:anywhere;line-height:1.2}
+.n-steps{margin:2px 0;display:flex;gap:5px}
+.n-steps li{flex:1 1 auto;min-width:0;border-top:3px solid var(--h-rest);border-radius:1px;padding-top:6px;font-size:var(--fs-10);color:var(--h-sub);line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-steps .now{flex-shrink:0}
 .n-steps .done{border-color:var(--h-step);color:var(--h-fg)}
 .n-steps .now{border-color:var(--h-fg);color:var(--h-fg);font-weight:700}
 .n-hacts{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-top:4px}
@@ -63,13 +65,14 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-kv .tx b{font-size:var(--fs-13);margin-top:2px;overflow-wrap:anywhere}
 
 /* ---------- pasek zakładek ---------- */
-.n-tabs{position:absolute;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:10px}
-.n-cap{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:var(--r-pill)}
+.n-tabs{position:absolute;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px}
+.n-cap{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1.3fr 1fr 1fr;padding:4px;border-radius:var(--r-pill)}
 .n-cap button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;padding:4px 0;border-radius:var(--r-pill);font-size:var(--fs-10);font-weight:600;color:#3D4060;min-width:0}
-.n-cap button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.n-cap button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n-cap .ic{font-size:23px}
 .n-cap .on{background:var(--n-tint);color:var(--n-pri)}
-.n-fab{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:27px;color:var(--n-pri)}
+.n-fab{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:var(--n-pri)}
+@media (max-width:359px){ .n-tabs{left:8px;right:8px;gap:6px} .n-fab{width:54px;height:54px} }
 @media (min-width:900px) and (min-height:620px){ .n-tabs{bottom:22px} }
 
 /* ---------- ramki ---------- */

@@ -32,3 +32,11 @@ export function formatPLN(amount: number, opts?: { decimals?: boolean }): string
 export function maskSensitive(value: string): string {
   return `••••••• ${value.replace(/\s+/g, '').slice(-4)}`;
 }
+
+/** Odmiana po liczebniku: 1 → one, 2–4 (bez 12–14) → few, reszta → many. */
+export function plural(n: number, one: string, few: string, many: string): string {
+  if (n === 1) return one;
+  const d = n % 10;
+  const t = n % 100;
+  return d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many;
+}

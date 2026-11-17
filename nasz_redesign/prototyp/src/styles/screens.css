@@ -1,0 +1,12 @@
+/* Układ ekranów. Kolory i rozmiary tylko przez tokeny. */
+.screen{display:flex;flex-direction:column;min-height:100%}
+.screen .n-grp-wrap{margin-top:6px}
+.screen>.n-grp-wrap+.n-grp-wrap{margin-top:2px}
+.today .n-hero{margin-top:2px;margin-bottom:8px}
+
+/* arkusze */
+.sheet-lead{font-size:var(--fs-15);font-weight:650;line-height:1.3;padding:0 6px}
+.sheet-text{font-size:var(--fs-13);line-height:1.45;padding:0 6px}
+.sheet-body .n-grp-wrap .n-sec{padding:0 6px 8px}
+.sheet-body .n-note{padding:0 6px}
+.sheet-actions{display:flex;flex-direction:column;gap:10px;margin-top:4px}

@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { useApp } from '../state/AppProvider';
 import { PhoneFrame } from './PhoneFrame';
 import { IconSprite } from '../ui/Icon';
+import { TabBar } from '../ui/TabBar';
+import { renderScreen, renderSheet, renderTab, viewKey } from './routes';
 
 type Announce = (text: string) => void;
 const AnnounceContext = createContext<Announce>(() => {});
@@ -26,7 +28,8 @@ function StatusBar({ now }: { now: Date }) {
 }
 
 export function Shell({ children }: { children?: ReactNode }) {
-  const { state, now } = useApp();
+  const { state, now, dispatch } = useApp();
+  const mainRef = useRef<HTMLElement>(null);
   const [message, setMessage] = useState<{ text: string; id: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -42,16 +45,42 @@ export function Shell({ children }: { children?: ReactNode }) {
   }, []);
 
   const { contrast, largeText } = state.settings;
+  const { tab, stack, sheet } = state.nav;
+  const top = stack[stack.length - 1];
+  const showTabs = !children && !top;
+  const key = viewKey(tab, stack);
+
+  // Po zmianie ekranu: przewinięcie do góry i fokus na tytuł (nie przy pierwszym renderze).
+  const firstView = useRef(true);
+  useEffect(() => {
+    if (firstView.current) {
+      firstView.current = false;
+      return;
+    }
+    const main = mainRef.current;
+    if (!main) return;
+    main.scrollTop = 0;
+    const heading = main.querySelector<HTMLElement>('h1');
+    heading?.focus({ preventScroll: true });
+  }, [key]);
 
   return (
     <AnnounceContext.Provider value={announce}>
       <IconSprite />
       <PhoneFrame>
-        <div className="app" data-contrast={contrast ? 'on' : 'off'} data-large={largeText ? 'on' : 'off'}>
+        <div className={`app${showTabs ? ' has-tabs' : ''}`} data-contrast={contrast ? 'on' : 'off'} data-large={largeText ? 'on' : 'off'}>
           <StatusBar now={now} />
-          <main className="app-body" tabIndex={-1}>
-            {children}
+          <main className="app-body" tabIndex={-1} ref={mainRef} key={children ? undefined : key}>
+            {children ?? (top ? renderScreen(top) : renderTab(tab))}
           </main>
+          {showTabs ? (
+            <TabBar
+              tab={tab}
+              onTab={(t) => dispatch({ type: 'selectTab', tab: t })}
+              onAssistant={() => dispatch({ type: 'push', screen: { name: 'assistant' } })}
+            />
+          ) : null}
+          {children ? null : renderSheet(sheet)}
           <div className="toast" role="status" aria-live="polite">
             {message ? <span key={message.id}>{message.text}</span> : null}
           </div>
