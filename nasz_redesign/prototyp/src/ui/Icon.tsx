@@ -39,7 +39,7 @@ const GLASS_MAP = `data:image/svg+xml,${encodeURIComponent(
 
 const GLASS_FILTER = `<filter id="lg" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">`
   + `<feImage href="${GLASS_MAP}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/>`
-  + `<feDisplacementMap in="SourceGraphic" in2="map" scale="0.1" xChannelSelector="R" yChannelSelector="B"/></filter>`;
+  + `<feDisplacementMap in="SourceGraphic" in2="map" scale="0.16" xChannelSelector="R" yChannelSelector="B"/></filter>`;
 
 export function IconSprite() {
   const symbols = (Object.keys(PATHS) as IconName[])
