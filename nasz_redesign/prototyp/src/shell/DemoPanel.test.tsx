@@ -1,0 +1,71 @@
+import { screen } from '@testing-library/react';
+import { renderWithApp, storageWithDraft, storageWithSentCase } from '../test/render';
+import { DemoPanel } from './DemoPanel';
+import { Shell } from './Shell';
+
+const now = new Date(2026, 10, 17, 9, 41);
+const app = () => <><Shell /><DemoPanel variant="side" /></>;
+
+test('zmiana osoby podmienia całą aplikację i wskazówki', async () => {
+  const { user } = renderWithApp(app(), { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: /Kacper/ }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Kacprze' })).toBeInTheDocument();
+  expect(screen.queryByText(/Marto|Kowalska|PIT-37/)).not.toBeInTheDocument();
+  expect(screen.getByText(/Zapłać mandat i zobacz różnicę/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^Kacper/ })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: /^Marta/ })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('zmiana osoby w połowie sprawy nie gubi szkicu', async () => {
+  const { user } = renderWithApp(app(), { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 2) });
+  await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  await user.click(screen.getByRole('button', { name: /Jan/ }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Janie' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /Marta/ }));
+  expect(screen.getByText(/Szkic, pytanie 3 z 4/)).toBeInTheDocument();
+});
+
+test('„Urząd potwierdził odbiór” jest aktywne dopiero po wysłaniu', async () => {
+  const { user } = renderWithApp(app(), { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
+  const b = screen.getByRole('button', { name: 'Urząd potwierdził odbiór' });
+  expect(b).toBeEnabled();
+  await user.click(b);
+  expect(b).toBeDisabled();
+});
+
+test('przed wysłaniem „Urząd potwierdził odbiór” jest nieaktywne', () => {
+  renderWithApp(app(), { persona: 'ewa', now });
+  expect(screen.getByRole('button', { name: 'Urząd potwierdził odbiór' })).toBeDisabled();
+});
+
+test('reset czyści tylko wybraną osobę', async () => {
+  const { user } = renderWithApp(app(), { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
+  await user.click(screen.getByRole('button', { name: 'Zacznij tę osobę od nowa' }));
+  expect(screen.getByRole('button', { name: 'Zacznij' })).toBeInTheDocument();
+});
+
+test('reset jednej osoby nie rusza szkicu innej', async () => {
+  const { user } = renderWithApp(app(), { persona: 'marta', now, storage: storageWithDraft('jan', 'jan-vat', 1) });
+  await user.click(screen.getByRole('button', { name: 'Zacznij tę osobę od nowa' }));
+  await user.click(screen.getByRole('button', { name: /Jan/ }));
+  expect(screen.getByText(/Szkic, pytanie 2 z/)).toBeInTheDocument();
+});
+
+test('przełączniki panelu zmieniają ustawienia aplikacji', async () => {
+  const { user, container } = renderWithApp(app(), { persona: 'marta', now });
+  await user.click(screen.getByRole('switch', { name: 'Większy tekst' }));
+  expect(container.querySelector('.app')).toHaveAttribute('data-large', 'on');
+  await user.click(screen.getByRole('switch', { name: 'Symuluj brak połączenia' }));
+  expect(screen.getByRole('switch', { name: 'Symuluj brak połączenia' })).toHaveAttribute('aria-checked', 'true');
+});
+
+test('adres z ?osoba= idzie za wyborem osoby', async () => {
+  window.history.replaceState(null, '', '/?osoba=marta');
+  try {
+    const { user } = renderWithApp(app(), { now });
+    await user.click(screen.getByRole('button', { name: /Kacper/ }));
+    expect(window.location.search).toBe('?osoba=kacper');
+  } finally {
+    window.history.replaceState(null, '', '/');
+  }
+});

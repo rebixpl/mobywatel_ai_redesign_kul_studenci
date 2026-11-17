@@ -51,6 +51,18 @@ export function AppProvider(props: {
     saveState(storage, state);
   }, [storage, state]);
 
+  // Adres z ?osoba= idzie za wyborem osoby, żeby odświeżenie nie wracało do poprzedniej.
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      const inUrl = url.searchParams.get('osoba');
+      if (inUrl !== null && inUrl !== state.personaId) {
+        url.searchParams.set('osoba', state.personaId);
+        window.history.replaceState(window.history.state, '', url);
+      }
+    } catch { /* bez adresu */ }
+  }, [state.personaId]);
+
   // Przycisk wstecz przeglądarki zamyka arkusz albo zdejmuje ekran.
   const dispatch = useCallback<Dispatch<AppAction>>((action) => {
     if ((action.type === 'push' || action.type === 'openSheet') && canUseHistory()) {

@@ -16,6 +16,7 @@ import { AboutScreen } from '../screens/AboutScreen';
 import { ProfileSheet } from '../screens/sheets/ProfileSheet';
 import { WhySheet } from '../screens/sheets/WhySheet';
 import { AssistantScreen } from '../screens/AssistantScreen';
+import { DemoPanel } from './DemoPanel';
 import { LargeTitle } from '../ui/LargeTitle';
 
 /** Ekran w budowie (do czasu kolejnych zadań). */
@@ -60,6 +61,8 @@ export function renderScreen(screen: Screen): ReactNode {
       return <DocumentScreen documentId={screen.documentId} reveal={screen.reveal} />;
     case 'assistant':
       return <AssistantScreen context={screen.context} ask={screen.ask} />;
+    case 'demo':
+      return <DemoPanel variant="screen" />;
     default:
       return <Placeholder title="W przygotowaniu" />;
   }
