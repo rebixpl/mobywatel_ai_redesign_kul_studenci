@@ -1,0 +1,104 @@
+import type { Persona } from '../types';
+import { VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
+
+const holder = 'Kacper Zieliński';
+
+export const kacper: Persona = {
+  id: 'kacper',
+  firstName: 'Kacper',
+  lastName: 'Zieliński',
+  vocative: 'Kacprze',
+  gender: 'm',
+  city: 'Gdańsk',
+  age: 20,
+  blurb: 'student, prawo jazdy od stycznia',
+  initials: 'KZ',
+  address: 'ul. Grunwaldzka 102 m. 7, Gdańsk',
+  documents: [
+    {
+      id: 'legitymacja',
+      kind: 'legitymacja',
+      title: 'mLegitymacja studencka',
+      holder,
+      status: { tone: 'ok', text: 'Ważna do 31.03.2027' },
+      fields: [
+        { label: 'Uczelnia', value: 'Politechnika Gdańska' },
+        { label: 'Numer albumu', value: '198442' },
+        { label: 'Ważna do', value: '31.03.2027' },
+      ],
+      shortcuts: [{ icon: 'shield', label: 'Zastrzeż dokument', serviceId: 'zastrzez-dokument' }],
+      relatedCaseIds: [],
+    },
+    mDowod({
+      holder, firstName: 'Kacper', lastName: 'Zieliński', birthDate: '21.03.2006',
+      pesel: '06232141719', number: 'MCDD 22041', validUntil: '02.04.2034',
+    }),
+    mPrawoJazdy({
+      holder, categories: 'B', validUntil: '14.01.2028', points: 3,
+      extra: [{ label: 'Okres próbny do', value: '14.01.2028' }],
+      status: { tone: 'warn', text: '3 z 20 punktów' },
+      relatedCaseIds: ['kacper-mandat'],
+    }),
+    {
+      id: 'pojazd',
+      kind: 'pojazd',
+      title: 'Pojazd',
+      holder,
+      status: { tone: 'ok', text: 'OC do 01.02.2027' },
+      fields: [
+        { label: 'Marka i model', value: 'Volkswagen Golf IV 1.4' },
+        { label: 'Numer rejestracyjny', value: 'GD 8K113' },
+        { label: 'Kolor', value: 'czarny' },
+        { label: 'Ubezpieczenie OC', value: 'Ergo Hestia, do 01.02.2027' },
+      ],
+      shortcuts: VEHICLE_SHORTCUTS,
+      relatedCaseIds: [],
+    },
+  ],
+  today: [
+    {
+      id: 'kacper-punkty',
+      section: 'upcoming',
+      icon: 'car',
+      tint: 'violet',
+      title: 'Punkty karne: 3 z 20',
+      subtitle: 'Okres próbny',
+      detail: 'W okresie próbnym limit to 20 punktów.',
+      sources: [{ label: 'Ewidencja kierowców' }, { label: 'Twoje mPrawo jazdy' }],
+      documentId: 'prawo-jazdy',
+    },
+    {
+      id: 'kacper-stypendium',
+      section: 'background',
+      icon: 'coin',
+      tint: 'green',
+      title: 'Stypendium rektora',
+      subtitle: 'Przyznane, 1 100 zł miesięcznie',
+      agoDays: 9,
+      sources: [{ label: 'Decyzja Politechniki Gdańskiej z {D-9} w Skrzynce' }],
+    },
+  ],
+  inbox: [
+    {
+      id: 'kacper-stypendium-decyzja',
+      from: 'Politechnika Gdańska',
+      subject: 'Decyzja o stypendium rektora',
+      datedDaysAgo: 9,
+      receivedDaysAgo: 9,
+      body: ['Przyznano Ci stypendium rektora w wysokości 1 100 zł miesięcznie.'],
+      unreadByDefault: true,
+    },
+  ],
+  heroCaseId: 'kacper-mandat',
+  hints: [
+    'Zapłać mandat i zobacz różnicę między »zapłacone« a »zaksięgowane«.',
+    'Na pierwszym pytaniu wybierz »Nie zgadzam się«.',
+    'Pokaż legitymację bez rozmowy z asystentem.',
+  ],
+  assistantSuggestions: [
+    'Ile mam punktów karnych?',
+    'Jak zapłacić mandat?',
+    'Do kiedy ważna jest legitymacja?',
+    'Zgubiłem portfel',
+  ],
+};

@@ -1,0 +1,128 @@
+import type { Persona } from '../types';
+import { FAMILY_SHORTCUTS, VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
+
+const holder = 'Marta Kowalska';
+
+export const marta: Persona = {
+  id: 'marta',
+  firstName: 'Marta',
+  lastName: 'Kowalska',
+  vocative: 'Marto',
+  gender: 'f',
+  city: 'Warszawa',
+  age: 35,
+  blurb: 'mama trójki dzieci',
+  initials: 'MK',
+  address: 'ul. Kwiatowa 12, Warszawa',
+  documents: [
+    mDowod({
+      holder, firstName: 'Marta', lastName: 'Kowalska', birthDate: '14.07.1991',
+      pesel: '91071427765', number: 'MCAA 10432', validUntil: '20.05.2031',
+    }),
+    mPrawoJazdy({ holder, categories: 'B', validUntil: '30.06.2035', points: 5 }),
+    {
+      id: 'kdr',
+      kind: 'kdr',
+      title: 'Karta Dużej Rodziny',
+      holder,
+      status: { tone: 'ok', text: 'Ważna bezterminowo' },
+      fields: [
+        { label: 'Ważna', value: 'bezterminowo' },
+        { label: 'Liczba osób w rodzinie', value: '5' },
+      ],
+      shortcuts: FAMILY_SHORTCUTS,
+      relatedCaseIds: [],
+    },
+    {
+      id: 'pojazd',
+      kind: 'pojazd',
+      title: 'Pojazd',
+      holder,
+      status: { tone: 'warn', text: 'OC do {D+12}' },
+      fields: [
+        { label: 'Marka i model', value: 'Toyota Corolla 1.8 Hybrid' },
+        { label: 'Numer rejestracyjny', value: 'WX 4521K' },
+        { label: 'Kolor', value: 'srebrny' },
+        { label: 'Ubezpieczenie OC', value: 'Warta, do {D+12:num}' },
+        { label: 'Badanie techniczne do', value: '12.04.2027' },
+      ],
+      shortcuts: VEHICLE_SHORTCUTS,
+      relatedCaseIds: [],
+    },
+  ],
+  today: [
+    {
+      id: 'marta-oc',
+      section: 'upcoming',
+      icon: 'car',
+      tint: 'violet',
+      title: 'Kończy się OC Toyoty Corolli',
+      subtitle: 'Polisa w Warcie',
+      dueInDays: 12,
+      detail: 'Polisa w Warcie. Zwykle przedłuża się sama, jeśli jej nie wypowiesz.',
+      sources: [{ label: 'Rejestr pojazdów (UFG)' }, { label: 'Dokument „Pojazd"' }],
+      documentId: 'pojazd',
+    },
+    {
+      id: 'marta-podatek',
+      section: 'upcoming',
+      icon: 'coin',
+      tint: 'blue',
+      title: 'Podatek od nieruchomości, IV rata',
+      subtitle: 'Urząd m.st. Warszawy',
+      dueInDays: 20,
+      amount: 210,
+      sources: [{ label: 'Decyzja Urzędu m.st. Warszawy w Skrzynce' }],
+    },
+    {
+      id: 'marta-800',
+      section: 'background',
+      icon: 'fam',
+      tint: 'green',
+      title: '800+ dla Heleny',
+      subtitle: 'ZUS rozpatruje',
+      agoDays: 7,
+      sources: [{ label: 'Wniosek wysłany {D-7}' }],
+    },
+  ],
+  inbox: [
+    {
+      id: 'marta-us-wezwanie',
+      from: 'Urząd Skarbowy Warszawa-Mokotów',
+      subject: 'Wezwanie do przedłożenia dokumentów',
+      datedDaysAgo: 5,
+      receivedDaysAgo: 1,
+      body: [
+        'Znak sprawy: DKP.4120.118.{rok}.',
+        'Wzywam do przedłożenia faktur dokumentujących wydatki odliczone w ramach ulgi termomodernizacyjnej w zeznaniu PIT-37 za 2025 rok.',
+        'Dokumenty należy przedłożyć w terminie 7 dni od dnia odebrania tego pisma. Odpowiedź można złożyć przez e-Doręczenia.',
+      ],
+      caseId: 'marta-us',
+      unreadByDefault: true,
+    },
+    {
+      id: 'marta-decyzja-podatkowa',
+      from: 'Urząd m.st. Warszawy',
+      subject: 'Decyzja podatkowa 2026',
+      datedDaysAgo: 200,
+      receivedDaysAgo: 200,
+      body: [
+        'Decyzja w sprawie wymiaru podatku od nieruchomości.',
+        'Podatek jest płatny w czterech ratach. IV rata: 210 zł.',
+      ],
+      unreadByDefault: false,
+    },
+  ],
+  heroCaseId: 'marta-us',
+  hints: [
+    'Dokończ sprawę z Urzędu Skarbowego i zobacz, co aplikacja robi z fakturą na inną osobę.',
+    'Włącz brak połączenia i spróbuj wysłać.',
+    'Otwórz pojazd w Dokumentach i sprawdź, skąd aplikacja wie o OC.',
+  ],
+  assistantSuggestions: [
+    'Co to za pismo z Urzędu Skarbowego?',
+    'Co będzie, jeśli nie odpowiem w terminie?',
+    'Kiedy kończy się OC?',
+    'Ile mam punktów karnych?',
+  ],
+};

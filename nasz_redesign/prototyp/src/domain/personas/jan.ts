@@ -1,0 +1,112 @@
+import type { Persona } from '../types';
+import { FAMILY_SHORTCUTS, VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
+
+const holder = 'Jan Wiśniewski';
+
+export const jan: Persona = {
+  id: 'jan',
+  firstName: 'Jan',
+  lastName: 'Wiśniewski',
+  vocative: 'Janie',
+  gender: 'm',
+  city: 'Kraków',
+  age: 43,
+  blurb: 'własna firma, troje dzieci',
+  initials: 'JW',
+  address: 'ul. Wielicka 28 m. 15, Kraków',
+  documents: [
+    mDowod({
+      holder, firstName: 'Jan', lastName: 'Wiśniewski', birthDate: '12.05.1983',
+      pesel: '83051203455', number: 'MCBB 20871', validUntil: '20.05.2030',
+    }),
+    mPrawoJazdy({ holder, categories: 'B, C', validUntil: '30.09.2033', points: 0 }),
+    {
+      id: 'pojazd',
+      kind: 'pojazd',
+      title: 'Pojazdy',
+      holder,
+      status: { tone: 'warn', text: 'OC Transportera do {D+16}' },
+      fields: [
+        { label: 'Skoda Octavia Combi', value: 'KR 7G210' },
+        { label: 'OC Skody', value: 'PZU, do 02.03.2027' },
+        { label: 'VW Transporter (w leasingu)', value: 'KR 2M884' },
+        { label: 'OC Transportera', value: 'Allianz, do {D+16:num}' },
+      ],
+      shortcuts: VEHICLE_SHORTCUTS,
+      relatedCaseIds: [],
+    },
+    {
+      id: 'kdr',
+      kind: 'kdr',
+      title: 'Karta Dużej Rodziny',
+      holder,
+      status: { tone: 'ok', text: 'Ważna bezterminowo' },
+      fields: [{ label: 'Ważna', value: 'bezterminowo' }],
+      shortcuts: FAMILY_SHORTCUTS,
+      relatedCaseIds: [],
+    },
+  ],
+  today: [
+    {
+      id: 'jan-zus',
+      section: 'upcoming',
+      icon: 'coin',
+      tint: 'blue',
+      title: 'Składki ZUS za {M-1}',
+      subtitle: 'Jan Wiśniewski Usługi Transportowe',
+      dueInDays: 3,
+      amount: 1926.76,
+      sources: [{ label: 'Rozliczenie składek w ZUS' }],
+    },
+    {
+      id: 'jan-oc',
+      section: 'upcoming',
+      icon: 'car',
+      tint: 'violet',
+      title: 'Kończy się OC Transportera',
+      subtitle: 'Polisa w Allianz',
+      dueInDays: 16,
+      detail: 'Auto jest w leasingu. Ubezpieczenie uzgodnij z leasingodawcą.',
+      sources: [{ label: 'Rejestr pojazdów (UFG)' }, { label: 'Dokument „Pojazdy"' }],
+      documentId: 'pojazd',
+    },
+    {
+      id: 'jan-paszport',
+      section: 'background',
+      icon: 'id',
+      tint: 'green',
+      title: 'Paszport dla Igora',
+      subtitle: 'Urząd przygotowuje dokument',
+      agoDays: 12,
+      sources: [{ label: 'Wniosek złożony {D-12}' }],
+    },
+  ],
+  inbox: [
+    {
+      id: 'jan-vat-wezwanie',
+      from: 'Urząd Skarbowy Kraków-Podgórze',
+      subject: 'Wezwanie do złożenia wyjaśnień',
+      datedDaysAgo: 6,
+      receivedDaysAgo: 2,
+      body: [
+        'W pliku JPK_V7M za {M-3} faktura zakupu FV 114/08 ma kwotę 1 230,00 zł. Sprzedawca wykazał tę fakturę na kwotę 1 320,00 zł.',
+        'Wzywam do złożenia wyjaśnień w terminie 7 dni od dnia odebrania tego pisma.',
+        'Odpowiedź można złożyć przez e-Doręczenia.',
+      ],
+      caseId: 'jan-vat',
+      unreadByDefault: true,
+    },
+  ],
+  heroCaseId: 'jan-vat',
+  hints: [
+    'Odpowiedz urzędowi w sprawie VAT. Wybierz »Nie wiem, muszę sprawdzić« i zobacz, co się stanie.',
+    'Zapisz szkic, odśwież stronę i wróć.',
+    'Zapytaj asystenta o składki ZUS.',
+  ],
+  assistantSuggestions: [
+    'Czego chce ode mnie Urząd Skarbowy?',
+    'Ile mam do zapłaty w ZUS?',
+    'Kiedy kończy się OC Transportera?',
+    'Zgubiłem portfel',
+  ],
+};
