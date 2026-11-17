@@ -1,3 +1,12 @@
+import { AppProvider } from './state/AppProvider';
+import { Shell } from './shell/Shell';
+
 export default function App() {
-  return <main>Sprawy na dziś</main>;
+  return (
+    <AppProvider>
+      <div className="page">
+        <Shell />
+      </div>
+    </AppProvider>
+  );
 }

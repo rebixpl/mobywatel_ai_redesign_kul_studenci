@@ -1,0 +1,61 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useApp } from '../state/AppProvider';
+import { PhoneFrame } from './PhoneFrame';
+
+type Announce = (text: string) => void;
+const AnnounceContext = createContext<Announce>(() => {});
+
+/** Ogłasza krótki komunikat w jedynym globalnym obszarze `role="status"`. */
+export function useAnnounce(): Announce {
+  return useContext(AnnounceContext);
+}
+
+const TOAST_MS = 4000;
+
+function StatusBar({ now }: { now: Date }) {
+  const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+  return (
+    <div className="sb" aria-hidden="true">
+      <span>{time}</span>
+      <span className="island" />
+      <span className="batt" />
+    </div>
+  );
+}
+
+export function Shell({ children }: { children?: ReactNode }) {
+  const { state, now } = useApp();
+  const [message, setMessage] = useState<{ text: string; id: number } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const announce = useCallback<Announce>((text) => {
+    if (timer.current) clearTimeout(timer.current);
+    // Nowy klucz wymienia węzeł, więc czytnik ogłasza także powtórzony tekst.
+    setMessage((prev) => ({ text, id: (prev?.id ?? 0) + 1 }));
+    timer.current = setTimeout(() => setMessage(null), TOAST_MS);
+  }, []);
+
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  const { contrast, largeText } = state.settings;
+
+  return (
+    <AnnounceContext.Provider value={announce}>
+      <PhoneFrame>
+        <div className="app" data-contrast={contrast ? 'on' : 'off'} data-large={largeText ? 'on' : 'off'}>
+          <StatusBar now={now} />
+          <main className="app-body" tabIndex={-1}>
+            {children}
+          </main>
+          <div className="toast" role="status" aria-live="polite">
+            {message ? <span key={message.id}>{message.text}</span> : null}
+          </div>
+          <span className="home-ind" aria-hidden="true" />
+        </div>
+      </PhoneFrame>
+    </AnnounceContext.Provider>
+  );
+}
