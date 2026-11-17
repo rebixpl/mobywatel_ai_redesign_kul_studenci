@@ -14,7 +14,7 @@ export function Sheet(p: { title: string; onClose: () => void; children: ReactNo
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    headingRef.current?.focus();
+    headingRef.current?.focus({ preventScroll: true });
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -24,7 +24,7 @@ export function Sheet(p: { title: string; onClose: () => void; children: ReactNo
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      if (opener && opener.isConnected) opener.focus();
+      if (opener && opener.isConnected) opener.focus({ preventScroll: true });
     };
   }, []);
 
@@ -37,10 +37,10 @@ export function Sheet(p: { title: string; onClose: () => void; children: ReactNo
     const active = document.activeElement;
     if (e.shiftKey && (active === first || active === headingRef.current)) {
       e.preventDefault();
-      last.focus();
+      last.focus({ preventScroll: true });
     } else if (!e.shiftKey && active === last) {
       e.preventDefault();
-      first.focus();
+      first.focus({ preventScroll: true });
     }
   };
 

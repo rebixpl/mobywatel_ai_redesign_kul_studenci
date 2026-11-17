@@ -37,3 +37,29 @@ test('fokus trafia na tytuł, zostaje w arkuszu i wraca po zamknięciu', async (
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Otwórz' })).toHaveFocus();
 });
+
+test('otwarcie i zamknięcie przenosi fokus bez przewijania (arkusz wjeżdża spoza ekranu)', async () => {
+  const user = userEvent.setup();
+  const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+  function Host() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button onClick={() => setOpen(true)}>Otwórz</button>
+        {open && <Sheet title="Pismo" onClose={() => setOpen(false)}><p>treść</p></Sheet>}
+      </>
+    );
+  }
+  render(<Host />);
+  await user.click(screen.getByRole('button', { name: 'Otwórz' }));
+  focus.mockClear();
+  await user.keyboard('{Escape}');
+  const calls = focus.mock.calls;
+  expect(calls.length).toBeGreaterThan(0);
+  expect(calls.every(([opts]) => opts?.preventScroll === true)).toBe(true);
+  focus.mockClear();
+  await user.click(screen.getByRole('button', { name: 'Otwórz' }));
+  expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  expect(focus.mock.calls.every(([opts]) => opts?.preventScroll === true)).toBe(true);
+  focus.mockRestore();
+});
