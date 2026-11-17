@@ -122,3 +122,52 @@ export function storageWithChat(persona: PersonaId, text: string): Storage {
     type: 'chatAppend', message: { id: 'test-chat', role: 'user', text, at: AT },
   }));
 }
+
+// ——— przejście sprawy samym interfejsem ———
+
+import { act, fireEvent, screen } from '@testing-library/react';
+import { SEND_DELAY_MS } from '../state/effects';
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Klika „główną" odpowiedź kroku, tak jak zrobiłaby to osoba. */
+async function answerHappyInUi(user: UserEvent, step: StepDef): Promise<void> {
+  switch (step.kind) {
+    case 'confirm':
+      await user.click(screen.getByRole('button', { name: step.yes }));
+      return;
+    case 'attachments':
+      await user.click(screen.getByRole('button', { name: step.decision ? step.decision.yes : 'Dalej' }));
+      return;
+    case 'choice': {
+      const first = step.options.find((o) => !o.defer)!;
+      await user.click(screen.getByRole('radio', { name: new RegExp(`^${escapeRe(first.title)}`) }));
+      await user.click(screen.getByRole('button', { name: step.cta }));
+      return;
+    }
+    case 'text':
+      await user.click(screen.getByRole('button', { name: step.keep }));
+      return;
+    case 'upload':
+      await user.click(screen.getByRole('button', { name: 'Dodaj zdjęcie' }));
+      await user.click(screen.getByRole('button', { name: 'Dalej' }));
+  }
+}
+
+/** Odpowiada na pierwsze `count` pytań sprawy (przebieg musi być otwarty). */
+export async function answerSteps(user: UserEvent, caseId: string, count: number): Promise<void> {
+  for (const step of CASES[caseId]!.steps.slice(0, count)) await answerHappyInUi(user, step);
+}
+
+/** Odpowiada na wszystkie pytania sprawy i kończy na ekranie sprawdzenia. */
+export async function answerAllStepsHappyPath(user: UserEvent, caseId: string): Promise<void> {
+  await answerSteps(user, caseId, CASES[caseId]!.steps.length);
+}
+
+/** Przytrzymanie przycisku potwierdzenia klawiaturą i odczekanie wysyłki (wymaga sztucznych zegarów). */
+export async function holdConfirm(): Promise<void> {
+  const button = document.querySelector<HTMLElement>('.hold-btn');
+  if (!button) throw new Error('Brak przycisku potwierdzenia przez przytrzymanie');
+  fireEvent.keyDown(button, { key: 'Enter' });
+  await act(async () => { vi.advanceTimersByTime(1200 + SEND_DELAY_MS); });
+}

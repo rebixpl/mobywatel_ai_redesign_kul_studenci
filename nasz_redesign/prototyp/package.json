@@ -1,7 +1,7 @@
 {
   "name": "sprawy-na-dzis",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Klikalny prototyp „Sprawy na dziś\" – koncepcja konkursowa zespołu studentów KUL (mObywatel Challenge).",
   "type": "module",
   "repository": {
