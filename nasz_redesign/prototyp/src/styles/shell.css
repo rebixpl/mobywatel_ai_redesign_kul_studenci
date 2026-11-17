@@ -9,6 +9,7 @@
   position:relative;overflow:hidden;width:100%;height:100%;
   display:flex;flex-direction:column;
   background:var(--n-bg);color:var(--n-ink);font-family:var(--font);font-size:var(--fs-13);line-height:1.38;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-kerning:normal;
   padding-top:env(safe-area-inset-top,0px);
 }
 .sb{display:none}
