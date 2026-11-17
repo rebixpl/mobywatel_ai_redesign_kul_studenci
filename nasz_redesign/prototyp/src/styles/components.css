@@ -67,7 +67,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* ---------- pasek zakładek ---------- */
 .n-tabs{position:absolute;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px}
 .n-cap{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1.3fr 1fr 1fr;padding:4px;border-radius:var(--r-pill)}
-.n-cap button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;padding:4px 0;border-radius:var(--r-pill);font-size:var(--fs-10);font-weight:600;color:#3D4060;min-width:0}
+.n-cap button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;padding:4px 0;border-radius:var(--r-pill);font-size:12px;font-weight:600;color:#3D4060;min-width:0}
 .n-cap button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n-cap .ic{font-size:23px}
 .n-cap .on{background:var(--n-tint);color:var(--n-pri)}
@@ -167,18 +167,50 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card.front{display:flex;flex-direction:column;gap:14px;box-shadow:0 -8px 18px -10px rgba(21,23,60,.5)}
 .n-ctop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:var(--fs-15);font-weight:700}
 .n-ctitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.n-chip{flex:none;font-size:var(--fs-10);font-weight:600;padding:4px 10px;border-radius:var(--r-pill);background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4)}
+.n-chip{flex:none;font-size:var(--fs-10);font-weight:600;padding:4px 10px;border-radius:var(--r-pill);background:rgba(10,14,40,.18);border:1px solid rgba(255,255,255,.5)}
 .n-chip.warn{background:#FFE08A;color:#4A3600;border-color:#FFE08A}
 .n-chip.alert{background:#fff;color:var(--n-alert);border-color:#fff}
 .n-cid{display:flex;gap:14px;align-items:center}
 .n-photo,.n-card .n-av{flex:none;width:62px;height:78px;border-radius:12px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);display:grid;place-items:center;font-weight:700;font-size:var(--fs-15);color:#fff}
 .n-cid b{display:block;font-size:var(--fs-17);font-weight:700;letter-spacing:0}
-.n-cid small{font-size:var(--fs-11);opacity:.9}
+.n-cid small{font-size:var(--fs-11)}
 .n-cacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.n-cacts button{text-align:center;font-size:var(--fs-12);font-weight:600;min-height:44px;padding:6px 6px;border-radius:var(--r-pill);background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff}
+.n-cacts button{text-align:center;font-size:var(--fs-12);font-weight:600;min-height:44px;padding:6px 6px;border-radius:var(--r-pill);background:rgba(10,14,40,.18);border:1px solid rgba(255,255,255,.5);color:#fff}
 .n-cacts .fill{background:#fff;color:var(--n-pri);border-color:#fff}
 .n-short{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:16px 14px 12px;text-align:center;font-size:var(--fs-10);line-height:1.25}
 .n-short button,.n-short span.off{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:44px;color:var(--n-ink)}
 .n-short i{width:52px;height:52px;border-radius:50%;background:var(--n-sf);color:var(--n-pri);display:grid;place-items:center;font-size:23px;font-style:normal}
 .n-short [aria-disabled="true"]{opacity:.55}
 .n-av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--n-tint);color:var(--n-pri);font-weight:700;font-size:var(--fs-12)}
+
+/* ---------- większy tekst ---------- */
+/* Pasek zakładek, jak w iOS, nie rośnie z tekstem (stałe 12 px wyżej). Na kaflu widać nazwę
+   tylko bieżącego etapu; pozostałe zostają dla czytników ekranu. */
+.app[data-large="on"] .n-nav-title{white-space:normal;line-height:1.2}
+.app[data-large="on"] .n-ctop{flex-wrap:wrap}
+.app[data-large="on"] .n-ctitle{white-space:normal}
+.app[data-large="on"] .n-card.back{height:auto;min-height:96px;padding-bottom:54px}
+.app[data-large="on"] .n-steps li:not(.now) .n-step-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- fokus na kolorowym tle ---------- */
+.n-hero :focus-visible,.n-card :focus-visible,.chat-msg.me :focus-visible{outline-color:#fff}
+
+/* ---------- wysoki kontrast ---------- */
+.app[data-contrast="on"] .glass{-webkit-backdrop-filter:none;backdrop-filter:none;border-width:2px}
+.app[data-contrast="on"] .n-hero::before,.app[data-contrast="on"] .n-card::before{display:none}
+.app[data-contrast="on"] :is(.n-grp,.letter,.draft,.chat-msg.bot,.chat-empty>p,.chat-field,.demo-person,.sheet){border:2px solid var(--n-line)}
+.app[data-contrast="on"] :is(.n-pill,.n-short i,.n-av){box-shadow:inset 0 0 0 2px var(--n-line)}
+.app[data-contrast="on"] :is(.n-info,.n-warn){border-width:2px}
+.app[data-contrast="on"] :is(.n-btn.tint,.chat-sugg button,.n-cap .on,.chat-ctx){box-shadow:inset 0 0 0 2px var(--n-pri)}
+.app[data-contrast="on"] .n-cap button{color:#000}
+.app[data-contrast="on"] .n-cap .on{color:var(--n-pri)}
+.app[data-contrast="on"] :is(.n-btn:disabled,.chat-send:disabled){background:#fff;color:#4D4D4D;box-shadow:inset 0 0 0 2px #4D4D4D}
+.app[data-contrast="on"] .n-switch .track{background:#fff;box-shadow:inset 0 0 0 2px #000}
+.app[data-contrast="on"] .n-switch .knob{background:#000;box-shadow:none}
+.app[data-contrast="on"] .n-switch[aria-checked="true"] .track{background:var(--n-ok);box-shadow:none}
+.app[data-contrast="on"] .n-switch[aria-checked="true"] .knob{background:#fff}
+.app[data-contrast="on"] ::placeholder{color:#2B2B2B}
+.app[data-contrast="on"] .search input{background:#fff;box-shadow:inset 0 0 0 2px #000}
+.app[data-contrast="on"] :is(.n-chip:not(.warn):not(.alert),.n-cacts button:not(.fill)){background:transparent;border:2px solid #fff}
+.app[data-contrast="on"] .n-chip.warn{background:#FFE600;border-color:#FFE600;color:#000}
+.app[data-contrast="on"] .n-photo,.app[data-contrast="on"] .n-card .n-av{background:transparent;border:2px solid #fff;box-shadow:none}

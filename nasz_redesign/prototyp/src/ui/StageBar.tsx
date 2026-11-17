@@ -5,7 +5,7 @@ export function StageBar(p: { stages: { short: string; state: 'done' | 'now' | '
     <ol className="n-steps">
       {p.stages.map((s, i) => (
         <li key={i} className={s.state === 'todo' ? undefined : s.state}>
-          {s.short}
+          <span className="n-step-label">{s.short}</span>
           <span className="sr-only">, {STAGE_TEXT[s.state]}</span>
         </li>
       ))}

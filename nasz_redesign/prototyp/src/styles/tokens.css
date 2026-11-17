@@ -1,19 +1,20 @@
 /* Tokeny z makiety koncepcje/sprawy-na-dzis.html, ton „z kolorem".
-   Kolory, gradienty i promienie przepisane 1:1. Rozmiary tekstu są przeskalowane ×1,25
+   Kolory i promienie przepisane 1:1. Jasne końce gradientów kafla i kart przyciemnione
+   (Zadanie 17), żeby biały tekst miał kontrast co najmniej 4,5:1 w każdym miejscu. Rozmiary tekstu są przeskalowane ×1,25
    względem makiety (makieta miała ekran 296 px, prototyp ma 390 px), nazwy zostały. */
 .app,.side-panel{
   --n-bg:#F2F3F8; --n-sf:#FFFFFF; --n-ink:#15172B; --n-mut:#6A6E86; --n-line:#E5E6EF;
   --n-pri:#2F3CED; --n-tint:#E8EAFE; --n-ok:#1F8A4C; --n-alert:#D4213D;
   --n-warnbg:#FFF4D1; --n-warnline:#EBC04A; --n-warnfg:#5A4200;
   --n-infobg:#F1F2FE; --n-infoline:#C3C8F9;
-  --h-bg:linear-gradient(135deg,#2A36E4 0%,#3D5CF2 55%,#4F92F6 100%); --h-fg:#FFFFFF; --h-sub:rgba(255,255,255,.82);
+  --h-bg:linear-gradient(135deg,#2A36E4 0%,#3449EC 55%,#2656E6 100%); --h-fg:#FFFFFF; --h-sub:rgba(255,255,255,.9);
   --h-note:#FFE08A; --h-step:#9BF0C0; --h-rest:rgba(255,255,255,.3); --h-btn:#FFFFFF; --h-btnfg:#2F3CED;
   --h-gl:rgba(255,255,255,.085); --h-sh:0 14px 26px -14px rgba(47,60,237,.7);
-  --doc-mdowod:linear-gradient(135deg,#2A36E4,#3F6DF3 60%,#58A6F6);
-  --doc-prawo-jazdy:linear-gradient(120deg,#6A3FE8,#B347C6 55%,#F0566B);
-  --doc-kdr:linear-gradient(130deg,#5B2FD6,#7C4DE8 55%,#3F6DF3);
-  --doc-pojazd:linear-gradient(130deg,#E8792E,#F0A23C 60%,#F6C65A);
-  --doc-legitymacja:linear-gradient(130deg,#0F8F7A,#1FA98C 55%,#4FC3A1);
+  --doc-mdowod:linear-gradient(135deg,#2A36E4,#3868F3 60%,#0C71DA);
+  --doc-prawo-jazdy:linear-gradient(120deg,#6A3FE8,#B141C4 55%,#E31430);
+  --doc-kdr:linear-gradient(130deg,#5B2FD6,#7C4DE8 55%,#3868F3);
+  --doc-pojazd:linear-gradient(130deg,#CA4616,#C1500F 60%,#B55A0A);
+  --doc-legitymacja:linear-gradient(130deg,#0E816E,#18826C 55%,#2C8067);
   --tint-violet-bg:#EFE7FD; --tint-violet-fg:#7A3FE0;
   --tint-blue-bg:#E3ECFE; --tint-blue-fg:#2F5BEA;
   --tint-green-bg:#E2F5EA; --tint-green-fg:#1F7A45;
@@ -29,3 +30,16 @@
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
 }
 .app[data-large="on"]{ --ts:1.25 }
+
+/* Wysoki kontrast (Zadanie 17): tekst co najmniej 7:1, bez szkła i gilosza. */
+.app[data-contrast="on"]{
+  --n-bg:#FFFFFF; --n-sf:#FFFFFF; --n-ink:#000000; --n-mut:#2B2B2B; --n-line:#000000;
+  --n-pri:#0A1AB8; --n-tint:#FFFFFF; --n-ok:#005A2B; --n-alert:#A30018;
+  --n-warnbg:#FFE600; --n-warnline:#000000; --n-warnfg:#000000; --n-infobg:#FFFFFF; --n-infoline:#000000;
+  --h-bg:#0A1AB8; --h-sub:#FFFFFF; --h-note:#FFE600; --h-step:#FFFFFF; --h-rest:rgba(255,255,255,.45); --h-gl:transparent; --h-sh:none;
+  --h-btnfg:#0A1AB8;
+  --doc-mdowod:#0A1AB8; --doc-prawo-jazdy:#5B1FA8; --doc-kdr:#3A1E9E; --doc-pojazd:#7A3A00; --doc-legitymacja:#00574B;
+  --tint-violet-bg:#FFFFFF; --tint-violet-fg:#4A0FB0; --tint-blue-bg:#FFFFFF; --tint-blue-fg:#0A1AB8;
+  --tint-green-bg:#FFFFFF; --tint-green-fg:#005A2B; --tint-red-bg:#FFFFFF; --tint-red-fg:#A30018;
+  --glass-bg:#FFFFFF; --glass-line:#000000; --glass-sh:none; --scrim:rgba(0,0,0,.6);
+}
