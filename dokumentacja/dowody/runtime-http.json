@@ -1,0 +1,115 @@
+{
+  "date": "2026-11-17",
+  "timezone": "Europe/Warsaw",
+  "wrapper_boot": [
+    "AUDYT: scenariusze bez kluczy API i bez odczytu Keychain.",
+    "http://127.0.0.1:8791/aplikacja?osoba=marta"
+  ],
+  "checks": [
+    {
+      "port": 8790,
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 133,
+      "type": "application/json; charset=utf-8",
+      "body": {
+        "agent": false,
+        "stt": false,
+        "tts": false,
+        "provider": "openai",
+        "glos": {
+          "stt": "openai",
+          "tts": "openai"
+        },
+        "model": "gpt-6-luna"
+      }
+    },
+    {
+      "port": 8790,
+      "path": "/aplikacja?osoba=marta",
+      "status": 200,
+      "bytes": 8417,
+      "type": "text/html"
+    },
+    {
+      "port": 8790,
+      "path": "/komputer",
+      "status": 200,
+      "bytes": 9905,
+      "type": "text/html"
+    },
+    {
+      "port": 8790,
+      "path": "/api/i18n?lang=en",
+      "status": 200,
+      "bytes": 152113,
+      "type": "application/json; charset=utf-8",
+      "dictionary_entries": 1988
+    },
+    {
+      "port": 8791,
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 133,
+      "type": "application/json; charset=utf-8",
+      "body": {
+        "agent": false,
+        "stt": false,
+        "tts": false,
+        "provider": "openai",
+        "glos": {
+          "stt": "openai",
+          "tts": "openai"
+        },
+        "model": "gpt-6-luna"
+      }
+    },
+    {
+      "port": 8791,
+      "path": "/aplikacja?osoba=marta",
+      "status": 200,
+      "bytes": 8417,
+      "type": "text/html"
+    },
+    {
+      "port": 8791,
+      "path": "/komputer",
+      "status": 200,
+      "bytes": 9905,
+      "type": "text/html"
+    },
+    {
+      "port": 8791,
+      "path": "/api/i18n?lang=en",
+      "status": 200,
+      "bytes": 152113,
+      "type": "application/json; charset=utf-8",
+      "dictionary_entries": 1988
+    },
+    {
+      "port": 8791,
+      "path": "/api/agent",
+      "status": 503,
+      "body": {
+        "error": "brak klucza API modelu"
+      }
+    },
+    {
+      "port": 8791,
+      "path": "/api/stt",
+      "status": 503,
+      "body": {
+        "error": "brak klucza do rozpoznawania mowy"
+      }
+    },
+    {
+      "port": 8791,
+      "path": "/api/tts",
+      "status": 503,
+      "body": {
+        "error": "brak klucza do syntezy mowy"
+      }
+    }
+  ],
+  "passed": true
+}

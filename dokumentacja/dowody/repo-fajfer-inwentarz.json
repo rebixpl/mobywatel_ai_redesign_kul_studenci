@@ -1,0 +1,105 @@
+{
+  "Android": {
+    "file_count": 196,
+    "total_bytes": 649207,
+    "extensions": {
+      ".html": 2,
+      ".kt": 192,
+      ".xml": 2
+    },
+    "top_level_directories": {
+      "accordion": 3,
+      "alert": 4,
+      "badge": 3,
+      "banner": 3,
+      "bottomnavigation": 4,
+      "bottomsheet": 2,
+      "button": 13,
+      "cardlist": 2,
+      "chatbubble": 4,
+      "checkbox": 13,
+      "contentbox": 1,
+      "controllers": 5,
+      "custom": 14,
+      "datepicker": 3,
+      "dialog": 3,
+      "dropdownbutton": 3,
+      "ds.iml.html": 1,
+      "emptystate": 3,
+      "errortext": 1,
+      "filepicker": 4,
+      "header": 3,
+      "helpertext": 1,
+      "iconpage": 4,
+      "idea": 3,
+      "image": 1,
+      "inforow": 5,
+      "inputdatetime": 3,
+      "link": 3,
+      "menus": 3,
+      "pagecontroller": 3,
+      "pageindicator": 1,
+      "progressbar": 3,
+      "radiobutton": 13,
+      "resultmodal": 3,
+      "searchbar": 3,
+      "servicewelcomepage": 3,
+      "singlecard": 12,
+      "smallcard": 3,
+      "smallcards": 3,
+      "snackbar": 3,
+      "statusbadge": 3,
+      "supportpage": 3,
+      "switchcomponent": 6,
+      "textarea": 3,
+      "textinput": 8,
+      "topappbar": 8
+    }
+  },
+  "iOS": {
+    "file_count": 846,
+    "total_bytes": 2532451,
+    "extensions": {
+      ".iml": 1,
+      ".jpg": 1,
+      ".json": 383,
+      ".png": 3,
+      ".svg": 356,
+      ".swift": 102
+    },
+    "top_level_directories": {
+      "App": 3,
+      "Sources": 801,
+      "Tests": 42
+    },
+    "source_svg_count": 355,
+    "source_imageset_count": 355,
+    "source_colorset_count": 0,
+    "swift_source_count": 69,
+    "swift_test_count": 30,
+    "swift_component_directory_count": 23
+  },
+  "missing_build_files": [
+    "gradlew",
+    "gradle-wrapper.properties",
+    "build.gradle",
+    "build.gradle.kts",
+    "settings.gradle",
+    "settings.gradle.kts",
+    "AndroidManifest.xml",
+    "Info.plist",
+    "project.pbxproj",
+    "Package.resolved"
+  ],
+  "build_manifests_present": [
+    "iOS/App/Package.swift (empty products and targets; no swift-tools-version header)"
+  ],
+  "workflow_scope": "Only .github/workflows/reuse.yaml; license compliance, not application build.",
+  "static_symbol_search": {
+    "URLSession": [],
+    "Retrofit": [],
+    "OkHttp": [],
+    "ViewModel": [],
+    "NavHost": []
+  }
+}

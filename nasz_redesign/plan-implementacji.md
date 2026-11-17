@@ -1,0 +1,1640 @@
+# Prototyp „Sprawy na dziś" – plan implementacji
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Klikalny prototyp przeprojektowanego mObywatela: cała aplikacja, cztery osoby, każda z jedną sprawą do przejścia od początku do końca, opublikowany na GitHub Pages.
+
+**Architecture:** Aplikacja jednostronicowa bez serwera. Dane osób i spraw są deklaratywne (pliki TypeScript w `src/domain`), a jeden czysty reduktor (`caseEngine`) prowadzi każdą sprawę przez pytania, sprawdzenie, wysyłkę i stany po wysyłce. Stan aplikacji trzyma jeden reduktor w kontekście Reacta i zapisuje go w `localStorage` osobno dla każdej osoby. Ekrany tylko czytają stan i wysyłają akcje.
+
+**Tech Stack:** Vite, React, TypeScript (strict), zwykły CSS z własnymi tokenami, Vitest + Testing Library (jsdom). Bez routera, bez biblioteki stanu, bez frameworka CSS, bez biblioteki ikon.
+
+**Spec:** [projekt-prototypu.md](projekt-prototypu.md) (zachowanie) i [tresci-person.md](tresci-person.md) (wszystkie dane i teksty). Wygląd: [koncepcje/sprawy-na-dzis.html](koncepcje/sprawy-na-dzis.html), ton „z kolorem".
+
+## Global Constraints
+
+- Katalog aplikacji: `nasz_redesign/prototyp/`. Wszystkie ścieżki w zadaniach są względem niego, chyba że zaczynają się od `/` repozytorium.
+- Zależności wykonawcze: tylko `react` i `react-dom`. Deweloperskie: `vite`, `@vitejs/plugin-react`, `typescript`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, typy Reacta. Nic więcej bez pytania.
+- `vite.config.ts`: `base: './'` (strona działa pod dowolną ścieżką GitHub Pages).
+- Interfejs wyłącznie po polsku. Teksty i dane bierz dosłownie z `tresci-person.md`. Nie wymyślaj nowych faktów urzędowych. Zdań oznaczonych `[W]` nie zaostrzaj.
+- Żadnej daty bezwzględnej dla terminów. Terminy to przesunięcia w dniach od `now`. `now` pochodzi z zegara w kontekście, nigdy z `new Date()` w komponencie ani w domenie.
+- Żadnej losowości w reduktorach. Identyfikatory i numery są przekazywane w akcji.
+- Żadnych zdjęć osób, godła, logo mObywatela ani plików z `koncepcja_ze_strony_konkursu/`. Awatar to inicjały. Znak aplikacji to biało-czerwony kwadrat z makiety.
+- Klasy CSS z makiety (`.n-*`, `.glass`) przenoś bez zmiany nazw. Kolory, promienie i cienie tylko przez tokeny z `src/styles/tokens.css`.
+- Rozmiary tekstu tylko przez tokeny `--fs-*` (patrz Zadanie 6), żeby działał tryb większego tekstu.
+- Każdy element klikalny to `<button>` albo `<a>`. Cel dotyku min. 44×44 px. Widoczny fokus.
+- Każda symulowana czynność (podpis, płatność, wysyłka, plik) ma na ekranie słowo „Symulacja".
+- Klucz API nigdy nie trafia do repozytorium ani do zbudowanej strony.
+- Praca na gałęzi `prototyp`. Commit po każdym zadaniu, komunikaty po polsku w trybie rozkazującym („Dodaj silnik sprawy"). Nie wypychaj (`git push`) bez zgody użytkownika.
+- Po każdym zadaniu z interfejsem: uruchom `npm run dev`, obejrzyj ekran w szerokości 390 px i 320 px i porównaj z makietą. Rozjechany układ to niedokończone zadanie.
+
+Polecenia (z katalogu aplikacji):
+
+```bash
+npm run dev          # serwer deweloperski
+npm run test -- --run   # wszystkie testy jednorazowo
+npm run build        # tsc + vite build do dist/
+```
+
+## Review Focus
+
+Pięć sytuacji, których specyfikacja nie opisuje wprost, a które najłatwiej zepsują pokaz. Każda ma test w zadaniu, które jest właścicielem kodu.
+
+1. **Odświeżenie strony w połowie sprawy.** Po przeładowaniu szkic wraca na to samo pytanie z tymi samymi odpowiedziami (Zadanie 5, Zadanie 18).
+2. **Podwójne wysłanie.** Dwa szybkie potwierdzenia albo ponowienie po „nie wiemy, czy dotarło" dają w historii dokładnie jedną udaną wysyłkę (Zadanie 4, Zadanie 11).
+3. **Zmiana osoby w połowie sprawy.** Na ekranie nie zostaje nic z poprzedniej osoby, a jej szkic czeka nietknięty (Zadanie 5, Zadanie 16).
+4. **Niedostępny albo uszkodzony `localStorage`.** Aplikacja startuje czysto i działa w pamięci (Zadanie 5).
+5. **Uruchomienie w dowolnym dniu.** Koniec miesiąca, koniec roku i weekend nie psują dat ani odmiany („zostały 2 dni", „zostało 5 dni") (Zadanie 2).
+
+## Struktura plików
+
+```
+nasz_redesign/prototyp/
+  index.html  package.json  tsconfig.json  vite.config.ts  .gitignore  README.md
+  src/
+    main.tsx  App.tsx
+    test/setup.ts  test/render.tsx          # renderWithApp() z zegarem i pamięcią testową
+    styles/tokens.css  base.css  shell.css  components.css  screens.css
+    lib/dates.ts  text.ts  template.ts  storage.ts
+    domain/types.ts
+    domain/personas/marta.ts  jan.ts  ewa.ts  kacper.ts  index.ts
+    domain/cases/marta-us.ts  jan-vat.ts  ewa-dowod.ts  kacper-mandat.ts  index.ts
+    domain/services.ts
+    domain/caseEngine.ts  caseSelectors.ts
+    state/types.ts  appReducer.ts  persistence.ts  AppProvider.tsx  effects.ts
+    assistant/types.ts  scripted.ts  rules.ts  openaiCompatible.ts   # ostatni dopiero w Zadaniu 19
+    ui/Icon.tsx  Button.tsx  Group.tsx  Row.tsx  Pill.tsx  Callout.tsx  Sheet.tsx
+       NavBar.tsx  TabBar.tsx  LargeTitle.tsx  Timeline.tsx  StageBar.tsx
+       ProgressBar.tsx  HoldButton.tsx  StatusRow.tsx  DocCard.tsx  Avatar.tsx
+    screens/TodayScreen.tsx  CaseScreen.tsx  FlowScreen.tsx
+       steps/ConfirmStep.tsx  AttachmentsStep.tsx  ChoiceStep.tsx  TextStep.tsx  UploadStep.tsx
+       ReviewStep.tsx  SendStates.tsx  ExitScreen.tsx
+       DocumentsScreen.tsx  DocumentScreen.tsx  ServicesScreen.tsx  ServiceScreen.tsx
+       QrScreen.tsx  InboxScreen.tsx  AssistantScreen.tsx  AboutScreen.tsx
+       sheets/SourcesSheet.tsx  LetterSheet.tsx  ProfileSheet.tsx  WhySheet.tsx  HistorySheet.tsx
+    shell/Shell.tsx  PhoneFrame.tsx  DemoPanel.tsx
+/.github/workflows/pages.yml
+```
+
+Testy leżą obok kodu jako `*.test.ts` lub `*.test.tsx`.
+
+---
+
+### Task 1: Szkielet projektu i publikacja
+
+**Files:**
+- Create: `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `.gitignore`, `src/main.tsx`, `src/App.tsx`, `src/test/setup.ts`, `src/App.test.tsx`
+- Create: `/.github/workflows/pages.yml`
+
+**Interfaces:**
+- Produces: skrypty `dev`, `build` (`tsc -b && vite build`), `test` (`vitest`), `preview`; środowisko testów `jsdom` z `src/test/setup.ts` importującym `@testing-library/jest-dom/vitest`.
+
+- [ ] **Step 1: Utwórz gałąź `prototyp` i szkielet Vite + React + TypeScript** w `nasz_redesign/prototyp/`. `tsconfig.json`: `strict: true`, `noUncheckedIndexedAccess: true`, `jsx: react-jsx`. `index.html`: `lang="pl"`, `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `<title>Sprawy na dziś</title>`, `<meta name="robots" content="noindex">`.
+
+- [ ] **Step 2: Napisz test, który nie przechodzi**
+
+```tsx
+// src/App.test.tsx
+import { render, screen } from '@testing-library/react';
+import App from './App';
+
+test('aplikacja ma główny obszar treści', () => {
+  render(<App />);
+  expect(screen.getByRole('main')).toBeInTheDocument();
+});
+```
+
+- [ ] **Step 3: Uruchom test.** `npm run test -- --run`. Oczekiwane: FAIL (brak `main`).
+
+- [ ] **Step 4: `App` renderuje `<main>` z tekstem „Sprawy na dziś".** Uruchom test ponownie. Oczekiwane: PASS.
+
+- [ ] **Step 5: Dodaj `/.github/workflows/pages.yml`.** Wyzwalacze: `push` do `main` ze ścieżką `nasz_redesign/prototyp/**` oraz `workflow_dispatch`. Kroki z `working-directory: nasz_redesign/prototyp`: `actions/checkout`, `actions/setup-node` (Node 22, cache npm), `npm ci`, `npm run test -- --run`, `npm run build`, `actions/upload-pages-artifact` z `path: nasz_redesign/prototyp/dist`, `actions/deploy-pages`. Uprawnienia: `pages: write`, `id-token: write`, `contents: read`.
+
+- [ ] **Step 6: Sprawdź budowanie.** `npm run build`. Oczekiwane: katalog `dist/` z `index.html`, w którym ścieżki zasobów zaczynają się od `./`.
+
+- [ ] **Step 7: Commit** („Dodaj szkielet prototypu i publikację na Pages").
+
+---
+
+### Task 2: Daty, tekst i szablony
+
+**Files:**
+- Create: `src/lib/dates.ts`, `src/lib/text.ts`, `src/lib/template.ts`
+- Test: `src/lib/dates.test.ts`, `src/lib/text.test.ts`, `src/lib/template.test.ts`
+
+**Interfaces:**
+- Produces:
+
+```ts
+// dates.ts
+export function addDays(base: Date, days: number): Date;          // dni kalendarzowe, czas lokalny
+export function formatShort(d: Date): string;                     // "pon. 23.11"
+export function formatLong(d: Date): string;                      // "poniedziałek 23 listopada"
+export function formatNumeric(d: Date): string;                   // "23.11.2026"
+export function relativeDue(days: number): string;                // patrz testy
+export function relativeAgo(days: number): string;                // 0 "dziś", 1 "wczoraj", n "n dni temu"
+export function monthName(base: Date, offset: number): string;    // mianownik, małą literą
+export function greeting(now: Date): 'Dzień dobry' | 'Dobry wieczór';
+// text.ts
+export function normalize(s: string): string;                     // małe litery, bez polskich znaków (ł→l), pojedyncze spacje
+export function byGender<T>(g: 'f' | 'm', f: T, m: T): T;
+export function formatPLN(amount: number, opts?: { decimals?: boolean }): string;
+export function maskSensitive(value: string): string;             // zostawia 4 ostatnie znaki
+// template.ts
+export function fillTemplate(text: string, now: Date): string;
+```
+
+- [ ] **Step 1: Napisz testy, które nie przechodzą**
+
+```ts
+// dates.test.ts
+const now = new Date(2026, 10, 17, 9, 41);            // wt. 17.11.2026
+test('formaty', () => {
+  expect(formatShort(addDays(now, 6))).toBe('pon. 23.11');
+  expect(formatLong(addDays(now, 6))).toBe('poniedziałek 23 listopada');
+  expect(formatNumeric(addDays(now, -5))).toBe('12.11.2026');
+});
+test('przejście przez koniec miesiąca i roku', () => {
+  expect(formatNumeric(addDays(new Date(2026, 11, 28), 6))).toBe('03.01.2027');
+  expect(formatShort(addDays(new Date(2027, 1, 26), 3))).toBe('pon. 01.03');
+});
+test('odmiana terminu', () => {
+  expect(relativeDue(0)).toBe('dziś');
+  expect(relativeDue(1)).toBe('jutro');
+  expect(relativeDue(2)).toBe('zostały 2 dni');
+  expect(relativeDue(4)).toBe('zostały 4 dni');
+  expect(relativeDue(5)).toBe('zostało 5 dni');
+  expect(relativeDue(12)).toBe('zostało 12 dni');
+  expect(relativeDue(22)).toBe('zostały 22 dni');
+  expect(relativeDue(-1)).toBe('po terminie');
+});
+test('miesiące i powitanie', () => {
+  expect(monthName(now, -3)).toBe('sierpień');
+  expect(monthName(new Date(2027, 0, 10), -1)).toBe('grudzień');
+  expect(greeting(new Date(2026, 10, 17, 17, 59))).toBe('Dzień dobry');
+  expect(greeting(new Date(2026, 10, 17, 18, 0))).toBe('Dobry wieczór');
+  expect(greeting(new Date(2026, 10, 17, 4, 59))).toBe('Dobry wieczór');
+});
+```
+
+```ts
+// text.test.ts
+test('normalize', () => expect(normalize('  Zgubiłam  PORTFEL – żółć ')).toBe('zgubilam portfel – zolc'));
+test('formatPLN', () => {
+  expect(formatPLN(210)).toBe('210 zł');
+  expect(formatPLN(41300)).toBe('41 300 zł');
+  expect(formatPLN(1926.76)).toBe('1 926,76 zł');
+  expect(formatPLN(200, { decimals: true })).toBe('200,00 zł');
+});
+test('maskSensitive', () => expect(maskSensitive('91071427765')).toBe('••••••• 7765'));
+```
+
+Separator tysięcy i odstęp przed „zł" to spacja niełamiąca (` `). W asercjach porównuj po zamianie ` ` na zwykłą spację.
+
+```ts
+// template.test.ts
+const now = new Date(2026, 10, 17);
+test('znaczniki', () => {
+  expect(fillTemplate('Termin: {D+6}', now)).toBe('Termin: pon. 23.11');
+  expect(fillTemplate('z dnia {D-5:num}', now)).toBe('z dnia 12.11.2026');
+  expect(fillTemplate('{D+6:long}', now)).toBe('poniedziałek 23 listopada');
+  expect(fillTemplate('VAT za {M-3}', now)).toBe('VAT za sierpień');
+  expect(fillTemplate('ED-{rok}', now)).toBe('ED-2026');
+  expect(fillTemplate('{nieznany} {D+x}', now)).toBe('{nieznany} {D+x}');
+});
+```
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: FAIL (brak modułów).
+- [ ] **Step 3: Zaimplementuj trzy moduły.** Nazwy dni i miesięcy wpisz jako tablice (nie polegaj na `Intl`, bo jsdom i przeglądarki różnią się skrótami).
+- [ ] **Step 4: Uruchom testy.** Oczekiwane: PASS.
+- [ ] **Step 5: Commit** („Dodaj daty, tekst i szablony").
+
+---
+
+### Task 3: Typy domeny, osoby i usługi
+
+**Files:**
+- Create: `src/domain/types.ts`, `src/domain/personas/{marta,jan,ewa,kacper,index}.ts`, `src/domain/services.ts`
+- Test: `src/domain/personas/personas.test.ts`
+
+**Interfaces:**
+- Consumes: nic z kodu. Dane: `tresci-person.md`, sekcje „Osoby" i „Usługi".
+- Produces:
+
+```ts
+export type PersonaId = 'marta' | 'jan' | 'ewa' | 'kacper';
+export type Tone = 'ok' | 'warn' | 'alert';
+export type IconName = 'back' | 'chev' | 'check' | 'vol' | 'mail' | 'info' | 'cal' | 'cards' | 'grid'
+  | 'qr' | 'spark' | 'car' | 'fam' | 'shield' | 'scan' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send';
+export interface Source { label: string; detail?: string }            // teksty mogą mieć znaczniki szablonu
+export interface Field { label: string; value: string; sensitive?: boolean }
+export type DocKind = 'mdowod' | 'prawo-jazdy' | 'kdr' | 'pojazd' | 'legitymacja';
+export interface DocumentDef {
+  id: string; kind: DocKind; title: string; holder: string;
+  status: { tone: Tone; text: string };
+  fields: Field[]; shortcuts: { icon: IconName; label: string; serviceId?: string }[];
+  relatedCaseIds: string[];
+}
+export interface TodayItem {
+  id: string; section: 'upcoming' | 'background'; icon: IconName; tint: 'violet' | 'blue' | 'green' | 'red';
+  title: string; subtitle: string; dueInDays?: number; agoDays?: number; amount?: number;
+  detail?: string; sources: Source[]; documentId?: string;
+}
+export interface Letter { id: string; from: string; subject: string; datedDaysAgo: number; receivedDaysAgo: number;
+  body: string[]; caseId?: string; unreadByDefault: boolean }
+export interface Persona {
+  id: PersonaId; firstName: string; lastName: string; vocative: string; gender: 'f' | 'm';
+  city: string; age: number; blurb: string; initials: string; address: string;
+  documents: DocumentDef[]; today: TodayItem[]; inbox: Letter[];
+  heroCaseId: string; hints: [string, string, string]; assistantSuggestions: string[];
+}
+export interface ServiceDef { id: string; group: string; title: string; icon: IconName; tint: TodayItem['tint'];
+  description: string; caseIds: string[] }
+// personas/index.ts
+export const PERSONAS: Record<PersonaId, Persona>;
+export const PERSONA_ORDER: PersonaId[];        // ['marta','jan','ewa','kacper']
+// services.ts
+export const SERVICES: ServiceDef[];
+export const SERVICE_GROUPS: string[];          // kolejność grup bez „Dla Ciebie"
+```
+
+Kolory kart dokumentów zależą od `DocKind` i są w CSS (Zadanie 7), nie w danych.
+
+- [ ] **Step 1: Napisz test spójności, który nie przechodzi**
+
+```ts
+import { PERSONAS, PERSONA_ORDER } from './index';
+import { SERVICES } from '../services';
+
+test('są cztery osoby w ustalonej kolejności', () =>
+  expect(PERSONA_ORDER).toEqual(['marta', 'jan', 'ewa', 'kacper']));
+
+test.each(PERSONA_ORDER)('%s ma komplet danych', (id) => {
+  const p = PERSONAS[id];
+  expect(p.documents.length).toBeGreaterThanOrEqual(3);
+  expect(new Set(p.documents.map((d) => d.id)).size).toBe(p.documents.length);
+  expect(p.today.every((t) => t.sources.length > 0)).toBe(true);
+  expect(p.today.filter((t) => t.documentId).every((t) => p.documents.some((d) => d.id === t.documentId))).toBe(true);
+  expect(p.hints).toHaveLength(3);
+  expect(p.assistantSuggestions.length).toBeGreaterThanOrEqual(3);
+});
+
+test('pierwszy dokument Kacpra to legitymacja, Marty mDowód', () => {
+  expect(PERSONAS.kacper.documents[0]!.kind).toBe('legitymacja');
+  expect(PERSONAS.marta.documents[0]!.kind).toBe('mdowod');
+});
+
+test('dane wrażliwe są oznaczone', () => {
+  for (const id of PERSONA_ORDER) {
+    const pesel = PERSONAS[id].documents.flatMap((d) => d.fields).filter((f) => f.label === 'PESEL');
+    expect(pesel.length).toBeGreaterThan(0);
+    expect(pesel.every((f) => f.sensitive)).toBe(true);
+  }
+});
+
+test('usługi mają unikalne identyfikatory i opis', () => {
+  expect(new Set(SERVICES.map((s) => s.id)).size).toBe(SERVICES.length);
+  expect(SERVICES.every((s) => s.description.length > 10)).toBe(true);
+});
+```
+
+- [ ] **Step 2: Uruchom test.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zapisz typy i dane.** Przepisz dosłownie wartości z `tresci-person.md`. Teksty z datami zapisuj ze znacznikami (`'OC do {D+12}'`). `heroCaseId`: `marta-us`, `jan-vat`, `ewa-dowod`, `kacper-mandat`. `relatedCaseIds`: mDowód Ewy → `ewa-dowod`, mPrawo jazdy Kacpra → `kacper-mandat`, pozostałe puste. Identyfikatory dokumentów są takie same u wszystkich osób: `mdowod`, `prawo-jazdy`, `kdr`, `pojazd`, `legitymacja`. Identyfikatory usług: slug z tytułu (np. `zastrzez-pesel`, `mandaty`, `dowod-osobisty`, `odpowiedz-na-pismo`).
+- [ ] **Step 4: Uruchom test.** Oczekiwane: PASS.
+- [ ] **Step 5: Commit** („Dodaj dane czterech osób i katalog usług").
+
+---
+
+### Task 4: Definicje spraw i silnik sprawy
+
+**Files:**
+- Create: `src/domain/cases/{marta-us,jan-vat,ewa-dowod,kacper-mandat,index}.ts`, `src/domain/caseEngine.ts`, `src/domain/caseSelectors.ts`
+- Modify: `src/domain/types.ts` (typy spraw)
+- Test: `src/domain/caseEngine.test.ts`, `src/domain/caseSelectors.test.ts`, `src/domain/cases/cases.test.ts`
+
+**Interfaces:**
+- Consumes: `Persona`, `Source`, `Field`, `fillTemplate`, `formatPLN`.
+- Produces:
+
+```ts
+// types.ts (dopisz)
+export type Answer =
+  | { kind: 'confirm'; value: boolean }
+  | { kind: 'attachments'; selected: string[] }
+  | { kind: 'choice'; optionId: string }
+  | { kind: 'text'; value: string; edited: boolean }
+  | { kind: 'upload'; fileName: string };
+export type Answers = Record<string, Answer>;
+
+interface StepBase { id: string; question: string; why: string }
+export interface ConfirmStep extends StepBase { kind: 'confirm'; facts: Field[]; yes: string; no: string;
+  exit: { title: string; body: string } }
+export interface AttachmentItem { id: string; title: string; meta: string; amount?: number; flag?: string }
+export interface AttachmentsStep extends StepBase { kind: 'attachments'; items: AttachmentItem[];
+  decision?: { itemId: string; yes: string; no: string; showLabel: string } }
+export interface ChoiceStep extends StepBase { kind: 'choice';
+  options: { id: string; title: string; meta?: string; defer?: boolean }[]; cta: string; note?: string }
+export interface TextStep extends StepBase { kind: 'text'; draft: (a: Answers) => string; maxLength: number;
+  keep: string; edit: string; dependsOn?: string }        // dependsOn: id pytania, od którego zależy szkic
+export interface UploadStep extends StepBase { kind: 'upload'; description: string; sampleFileName: string }
+export type StepDef = ConfirmStep | AttachmentsStep | ChoiceStep | TextStep | UploadStep;
+
+export interface StageDef { id: string; label: string; short: string; note?: string }
+export interface ReviewRowDef { label: string; source: (a: Answers) => string;
+  value: (a: Answers, p: Persona) => string; editStepId?: string }
+export type CaseStatus = 'new' | 'draft' | 'exited' | 'unknown' | 'notSent' | 'sent' | 'delivered';
+export interface CaseDef {
+  id: string; personaId: PersonaId; kind: 'reply' | 'application' | 'payment';
+  authority: string; title: string; summary: string; sourceLinkLabel: string; letterId?: string;
+  deadlineInDays: number; reference?: string; sources: Source[];
+  stages: StageDef[];
+  stageAt: { before: number; sent: number; delivered: number };   // indeks etapu „w toku” dla stanów
+  steps: StepDef[]; review: ReviewRowDef[];
+  effect: string; confirmLabel: string; holdLabel: string;
+  sentTitle: string; refLabel: string; refPrefix: string; afterNote: string;
+  userActsAfterSend: boolean;                                      // true tylko dla ewa-dowod
+  serviceId: string;
+}
+export interface LogEntry { at: string; type: 'started' | 'saved' | 'exited' | 'sendFailed' | 'checkedOffline'
+  | 'checkedNotSent' | 'sent' | 'delivered' }
+export interface CaseState {
+  caseId: string; status: CaseStatus; stepIndex: number; answers: Answers; returnToReview: boolean;
+  exitStepId?: string; submissionId?: string; reference?: string; sentAt?: string; attempts: number; log: LogEntry[];
+}
+export type CaseAction =
+  | { type: 'start'; at: string }
+  | { type: 'answer'; stepId: string; answer: Answer; at: string }
+  | { type: 'back' }
+  | { type: 'edit'; stepId: string }
+  | { type: 'saveAndExit'; at: string }
+  | { type: 'reopen' }                                             // z 'exited' z powrotem do pytania
+  | { type: 'submit'; at: string; online: boolean; submissionId: string; reference: string }
+  | { type: 'checkStatus'; at: string; online: boolean }
+  | { type: 'advance'; at: string }
+  | { type: 'reset' };
+
+// cases/index.ts
+export const CASES: Record<string, CaseDef>;
+// caseEngine.ts
+export function initialCaseState(def: CaseDef): CaseState;
+export function caseReducer(def: CaseDef, state: CaseState, action: CaseAction): CaseState;
+// caseSelectors.ts
+export function isReview(def: CaseDef, s: CaseState): boolean;                 // stepIndex === steps.length
+export function canSubmit(def: CaseDef, s: CaseState): boolean;
+export function currentStage(def: CaseDef, s: CaseState): number;
+export function stageStates(def: CaseDef, s: CaseState): ('done' | 'now' | 'todo')[];
+export function heroAction(def: CaseDef, s: CaseState): 'start' | 'resume' | 'check' | 'details' | null;
+export interface ReviewRow { label: string; source: string; value: string; editStepId?: string }
+export function reviewRows(def: CaseDef, s: CaseState, p: Persona, now: Date): ReviewRow[];
+export function needsDecision(def: CaseDef, s: CaseState): boolean;            // czy sprawa czeka na osobę
+```
+
+Reguły reduktora (testy poniżej je przypinają):
+
+- `start`: `new → draft`, dopisuje `started`. W innym stanie nic nie robi.
+- `answer`: zapisuje odpowiedź. Jeśli to `confirm` z `value: false` → `status: 'exited'`, `exitStepId`, wpis `exited`, indeks bez zmian. Jeśli opcja `choice` ma `defer` → nic nie robi (ekran wysyła wtedy `saveAndExit`). Jeśli inne pytanie ma `dependsOn` równe temu pytaniu, a nowa odpowiedź różni się od poprzedniej → usuwa odpowiedź tamtego pytania. Następny indeks: gdy `returnToReview` → pierwsze pytanie bez odpowiedzi albo sprawdzenie, a flaga gaśnie; w przeciwnym razie `stepIndex + 1`.
+- `back`: indeks o jeden w dół, nie niżej niż 0. Gasi `returnToReview`.
+- `edit`: ustawia indeks pytania i `returnToReview: true`.
+- `saveAndExit`: dopisuje `saved`. Stan zostaje `draft`.
+- `reopen`: `exited → draft`, usuwa odpowiedź z `exitStepId`.
+- `submit`: dozwolone tylko, gdy (`draft` i `canSubmit`) albo `notSent`. `submissionId` ustawiane raz i potem niezmienne. `attempts + 1`. `online: true` → `sent`, `sentAt`, `reference`, wpis `sent`. `online: false` → `unknown`, wpis `sendFailed`.
+- `checkStatus`: tylko w `unknown`. `online: false` → wpis `checkedOffline`, stan bez zmian. `online: true` → `notSent`, wpis `checkedNotSent`.
+- `advance`: `sent → delivered`, wpis `delivered`.
+- `reset`: `initialCaseState(def)`.
+- Każda niedozwolona akcja zwraca ten sam obiekt stanu (`toBe`).
+
+Selektory: `currentStage` = `stageAt.delivered` dla `delivered`, `stageAt.sent` dla `sent`, w pozostałych stanach `stageAt.before`. `heroAction`: `new → 'start'`; `draft`, `exited`, `notSent → 'resume'`; `unknown → 'check'`; `sent` z `userActsAfterSend → 'details'`; inaczej `null`. `needsDecision` = `heroAction !== null`.
+
+`stageAt`: `marta-us` i `jan-vat` `{before: 1, sent: 3, delivered: 4}`; `ewa-dowod` `{before: 0, sent: 2, delivered: 3}`; `kacper-mandat` `{before: 1, sent: 2, delivered: 3}`.
+
+- [ ] **Step 1: Napisz testy silnika, które nie przechodzą**
+
+```ts
+import { CASES } from './cases';
+import { caseReducer as r, initialCaseState } from './caseEngine';
+import { canSubmit, isReview, reviewRows, currentStage, heroAction } from './caseSelectors';
+import { PERSONAS } from './personas';
+
+const def = CASES['marta-us']!;
+const at = '2026-11-17T09:41:00.000Z';
+const run = (...actions: Parameters<typeof r>[2][]) => actions.reduce((s, a) => r(def, s, a), initialCaseState(def));
+const toReview = () => run(
+  { type: 'start', at },
+  { type: 'answer', stepId: def.steps[0]!.id, answer: { kind: 'confirm', value: true }, at },
+  { type: 'answer', stepId: def.steps[1]!.id, answer: { kind: 'attachments', selected: ['sciany', 'okna', 'dach'] }, at },
+  { type: 'answer', stepId: def.steps[2]!.id, answer: { kind: 'text', value: 'x', edited: false }, at },
+);
+
+test('ścieżka sukcesu', () => {
+  const s = toReview();
+  expect(isReview(def, s)).toBe(true);
+  expect(canSubmit(def, s)).toBe(true);
+  const sent = r(def, s, { type: 'submit', at, online: true, submissionId: 'a1', reference: 'ED-2026-4471' });
+  expect(sent.status).toBe('sent');
+  expect(sent.reference).toBe('ED-2026-4471');
+  expect(currentStage(def, sent)).toBe(3);
+  expect(heroAction(def, sent)).toBeNull();
+});
+
+test('podwójne wysłanie nie tworzy drugiej wysyłki', () => {
+  const once = r(def, toReview(), { type: 'submit', at, online: true, submissionId: 'a1', reference: 'R1' });
+  const twice = r(def, once, { type: 'submit', at, online: true, submissionId: 'a2', reference: 'R2' });
+  expect(twice).toBe(once);
+  expect(twice.log.filter((l) => l.type === 'sent')).toHaveLength(1);
+  expect(twice.attempts).toBe(1);
+});
+
+test('brak połączenia: sprawdzenie, potem jedno ponowienie z tym samym identyfikatorem', () => {
+  let s = r(def, toReview(), { type: 'submit', at, online: false, submissionId: 'a1', reference: 'R1' });
+  expect(s.status).toBe('unknown');
+  expect(heroAction(def, s)).toBe('check');
+  expect(r(def, s, { type: 'submit', at, online: true, submissionId: 'a2', reference: 'R2' })).toBe(s);
+  s = r(def, s, { type: 'checkStatus', at, online: false });
+  expect(s.status).toBe('unknown');
+  s = r(def, s, { type: 'checkStatus', at, online: true });
+  expect(s.status).toBe('notSent');
+  s = r(def, s, { type: 'submit', at, online: true, submissionId: 'a2', reference: 'R2' });
+  expect(s.status).toBe('sent');
+  expect(s.submissionId).toBe('a1');
+  expect(s.log.filter((l) => l.type === 'sent')).toHaveLength(1);
+  expect(s.attempts).toBe(2);
+});
+
+test('„nie” na potwierdzeniu kończy bez wysyłki i da się wrócić', () => {
+  let s = run({ type: 'start', at },
+    { type: 'answer', stepId: def.steps[0]!.id, answer: { kind: 'confirm', value: false }, at });
+  expect(s.status).toBe('exited');
+  expect(canSubmit(def, s)).toBe(false);
+  s = r(def, s, { type: 'reopen' });
+  expect(s.status).toBe('draft');
+  expect(s.answers[def.steps[0]!.id]).toBeUndefined();
+});
+
+test('poprawka ze sprawdzenia wraca do sprawdzenia i zmienia podsumowanie', () => {
+  const now = new Date(2026, 10, 17);
+  let s = toReview();
+  expect(reviewRows(def, s, PERSONAS.marta, now).find((x) => x.label === 'Załączniki')!.value)
+    .toMatch(/3 faktury, 41.300 zł/);
+  s = r(def, s, { type: 'edit', stepId: def.steps[1]!.id });
+  expect(s.stepIndex).toBe(1);
+  s = r(def, s, { type: 'answer', stepId: def.steps[1]!.id, answer: { kind: 'attachments', selected: ['sciany', 'okna'] }, at });
+  expect(isReview(def, s)).toBe(true);
+  expect(reviewRows(def, s, PERSONAS.marta, now).find((x) => x.label === 'Załączniki')!.value)
+    .toMatch(/2 faktury, 32.600 zł/);
+});
+
+test('wstecz zachowuje odpowiedzi i nie schodzi poniżej zera', () => {
+  let s = toReview();
+  s = r(def, s, { type: 'back' });
+  expect(s.stepIndex).toBe(2);
+  expect(Object.keys(s.answers)).toHaveLength(3);
+  expect(r(def, run({ type: 'start', at }), { type: 'back' }).stepIndex).toBe(0);
+});
+
+test('nie da się wysłać niepełnej sprawy', () => {
+  const s = run({ type: 'start', at });
+  expect(r(def, s, { type: 'submit', at, online: true, submissionId: 'a', reference: 'R' })).toBe(s);
+});
+```
+
+```ts
+// cases.test.ts – spójność wszystkich definicji
+test.each(Object.values(CASES))('$id jest spójna', (c) => {
+  expect(PERSONAS[c.personaId].heroCaseId).toBe(c.id);
+  expect(c.stages.length).toBeGreaterThanOrEqual(4);
+  expect(c.stageAt.before).toBeLessThan(c.stageAt.sent);
+  expect(c.stageAt.sent).toBeLessThan(c.stageAt.delivered);
+  expect(c.steps[0]!.kind).toBe('confirm');
+  expect(c.review.filter((x) => x.editStepId).every((x) => c.steps.some((s) => s.id === x.editStepId))).toBe(true);
+  expect(c.steps.filter((s) => s.kind === 'text' && s.dependsOn).every((s) =>
+    s.kind === 'text' && c.steps.some((x) => x.id === s.dependsOn))).toBe(true);
+  expect(SERVICES.some((s) => s.id === c.serviceId)).toBe(true);
+});
+
+test('zmiana kwoty u Jana usuwa zależny szkic', () => {
+  const d = CASES['jan-vat']!;
+  const [q1, q2, q3, q4] = d.steps.map((s) => s.id) as [string, string, string, string];
+  let s = [
+    { type: 'start', at } as const,
+    { type: 'answer', stepId: q1, answer: { kind: 'confirm', value: true }, at } as const,
+    { type: 'answer', stepId: q2, answer: { kind: 'choice', optionId: 'kwota-1320' }, at } as const,
+    { type: 'answer', stepId: q3, answer: { kind: 'attachments', selected: ['faktura', 'przelew'] }, at } as const,
+    { type: 'answer', stepId: q4, answer: { kind: 'text', value: 'a', edited: false }, at } as const,
+  ].reduce((st, a) => caseReducer(d, st, a), initialCaseState(d));
+  s = caseReducer(d, s, { type: 'edit', stepId: q2 });
+  s = caseReducer(d, s, { type: 'answer', stepId: q2, answer: { kind: 'choice', optionId: 'kwota-1230' }, at });
+  expect(s.answers[q4]).toBeUndefined();
+  expect(s.stepIndex).toBe(3);                       // wraca do pytania o treść, nie do sprawdzenia
+});
+
+test('opcja „nie wiem” nie zapisuje odpowiedzi', () => {
+  const d = CASES['jan-vat']!;
+  const s0 = caseReducer(d, initialCaseState(d), { type: 'start', at });
+  const s1 = caseReducer(d, s0, { type: 'answer', stepId: d.steps[1]!.id, answer: { kind: 'choice', optionId: 'nie-wiem' }, at });
+  expect(s1).toBe(s0);
+});
+```
+
+Identyfikatory przypięte testami: załączniki Marty `sciany`, `okna`, `dach` (oznaczony); opcje Jana `kwota-1320`, `kwota-1230`, `nie-wiem` (`defer`); załączniki Jana `faktura`, `przelew`. Pozostałe identyfikatory nazwij analogicznie (slug po polsku bez znaków diakrytycznych).
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zapisz cztery definicje spraw** z sekcji „Sprawy główne" w `tresci-person.md`. Wiersz „Załączniki" liczy pozycje i sumę z `amount` wybranych załączników i odmienia „faktura/faktury/faktur".
+- [ ] **Step 4: Zaimplementuj `caseEngine.ts` i `caseSelectors.ts`** według reguł powyżej. `reviewRows` przepuszcza wartości i źródła przez `fillTemplate`.
+- [ ] **Step 5: Uruchom testy.** Oczekiwane: PASS.
+- [ ] **Step 6: Commit** („Dodaj definicje spraw i silnik sprawy").
+
+---
+
+### Task 5: Stan aplikacji, zapis i nawigacja
+
+**Files:**
+- Create: `src/state/types.ts`, `src/state/appReducer.ts`, `src/state/persistence.ts`, `src/state/AppProvider.tsx`, `src/state/effects.ts`, `src/lib/storage.ts`, `src/test/render.tsx`
+- Test: `src/state/appReducer.test.ts`, `src/state/persistence.test.ts`
+
+**Interfaces:**
+- Consumes: `caseReducer`, `initialCaseState`, `CASES`, `PERSONAS`.
+- Produces:
+
+```ts
+// state/types.ts
+export type Tab = 'today' | 'documents' | 'services' | 'qr';
+export type AssistantContext = { caseId?: string; documentId?: string };
+export type Screen =
+  | { name: 'case'; caseId: string } | { name: 'flow'; caseId: string }
+  | { name: 'document'; documentId: string } | { name: 'service'; serviceId: string }
+  | { name: 'inbox' } | { name: 'assistant'; context?: AssistantContext } | { name: 'about' };
+export type SheetState =
+  | { name: 'sources'; itemId: string } | { name: 'caseSources'; caseId: string }
+  | { name: 'letter'; letterId: string } | { name: 'profile' }
+  | { name: 'why'; caseId: string; stepId: string } | { name: 'history'; caseId: string } | null;
+export interface ChatMessage { id: string; role: 'user' | 'assistant'; text: string; at: string;
+  sources?: Source[]; actions?: AssistantAction[]; mode?: 'scripted' | 'model'; error?: boolean }
+export interface PersonaState { cases: Record<string, CaseState>; readLetters: string[];
+  hiddenItems: string[]; chat: ChatMessage[] }
+export interface Settings { contrast: boolean; largeText: boolean; simulateOffline: boolean }
+export interface AppState { version: 1; personaId: PersonaId; byPersona: Record<PersonaId, PersonaState>;
+  settings: Settings; nav: { tab: Tab; stack: Screen[]; sheet: SheetState } }
+export type AppAction =
+  | { type: 'selectPersona'; personaId: PersonaId } | { type: 'selectTab'; tab: Tab }
+  | { type: 'push'; screen: Screen } | { type: 'pop' } | { type: 'popToRoot' }
+  | { type: 'openSheet'; sheet: Exclude<SheetState, null> } | { type: 'closeSheet' }
+  | { type: 'case'; caseId: string; action: CaseAction }
+  | { type: 'setSetting'; key: keyof Settings; value: boolean }
+  | { type: 'markLetterRead'; letterId: string } | { type: 'hideItem'; itemId: string }
+  | { type: 'chatAppend'; message: ChatMessage } | { type: 'chatClear' }
+  | { type: 'resetPersona' } | { type: 'resetAll' };
+// appReducer.ts
+export function initialAppState(personaId?: PersonaId): AppState;
+export function appReducer(state: AppState, action: AppAction): AppState;
+// persistence.ts
+export const STORAGE_KEY = 'sprawy-na-dzis:v1';
+export function loadState(storage: Storage | null): AppState | null;   // null: brak, błąd JSON, zła wersja
+export function saveState(storage: Storage | null, state: AppState): void;  // nigdy nie rzuca
+// lib/storage.ts
+export function safeLocalStorage(): Storage | null;                    // null, gdy niedostępny lub rzuca
+// AppProvider.tsx
+export function AppProvider(props: { children: ReactNode; now?: () => Date; storage?: Storage | null;
+  initialPersona?: PersonaId }): JSX.Element;
+export function useApp(): { state: AppState; dispatch: Dispatch<AppAction>; persona: Persona;
+  personaState: PersonaState; now: Date };
+export function useCase(caseId: string): { def: CaseDef; state: CaseState; send: (a: CaseAction) => void };
+// effects.ts
+export const SEND_DELAY_MS = 900;
+export function makeReference(prefix: string, now: Date, rand: () => number): string;   // "ED-2026-4471"
+export function makeId(rand: () => number): string;
+// test/render.tsx
+export function renderWithApp(ui: ReactElement, opts?: { persona?: PersonaId; now?: Date; storage?: Storage | null }):
+  RenderResult & { user: UserEvent; storage: Storage };
+```
+
+Reguły:
+
+- `initialAppState`: każda osoba ma `cases` z `initialCaseState` dla swojej sprawy głównej, `readLetters` = pisma z `unreadByDefault: false`, puste `hiddenItems` i `chat`. Ustawienia wyłączone. Nawigacja: zakładka `today`, pusty stos, brak arkusza.
+- `selectPersona`: zmienia `personaId`, zeruje nawigację do `today`. `byPersona` bez zmian.
+- `selectTab`: czyści stos i arkusz.
+- `pop`: jeśli otwarty arkusz, zamyka arkusz; inaczej zdejmuje ekran ze stosu.
+- `case`: działa na sprawie bieżącej osoby. Sprawa innej osoby → stan bez zmian.
+- `resetPersona`: stan bieżącej osoby jak z `initialAppState`. `resetAll`: całość, ustawienia też.
+- Zapis: po każdej zmianie stanu `saveState` zapisuje wszystko oprócz `nav`. `loadState` odtwarza `nav` domyślne.
+- Parametr adresu `?osoba=jan` wybiera osobę przy starcie i ma pierwszeństwo przed zapisem.
+- `now` w `useApp` jest odczytywane raz na render dostawcy z funkcji `now` (domyślnie `() => new Date()`).
+- Przycisk wstecz przeglądarki: `push` i `openSheet` robią `history.pushState`, zdarzenie `popstate` wysyła `pop`. W testach nie musi działać.
+
+- [ ] **Step 1: Napisz testy, które nie przechodzą**
+
+```ts
+// appReducer.test.ts
+const at = '2026-11-17T09:41:00.000Z';
+test('zmiana osoby zeruje nawigację i nie rusza szkiców', () => {
+  let s = initialAppState('marta');
+  s = appReducer(s, { type: 'case', caseId: 'marta-us', action: { type: 'start', at } });
+  s = appReducer(s, { type: 'push', screen: { name: 'flow', caseId: 'marta-us' } });
+  s = appReducer(s, { type: 'openSheet', sheet: { name: 'profile' } });
+  s = appReducer(s, { type: 'selectPersona', personaId: 'jan' });
+  expect(s.nav).toEqual({ tab: 'today', stack: [], sheet: null });
+  expect(s.byPersona.marta.cases['marta-us']!.status).toBe('draft');
+  expect(s.byPersona.jan.cases['jan-vat']!.status).toBe('new');
+});
+test('akcja na cudzej sprawie nic nie zmienia', () => {
+  const s = initialAppState('jan');
+  expect(appReducer(s, { type: 'case', caseId: 'marta-us', action: { type: 'start', at } })).toBe(s);
+});
+test('wstecz najpierw zamyka arkusz', () => {
+  let s = appReducer(initialAppState(), { type: 'push', screen: { name: 'inbox' } });
+  s = appReducer(s, { type: 'openSheet', sheet: { name: 'profile' } });
+  s = appReducer(s, { type: 'pop' });
+  expect(s.nav.sheet).toBeNull();
+  expect(s.nav.stack).toHaveLength(1);
+});
+test('reset osoby nie rusza innych osób ani ustawień', () => {
+  let s = initialAppState('marta');
+  s = appReducer(s, { type: 'setSetting', key: 'contrast', value: true });
+  s = appReducer(s, { type: 'case', caseId: 'marta-us', action: { type: 'start', at } });
+  s = appReducer(s, { type: 'selectPersona', personaId: 'jan' });
+  s = appReducer(s, { type: 'case', caseId: 'jan-vat', action: { type: 'start', at } });
+  s = appReducer(s, { type: 'resetPersona' });
+  expect(s.byPersona.jan.cases['jan-vat']!.status).toBe('new');
+  expect(s.byPersona.marta.cases['marta-us']!.status).toBe('draft');
+  expect(s.settings.contrast).toBe(true);
+});
+```
+
+```ts
+// persistence.test.ts
+const mem = (): Storage => { const m = new Map<string, string>(); return {
+  getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k),
+  clear: () => m.clear(), key: () => null, get length() { return m.size; } } as Storage; };
+
+test('zapis i odczyt zachowuje szkic, a nie nawigację', () => {
+  const st = mem();
+  let s = initialAppState('marta');
+  s = appReducer(s, { type: 'case', caseId: 'marta-us', action: { type: 'start', at: 'x' } });
+  s = appReducer(s, { type: 'push', screen: { name: 'flow', caseId: 'marta-us' } });
+  saveState(st, s);
+  const back = loadState(st)!;
+  expect(back.byPersona.marta.cases['marta-us']!.status).toBe('draft');
+  expect(back.nav.stack).toEqual([]);
+});
+test('uszkodzony zapis i zła wersja dają null', () => {
+  const st = mem();
+  st.setItem(STORAGE_KEY, '{nie json');
+  expect(loadState(st)).toBeNull();
+  st.setItem(STORAGE_KEY, JSON.stringify({ version: 0 }));
+  expect(loadState(st)).toBeNull();
+});
+test('brak pamięci nie rzuca', () => {
+  expect(loadState(null)).toBeNull();
+  expect(() => saveState(null, initialAppState())).not.toThrow();
+  const throwing = { ...mem(), setItem: () => { throw new Error('quota'); } } as Storage;
+  expect(() => saveState(throwing, initialAppState())).not.toThrow();
+});
+```
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zaimplementuj reduktor, zapis, `safeLocalStorage`, dostawcę z hakami i `renderWithApp`.** `loadState` dodatkowo sprawdza, czy każda z czterech osób ma swoją sprawę główną; brak → `null`.
+- [ ] **Step 4: Uruchom testy.** Oczekiwane: PASS.
+- [ ] **Step 5: Commit** („Dodaj stan aplikacji z zapisem i nawigacją").
+
+---
+
+### Task 6: Tokeny, style bazowe i powłoka
+
+**Files:**
+- Create: `src/styles/tokens.css`, `src/styles/base.css`, `src/styles/shell.css`, `src/shell/Shell.tsx`, `src/shell/PhoneFrame.tsx`
+- Modify: `src/App.tsx`, `src/main.tsx`
+- Test: `src/shell/Shell.test.tsx`
+
+**Interfaces:**
+- Consumes: `AppProvider`, `useApp`.
+- Produces: `<Shell>` (układ strony), `<PhoneFrame>{children}</PhoneFrame>`, atrybuty na kontenerze aplikacji `.app[data-contrast="on|off"][data-large="on|off"]`, tokeny CSS.
+
+Tokeny (wartości z makiety, przepisz dokładnie):
+
+```css
+.app{
+  --n-bg:#F2F3F8; --n-sf:#FFFFFF; --n-ink:#15172B; --n-mut:#6A6E86; --n-line:#E5E6EF;
+  --n-pri:#2F3CED; --n-tint:#E8EAFE; --n-ok:#1F8A4C; --n-alert:#D4213D;
+  --n-warnbg:#FFF4D1; --n-warnline:#EBC04A; --n-warnfg:#5A4200;
+  --n-infobg:#F1F2FE; --n-infoline:#C3C8F9;
+  --h-bg:linear-gradient(135deg,#2A36E4 0%,#3D5CF2 55%,#4F92F6 100%); --h-fg:#FFFFFF; --h-sub:rgba(255,255,255,.82);
+  --h-note:#FFE08A; --h-step:#9BF0C0; --h-rest:rgba(255,255,255,.3); --h-btn:#FFFFFF; --h-btnfg:#2F3CED;
+  --h-gl:rgba(255,255,255,.085); --h-sh:0 14px 26px -14px rgba(47,60,237,.7);
+  --doc-mdowod:linear-gradient(135deg,#2A36E4,#3F6DF3 60%,#58A6F6);
+  --doc-prawo-jazdy:linear-gradient(120deg,#6A3FE8,#B347C6 55%,#F0566B);
+  --doc-kdr:linear-gradient(130deg,#5B2FD6,#7C4DE8 55%,#3F6DF3);
+  --doc-pojazd:linear-gradient(130deg,#E8792E,#F0A23C 60%,#F6C65A);
+  --doc-legitymacja:linear-gradient(130deg,#0F8F7A,#1FA98C 55%,#4FC3A1);
+  --r-card:18px; --r-hero:24px; --r-btn:16px; --r-doc:20px; --r-pill:99px;
+  --ts:1;
+  --fs-10:calc(10px*var(--ts)); --fs-11:calc(11.5px*var(--ts)); --fs-12:calc(12.5px*var(--ts));
+  --fs-13:calc(13.5px*var(--ts)); --fs-15:calc(15px*var(--ts)); --fs-17:calc(17px*var(--ts));
+  --fs-19:calc(19px*var(--ts)); --fs-22:calc(22px*var(--ts)); --fs-28:calc(28px*var(--ts));
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+}
+.app[data-large="on"]{ --ts:1.25 }
+```
+
+Tryb wysokiego kontrastu dopisuje Zadanie 17.
+
+Układ:
+
+- Szerokość okna ≥ 900 px i wysokość ≥ 620 px: dwie kolumny wyśrodkowane, po lewej `PhoneFrame` (ekran 390×844 px, ramka i zaokrąglenia jak w makiecie, skalowany w dół przez `transform: scale()` tak, żeby mieścił się w wysokości okna z marginesem 24 px), po prawej panel o szerokości 420 px (zawartość w Zadaniu 16). Tło strony `#ECEFF3`.
+- W pozostałych przypadkach: aplikacja zajmuje całe okno (`100dvh`), bez ramki, z odstępami `env(safe-area-inset-*)`. Panel demonstracji jest wtedy dostępny z profilu.
+- W ramce na komputerze widać pasek stanu z godziną z `now` (format `9:41`). Na telefonie paska nie rysujemy.
+- Kontener `.app` ma `position: relative; overflow: hidden`, a obszar treści przewija się w pionie pod paskiem zakładek (dolny odstęp treści 96 px, gdy pasek jest widoczny).
+
+- [ ] **Step 1: Napisz test, który nie przechodzi**
+
+```tsx
+test('powłoka ustawia tryby na kontenerze aplikacji', async () => {
+  const { container } = renderWithApp(<Shell />);
+  const app = container.querySelector('.app')!;
+  expect(app).toHaveAttribute('data-contrast', 'off');
+  expect(app).toHaveAttribute('data-large', 'off');
+  expect(screen.getByRole('main')).toBeInTheDocument();
+});
+```
+
+- [ ] **Step 2: Uruchom test.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zapisz tokeny, style bazowe (reset, `box-sizing`, `:focus-visible` z obrysem 3 px `--n-pri` i odstępem 2 px, `prefers-reduced-motion` wyłączające przejścia) oraz powłokę.** `App` = `<AppProvider><div class="page"><Shell/>{/* w Zadaniu 16: <DemoPanel variant="side"/> */}</div></AppProvider>`. `Shell` renderuje tylko telefon z aplikacją. O tym, czy widać ramkę i prawą kolumnę, decyduje wyłącznie CSS (`@media`), nie JavaScript, bo jsdom nie ma `matchMedia`. Elementy niewidoczne w danym układzie mają `display: none`. `Shell` zawiera też jeden globalny obszar komunikatów `role="status"` (dymek u dołu ekranu, znika po 4 s) i hak `useAnnounce(): (text: string) => void`.
+- [ ] **Step 4: Uruchom test.** Oczekiwane: PASS.
+- [ ] **Step 5: Obejrzyj w przeglądarce** przy 1440×900, 900×620, 390×844 i 320×640. Oczekiwane: ramka tylko w dwóch pierwszych, brak poziomego przewijania wszędzie.
+- [ ] **Step 6: Commit** („Dodaj tokeny, style bazowe i powłokę z ramką telefonu").
+
+---
+
+### Task 7: Zestaw komponentów
+
+**Files:**
+- Create: wszystkie pliki z `src/ui/`, `src/styles/components.css`
+- Test: `src/ui/HoldButton.test.tsx`, `src/ui/Sheet.test.tsx`, `src/ui/Timeline.test.tsx`
+
+**Interfaces:**
+- Consumes: tokeny, `IconName`, `Tone`.
+- Produces:
+
+```tsx
+export function Icon(p: { name: IconName; size?: number; title?: string }): JSX.Element;   // ukryta dla czytników bez title
+export function Button(p: { children: ReactNode; variant?: 'primary' | 'secondary' | 'tint' | 'pill' | 'link';
+  onClick?: () => void; disabled?: boolean; icon?: IconName; full?: boolean }): JSX.Element;
+export function Group(p: { children: ReactNode; label?: string }): JSX.Element;            // biała karta 18 px
+export function Row(p: { icon?: { name: IconName; tint: 'violet' | 'blue' | 'green' | 'red' };
+  title: string; subtitle?: string; trailing?: ReactNode; tone?: Tone; onClick?: () => void; chevron?: boolean }): JSX.Element;
+export function Pill(p: { children: ReactNode; onClick?: () => void }): JSX.Element;
+export function Callout(p: { kind: 'info' | 'warn'; children: ReactNode }): JSX.Element;
+export function Sheet(p: { title: string; onClose: () => void; children: ReactNode }): JSX.Element;
+export function NavBar(p: { title: string; onBack?: () => void; trailing?: ReactNode }): JSX.Element;
+export function LargeTitle(p: { title: string; subtitle?: string; headingRef?: Ref<HTMLHeadingElement> }): JSX.Element;
+export function TabBar(p: { tab: Tab; onTab: (t: Tab) => void; onAssistant: () => void }): JSX.Element;
+export function Timeline(p: { stages: { label: string; note?: string; state: 'done' | 'now' | 'todo'; action?: ReactNode }[] }): JSX.Element;
+export function StageBar(p: { stages: { short: string; state: 'done' | 'now' | 'todo' }[] }): JSX.Element;
+export function ProgressBar(p: { current: number; total: number }): JSX.Element;           // aria-label "Pytanie 2 z 4"
+export function HoldButton(p: { label: string; holdLabel: string; onConfirm: () => void; holdMs?: number; disabled?: boolean }): JSX.Element;
+export function StatusRow(p: { tone: Tone; title: string; subtitle?: string }): JSX.Element;
+export function DocCard(p: { doc: DocumentDef; front: boolean; onClick?: () => void; children?: ReactNode }): JSX.Element;
+export function Avatar(p: { initials: string; size?: number }): JSX.Element;
+```
+
+Decyzje:
+
+- **Icon:** jeden ukryty `<svg>` ze znakami `<symbol>` wstawiony raz w `Shell`. Ścieżki ikon `back`, `chev`, `check`, `vol`, `mail`, `info`, `cal`, `cards`, `grid`, `qr`, `spark`, `car`, `fam`, `shield`, `scan`, `dots` skopiuj z makiety. `doc`, `coin`, `id`, `close`, `search`, `send` dorysuj w tym samym stylu (obrys 1,8, zaokrąglone końce, pole 24×24).
+- **Sheet:** `role="dialog"`, `aria-modal="true"`, `aria-labelledby` na tytuł. Po otwarciu fokus trafia na tytuł, `Escape` i dotknięcie tła zamykają, fokus nie wychodzi poza arkusz, po zamknięciu wraca do elementu, który go otworzył. Wysuwa się od dołu, maks. 88% wysokości, treść przewijana.
+- **TabBar:** cztery zakładki w szklanej kapsule („Dziś", „Dokumenty", „Usługi", „Kod QR") i osobny okrągły przycisk z `aria-label="Asystent"`. `role="tablist"` nie jest potrzebne: to nawigacja (`<nav aria-label="Główna">`), aktywna pozycja ma `aria-current="page"`.
+- **HoldButton:** postęp rysowany jako wypełnienie tła przycisku od lewej. Start na `pointerdown` oraz na `keydown` spacji lub Entera (bez powtórzeń klawisza). Anulowanie na `pointerup`, `pointerleave`, `pointercancel`, `keyup`, `blur`. Po `holdMs` (domyślnie 1200) woła `onConfirm` dokładnie raz i blokuje się. Pod przyciskiem stały tekst `holdLabel`. Z `prefers-reduced-motion` postęp pokazuje się skokowo, czas zostaje.
+- **Timeline / StageBar:** stan przekazany też tekstem dla czytników (`<span class="sr-only">zakończone</span>`, „w toku", „przed nami").
+- **Row** z `onClick` jest przyciskiem na całą szerokość.
+- **NavBar:** przycisk wstecz ma `aria-label="Wstecz"`. Przycisk zamknięcia arkusza i asystenta ma `aria-label="Zamknij"`.
+
+- [ ] **Step 1: Napisz testy, które nie przechodzą**
+
+```tsx
+// HoldButton.test.tsx
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+test('potwierdza dopiero po pełnym przytrzymaniu, tylko raz', () => {
+  const onConfirm = vi.fn();
+  render(<HoldButton label="Podpisz i wyślij" holdLabel="Przytrzymaj, żeby podpisać" onConfirm={onConfirm} />);
+  const b = screen.getByRole('button', { name: /Podpisz i wyślij/ });
+  fireEvent.pointerDown(b); act(() => vi.advanceTimersByTime(1199));
+  expect(onConfirm).not.toHaveBeenCalled();
+  act(() => vi.advanceTimersByTime(1));
+  expect(onConfirm).toHaveBeenCalledTimes(1);
+  fireEvent.pointerUp(b); fireEvent.pointerDown(b); act(() => vi.advanceTimersByTime(2000));
+  expect(onConfirm).toHaveBeenCalledTimes(1);
+});
+test('puszczenie przed czasem anuluje', () => {
+  const onConfirm = vi.fn();
+  render(<HoldButton label="Zapłać" holdLabel="Przytrzymaj" onConfirm={onConfirm} />);
+  const b = screen.getByRole('button', { name: /Zapłać/ });
+  fireEvent.pointerDown(b); act(() => vi.advanceTimersByTime(600)); fireEvent.pointerUp(b);
+  act(() => vi.advanceTimersByTime(2000));
+  expect(onConfirm).not.toHaveBeenCalled();
+});
+test('działa z klawiatury', () => {
+  const onConfirm = vi.fn();
+  render(<HoldButton label="Zapłać" holdLabel="Przytrzymaj" onConfirm={onConfirm} />);
+  const b = screen.getByRole('button', { name: /Zapłać/ });
+  fireEvent.keyDown(b, { key: ' ' }); fireEvent.keyDown(b, { key: ' ', repeat: true });
+  act(() => vi.advanceTimersByTime(1200));
+  expect(onConfirm).toHaveBeenCalledTimes(1);
+});
+```
+
+```tsx
+// Sheet.test.tsx
+test('arkusz jest dialogiem z tytułem i zamyka się klawiszem Escape', async () => {
+  const onClose = vi.fn();
+  render(<Sheet title="Skąd to wiem?" onClose={onClose}><p>treść</p></Sheet>);
+  expect(screen.getByRole('dialog', { name: 'Skąd to wiem?' })).toBeInTheDocument();
+  await userEvent.keyboard('{Escape}');
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+```
+
+```tsx
+// Timeline.test.tsx
+test('oś podaje stan etapów tekstem', () => {
+  render(<Timeline stages={[{ label: 'Pismo odebrane', state: 'done' }, { label: 'Doręczenie', state: 'now' }]} />);
+  expect(screen.getByText('Pismo odebrane').closest('li')).toHaveTextContent('zakończone');
+  expect(screen.getByText('Doręczenie').closest('li')).toHaveTextContent('w toku');
+});
+```
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zaimplementuj komponenty i `components.css`,** przenosząc reguły `.n-*` i `.glass` z makiety i zamieniając rozmiary tekstu na tokeny `--fs-*`.
+- [ ] **Step 4: Uruchom testy.** Oczekiwane: PASS.
+- [ ] **Step 5: Commit** („Dodaj zestaw komponentów interfejsu").
+
+---
+
+### Task 8: Ekran Dziś
+
+**Files:**
+- Create: `src/screens/TodayScreen.tsx`, `src/screens/sheets/SourcesSheet.tsx`, `src/styles/screens.css`
+- Modify: `src/shell/Shell.tsx` (renderowanie zakładki, stosu i arkuszy)
+- Test: `src/screens/TodayScreen.test.tsx`
+
+**Interfaces:**
+- Consumes: `useApp`, `useCase`, `heroAction`, `stageStates`, `needsDecision`, `fillTemplate`, `relativeDue`, `formatShort`, `greeting`, komponenty UI.
+- Produces: `<TodayScreen />`; w `Shell` funkcja wyboru widoku: szczyt stosu, a gdy stos pusty – zakładka; arkusz z `nav.sheet` nad widokiem. Pasek zakładek jest widoczny tylko, gdy stos jest pusty.
+
+Zachowanie według sekcji „Dziś" w specyfikacji. Dodatkowo:
+
+- Nagłówek ekranu: znak aplikacji po lewej; po prawej przycisk Skrzynki (`aria-label="Skrzynka, 1 nieprzeczytana"`, „2 nieprzeczytane”, „5 nieprzeczytanych”, a przy zerze „Skrzynka, brak nieprzeczytanych” i bez czerwonej kropki) i przycisk profilu (`aria-label="Profil: Marta Kowalska"`).
+- Kafel główny pokazuje się, gdy `needsDecision` jest prawdą. Linia terminu: `Termin: {D+n}, {relativeDue}`. Dla szkicu pod terminem linia „Szkic, pytanie {n} z {m}" (m = liczba pytań + 1 za sprawdzenie; na sprawdzeniu „Szkic, zostało sprawdzenie").
+- Przycisk kafla: `start` → „Zacznij" (wysyła `start` i otwiera `flow`), `resume` → „Dokończ sprawę" (otwiera `flow`), `check` → „Sprawdź status" (otwiera `flow`), `details` → „Zobacz szczegóły" (otwiera `case`). Dotknięcie tytułu kafla zawsze otwiera `case`.
+- Gdy sprawa główna nie wymaga decyzji, pojawia się jako pierwszy wiersz „Toczy się bez Twojego udziału" z podtytułem z bieżącego etapu i otwiera `case`.
+- Sekcja „Nadchodzi": sortowanie rosnąco po `dueInDays`, pozycje bez terminu na końcu. Wiersz pokazuje po prawej `formatShort` terminu, a gdy `dueInDays ≤ 7` – ton `alert`.
+- Pozycje z `hiddenItems` nie są renderowane. Pusta sekcja znika razem z nagłówkiem.
+- `SourcesSheet` (dla pozycji i dla sprawy): tytuł „Skąd to wiem?", lista źródeł, zdanie „Aplikacja pokazuje to, bo dotyczy Twoich dokumentów i pism.", przycisk „Nie pokazuj tej podpowiedzi" (tylko dla pozycji z „Nadchodzi").
+
+- [ ] **Step 1: Napisz testy, które nie przechodzą**
+
+```tsx
+const now = new Date(2026, 10, 17, 9, 41);
+test('Marta widzi powitanie, pilną sprawę i termin', () => {
+  renderWithApp(<Shell />, { persona: 'marta', now });
+  expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Marto' })).toBeInTheDocument();
+  expect(screen.getByText('Jedna sprawa czeka na Ciebie.')).toBeInTheDocument();
+  expect(screen.getByText('Urząd prosi o 3 faktury do ulgi w PIT-37')).toBeInTheDocument();
+  expect(screen.getByText('Termin: pon. 23.11, zostało 6 dni')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Zacznij' })).toBeInTheDocument();
+});
+test.each([['jan', 'Dzień dobry, Janie'], ['ewa', 'Dzień dobry, Ewo'], ['kacper', 'Dzień dobry, Kacprze']] as const)(
+  '%s ma własne powitanie i nie widzi sprawy Marty', (persona, hello) => {
+    renderWithApp(<Shell />, { persona, now });
+    expect(screen.getByRole('heading', { level: 1, name: hello })).toBeInTheDocument();
+    expect(screen.queryByText(/PIT-37/)).not.toBeInTheDocument();
+  });
+test('wieczorem powitanie się zmienia', () => {
+  renderWithApp(<Shell />, { persona: 'marta', now: new Date(2026, 10, 17, 20, 0) });
+  expect(screen.getByRole('heading', { level: 1, name: 'Dobry wieczór, Marto' })).toBeInTheDocument();
+});
+test('„Skąd to wiem?” pokazuje źródła, a ukrycie usuwa pozycję', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: /Kończy się OC Toyoty Corolli/ }));
+  const dialog = screen.getByRole('dialog', { name: 'Skąd to wiem?' });
+  expect(within(dialog).getByText(/rejestr pojazdów/i)).toBeInTheDocument();
+  await user.click(within(dialog).getByRole('button', { name: 'Nie pokazuj tej podpowiedzi' }));
+  expect(screen.queryByText(/Kończy się OC Toyoty Corolli/)).not.toBeInTheDocument();
+});
+test('po wysłaniu kafel znika, a sprawa toczy się bez udziału', () => {
+  // stan początkowy z wysłaną sprawą zbuduj reduktorem i zapisz do pamięci testowej przed renderem
+  renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
+  expect(screen.getByText('Nic nie wymaga dziś Twojej decyzji.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Dokończ sprawę' })).not.toBeInTheDocument();
+  expect(screen.getByText(/czekamy/i)).toBeInTheDocument();
+});
+```
+
+`storageWithSentCase(persona, caseId)` dodaj do `src/test/render.tsx`: buduje stan reduktorem (odpowiedzi „tak"/domyślne na wszystkie pytania, potem `submit` z `online: true`) i zapisuje `saveState`. Dodaj też `storageWithDraft(persona, caseId, answered: number)`.
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zaimplementuj ekran, arkusz źródeł i wybór widoku w `Shell`.**
+- [ ] **Step 4: Uruchom testy.** Oczekiwane: PASS.
+- [ ] **Step 5: Porównaj z makietą** (ekran 1) przy 390 i 320 px dla każdej z czterech osób.
+- [ ] **Step 6: Commit** („Dodaj ekran Dziś").
+
+---
+
+### Task 9: Ekran sprawy
+
+**Files:**
+- Create: `src/screens/CaseScreen.tsx`, `src/screens/sheets/LetterSheet.tsx`, `src/screens/sheets/HistorySheet.tsx`
+- Test: `src/screens/CaseScreen.test.tsx`
+
+**Interfaces:**
+- Consumes: `useCase`, `stageStates`, `currentStage`, `heroAction`, komponenty UI, `PERSONAS[..].inbox`.
+- Produces: `<CaseScreen caseId />`, `<LetterSheet letterId />`, `<HistorySheet caseId />`.
+
+Układ od góry: `NavBar` („Sprawa", wstecz) → tytuł `h1` → linia „Sprawa: {imię nazwisko}, {instytucja}" → gdy `sent` lub `delivered`: `StatusRow` (`sentTitle`, „{refLabel} {reference}") → `Callout info` z „W skrócie" i linkiem `sourceLinkLabel` (otwiera `LetterSheet`, gdy sprawa ma `letterId`; inaczej arkusz źródeł sprawy) → `Timeline` w `Group` → notatka (`afterNote`, tylko po wysłaniu) → wiersz terminu („Termin", `{D+n}, {relativeDue}`; po wysłaniu znika) → linki „Zapytaj o tę sprawę" i „Historia działań".
+
+- Przycisk w etapie „w toku": `start` → „Zacznij", `resume` → „Dokończ", `check` → „Sprawdź status". Wszystkie otwierają `flow` (pierwszy dodatkowo wysyła `start`). Po wysłaniu etap „w toku" nie ma przycisku, z wyjątkiem `userActsAfterSend`, gdzie pod osią jest ramka informacyjna z `afterNote`.
+- `HistorySheet`: wpisy `log` od najnowszego, z godziną i opisem: `started` „Rozpoczęto", `saved` „Zapisano szkic", `exited` „Przerwano na pytaniu potwierdzającym", `sendFailed` „Próba wysyłki bez połączenia", `checkedOffline` „Sprawdzenie statusu bez połączenia", `checkedNotSent` „Sprawdzono: urząd tego nie ma", `sent` „Wysłano", `delivered` „Urząd potwierdził odbiór". Pusta historia: „Jeszcze nic się nie wydarzyło."
+- `LetterSheet`: tytuł arkusza to temat pisma; pod nim nadawca, „Pismo z dnia {…}, odebrane {…}", akapity treści, dopisek „Pismo przykładowe", przycisk „Przejdź do sprawy" (tylko gdy `caseId` i nie jesteśmy już na tej sprawie). Otwarcie wysyła `markLetterRead`.
+- Po wejściu na ekran fokus trafia na `h1`.
+
+- [ ] **Step 1: Napisz testy, które nie przechodzą**
+
+```tsx
+test('sprawa pokazuje czyja jest, skrót, oś i termin', () => {
+  renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now });
+  expect(screen.getByText('Sprawa: Marta Kowalska, Urząd Skarbowy Warszawa-Mokotów')).toBeInTheDocument();
+  expect(screen.getByText(/W skrócie/)).toBeInTheDocument();
+  expect(screen.getByText('Pismo odebrane').closest('li')).toHaveTextContent('zakończone');
+  expect(screen.getByText('Odpowiedź przygotowana').closest('li')).toHaveTextContent('w toku');
+  expect(screen.getByText(/pon\. 23\.11, zostało 6 dni/)).toBeInTheDocument();
+});
+test('po wysłaniu jest status z numerem i etap doręczenia w toku, bez terminu', () => {
+  renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
+  expect(screen.getByText('Wysłane')).toBeInTheDocument();
+  expect(screen.getByText(/Numer nadania ED-2026-\d{4}/)).toBeInTheDocument();
+  expect(screen.getByText('Doręczenie').closest('li')).toHaveTextContent('w toku');
+  expect(screen.queryByText('Termin')).not.toBeInTheDocument();
+});
+test('pismo otwiera się i znika z nieprzeczytanych', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  expect(screen.getByRole('button', { name: /Skrzynka, 1 nieprzeczytana/ })).toBeInTheDocument();
+  await user.click(screen.getByText('Urząd prosi o 3 faktury do ulgi w PIT-37'));
+  await user.click(screen.getByRole('button', { name: 'Pokaż pismo' }));
+  expect(screen.getByRole('dialog', { name: 'Wezwanie do przedłożenia dokumentów' })).toBeInTheDocument();
+});
+```
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zaimplementuj ekran i dwa arkusze.**
+- [ ] **Step 4: Uruchom testy.** Oczekiwane: PASS.
+- [ ] **Step 5: Porównaj z makietą** (ekrany 2 i 5).
+- [ ] **Step 6: Commit** („Dodaj ekran sprawy z pismem i historią").
+
+---
+
+### Task 10: Przebieg pytań
+
+**Files:**
+- Create: `src/screens/FlowScreen.tsx`, `src/screens/steps/{ConfirmStep,AttachmentsStep,ChoiceStep,TextStep,UploadStep}.tsx`, `src/screens/ExitScreen.tsx`, `src/screens/sheets/WhySheet.tsx`
+- Test: `src/screens/FlowScreen.test.tsx`
+
+**Interfaces:**
+- Consumes: `useCase`, `isReview`, typy kroków, komponenty UI.
+- Produces: `<FlowScreen caseId />`, które według stanu sprawy renderuje: krok (`draft`, `stepIndex < steps.length`), `ExitScreen` (`exited`), a sprawdzenie i stany wysyłki z Zadania 11 (na razie miejsce na nie). Każdy komponent kroku ma propsy `{ def: <typ kroku>; answer?: Answer; answers: Answers; onAnswer: (a: Answer) => void; onDefer: () => void }`.
+
+Wspólna rama kroku: `NavBar` z tytułem z rodzaju sprawy („Odpowiedź do urzędu" dla `reply`, „Wniosek" dla `application`, „Płatność" dla `payment`), wstecz (na pierwszym pytaniu zamyka przebieg i wraca do sprawy; dalej `back`), po prawej „{n} z {m}" → `ProgressBar` → pytanie jako `h1` → treść kroku → linki „Dlaczego o to pytam?" (arkusz `WhySheet` z `why`) i „Przeczytaj" (tylko gdy `speechSynthesis` ma głos `pl`; czyta pytanie) → na dole przyciski kroku oraz link „Zapisz i wyjdź" (wysyła `saveAndExit`, wraca do sprawy i ogłasza przez `useAnnounce` komunikat „Szkic zapisany. Wrócisz do tego samego pytania.”).
+
+Kroki:
+
+- **Confirm:** lista faktów w `Group` (etykieta nad wartością), przyciski `yes` (główny) i `no` (drugorzędny).
+- **Attachments z `decision`:** lista pozycji; pozycje bez flagi zaznaczone i nieaktywne, pozycja z flagą na żółtym tle z przerywaną ramką i tekstem flagi; link `showLabel` otwiera arkusz z przykładowym podglądem (nazwa, kwota, „Dokument przykładowy"); przyciski `yes` (wszystkie pozycje) i `no` (bez oznaczonej).
+- **Attachments bez `decision`:** każda pozycja to pole wyboru (domyślnie zaznaczone albo według poprzedniej odpowiedzi); przycisk „Dalej" albo „Dalej bez załączników".
+- **Choice:** grupa przycisków opcji (`role="radiogroup"`); wybór podświetla opcję; przycisk `cta` aktywny po wyborze. Opcja z `defer` wysyła od razu `onDefer` (to samo co „Zapisz i wyjdź", z komunikatem „Szkic zapisany. Wróć, gdy sprawdzisz fakturę."). `note` pod listą.
+- **Text:** szkic w ramce (`draft(answers)` przez `fillTemplate`), podpis „Szkic asystenta"; przyciski `keep` i `edit`. `edit` zamienia ramkę na `textarea` z etykietą „Treść odpowiedzi” (we wszystkich sprawach), licznikiem „{n}/{maxLength}", przyciskami „Zapisz treść" (nieaktywny dla pustego tekstu) i „Przywróć szkic". Zapisana własna treść: `edited: true`.
+- **Upload:** opis, przycisk „Dodaj zdjęcie"; po dodaniu wiersz z nazwą pliku, dopiskiem „Przykładowy plik. Symulacja.", przyciski „Dalej" i „Usuń".
+- **ExitScreen:** `h1` z `exit.title`, treść `exit.body`, przyciski „Wróć do pytania" (`reopen`) i „Wróć do Dziś".
+
+Po każdej zmianie kroku fokus trafia na `h1` pytania.
+
+- [ ] **Step 1: Napisz testy, które nie przechodzą**
+
+```tsx
+test('Marta przechodzi trzy pytania i trafia na sprawdzenie', async () => {
+  const { user } = renderWithApp(<FlowScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 0) });
+  expect(screen.getByRole('heading', { level: 1, name: 'Czy to pismo dotyczy Ciebie i tej ulgi?' })).toBeInTheDocument();
+  expect(screen.getByText('1 z 4')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Tak, to moja sprawa' }));
+  expect(screen.getByRole('heading', { level: 1, name: /Jedna faktura jest na Jana Kowalskiego/ })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Nie, wyślij tylko 2' }));
+  await user.click(screen.getByRole('button', { name: 'Zostaw tę treść' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Sprawdź przed wysłaniem' })).toBeInTheDocument();
+});
+test('„nie” pokazuje wyjście bez wysyłki i pozwala wrócić', async () => {
+  const { user } = renderWithApp(<FlowScreen caseId="kacper-mandat" />, { persona: 'kacper', now, storage: storageWithDraft('kacper', 'kacper-mandat', 0) });
+  await user.click(screen.getByRole('button', { name: 'Nie zgadzam się' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Tego nie załatwisz w prototypie' })).toBeInTheDocument();
+  expect(screen.getByText(/Nic nie zostało zapłacone/)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Wróć do pytania' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Czy to Twój mandat?' })).toBeInTheDocument();
+});
+test('własna treść zastępuje szkic, pusta nie przechodzi', async () => {
+  const { user } = renderWithApp(<FlowScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 2) });
+  await user.click(screen.getByRole('button', { name: 'Popraw treść' }));
+  const box = screen.getByRole('textbox', { name: 'Treść odpowiedzi' });
+  await user.clear(box);
+  expect(screen.getByRole('button', { name: 'Zapisz treść' })).toBeDisabled();
+  await user.type(box, 'Przesyłam faktury.');
+  await user.click(screen.getByRole('button', { name: 'Zapisz treść' }));
+  expect(screen.getByText('Przesyłam faktury.')).toBeInTheDocument();      // na sprawdzeniu
+});
+test('opcja „nie wiem” u Jana zapisuje szkic zamiast odpowiedzi', async () => {
+  const { user, storage } = renderWithApp(<Shell />, { persona: 'jan', now, storage: storageWithDraft('jan', 'jan-vat', 1) });
+  await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  await user.click(screen.getByRole('radio', { name: /Nie wiem, muszę sprawdzić/ }));
+  expect(screen.getByRole('status')).toHaveTextContent('Szkic zapisany. Wróć, gdy sprawdzisz fakturę.');
+  expect(loadState(storage)!.byPersona.jan.cases['jan-vat']!.stepIndex).toBe(1);
+});
+test('Ewa dodaje przykładowe zdjęcie i wybiera urząd', async () => {
+  const { user } = renderWithApp(<FlowScreen caseId="ewa-dowod" />, { persona: 'ewa', now, storage: storageWithDraft('ewa', 'ewa-dowod', 1) });
+  await user.click(screen.getByRole('button', { name: 'Dodaj zdjęcie' }));
+  expect(screen.getByText(/Przykładowy plik\. Symulacja\./)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Dalej' }));
+  await user.click(screen.getByRole('radio', { name: /Wieniawska 14/ }));
+  await user.click(screen.getByRole('button', { name: 'Wybierz ten urząd' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Sprawdź przed wysłaniem' })).toBeInTheDocument();
+});
+```
+
+Ostatni wiersz pierwszego i trzeciego testu wymaga nagłówka sprawdzenia: w tym zadaniu `FlowScreen` renderuje na sprawdzeniu sam nagłówek „Sprawdź przed wysłaniem" i listę `reviewRows` jako tekst. Zadanie 11 to rozbudowuje.
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zaimplementuj `FlowScreen`, pięć kroków, `ExitScreen` i `WhySheet`.**
+- [ ] **Step 4: Uruchom testy.** Oczekiwane: PASS.
+- [ ] **Step 5: Porównaj z makietą** (ekran 3) i przejdź ręcznie każdy rodzaj kroku u wszystkich osób przy 320 px.
+- [ ] **Step 6: Commit** („Dodaj przebieg pytań z pięcioma rodzajami kroków").
+
+---
+
+### Task 11: Sprawdzenie, potwierdzenie i wysyłka
+
+**Files:**
+- Create: `src/screens/steps/ReviewStep.tsx`, `src/screens/SendStates.tsx`
+- Modify: `src/screens/FlowScreen.tsx`, `src/state/effects.ts`
+- Test: `src/screens/Send.test.tsx`
+
+**Interfaces:**
+- Consumes: `reviewRows`, `canSubmit`, `HoldButton`, `makeReference`, `makeId`, `SEND_DELAY_MS`, `settings.simulateOffline`.
+- Produces:
+
+```ts
+// effects.ts
+export function useSubmitCase(caseId: string): { sending: boolean; submit: () => void; check: () => void; checking: boolean };
+```
+
+`submit()`: ustawia lokalne `sending`, po `SEND_DELAY_MS` wysyła `submit` z `online: !settings.simulateOffline` (odczytane w chwili zakończenia opóźnienia), `submissionId: makeId(Math.random)`, `reference: makeReference(def.refPrefix, now, Math.random)`. Drugie wywołanie w trakcie `sending` nic nie robi. `check()` analogicznie z `checkStatus`. Odmontowanie komponentu w trakcie opóźnienia anuluje wysyłkę (sprawa zostaje szkicem).
+
+Widoki w `FlowScreen` według stanu:
+
+- **Sprawdzenie** (`draft` na ostatnim indeksie lub `notSent`): `h1` „Sprawdź przed wysłaniem", `Group` z wierszami (źródło z etykietą małym tekstem nad wartością, `Pill` „Zmień" wysyła `edit`), `Callout warn` z „Skutek: {effect}", `HoldButton` (`confirmLabel`, `holdLabel`), przycisk drugorzędny „Zapisz i wróć później", dopisek „Symulacja. …" (dla płatności „Symulacja. Żadne pieniądze nie zostaną pobrane.", dla pozostałych „Symulacja. Podpis nie jest prawdziwy."). W stanie `notSent` nad listą `Callout info`: „Urząd tego nie ma. Możesz wysłać ponownie.", a przycisk ma etykietę „Wyślij ponownie".
+- **Wysyłanie** (`sending`): wskaźnik i tekst „Wysyłam…” w elemencie z `aria-live="polite"` (nie `role="status"`, bo ten jest jeden, globalny), bez przycisków.
+- **Wynik nieznany** (`unknown`): `h1` „Nie wiemy, czy dotarło", treść ze specyfikacji, przycisk „Sprawdź status"; po sprawdzeniu bez połączenia akapit „Nadal brak połączenia. Spróbuj za chwilę.” z `aria-live="polite"`.
+- **Wysłane** (`sent`, `delivered`): `FlowScreen` zastępuje się ekranem sprawy (zdejmuje siebie ze stosu i wkłada `case`, jeśli go tam nie ma), a fokus trafia na status.
+
+- [ ] **Step 1: Napisz testy, które nie przechodzą**
+
+```tsx
+beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+afterEach(() => vi.useRealTimers());
+const hold = (name: RegExp) => { const b = screen.getByRole('button', { name }); fireEvent.pointerDown(b); act(() => vi.advanceTimersByTime(1200)); fireEvent.pointerUp(b); };
+
+test('sprawdzenie pokazuje źródła, skutek i oznaczenie symulacji', () => {
+  renderWithApp(<FlowScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 3) });
+  expect(screen.getByText('z mDowodu', { exact: false })).toBeInTheDocument();
+  expect(screen.getByText(/Wysłanego pisma nie da się cofnąć/)).toBeInTheDocument();
+  expect(screen.getByText(/Symulacja\. Podpis nie jest prawdziwy\./)).toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: 'Zmień' })).toHaveLength(2);
+});
+test('wysyłka kończy się statusem z numerem, a dwa przytrzymania dają jedną wysyłkę', async () => {
+  const { storage } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 3) });
+  fireEvent.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  hold(/Podpisz i wyślij do urzędu/);
+  expect(screen.getByText('Wysyłam…')).toBeInTheDocument();
+  act(() => vi.advanceTimersByTime(900));
+  expect(await screen.findByText('Wysłane')).toBeInTheDocument();
+  const c = loadState(storage)!.byPersona.marta.cases['marta-us']!;
+  expect(c.log.filter((l) => l.type === 'sent')).toHaveLength(1);
+});
+test('brak połączenia: nie wiemy, sprawdzenie, ponowienie, jedna wysyłka', async () => {
+  const st = storageWithDraft('marta', 'marta-us', 3, { simulateOffline: true });
+  const { storage } = renderWithApp(<Shell />, { persona: 'marta', now, storage: st });
+  fireEvent.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  hold(/Podpisz i wyślij do urzędu/); act(() => vi.advanceTimersByTime(900));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Nie wiemy, czy dotarło' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Wyślij ponownie/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Sprawdź status' })); act(() => vi.advanceTimersByTime(900));
+  expect(await screen.findByText('Nadal brak połączenia. Spróbuj za chwilę.')).toBeInTheDocument();
+  // wyłącz symulację braku połączenia akcją setSetting (pomocnik testowy), sprawdź ponownie:
+  act(() => setSettingForTest('simulateOffline', false));
+  fireEvent.click(screen.getByRole('button', { name: 'Sprawdź status' })); act(() => vi.advanceTimersByTime(900));
+  expect(await screen.findByText('Urząd tego nie ma. Możesz wysłać ponownie.')).toBeInTheDocument();
+  hold(/Wyślij ponownie/); act(() => vi.advanceTimersByTime(900));
+  expect(await screen.findByText('Wysłane')).toBeInTheDocument();
+  expect(loadState(storage)!.byPersona.marta.cases['marta-us']!.log.filter((l) => l.type === 'sent')).toHaveLength(1);
+});
+test('Kacper płaci: inne etykiety i inna symulacja', () => {
+  renderWithApp(<FlowScreen caseId="kacper-mandat" />, { persona: 'kacper', now, storage: storageWithDraft('kacper', 'kacper-mandat', 2) });
+  expect(screen.getByRole('button', { name: /Zapłać 200,00 zł/ })).toBeInTheDocument();
+  expect(screen.getByText(/Żadne pieniądze nie zostaną pobrane/)).toBeInTheDocument();
+});
+```
+
+`storageWithDraft` dostaje czwarty parametr z ustawieniami. `setSettingForTest` wystaw z `src/test/render.tsx` (trzyma `dispatch` ostatnio wyrenderowanego dostawcy).
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zaimplementuj `useSubmitCase`, `ReviewStep`, `SendStates` i przejścia w `FlowScreen`.**
+- [ ] **Step 4: Uruchom testy.** Oczekiwane: PASS.
+- [ ] **Step 5: Porównaj z makietą** (ekran 4) i przejdź ręcznie ścieżkę z brakiem połączenia.
+- [ ] **Step 6: Commit** („Dodaj sprawdzenie, potwierdzenie przez przytrzymanie i stany wysyłki").
+
+---
+
+### Task 12: Dokumenty
+
+**Files:**
+- Create: `src/screens/DocumentsScreen.tsx`, `src/screens/DocumentScreen.tsx`
+- Test: `src/screens/Documents.test.tsx`
+
+**Interfaces:**
+- Consumes: `persona.documents`, `DocCard`, `StatusRow`, `maskSensitive`, `fillTemplate`, `CASES`.
+- Produces: `<DocumentsScreen />`, `<DocumentScreen documentId />`.
+
+- **Lista:** nagłówek jak na Dziś, duży tytuł „Dokumenty". Stos kart: kolejność z danych, pierwsza na przodzie; karty z tyłu pokazują tylko pasek z nazwą i pastylką statusu (nakładanie −42 px jak w makiecie). Dotknięcie karty z tyłu przenosi ją na przód (stan lokalny ekranu, kolejność reszty zachowana). Przednia karta: nazwa, pastylka statusu, inicjały w miejscu zdjęcia, imię i nazwisko (dla pojazdu model i numer rejestracyjny), tekst „Dane ukryte, dopóki ich nie pokażesz", przyciski „Pokaż dane" i „Szczegóły" (oba otwierają ekran dokumentu, pierwszy z odsłoniętymi danymi).
+- Pod stosem: okrągłe skróty przedniego dokumentu (z danych) i grupa „Wymaga uwagi" z dokumentami o tonie `warn` lub `alert` (wiersz otwiera dokument).
+- **Ekran dokumentu:** `NavBar` z nazwą, karta, `StatusRow` (ton i tekst statusu; dla `ok` „Dokument ważny"), skróty, `Group` „Dane dokumentu" (etykieta nad wartością; pola `sensitive` zamaskowane; przełącznik „Pokaż dane"/„Ukryj dane" z `aria-pressed`), grupa „Sprawy związane z tym dokumentem" (z `relatedCaseIds`, wiersz otwiera sprawę; brak → sekcja znika), link „Zapytaj o ten dokument" (asystent z kontekstem).
+- Skrót z `serviceId` otwiera usługę, bez `serviceId` jest nieaktywny wizualnie i ma `aria-disabled`.
+
+- [ ] **Step 1: Napisz testy, które nie przechodzą**
+
+```tsx
+test('Kacper ma legitymację na przodzie, Marta mDowód', () => {
+  const k = renderWithApp(<DocumentsScreen />, { persona: 'kacper', now });
+  expect(k.container.querySelector('.n-card.front')).toHaveTextContent('mLegitymacja studencka');
+  k.unmount();
+  const m = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
+  expect(m.container.querySelector('.n-card.front')).toHaveTextContent('mDowód');
+});
+test('dotknięcie karty z tyłu przenosi ją na przód', async () => {
+  const { user, container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: /mPrawo jazdy/ }));
+  expect(container.querySelector('.n-card.front')).toHaveTextContent('mPrawo jazdy');
+});
+test('PESEL jest ukryty do świadomego odsłonięcia', async () => {
+  const { user } = renderWithApp(<DocumentScreen documentId="mdowod" />, { persona: 'marta', now });
+  expect(screen.queryByText('91071427765')).not.toBeInTheDocument();
+  expect(screen.getByText('••••••• 7765')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Pokaż dane' }));
+  expect(screen.getByText('91071427765')).toBeInTheDocument();
+});
+test('dokument Ewy pokazuje alarm i prowadzi do jej sprawy', () => {
+  renderWithApp(<DocumentScreen documentId="mdowod" />, { persona: 'ewa', now });
+  expect(screen.getAllByText(/Dowód traci ważność sob\. 05\.12/).length).toBeGreaterThan(0);
+  expect(screen.getByRole('button', { name: /Twój dowód traci ważność/ })).toBeInTheDocument();
+});
+```
+
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zaimplementuj oba ekrany.**
+- [ ] **Step 4: Uruchom testy.** Oczekiwane: PASS.
+- [ ] **Step 5: Porównaj z makietą** (ekran 6) dla czterech osób.
+- [ ] **Step 6: Commit** („Dodaj portfel dokumentów i ekran dokumentu").
+
+---
+
+### Task 13: Usługi, ekran poza zakresem i Kod QR
+
+**Files:**
+- Create: `src/screens/ServicesScreen.tsx`, `src/screens/ServiceScreen.tsx`, `src/screens/QrScreen.tsx`
+- Test: `src/screens/Services.test.tsx`
+
+**Interfaces:**
+- Consumes: `SERVICES`, `SERVICE_GROUPS`, `CASES`, `normalize`, komponenty UI.
+- Produces: `<ServicesScreen />`, `<ServiceScreen serviceId />`, `<QrScreen />`, funkcja `openService(serviceId)` w `src/state/effects.ts`: jeśli usługa ma sprawę bieżącej osoby → `push case`, inaczej → `push service`.
+
+- **Usługi:** duży tytuł, pole wyszukiwania (`type="search"`, etykieta „Szukaj usługi"), grupa „Dla Ciebie" (usługi mające sprawę bieżącej osoby), potem grupy według `SERVICE_GROUPS`. Filtr: `normalize(tytuł)` zawiera `normalize(zapytanie)`; grupy bez wyników znikają. Brak wyników: „Nie znalazłem takiej usługi." i przycisk „Zapytaj asystenta" (otwiera asystenta z wpisanym tekstem jako pierwszą wiadomością).
+- **Poza zakresem:** `NavBar` z nazwą usługi, `h1` „Poza zakresem prototypu", zdanie ze specyfikacji z opisem usługi, przycisk „Wróć".
+- **Kod QR:** duży tytuł „Kod QR", dwa kafle. „Pokaż kod": kod rysowany na `<canvas>` jako losowa siatka 25×25 z trzema znacznikami narożnymi (ziarno z `now`, żeby się nie zmieniał przy każdym renderze), sześć cyfr, odliczanie od 3:00 w `role="timer"`, po zerze przycisk „Odśwież kod"; dopisek „Kod przykładowy. Niczego nie potwierdza." „Zeskanuj kod": tekst „Prototyp nie używa kamery."
+
+- [ ] **Step 1: Napisz testy, które nie przechodzą**
+
+```tsx
+test('wyszukiwanie ignoruje polskie znaki i wielkość liter', async () => {
+  const { user } = renderWithApp(<ServicesScreen />, { persona: 'marta', now });
+  await user.type(screen.getByRole('searchbox', { name: 'Szukaj usługi' }), 'zastrzez');
+  expect(screen.getByRole('button', { name: /Zastrzeż PESEL/ })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Recepty/ })).not.toBeInTheDocument();
+});
+test('„Dla Ciebie” zależy od osoby', () => {
+  const k = renderWithApp(<ServicesScreen />, { persona: 'kacper', now });
+  expect(within(screen.getByRole('group', { name: 'Dla Ciebie' })).getByRole('button', { name: /Mandaty/ })).toBeInTheDocument();
+  k.unmount();
+  renderWithApp(<ServicesScreen />, { persona: 'ewa', now });
+  expect(within(screen.getByRole('group', { name: 'Dla Ciebie' })).queryByRole('button', { name: /Mandaty/ })).not.toBeInTheDocument();
+});
+test('usługa bez sprawy otwiera ekran poza zakresem, ze sprawą – sprawę', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
+  await user.click(screen.getByRole('button', { name: 'Usługi' }));
+  await user.click(screen.getByRole('button', { name: /Zastrzeż PESEL/ }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Poza zakresem prototypu' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Wróć' }));
+  await user.click(within(screen.getByRole('group', { name: 'Dla Ciebie' })).getByRole('button', { name: /Mandaty/ }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Mandat 200 zł do zapłaty' })).toBeInTheDocument();
+});
+test('brak wyników proponuje asystenta', async () => {
+  const { user } = renderWithApp(<ServicesScreen />, { persona: 'marta', now });
+  await user.type(screen.getByRole('searchbox'), 'xyzxyz');
+  expect(screen.getByText('Nie znalazłem takiej usługi.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Zapytaj asystenta' })).toBeInTheDocument();
+});
+```
+
+`Group` z `label` renderuje `role="group"` z `aria-label`.
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zaimplementuj trzy ekrany i `openService`.** Podłącz skróty dokumentów z Zadania 12 do `openService`.
+- [ ] **Step 4: Uruchom testy.** Oczekiwane: PASS.
+- [ ] **Step 5: Commit** („Dodaj Usługi, ekran poza zakresem i Kod QR").
+
+---
+
+### Task 14: Skrzynka, profil i O prototypie
+
+**Files:**
+- Create: `src/screens/InboxScreen.tsx`, `src/screens/sheets/ProfileSheet.tsx`, `src/screens/AboutScreen.tsx`
+- Test: `src/screens/Inbox.test.tsx`
+
+**Interfaces:**
+- Consumes: `persona.inbox`, `personaState.readLetters`, `LetterSheet`, `Settings`.
+- Produces: `<InboxScreen />`, `<ProfileSheet />`, `<AboutScreen />`.
+
+- **Skrzynka:** `NavBar` „Skrzynka", lista pism od najnowszego: nadawca, temat, `relativeAgo`, kropka i pogrubienie dla nieprzeczytanych (oraz tekst „nieprzeczytane" dla czytników). Wiersz otwiera `LetterSheet`.
+- **Profil (arkusz):** inicjały, imię i nazwisko, „{miasto}, {wiek} lat, {opis}"; przełączniki „Wysoki kontrast" i „Większy tekst" (`role="switch"`); wiersze „Panel demonstracji" (tylko w układzie bez ramki; otwiera `DemoPanel` jako ekran, Zadanie 16) i „O prototypie".
+- **O prototypie:** tekst ze specyfikacji treści, lista „Co pokazuje prototyp" (trzy zdania z sekcji „Po co" specyfikacji), lista „Czego nie robi", link do repozytorium (adres z `package.json` → `repository`), nazwa i wersja.
+
+- [ ] **Step 1: Napisz testy, które nie przechodzą**
+
+```tsx
+test('otwarcie pisma zdejmuje je z licznika', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
+  await user.click(screen.getByRole('button', { name: /Skrzynka, 1 nieprzeczytana/ }));
+  await user.click(screen.getByRole('button', { name: /Decyzja o stypendium rektora/ }));
+  await user.keyboard('{Escape}');
+  await user.click(screen.getByRole('button', { name: 'Wstecz' }));
+  expect(screen.getByRole('button', { name: 'Skrzynka, brak nieprzeczytanych' })).toBeInTheDocument();
+});
+test('przełączniki wyglądu zmieniają tryb aplikacji', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'ewa', now });
+  await user.click(screen.getByRole('button', { name: /Profil: Ewa Nowak/ }));
+  await user.click(screen.getByRole('switch', { name: 'Większy tekst' }));
+  expect(container.querySelector('.app')).toHaveAttribute('data-large', 'on');
+});
+```
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zaimplementuj ekran, arkusz i stronę informacyjną.**
+- [ ] **Step 4: Uruchom testy.** Oczekiwane: PASS.
+- [ ] **Step 5: Commit** („Dodaj Skrzynkę, profil i stronę O prototypie").
+
+---
+
+### Task 15: Asystent z przygotowanymi odpowiedziami
+
+**Files:**
+- Create: `src/assistant/types.ts`, `src/assistant/rules.ts`, `src/assistant/scripted.ts`, `src/screens/AssistantScreen.tsx`
+- Test: `src/assistant/scripted.test.ts`, `src/screens/AssistantScreen.test.tsx`
+
+**Interfaces:**
+- Consumes: `Persona`, `CASES`, `CaseState`, `normalize`, `fillTemplate`, `openService`.
+- Produces:
+
+```ts
+// types.ts
+export type AssistantAction =
+  | { kind: 'openCase'; caseId: string; label: string }
+  | { kind: 'openDocument'; documentId: string; label: string }
+  | { kind: 'openService'; serviceId: string; label: string }
+  | { kind: 'openTab'; tab: Tab; label: string };
+export interface AssistantInput { persona: Persona; caseStates: Record<string, CaseState>;
+  context?: AssistantContext; history: ChatMessage[]; text: string; now: Date }
+export interface AssistantReply { text: string; sources: Source[]; actions: AssistantAction[]; mode: 'scripted' | 'model' }
+export interface AssistantProvider { id: 'scripted' | 'openai-compatible'; label: string;
+  reply(input: AssistantInput, signal?: AbortSignal): Promise<AssistantReply> }
+// scripted.ts
+export const scriptedProvider: AssistantProvider;           // label: 'Przygotowane odpowiedzi'
+export function matchRule(input: AssistantInput): string;   // identyfikator reguły, do testów
+```
+
+Reguły i odpowiedzi: tabela „Asystent: przygotowane odpowiedzi" w `tresci-person.md`. Kolejność w tabeli to kolejność dopasowania. Reguły `case-*` przy kontekście sprawy dopasowują się bez słowa o piśmie. Słowa kluczowe krótsze niż 4 znaki („oc”, „sms”, „zus”) dopasowuj tylko jako całe słowa, żeby „oc” nie łapało „pomoc” ani „docieplenie”. Dłuższe dopasowuj jako fragment.
+
+Ekran: `NavBar` „Asystent" z przyciskiem zamknięcia i przyciskiem „Wyczyść rozmowę" (`chatClear`), pod spodem tryb pracy (`provider.label`). Pastylka kontekstu „Pytasz o: {tytuł sprawy lub dokumentu}" z przyciskiem usunięcia. Pusty stan: zdanie „Jestem asystentem opartym na sztucznej inteligencji, nie człowiekiem. Pomagam znaleźć i zrozumieć Twoje sprawy. Niczego nie wysyłam bez Ciebie." i podpowiedzi osoby jako przyciski. Wiadomości: dymek osoby po prawej (indygo), odpowiedź po lewej (biała karta) ze źródłami jako pastylki i akcjami jako przyciski. Lista wiadomości ma `role="log"` i `aria-live="polite"`. Po wysłaniu: wskaźnik „Piszę…" przez 500 ms, potem odpowiedź. Pole tekstowe z etykietą „Twoje pytanie", limit 500 znaków, wysyłka Enterem i przyciskiem (nieaktywnym dla pustego tekstu). Stopka ze specyfikacji treści. Akcja z odpowiedzi zamyka asystenta i przechodzi do celu.
+
+Rozmowa jest zapisywana w `personaState.chat`, osobno dla każdej osoby.
+
+- [ ] **Step 1: Napisz testy, które nie przechodzą**
+
+```ts
+// scripted.test.ts
+const base = (persona: PersonaId, text: string, context?: AssistantContext): AssistantInput => ({
+  persona: PERSONAS[persona], caseStates: initialAppState(persona).byPersona[persona].cases,
+  context, history: [], text, now: new Date(2026, 10, 17) });
+
+test.each([
+  ['marta', 'Co to za pismo z Urzędu Skarbowego?', 'case-what'],
+  ['marta', 'co bedzie jesli nie odpowiem w terminie', 'case-ignore'],
+  ['kacper', 'ILE MAM PUNKTÓW KARNYCH?', 'points'],
+  ['jan', 'Kiedy kończy się OC Transportera?', 'oc'],
+  ['ewa', 'Dostałam dziwnego SMS-a', 'sms'],
+  ['jan', 'Zgubiłem portfel', 'lost'],
+  ['marta', 'jaka będzie jutro pogoda', 'fallback'],
+] as const)('%s: „%s” → %s', (p, text, rule) => expect(matchRule(base(p, text))).toBe(rule));
+
+test('kontekst sprawy wystarcza do pytania o sprawę', () =>
+  expect(matchRule(base('kacper', 'o co chodzi?', { caseId: 'kacper-mandat' }))).toBe('case-what'));
+
+test('odpowiedź o punktach bierze dane właściwej osoby', async () => {
+  const k = await scriptedProvider.reply(base('kacper', 'ile mam punktów?'));
+  expect(k.text).toMatch(/3/); expect(k.text).toMatch(/20/);
+  expect(k.actions).toContainEqual({ kind: 'openDocument', documentId: 'prawo-jazdy', label: 'Pokaż dokument' });
+  const m = await scriptedProvider.reply(base('marta', 'ile mam punktów?'));
+  expect(m.text).toMatch(/5/); expect(m.text).not.toMatch(/20/);
+});
+
+test('pytanie o legitymację u osoby bez legitymacji', async () => {
+  const r = await scriptedProvider.reply(base('marta', 'do kiedy ważna jest legitymacja?'));
+  expect(r.text).toBe('Nie widzę legitymacji studenckiej w Twoich dokumentach.');
+  expect(r.actions).toEqual([]);
+});
+
+test('odpowiedź zastępcza nie udaje wiedzy', async () => {
+  const r = await scriptedProvider.reply(base('marta', 'jaka będzie pogoda'));
+  expect(r.text).toMatch(/nie mam przygotowanej odpowiedzi/);
+  expect(r.mode).toBe('scripted');
+});
+```
+
+```tsx
+// AssistantScreen.test.tsx
+test('podpowiedź daje odpowiedź ze źródłem i akcją prowadzącą do sprawy', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  expect(screen.getByText('Przygotowane odpowiedzi')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
+  const log = screen.getByRole('log');
+  expect(await within(log).findByText(/faktury za docieplenie domu/)).toBeInTheDocument();
+  await user.click(within(log).getByRole('button', { name: 'Otwórz sprawę' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Urząd prosi o 3 faktury do ulgi w PIT-37' })).toBeInTheDocument();
+});
+test('rozmowa jednej osoby nie przechodzi do drugiej', async () => {
+  const st = storageWithChat('marta', 'Co to za pismo?');
+  renderWithApp(<Shell />, { persona: 'jan', now, storage: st });
+  fireEvent.click(screen.getByRole('button', { name: 'Asystent' }));
+  expect(screen.queryByText('Co to za pismo?')).not.toBeInTheDocument();
+});
+```
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zaimplementuj reguły, dostawcę i ekran.** Dodaj do `src/test/render.tsx` pomocnik `storageWithChat(persona, text)` (zapisuje jedną wiadomość osoby w jej rozmowie). Podłącz „Zapytaj o tę sprawę", „Zapytaj o ten dokument" i „Zapytaj asystenta" z Usług.
+- [ ] **Step 4: Uruchom testy.** Oczekiwane: PASS.
+- [ ] **Step 5: Commit** („Dodaj asystenta z przygotowanymi odpowiedziami").
+
+---
+
+### Task 16: Panel demonstracji i wybór osoby
+
+**Files:**
+- Create: `src/shell/DemoPanel.tsx`
+- Modify: `src/shell/Shell.tsx`, `src/screens/sheets/ProfileSheet.tsx`
+- Test: `src/shell/DemoPanel.test.tsx`
+
+**Interfaces:**
+- Consumes: `PERSONAS`, `PERSONA_ORDER`, `useApp`, `useCase`, akcje `selectPersona`, `resetPersona`, `setSetting`, `case/advance`.
+- Produces: `<DemoPanel variant="side" | "screen" />`.
+
+Zawartość od góry (wzór: prawa kolumna strony mobywatel.ai, ale naszym stylem):
+
+1. Etykieta „Prototyp konkursowy" i tytuł `h2` „Tak mógłby wyglądać mObywatel z asystentem". Jedno zdanie: „Wybierz osobę i przejdź jej sprawę. Wszystko jest symulacją na fikcyjnych danych."
+2. „Osoba w pokazie": cztery karty (inicjały, imię, „{miasto}, {wiek} lat"), `aria-pressed` na wybranej.
+3. „Co sprawdzić": trzy wskazówki wybranej osoby jako lista numerowana.
+4. „Sterowanie pokazem": przycisk „Zacznij tę osobę od nowa"; przełącznik „Symuluj brak połączenia"; przycisk „Urząd potwierdził odbiór" (aktywny tylko, gdy sprawa główna jest `sent`; wysyła `advance`); przełączniki „Wysoki kontrast" i „Większy tekst".
+5. Stopka: „Osoby i dane są fikcyjne. To nie jest usługa administracji publicznej." i link „O prototypie".
+
+W układzie z ramką panel jest w prawej kolumnie (`variant="side"`, wstawiany w `App` obok `Shell`). Bez ramki prawa kolumna ma `display: none`, a panel otwiera się z profilu jako ekran (`variant="screen"`). Wiersz „Panel demonstracji” w profilu jest ukryty przez CSS w układzie z ramką.
+
+- [ ] **Step 1: Napisz testy, które nie przechodzą**
+
+```tsx
+test('zmiana osoby podmienia całą aplikację i wskazówki', async () => {
+  const { user } = renderWithApp(<><Shell /><DemoPanel variant="side" /></>, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: /Kacper/ }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Kacprze' })).toBeInTheDocument();
+  expect(screen.queryByText(/Marto|Kowalska|PIT-37/)).not.toBeInTheDocument();
+  expect(screen.getByText(/Zapłać mandat i zobacz różnicę/)).toBeInTheDocument();
+});
+test('zmiana osoby w połowie sprawy nie gubi szkicu', async () => {
+  const { user } = renderWithApp(<><Shell /><DemoPanel variant="side" /></>, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 2) });
+  await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  await user.click(screen.getByRole('button', { name: /Jan/ }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Janie' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /Marta/ }));
+  expect(screen.getByText(/Szkic, pytanie 3 z 4/)).toBeInTheDocument();
+});
+test('„Urząd potwierdził odbiór” jest aktywne dopiero po wysłaniu', async () => {
+  const { user } = renderWithApp(<><Shell /><DemoPanel variant="side" /></>, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
+  const b = screen.getByRole('button', { name: 'Urząd potwierdził odbiór' });
+  expect(b).toBeEnabled();
+  await user.click(b);
+  expect(b).toBeDisabled();
+});
+test('reset czyści tylko wybraną osobę', async () => {
+  const { user } = renderWithApp(<><Shell /><DemoPanel variant="side" /></>, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
+  await user.click(screen.getByRole('button', { name: 'Zacznij tę osobę od nowa' }));
+  expect(screen.getByRole('button', { name: 'Zacznij' })).toBeInTheDocument();
+});
+```
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: FAIL.
+- [ ] **Step 3: Zaimplementuj panel w obu wariantach** i wejście z profilu.
+- [ ] **Step 4: Uruchom testy.** Oczekiwane: PASS.
+- [ ] **Step 5: Obejrzyj** układ 1440×900 obok zrzutu strony mobywatel.ai: telefon po lewej, panel po prawej, bez przewijania strony przy tej wysokości.
+- [ ] **Step 6: Commit** („Dodaj panel demonstracji i wybór osoby").
+
+---
+
+### Task 17: Dostępność, wysoki kontrast, większy tekst
+
+**Files:**
+- Modify: `src/styles/tokens.css`, `src/styles/components.css`, `src/styles/screens.css`, komponenty według znalezisk
+- Create: `src/a11y.test.tsx`
+
+**Interfaces:**
+- Consumes: wszystko powyżej.
+- Produces: blok tokenów `.app[data-contrast="on"]`; klasa `.sr-only`; fokus na `h1` po zmianie ekranu (hak `useFocusOnMount` w `src/ui/useFocusOnMount.ts`).
+
+Tokeny wysokiego kontrastu:
+
+```css
+.app[data-contrast="on"]{
+  --n-bg:#FFFFFF; --n-sf:#FFFFFF; --n-ink:#000000; --n-mut:#2B2B2B; --n-line:#000000;
+  --n-pri:#0A1AB8; --n-tint:#FFFFFF; --n-ok:#005A2B; --n-alert:#A30018;
+  --n-warnbg:#FFE600; --n-warnline:#000000; --n-warnfg:#000000; --n-infobg:#FFFFFF; --n-infoline:#000000;
+  --h-bg:#0A1AB8; --h-sub:#FFFFFF; --h-note:#FFE600; --h-step:#FFFFFF; --h-rest:rgba(255,255,255,.45); --h-gl:transparent; --h-sh:none;
+}
+```
+
+W tym trybie: białe karty i pastylki dostają obramowanie 2 px `--n-line`, szkło staje się nieprzezroczyste z obramowaniem 2 px, gilosz znika, karty dokumentów mają jednolite tło `#0A1AB8` (pojazd `#7A3A00`, legitymacja `#00574B`, prawo jazdy `#5B1FA8`, KDR `#3A1E9E`).
+
+- [ ] **Step 1: Napisz testy, które nie przechodzą**
+
+```tsx
+const cases: [PersonaId, RegExp][] = [['marta', /Marto/], ['jan', /Janie/], ['ewa', /Ewo/], ['kacper', /Kacprze/]];
+test.each(cases)('%s: każdy główny widok ma dokładnie jeden nagłówek h1', async (persona) => {
+  const { user } = renderWithApp(<Shell />, { persona, now });
+  for (const tab of ['Dziś', 'Dokumenty', 'Usługi', 'Kod QR']) {
+    await user.click(screen.getByRole('button', { name: tab }));
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  }
+});
+test('każdy przycisk ma nazwę', () => {
+  renderWithApp(<Shell />, { persona: 'marta', now });
+  for (const b of screen.getAllByRole('button')) expect(b).toHaveAccessibleName();
+});
+test('po przejściu do sprawy fokus jest na jej tytule', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByText('Urząd prosi o 3 faktury do ulgi w PIT-37'));
+  expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+});
+test('całą sprawę Kacpra da się przejść klawiaturą', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
+  screen.getByRole('button', { name: 'Zacznij' }).focus(); await user.keyboard('{Enter}');
+  screen.getByRole('button', { name: 'Tak, mój' }).focus(); await user.keyboard('{Enter}');
+  screen.getByRole('radio', { name: 'BLIK' }).focus(); await user.keyboard(' ');
+  screen.getByRole('button', { name: 'Wybierz' }).focus(); await user.keyboard('{Enter}');
+  const pay = screen.getByRole('button', { name: /Zapłać 200,00 zł/ });
+  fireEvent.keyDown(pay, { key: 'Enter' }); act(() => vi.advanceTimersByTime(1200 + 900));
+  expect(await screen.findByText('Zapłacone')).toBeInTheDocument();
+  vi.useRealTimers();
+});
+```
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: część FAIL. Napraw komponenty, aż przejdą.
+- [ ] **Step 3: Dodaj tokeny kontrastu i reguły trybu.**
+- [ ] **Step 4: Przegląd ręczny w przeglądarce.** Dla każdej osoby przejdź Dziś, sprawę, wszystkie pytania, sprawdzenie, wynik, dokument, Usługi, asystenta w czterech ustawieniach: domyślne; większy tekst; wysoki kontrast; większy tekst przy 320 px. Oczekiwane: żaden tekst nie jest ucięty, żaden przycisk nie wychodzi poza ekran, przyciski dolne są osiągalne przewijaniem, kontrast tekstu do tła co najmniej 4,5:1 w trybie domyślnym (sprawdź `--n-mut` na `--n-bg` i `--h-sub` na gradiencie; popraw token, jeśli nie spełnia) i 7:1 w trybie kontrastu.
+- [ ] **Step 5: Sprawdź `prefers-reduced-motion`** (emulacja w narzędziach przeglądarki): arkusze i przejścia pojawiają się bez animacji.
+- [ ] **Step 6: Commit** („Dodaj tryb wysokiego kontrastu, większy tekst i poprawki dostępności").
+
+---
+
+### Task 18: Przejście całości, README, publikacja
+
+**Files:**
+- Create: `src/e2e.test.tsx`, `README.md`
+- Modify: `/README.md` (link do prototypu), `package.json` (`repository`, `version`)
+
+**Interfaces:**
+- Consumes: całość.
+
+- [ ] **Step 1: Napisz testy przejścia całości**
+
+```tsx
+describe.each([
+  ['marta', 'marta-us', 'Wysłane'], ['jan', 'jan-vat', 'Wysłane'],
+  ['ewa', 'ewa-dowod', 'Wniosek wysłany'], ['kacper', 'kacper-mandat', 'Zapłacone'],
+] as const)('%s', (persona, caseId, sentTitle) => {
+  test('od Dziś do statusu po wysłaniu samym interfejsem', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { user, storage } = renderWithApp(<Shell />, { persona, now });
+    await user.click(screen.getByRole('button', { name: 'Zacznij' }));
+    await answerAllStepsHappyPath(user, caseId);          // pomocnik: klika główną odpowiedź każdego kroku
+    await holdConfirm();                                  // pomocnik: przytrzymanie + opóźnienie wysyłki
+    expect(await screen.findByText(sentTitle)).toBeInTheDocument();
+    expect(loadState(storage)!.byPersona[persona].cases[caseId]!.status).toBe('sent');
+    vi.useRealTimers();
+  });
+  test('odświeżenie w połowie wraca na to samo pytanie', async () => {
+    const first = renderWithApp(<Shell />, { persona, now });
+    await first.user.click(screen.getByRole('button', { name: 'Zacznij' }));
+    await answerSteps(first.user, caseId, 1);
+    const question = screen.getByRole('heading', { level: 1 }).textContent;
+    first.unmount();
+    const { user } = renderWithApp(<Shell />, { persona, now, storage: first.storage });
+    await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(question!);
+  });
+});
+test('Ewa po wysłaniu nadal widzi swoją kolej na Dziś', async () => {
+  renderWithApp(<Shell />, { persona: 'ewa', now, storage: storageWithSentCase('ewa', 'ewa-dowod') });
+  expect(screen.getByText('Jedna sprawa czeka na Ciebie.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Zobacz szczegóły' })).toBeInTheDocument();
+});
+test('aplikacja działa bez pamięci przeglądarki', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now, storage: null });
+  await user.click(screen.getByRole('button', { name: 'Zacznij' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Czy to pismo dotyczy Ciebie i tej ulgi?' })).toBeInTheDocument();
+});
+test('uruchomienie 30 grudnia nie psuje terminów', () => {
+  renderWithApp(<Shell />, { persona: 'marta', now: new Date(2026, 11, 30, 10, 0) });
+  expect(screen.getByText('Termin: wt. 05.01, zostało 6 dni')).toBeInTheDocument();
+});
+```
+
+Pomocniki `answerAllStepsHappyPath`, `answerSteps`, `holdConfirm` dodaj do `src/test/render.tsx`. „Główna odpowiedź" kroku to: `yes` dla potwierdzenia i załączników z decyzją, „Dalej" dla załączników bez decyzji, pierwsza opcja i `cta` dla wyboru, `keep` dla tekstu, „Dodaj zdjęcie" i „Dalej" dla pliku.
+
+- [ ] **Step 2: Uruchom testy.** Oczekiwane: PASS (jeśli coś nie przechodzi, popraw kod, nie test).
+- [ ] **Step 3: Napisz `README.md` aplikacji:** czym jest prototyp, link do działającej strony, jak uruchomić lokalnie (trzy polecenia), jak przełączać osoby (`?osoba=jan`), co jest symulacją, struktura katalogów w pięciu wierszach, sekcja „Model na żywo" z informacją, że to następny etap i gdzie będzie konfiguracja.
+- [ ] **Step 4: Pełna kontrola.** `npm run test -- --run` (wszystko PASS), `npm run build` (bez błędów i ostrzeżeń TypeScript), `npm run preview` i ręczne przejście sprawy każdej osoby na zbudowanej wersji, w tym z brakiem połączenia i po odświeżeniu strony.
+- [ ] **Step 5: Lista kontrolna przed publikacją.** W zbudowanym `dist/` nie ma: zdjęć osób, godła, plików z prototypu odniesienia, kluczy, prawdziwych danych. Na każdym ekranie symulowanej czynności jest słowo „Symulacja". Strona „O prototypie" jest osiągalna z profilu i z panelu.
+- [ ] **Step 6: Commit** („Dodaj testy przejścia całości i README"). Zapytaj użytkownika o zgodę na wypchnięcie gałęzi i włączenie GitHub Pages (Settings → Pages → Source: GitHub Actions). Po publikacji otwórz adres strony na telefonie i potwierdź, że działa bez logowania w oknie prywatnym.
+
+---
+
+### Task 19 (osobny etap, dopiero po akceptacji wersji podstawowej): model na żywo
+
+Nie zaczynaj bez wyraźnej zgody użytkownika. Wcześniej trzeba ustalić dostawcę PLLuM (adres API, nazwę modelu, czy pozwala na wywołania z przeglądarki).
+
+**Files:**
+- Create: `src/assistant/openaiCompatible.ts`, `src/assistant/prompt.ts`, `src/assistant/config.ts`
+- Modify: `src/shell/DemoPanel.tsx`, `src/screens/AssistantScreen.tsx`, `README.md`
+- Test: `src/assistant/openaiCompatible.test.ts`, `src/assistant/prompt.test.ts`
+
+**Interfaces:**
+- Consumes: `AssistantProvider`, `AssistantInput`, `AssistantReply`.
+- Produces:
+
+```ts
+// config.ts
+export const MODEL_KEY = 'sprawy-na-dzis:model:v1';
+export interface ModelConfig { baseUrl: string; model: string; apiKey: string }
+export function loadModelConfig(storage: Storage | null): ModelConfig | null;
+export function saveModelConfig(storage: Storage | null, c: ModelConfig | null): void;
+// prompt.ts
+export function buildSystemPrompt(input: AssistantInput): string;
+export function parseModelReply(raw: string, input: AssistantInput): AssistantReply;
+// openaiCompatible.ts
+export function createOpenAICompatibleProvider(c: ModelConfig, fetchImpl?: typeof fetch): AssistantProvider;
+```
+
+Decyzje:
+
+- Wywołanie: `POST {baseUrl}/chat/completions` z `Authorization: Bearer {apiKey}`, `model`, `messages`, `temperature: 0.2`, `max_tokens: 600`, bez strumieniowania. Limit czasu 30 s przez `AbortSignal`.
+- Prompt systemowy: rola (asystent w prototypie, dane fikcyjne), zakaz wykonywania czynności i obiecywania skutków, nakaz odpowiedzi „nie wiem" przy braku danych, kontekst osoby (dokumenty bez pól wrażliwych, pozycje z Dziś, stan sprawy głównej) oraz lista dozwolonych akcji w formacie `[[akcja:openCase:marta-us]]`. `parseModelReply` wycina znaczniki akcji z tekstu i zamienia na `AssistantAction`; nieznane identyfikatory odrzuca.
+- Pola wrażliwe (PESEL, numery dokumentów) nigdy nie trafiają do promptu. Test to przypina.
+- Błąd sieci, limit czasu, odpowiedź inna niż 2xx albo pusta treść → wyjątek z krótkim opisem po polsku. Ekran pokazuje wiadomość z `error: true`, tekstem „Model nie odpowiedział: {opis}" i przyciskiem „Spróbuj ponownie". **Nie ma przełączania na przygotowane odpowiedzi.**
+- Konfiguracja w panelu demonstracji, sekcja „Model na żywo": pola „Adres API", „Nazwa modelu", „Klucz API" (`type="password"`), przyciski „Zapisz i użyj modelu", „Wróć do przygotowanych odpowiedzi", „Sprawdź połączenie". Zdanie: „Klucz zostaje tylko w tej przeglądarce." Tryb pracy w nagłówku asystenta pokazuje nazwę modelu.
+- README: jak podać klucz, przykłady adresów (OpenAI, lokalny serwer zgodny z OpenAI), ostrzeżenie o CORS i o tym, że pytania trafiają do dostawcy modelu.
+
+Testy (z podstawionym `fetchImpl`): poprawne zapytanie i nagłówki; prompt nie zawiera żadnej wartości pola `sensitive`; znaczniki akcji są zamieniane, a nieznane odrzucane; kody 401, 429, 500, limit czasu i pusta odpowiedź dają błąd; `saveModelConfig(null)` usuwa zapis.
+
+---
+
+## Kolejność i zależności
+
+Zadania 1–5 są fundamentem i muszą iść po kolei. 6 i 7 po 5. Ekrany 8–15 zależą od 7; wśród nich 8 → 9 → 10 → 11 idą po kolei (jedna ścieżka sprawy), a 12, 13, 14, 15 można robić w dowolnej kolejności po 9. Zadanie 16 po 11. Zadanie 17 po wszystkich ekranach. Zadanie 18 na końcu. Zadanie 19 jest osobnym etapem.
+
+Jeśli czasu zabraknie, tnij w tej kolejności: Kod QR do statycznego ekranu, czytanie na głos, przycisk wstecz przeglądarki, grupa „Wymaga uwagi" w Dokumentach. Nie tnij: czterech osób, trzech gałęzi poza sukcesem, zapisu stanu, trybu kontrastu.

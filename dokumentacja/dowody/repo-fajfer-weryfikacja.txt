@@ -1,0 +1,97 @@
+AUDYT REPOZYTORIUM FAJFER/MOBYWATEL — 2026-11-17
+
+Źródło: https://github.com/fajfer/mObywatel
+Commit: d39d2f947b1078332d758de086cb3cb7dd163940
+Gałąź: master
+Data commitu: 2026-01-04T14:34:31+01:00
+Metoda: git clone --depth 1 do /private/tmp, następnie kopia bez .git
+Kopia: materialy_zrodlowe/fajfer-mObywatel/
+
+Zakres: inspekcja kodu, konfiguracji i zasobów, bez uruchamiania aplikacji,
+bez instalacji IDE/SDK, bez zmieniania kodu i bez wydobywania kluczy.
+
+JAK LICZONO
+Lista śledzonych plików: git ls-files -z w pobranym repozytorium.
+Liczby i SHA-256: pathlib, collections.Counter i hashlib.sha256 w Pythonie.
+Każdy plik z listy ma kopię o tej samej zawartości; pełny manifest:
+repo-fajfer-sha256.tsv. Inwentarz: repo-fajfer-inwentarz.json.
+
+SUMA
+1055 plików, 3 447 217 bajtów.
+Android: 196 plików; 192 .kt, 2 .xml, 2 .html.
+iOS: 846 plików; 102 .swift, 383 .json, 356 .svg, 3 .png, 1 .jpg, 1 .iml.
+iOS/Sources: 69 .swift; 355 SVG / 355 .imageset / 0 .colorset.
+iOS/Tests: 30 .swift (dodatkowy plik RadioButtonSnapshotTests.swift
+występuje też w Sources/Components/RadioButton).
+
+SPRAWDZENIE KONFIGURACJI
+Rekurencyjne wyszukanie dokładnych nazw nie znalazło:
+gradlew, gradle-wrapper.properties, build.gradle, build.gradle.kts,
+settings.gradle, settings.gradle.kts, AndroidManifest.xml,
+Info.plist, project.pbxproj, Package.resolved.
+Nie znaleziono katalogu .xcodeproj ani .xcworkspace.
+Jedyny manifest pakietu: iOS/App/Package.swift:
+1: pusty wiersz
+2: import PackageDescription
+4: let package = Package(
+5:   name: "app",
+6:   products: [],
+7:   targets: []
+8: )
+Plik nie deklaruje swift-tools-version.
+
+ISTNIEJĄCE NARZĘDZIA (bez instalacji)
+command -v swift: /usr/bin/swift
+xcode-select -p: /Applications/Xcode.app/Contents/Developer
+command -v java: /usr/bin/java
+command -v adb oraz command -v emulator nie zwróciły ścieżki.
+Brak wpisu w PATH nie stanowi pełnej kontroli zainstalowanych SDK.
+
+PRÓBA ODCZYTU MANIFESTU (nie build)
+Polecenie:
+swift package --package-path /private/tmp/mobywatel-fajfer-audit-20261117/iOS/App --scratch-path /private/tmp/mobywatel-fajfer-swift-check dump-package
+Kod wyjścia: 1
+Wynik:
+warning: /Users/krystiangulas/Library/org.swift.swiftpm/configuration is not accessible or not writable, disabling user-level cache features.
+warning: /Users/krystiangulas/Library/org.swift.swiftpm/security is not accessible or not writable, disabling user-level cache features.
+warning: /Users/krystiangulas/Library/Caches/org.swift.swiftpm is not accessible or not writable, disabling user-level cache features.
+error: 'app': package 'package.swift' is using Swift tools version 3.1.0 which is no longer supported; consider using '// swift-tools-version: 6.4' to specify the current tools version
+error: invalid manifests at [<AbsolutePath:"/private/tmp/mobywatel-fajfer-audit-20261117/iOS/App">]
+
+Wskazanie 6.4 jest sugestią lokalnego narzędzia, nie ustaloną wymaganą
+wersją źródeł. Nie dodawano nagłówka i nie poprawiano konfiguracji.
+
+WYSZUKANIA POMOCNICZE
+Wszystkie pliki .kt i .swift, bez README i plików binarnych:
+URLSession: 0 plików
+Retrofit: 0 plików
+OkHttp: 0 plików
+ViewModel: 0 plików
+NavHost: 0 plików
+@HiltAndroidApp: 0 plików
+wyrażenie class \\w+Activity: 0 plików
+@main: tylko iOS/App/DesignSystemPreview/DesignSystemPreview/ DesignSystemPreviewApp.swift
+Wyszukania nie są kompletnym audytem architektury ani bezpieczeństwa.
+
+PRZYKŁADOWE BRAKUJĄCE ZALEŻNOŚCI
+Android/button/Button.kt:39–44 importuje CustomText, AppTheme i utilities
+spoza udostępnionego pakietu ds. W Android nie ma ich implementacji.
+Android/chatbubble/ChatBubbleData.kt:3–6 potrzebuje Label,
+CommonUILabelProvider i R; nie ma domenowego modułu ani res/.
+iOS/Sources/Components/Inputs/Text/InputTextField.swift:1 importuje A11y;
+brak manifestu zależności lub źródeł tego modułu.
+iOS/Sources/Tokens/Colors.swift odwołuje się do nazwanych zasobów kolorów,
+ale katalog iOS/Sources/Assets.xcassets zawiera wyłącznie Icons.
+iOS/Tests/Helpers.swift:1–3 wymaga DesignSystem, SnapshotTesting i SwiftUI;
+brak skonfigurowanego targetu DesignSystem oraz targetu testowego.
+
+ŹRÓDŁA WEB I OGRANICZENIA ODCZYTU
+https://github.com/fajfer/mObywatel — odczytano stronę repozytorium i README.
+https://github.com/fajfer/mObywatel/blob/d39d2f947b1078332d758de086cb3cb7dd163940/REUSE.toml — odczytano deklaracje pochodzenia i licencji.
+https://www.gov.pl/web/cyfryzacja/ministerstwo-cyfryzacji-opublikowalo-kod-zrodlowy-mobywatela — odczytano wynik wyszukania oficjalnego komunikatu; data publikacji 29.12.2025.
+https://www.mobywatel.gov.pl/kod-zrodlowy-mobywatel-mobilny — narzędzie web zwróciło stronę bez czytelnej treści.
+https://mc.bip.gov.pl/aplikacja-mobywatel/kod-zrodlowy-aplikacji-mobywatel.html — odczyt narzędziem web nieudany.
+Część głębokich linków do plików GitHub zwracała Cache miss; dowody z kodu
+pochodzą z lokalnego checkoutu i mają przypięte linki do tego samego SHA.
+Nie logowano się do rządowej przeglądarki kodu i nie porównano tej kopii
+z aktualnym upstreamem. Numer wersji produkcyjnej nie został potwierdzony.

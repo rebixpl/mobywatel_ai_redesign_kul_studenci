@@ -1,0 +1,1975 @@
+{
+  "schema_version": 1,
+  "analysis_date": "2026-11-17",
+  "prototype_root": "/Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/koncepcja_ze_strony_konkursu/mobywatel-ai",
+  "method": "Wyłącznie lokalna analiza statyczna kodu, parsowanie AST i JSON/JSONL, bez importowania modułów prototypu. Brak serwera, przeglądarki, wywołań modeli, odczytu zmiennych środowiskowych, sekretów i keychain. Liczby są obserwacjami zawartości plików, nie wynikiem testów runtime.",
+  "runtime_verified": false,
+  "reference_date_in_backend": "2026-10-18",
+  "file_inventory": [
+    {
+      "path": "Dockerfile",
+      "bytes": 577
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1272
+    },
+    {
+      "path": "README.md",
+      "bytes": 8764
+    },
+    {
+      "path": "docker-compose.yml",
+      "bytes": 318
+    },
+    {
+      "path": "mockup/agent.js",
+      "bytes": 15608,
+      "lines": 200,
+      "sha256": "d5b6cd556603fd22f78d67238e8e8f33be7d6c11d1d3d9191ee93368ff24a93e"
+    },
+    {
+      "path": "mockup/assets/card-kdr-bez.png",
+      "bytes": 49030
+    },
+    {
+      "path": "mockup/assets/card-kdr.png",
+      "bytes": 49691
+    },
+    {
+      "path": "mockup/assets/card-legitymacja-bez.png",
+      "bytes": 24015
+    },
+    {
+      "path": "mockup/assets/card-legitymacja.png",
+      "bytes": 32151
+    },
+    {
+      "path": "mockup/assets/card-mdowod-bez.png",
+      "bytes": 52906
+    },
+    {
+      "path": "mockup/assets/card-mdowod.png",
+      "bytes": 52326
+    },
+    {
+      "path": "mockup/assets/card-pojazdy-bez.png",
+      "bytes": 62866
+    },
+    {
+      "path": "mockup/assets/card-pojazdy.png",
+      "bytes": 64398
+    },
+    {
+      "path": "mockup/assets/card-prawo-jazdy-bez.png",
+      "bytes": 82344
+    },
+    {
+      "path": "mockup/assets/card-prawo-jazdy.png",
+      "bytes": 84288
+    },
+    {
+      "path": "mockup/assets/foto-ewa.jpg",
+      "bytes": 35598
+    },
+    {
+      "path": "mockup/assets/foto-jan.jpg",
+      "bytes": 35613
+    },
+    {
+      "path": "mockup/assets/foto-kacper.jpg",
+      "bytes": 32413
+    },
+    {
+      "path": "mockup/assets/foto-marta.jpg",
+      "bytes": 34089
+    },
+    {
+      "path": "mockup/assets/icon-mobywatel.svg",
+      "bytes": 86507
+    },
+    {
+      "path": "mockup/assets/logo-mobywatel-ai-white.svg",
+      "bytes": 95707
+    },
+    {
+      "path": "mockup/assets/logo-mobywatel-ai.svg",
+      "bytes": 95707
+    },
+    {
+      "path": "mockup/assets/logo-mobywatel-mono.svg",
+      "bytes": 3982
+    },
+    {
+      "path": "mockup/assets/logo-mobywatel.png",
+      "bytes": 4883
+    },
+    {
+      "path": "mockup/assets/logo-mobywatel.svg",
+      "bytes": 86509
+    },
+    {
+      "path": "mockup/assets/mdowod-ekran.png",
+      "bytes": 530350
+    },
+    {
+      "path": "mockup/assets/strip-kdr.png",
+      "bytes": 29702
+    },
+    {
+      "path": "mockup/assets/strip-legitymacja.png",
+      "bytes": 25698
+    },
+    {
+      "path": "mockup/assets/strip-mdowod.png",
+      "bytes": 19632
+    },
+    {
+      "path": "mockup/assets/strip-pojazdy.png",
+      "bytes": 36225
+    },
+    {
+      "path": "mockup/assets/strip-prawo-jazdy.png",
+      "bytes": 44577
+    },
+    {
+      "path": "mockup/core.js",
+      "bytes": 19389,
+      "lines": 229,
+      "sha256": "72d9ce7e2cafb9f7cc7e6cb4f10cfbdeae7ab8bef5e4937fc5a2f88cb4931282"
+    },
+    {
+      "path": "mockup/i18n.js",
+      "bytes": 5228,
+      "lines": 81,
+      "sha256": "bec0267a346e301e4be5bc50708877fa40290a5a30dad1fa5eb13100c1e6ccf4"
+    },
+    {
+      "path": "mockup/index.html",
+      "bytes": 8417,
+      "lines": 91,
+      "sha256": "09893ef971aa65525483cd20a31a9596e0af1308e219e1f0c5959f2f78e3efdd"
+    },
+    {
+      "path": "mockup/komputer.html",
+      "bytes": 9905,
+      "lines": 145,
+      "sha256": "f823d94f997d616c609279ab4deabf1837098f9b8af649d4ab81de842da37c48"
+    },
+    {
+      "path": "mockup/osoby.js",
+      "bytes": 15571,
+      "lines": 84,
+      "sha256": "7fc6f9e455ccd49ae97d99ecb9338b551a7301473a6f4de4e092c232e8ceca84"
+    },
+    {
+      "path": "mockup/scenarios.js",
+      "bytes": 24021,
+      "lines": 223,
+      "sha256": "cda207cf470b729b90445be92dec3f0b388fa179d3fc99aadf9b8538da7cb9ec"
+    },
+    {
+      "path": "mockup/style.css",
+      "bytes": 53095,
+      "lines": 620,
+      "sha256": "850d216fce479a857cebc600ec07a547986e95b38e4b8025f8e545fd72fa11ea"
+    },
+    {
+      "path": "mockup/sylwetki.js",
+      "bytes": 18092,
+      "lines": 171,
+      "sha256": "98ee488568f71ad67283070dea87c0e7754306f792f220b2c2a3cb7a5bc5b84d"
+    },
+    {
+      "path": "mockup/variants.js",
+      "bytes": 9242,
+      "lines": 133,
+      "sha256": "087c7d81604b878d271cfba359f45e8d8771594d4206761bc033d2f486336837"
+    },
+    {
+      "path": "mockup/znak-kod.js",
+      "bytes": 4815,
+      "lines": 53,
+      "sha256": "76b84bde79b488d20c670760e064d41bc73d5fd2233ee27a414cf776b54d3d6f"
+    },
+    {
+      "path": "mockup/znak.js",
+      "bytes": 12762,
+      "lines": 142,
+      "sha256": "ceb02b931d426e453b6bf52eee63dc235f57736891bd1f161bb2624f1cf442b7"
+    },
+    {
+      "path": "serwer/agent.py",
+      "bytes": 38516,
+      "lines": 460,
+      "sha256": "b5b595eb9c65c03a6056887c6ab83815d5df92c32a6383feded18f61830941e4"
+    },
+    {
+      "path": "serwer/akcje.py",
+      "bytes": 45458,
+      "lines": 622,
+      "sha256": "cc0befe62fc75033da0d258fb93d57d416574ca22b346816065bbffd16eb50d8"
+    },
+    {
+      "path": "serwer/dane.py",
+      "bytes": 50192,
+      "lines": 580,
+      "sha256": "0e61903de91f34348499d4ff9cd88126443190781edbb04e17569f059f3f545c"
+    },
+    {
+      "path": "serwer/glosariusz/cs.json",
+      "bytes": 3999
+    },
+    {
+      "path": "serwer/glosariusz/de.json",
+      "bytes": 3450
+    },
+    {
+      "path": "serwer/glosariusz/el.json",
+      "bytes": 5350
+    },
+    {
+      "path": "serwer/glosariusz/en.json",
+      "bytes": 3369
+    },
+    {
+      "path": "serwer/glosariusz/es.json",
+      "bytes": 4038
+    },
+    {
+      "path": "serwer/glosariusz/fr.json",
+      "bytes": 4125
+    },
+    {
+      "path": "serwer/glosariusz/hu.json",
+      "bytes": 4067
+    },
+    {
+      "path": "serwer/glosariusz/it.json",
+      "bytes": 3955
+    },
+    {
+      "path": "serwer/glosariusz/nl.json",
+      "bytes": 3505
+    },
+    {
+      "path": "serwer/glosariusz/pt.json",
+      "bytes": 4045
+    },
+    {
+      "path": "serwer/glosariusz/ro.json",
+      "bytes": 3807
+    },
+    {
+      "path": "serwer/glosariusz/sk.json",
+      "bytes": 3994
+    },
+    {
+      "path": "serwer/glosariusz/sl.json",
+      "bytes": 3971
+    },
+    {
+      "path": "serwer/glosariusz/sv.json",
+      "bytes": 3434
+    },
+    {
+      "path": "serwer/glosariusz/uk.json",
+      "bytes": 4957
+    },
+    {
+      "path": "serwer/i18n/cs.json",
+      "bytes": 152200
+    },
+    {
+      "path": "serwer/i18n/de.json",
+      "bytes": 157936
+    },
+    {
+      "path": "serwer/i18n/el.json",
+      "bytes": 205033
+    },
+    {
+      "path": "serwer/i18n/en.json",
+      "bytes": 152094
+    },
+    {
+      "path": "serwer/i18n/es.json",
+      "bytes": 160340
+    },
+    {
+      "path": "serwer/i18n/fr.json",
+      "bytes": 164158
+    },
+    {
+      "path": "serwer/i18n/hu.json",
+      "bytes": 161447
+    },
+    {
+      "path": "serwer/i18n/it.json",
+      "bytes": 157784
+    },
+    {
+      "path": "serwer/i18n/nl.json",
+      "bytes": 156844
+    },
+    {
+      "path": "serwer/i18n/pt.json",
+      "bytes": 157844
+    },
+    {
+      "path": "serwer/i18n/ro.json",
+      "bytes": 157847
+    },
+    {
+      "path": "serwer/i18n/sk.json",
+      "bytes": 152683
+    },
+    {
+      "path": "serwer/i18n/sl.json",
+      "bytes": 151493
+    },
+    {
+      "path": "serwer/i18n/sv.json",
+      "bytes": 152538
+    },
+    {
+      "path": "serwer/i18n/uk.json",
+      "bytes": 194072
+    },
+    {
+      "path": "serwer/narzedzia.py",
+      "bytes": 19467,
+      "lines": 110,
+      "sha256": "2ffd1cb1c9cc701e03af319702cd05e9a6fb8f1205096f7fbd37e36f3efef281"
+    },
+    {
+      "path": "serwer/persony.py",
+      "bytes": 25050,
+      "lines": 239,
+      "sha256": "6100c10c7281e72c660104b5ebbfa0861cd89b92335cb4d424d84739d90ac4b6"
+    },
+    {
+      "path": "serwer/server.py",
+      "bytes": 18286,
+      "lines": 264,
+      "sha256": "14fcd390a8ffab057918fff8f882a75222a1400e5d393c8de3e96dd48ee8a88d"
+    },
+    {
+      "path": "serwer/tlumacz.py",
+      "bytes": 9567,
+      "lines": 152,
+      "sha256": "00a7de89daeaf75351690daf82a18095d7cf6771d60a479a16d72f8ca7ab76a5"
+    },
+    {
+      "path": "serwer/wiedza/cards.jsonl",
+      "bytes": 29027336
+    },
+    {
+      "path": "serwer/wiedza/chunks.jsonl",
+      "bytes": 35764865
+    },
+    {
+      "path": "serwer/wiedza/fakty_cards.jsonl",
+      "bytes": 53993
+    },
+    {
+      "path": "serwer/wiedza/fakty_chunks.jsonl",
+      "bytes": 84795
+    },
+    {
+      "path": "serwer/wiedza.py",
+      "bytes": 6283,
+      "lines": 121,
+      "sha256": "e8436bb1034a91b7c736f349eb8930f413d96dc37b41d7378b74f73528607196"
+    }
+  ],
+  "tools": {
+    "total": 66,
+    "counts": {
+      "ODCZYTY": 33,
+      "AKCJE": 27,
+      "UI": 6
+    },
+    "definitions": {
+      "ODCZYTY": [
+        {
+          "name": "gdzie_zalatwic",
+          "description": "Gdy sprawy nie załatwisz w tej aplikacji (część z nich da się zrobić online na gov.pl): zwraca, gdzie i jak to załatwić. Np. zameldowanie, wymeldowanie, rejestracja auta, wniosek o prawo jazdy, wtórnik lub wymiana prawa jazdy, paszport dla dorosłego lub dziecka od 12 lat, paszport tymczasowy, badanie techniczne, ślub, zmiana nazwiska, zgon, L4, roczny PIT, Karta Dużej Rodziny, zgłoszenie dziecka do ubezpieczenia, wizyta u lekarza, wniosek o emeryturę. Wywołaj od razu, zanim o cokolwiek zapytasz.",
+          "line": 17,
+          "parameters": [
+            "sprawa"
+          ],
+          "required": [
+            "sprawa"
+          ]
+        },
+        {
+          "name": "karta_uslugi",
+          "description": "Oficjalne karty usług z gov.pl i biznes.gov.pl: czy sprawę da się załatwić przez internet, co trzeba zrobić osobiście w urzędzie, dokumenty, opłaty, terminy, podstawa prawna. Użyj ZANIM powiesz, jak lub gdzie coś załatwić, ile to kosztuje, ile trwa albo czy da się to zrobić w aplikacji.",
+          "line": 18,
+          "parameters": [
+            "zapytanie"
+          ],
+          "required": [
+            "zapytanie"
+          ]
+        },
+        {
+          "name": "do_zalatwienia",
+          "description": "Zbiorcza lista spraw z terminami: pisma do odpowiedzi, płatności, OC i badania, ważność dokumentów. Użyj na pytania typu „co mam do załatwienia”, „czy coś mi się kończy”.",
+          "line": 19,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "moje_dane",
+          "description": "Dane z rejestru PESEL: adres, kontakt (Rejestr Danych Kontaktowych), małżonek, rodzice i małoletnie dzieci (danych dorosłych dzieci i rodzeństwa nie widzisz).",
+          "line": 20,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "moje_dokumenty",
+          "description": "Lista dokumentów (dowód, paszport, prawo jazdy, KDR) z numerami, ważnością i statusem: ważny, zastrzeżony w bankach, zawieszony, unieważniony. Przed zastrzeżeniem NIE jest potrzebne.",
+          "line": 21,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "status_pesel",
+          "description": "Status zastrzeżenia PESEL, historia zmian i historia weryfikacji (kto i kiedy sprawdzał PESEL).",
+          "line": 22,
+          "parameters": [
+            "z_historia"
+          ],
+          "required": []
+        },
+        {
+          "name": "sprawdz_pesel_osoby",
+          "description": "Sprawdza, czy PESEL innej osoby jest zastrzeżony (np. najemcy, kontrahenta). Wymaga PESEL, serii i numeru jej ostatniego dowodu osobistego lub paszportu oraz celu sprawdzenia. Ta osoba zobaczy w historii, że sprawdzałaś.",
+          "line": 23,
+          "parameters": [
+            "pesel",
+            "numer_dokumentu",
+            "cel"
+          ],
+          "required": [
+            "pesel",
+            "numer_dokumentu",
+            "cel"
+          ]
+        },
+        {
+          "name": "sprawdz_dowod",
+          "description": "Sprawdza, czy dowód osobisty (seria i numer, np. znaleziony) jest w wykazie unieważnionych lub zawieszonych. Odpowiedź „nie ma w wykazie” nie potwierdza, że dowód jest prawdziwy.",
+          "line": 25,
+          "parameters": [
+            "numer"
+          ],
+          "required": [
+            "numer"
+          ]
+        },
+        {
+          "name": "twoje_sprawy",
+          "description": "Status spraw urzędowych użytkowniczki (wnioski, zgłoszenia, wezwania).",
+          "line": 26,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "skrzynka",
+          "description": "Skrzynka e-Doręczeń: pisma z urzędów z treścią, datą odebrania i terminem odpowiedzi (termin biegnie od odebrania pisma).",
+          "line": 27,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "moje_pliki",
+          "description": "Pliki użytkowniczki w aplikacji (faktury, umowy PDF). Użyj, gdy potrzebne są załączniki lub dokument do podpisu.",
+          "line": 28,
+          "parameters": [
+            "szukaj"
+          ],
+          "required": []
+        },
+        {
+          "name": "naleznosci",
+          "description": "Do zapłaty: podatki i opłaty lokalne (ePłatności, tylko w gminach, które są w programie), składki ZUS (płaci się je w mZUS lub przelewem na rachunek składkowy) oraz mandaty z usługi Mandaty (Policja, KAS). Mandatów z fotoradarów GITD tu nie ma.",
+          "line": 29,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "emerytura",
+          "description": "Stan konta w ZUS i prognoza emerytury dla wieku przejścia.",
+          "line": 30,
+          "parameters": [
+            "wiek_przejscia"
+          ],
+          "required": []
+        },
+        {
+          "name": "terminy_zus",
+          "description": "Wolne terminy e-wizyty (wideorozmowy) w ZUS.",
+          "line": 31,
+          "parameters": [
+            "temat"
+          ],
+          "required": [
+            "temat"
+          ]
+        },
+        {
+          "name": "moje_pojazdy",
+          "description": "Pojazdy użytkowniczki z CEPiK: OC (ubezpieczyciel, koniec umowy), badanie techniczne, licznik. Rejestr nie wie, czy umowa OC przedłuży się sama.",
+          "line": 32,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "punkty_karne",
+          "description": "Punkty karne kierowcy, wykroczenia i daty wygaśnięcia. Limit: 20 pkt w pierwszym roku od wydania pierwszego prawa jazdy, potem 24 pkt; okres próbny to osobna sprawa.",
+          "line": 33,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "historia_pojazdu",
+          "description": "Historia pojazdu z historiapojazdu.gov.pl (np. kupowanego): liczba właścicieli, przebiegi z badań, szkody istotne, OC, badania, kradzież, czerwone flagi. Wymaga numeru rejestracyjnego, VIN i daty pierwszej rejestracji (z dowodu rejestracyjnego, np. ze zdjęcia). Gdy ich brakuje, poproś o nie.",
+          "line": 34,
+          "parameters": [
+            "nr_rejestracyjny",
+            "vin",
+            "data_pierwszej_rejestracji"
+          ],
+          "required": [
+            "nr_rejestracyjny",
+            "vin",
+            "data_pierwszej_rejestracji"
+          ]
+        },
+        {
+          "name": "sprawdz_oc",
+          "description": "Czy pojazd o danym numerze rejestracyjnym miał ważne OC w danym dniu i u kogo (baza UFG, np. sprawca szkody).",
+          "line": 36,
+          "parameters": [
+            "nr_rejestracyjny",
+            "data_zdarzenia"
+          ],
+          "required": [
+            "nr_rejestracyjny"
+          ]
+        },
+        {
+          "name": "uprawnienia_kierowcy",
+          "description": "Uprawnienia innego kierowcy (np. kierowcy autokaru): status dokumentu i kategorie. Wymaga imienia, nazwiska oraz serii i numeru blankietu prawa jazdy (kierowca może je podać albo pokazać mPrawo jazdy).",
+          "line": 37,
+          "parameters": [
+            "imie",
+            "nazwisko",
+            "numer_blankietu"
+          ],
+          "required": [
+            "imie",
+            "nazwisko",
+            "numer_blankietu"
+          ]
+        },
+        {
+          "name": "bezpieczny_autobus",
+          "description": "Badanie techniczne i ważność OC autobusu/autokaru po numerze rejestracyjnym. Tylko pojazdy zarejestrowane w Polsce.",
+          "line": 38,
+          "parameters": [
+            "nr_rejestracyjny"
+          ],
+          "required": [
+            "nr_rejestracyjny"
+          ]
+        },
+        {
+          "name": "recepty",
+          "description": "Aktywne e-recepty z IKP: Twoje, dzieci, do których kont masz dostęp, i osób, które upoważniły Cię w IKP. Kod dla farmaceuty działa razem z PESEL pacjenta.",
+          "line": 39,
+          "parameters": [
+            "osoba"
+          ],
+          "required": []
+        },
+        {
+          "name": "jakosc_powietrza",
+          "description": "Jakość powietrza oraz ostrzeżenia meteorologiczne i powodziowe dla lokalizacji.",
+          "line": 40,
+          "parameters": [
+            "miejscowosc"
+          ],
+          "required": []
+        },
+        {
+          "name": "szkolenia_obronne",
+          "description": "Szkolenia obronne MON (program wGotowości) z wolnymi miejscami. Dla pełnoletnich, bezpłatne, w jednostkach wojskowych.",
+          "line": 41,
+          "parameters": [
+            "rodzaj"
+          ],
+          "required": []
+        },
+        {
+          "name": "poradnik",
+          "description": "Poradnik bezpieczeństwa MSWiA, MON i RCB: np. lista do plecaka ewakuacyjnego (plecak dla każdego domownika) albo zapasy w domu.",
+          "line": 42,
+          "parameters": [
+            "temat",
+            "liczba_osob"
+          ],
+          "required": []
+        },
+        {
+          "name": "informacje_o_kraju",
+          "description": "Informacje MSZ o kraju podróży (Odyseusz, Informacje o krajach): wizy, wymagania paszportowe, ostrzeżenia, plus ważność paszportów rodziny. Gdy nie ma danych dla kraju, odeślij do aktualnego komunikatu MSZ.",
+          "line": 43,
+          "parameters": [
+            "kraj"
+          ],
+          "required": [
+            "kraj"
+          ]
+        },
+        {
+          "name": "wybory",
+          "description": "Twój obwód i lokal wyborczy z Centralnego Rejestru Wyborców oraz najbliższe wybory.",
+          "line": 44,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "firma",
+          "description": "Działalność gospodarcza w CEIDG oraz podmioty w KRS, w których użytkowniczka jest w zarządzie, prokurentką lub w radzie nadzorczej.",
+          "line": 45,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "szukaj_pkd",
+          "description": "Dobiera kody PKD 2025 do opisu działalności.",
+          "line": 46,
+          "parameters": [
+            "opis"
+          ],
+          "required": [
+            "opis"
+          ]
+        },
+        {
+          "name": "ksiegi_wieczyste",
+          "description": "Księgi wieczyste, w których jesteś właścicielką, współwłaścicielką lub współużytkowniczką wieczystą, i cennik dokumentów.",
+          "line": 47,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "partnerzy_kdr",
+          "description": "Ulgi ustawowe i partnerzy Karty Dużej Rodziny (wyszukiwarka partnerów na empatia.gov.pl).",
+          "line": 48,
+          "parameters": [
+            "kategoria"
+          ],
+          "required": []
+        },
+        {
+          "name": "analizuj_wiadomosc",
+          "description": "Analizuje podejrzanego SMS-a lub e-mail: sprawdza domeny na Liście Ostrzeżeń CERT Polska i osobno ocenia typowe cechy oszustwa.",
+          "line": 49,
+          "parameters": [
+            "tresc"
+          ],
+          "required": [
+            "tresc"
+          ]
+        },
+        {
+          "name": "bilety",
+          "description": "Bilety kolejowe z połączonego konta Bilkom. Bilet kupisz w Bilkomie lub u przewoźnika, nie tutaj.",
+          "line": 50,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "ustaw_przypomnienie",
+          "description": "Ustawia przypomnienie w aplikacji (bez potwierdzania).",
+          "line": 51,
+          "parameters": [
+            "kiedy",
+            "tresc"
+          ],
+          "required": [
+            "kiedy",
+            "tresc"
+          ]
+        }
+      ],
+      "AKCJE": [
+        {
+          "name": "zastrzez_dokumenty",
+          "description": "Zastrzega utracony dowód lub paszport w systemie Dokumenty Zastrzeżone (banki, operatorzy); to cofniesz w aplikacji. Opcjonalnie unieważnia dowód w Rejestrze Dowodów Osobistych albo paszport w Rejestrze Dokumentów Paszportowych (nieodwracalne; przy dowodzie PESEL zastrzeże się sam). Prawa jazdy tu nie zastrzeżesz: gdzie_zalatwic (wtórnik).",
+          "line": 55,
+          "parameters": [
+            "dokumenty",
+            "uniewaznij"
+          ],
+          "required": [
+            "dokumenty"
+          ]
+        },
+        {
+          "name": "zawies_dowod",
+          "description": "Blokuje (zawiesza) e-dowód na 14 dni, gdy może się znaleźć: przez ten czas nie da się nim posłużyć. W tym czasie odblokujesz go tutaj (odwies_dowod); bez odblokowania po 14 dniach zostanie unieważniony. Tylko e-dowód (z warstwą elektroniczną). PESEL nie zastrzega się wtedy sam.",
+          "line": 57,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "odwies_dowod",
+          "description": "Odblokowuje zablokowany (zawieszony) e-dowód, gdy się znalazł. Zastrzeżenia w bankach nie cofa (to cofnij_zastrzezenie_dokumentu).",
+          "line": 58,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "cofnij_zastrzezenie_dokumentu",
+          "description": "Cofa zastrzeżenie dowodu lub paszportu w systemie Dokumenty Zastrzeżone (banki), jeśli zrobiono je w aplikacji. Blokady dowodu nie zdejmuje (to odwies_dowod). Unieważnionego dokumentu nie przywraca.",
+          "line": 59,
+          "parameters": [
+            "dokument"
+          ],
+          "required": [
+            "dokument"
+          ]
+        },
+        {
+          "name": "zastrzez_pesel",
+          "description": "Zastrzega numer PESEL użytkowniczki. Nie wywołuj, gdy PESEL jest już zastrzeżony (sprawdź status_pesel).",
+          "line": 60,
+          "parameters": [],
+          "required": []
+        },
+        {
+          "name": "cofnij_zastrzezenie_pesel",
+          "description": "Cofa zastrzeżenie PESEL na stałe albo czasowo do podanej daty i godziny (potem PESEL zastrzeże się sam).",
+          "line": 61,
+          "parameters": [
+            "do_kiedy"
+          ],
+          "required": []
+        },
+        {
+          "name": "wniosek_dowod",
+          "description": "Wniosek online o nowy dowód osobisty dla użytkowniczki lub jej małoletniego dziecka (dane z rejestru, zdjęcie z aparatu). Potem w ciągu 30 dni trzeba pójść do urzędu na odciski palców i podpis (dziecko poniżej 12 lat: bez odcisków), a dowód odbiera się osobiście.",
+          "line": 62,
+          "parameters": [
+            "powod",
+            "osoba",
+            "miejsce_odbioru"
+          ],
+          "required": [
+            "powod"
+          ]
+        },
+        {
+          "name": "wniosek_paszport",
+          "description": "Wniosek online o paszport dla dziecka poniżej 12 lat. Dorosły, dziecko od 12 lat i paszport tymczasowy: tylko osobiście w punkcie paszportowym, użyj gdzie_zalatwic.",
+          "line": 64,
+          "parameters": [
+            "osoba",
+            "miejsce_odbioru"
+          ],
+          "required": [
+            "osoba"
+          ]
+        },
+        {
+          "name": "zglos_urodzenie",
+          "description": "Zgłoszenie urodzenia dziecka do USC (21 dni od wystawienia karty urodzenia). PESEL i akt powstają zwykle następnego dnia roboczego.",
+          "line": 65,
+          "parameters": [
+            "imie",
+            "drugie_imie",
+            "plec",
+            "miejsce_urodzenia",
+            "odpis"
+          ],
+          "required": [
+            "imie",
+            "plec"
+          ]
+        },
+        {
+          "name": "wniosek_800plus",
+          "description": "Wniosek do ZUS o świadczenie 800+ (800 zł/mies.) na dziecko. Złożony w ciągu 3 miesięcy od urodzenia daje świadczenie od dnia urodzenia.",
+          "line": 66,
+          "parameters": [
+            "dziecko"
+          ],
+          "required": [
+            "dziecko"
+          ]
+        },
+        {
+          "name": "wyslij_pismo",
+          "description": "Wysyła pismo przez e-Doręczenia (np. odpowiedź na wezwanie) z załącznikami z plików.",
+          "line": 67,
+          "parameters": [
+            "adresat",
+            "temat",
+            "tresc",
+            "zalaczniki"
+          ],
+          "required": [
+            "adresat",
+            "temat",
+            "tresc"
+          ]
+        },
+        {
+          "name": "podpisz_dokument",
+          "description": "Podpisuje PDF (do 5 MB) z plików podpisem osobistym (e-dowód, CAN i PIN) lub kwalifikowanym (5 bezpłatnych miesięcznie, sprawy prywatne). Oba wymagają e-dowodu i telefonu z NFC.",
+          "line": 68,
+          "parameters": [
+            "dokument",
+            "rodzaj"
+          ],
+          "required": [
+            "dokument"
+          ]
+        },
+        {
+          "name": "zamow_odpis_kw",
+          "description": "Zamawia odpis, wyciąg z jednego działu albo zaświadczenie z księgi wieczystej (płatne BLIK-iem).",
+          "line": 69,
+          "parameters": [
+            "ksiega",
+            "rodzaj"
+          ],
+          "required": [
+            "rodzaj"
+          ]
+        },
+        {
+          "name": "zaplac",
+          "description": "Płaci należności z ePłatności: podatki i opłaty lokalne w gminach, które są w programie (podaj id pozycji z narzędzia naleznosci). Składek ZUS ani mandatów tu nie płacisz (mandat: przelew według instrukcji). Metody zależą od gminy, BLIK jest wszędzie.",
+          "line": 70,
+          "parameters": [
+            "pozycje",
+            "metoda"
+          ],
+          "required": [
+            "pozycje"
+          ]
+        },
+        {
+          "name": "umow_ewizyte_zus",
+          "description": "Rezerwuje e-wizytę w ZUS (wideorozmowa, link przyjdzie e-mailem).",
+          "line": 71,
+          "parameters": [
+            "temat",
+            "termin"
+          ],
+          "required": [
+            "temat",
+            "termin"
+          ]
+        },
+        {
+          "name": "zglos_zbycie_pojazdu",
+          "description": "Zgłasza sprzedaż (zbycie) pojazdu użytkowniczki w CEPiK (30 dni od umowy). Gdy ma kilka pojazdów, podaj nr_rejestracyjny sprzedawanego; jeśli nie wiesz którego, zapytaj. Pojazdu w leasingu nie zgłasza (robi to leasingodawca).",
+          "line": 72,
+          "parameters": [
+            "nabywca",
+            "data",
+            "nr_rejestracyjny"
+          ],
+          "required": [
+            "nabywca"
+          ]
+        },
+        {
+          "name": "umowa_kupna_pojazdu",
+          "description": "Przygotowuje umowę kupna-sprzedaży pojazdu (PDF) do podpisu zaufanego lub osobistego przez obie strony. Nie rejestruje auta: rejestracja jest w wydziale komunikacji.",
+          "line": 73,
+          "parameters": [
+            "pojazd",
+            "sprzedajacy",
+            "cena"
+          ],
+          "required": [
+            "pojazd",
+            "cena"
+          ]
+        },
+        {
+          "name": "oswiadczenie_kolizji",
+          "description": "mStłuczka: oświadczenie o zdarzeniu drogowym potwierdzane przez obie strony. Tylko gdy nikt nie jest ranny, obie strony mają mObywatela, zgadzają się, kto jest sprawcą, i oba auta mają polską rejestrację. Wymaga wcześniej przyjmij_dane(cel=mstluczka).",
+          "line": 74,
+          "parameters": [
+            "sprawca",
+            "okolicznosci",
+            "miejsce"
+          ],
+          "required": [
+            "sprawca",
+            "okolicznosci"
+          ]
+        },
+        {
+          "name": "zglos_szkode",
+          "description": "Zgłasza szkodę do ubezpieczyciela sprawcy. Tylko gdy użytkowniczka jest poszkodowana; gdy jest sprawcą, szkodę zgłasza druga strona.",
+          "line": 75,
+          "parameters": [
+            "ubezpieczyciel",
+            "oswiadczenie",
+            "opis",
+            "zdjecia"
+          ],
+          "required": [
+            "ubezpieczyciel"
+          ]
+        },
+        {
+          "name": "zloz_pcc3",
+          "description": "Składa PCC-3 w e-Urzędzie Skarbowym i płaci 2% wartości rynkowej pojazdu kupionego od osoby prywatnej (14 dni od umowy). NIE wywołuj, gdy auto kupiono na fakturę od firmy (VAT), gdy wartość nie przekracza 1000 zł albo gdy przysługuje zwolnienie z powodu niepełnosprawności.",
+          "line": 76,
+          "parameters": [
+            "pojazd",
+            "cena"
+          ],
+          "required": [
+            "pojazd",
+            "cena"
+          ]
+        },
+        {
+          "name": "zglos_incydent_cert",
+          "description": "Zgłasza incydent do CERT Polska przez usługę Bezpiecznie w sieci. Przy SMS-ie zgłoś stronę z linku (Złośliwa strona internetowa), a sam SMS niech użytkowniczka przekaże na bezpłatny numer 8080.",
+          "line": 77,
+          "parameters": [
+            "kategoria",
+            "adres",
+            "skad",
+            "opis"
+          ],
+          "required": [
+            "kategoria",
+            "opis"
+          ]
+        },
+        {
+          "name": "zgloszenie",
+          "description": "Zgłoszenie w mObywatelu: sanepid („Zagrożenie zdrowia publicznego”: obiekt, np. restauracja, albo produkt), GIOŚ („Naruszenie środowiskowe”: porzucone odpady, nielegalne przetwarzanie lub transport odpadów, zanieczyszczenie wody, powietrza lub gleby, inne) albo brak lub słaby internet („Dostęp do internetu”, internet.gov.pl).",
+          "line": 79,
+          "parameters": [
+            "instytucja",
+            "kategoria",
+            "miejsce",
+            "opis"
+          ],
+          "required": [
+            "instytucja",
+            "opis"
+          ]
+        },
+        {
+          "name": "zapisz_na_szkolenie",
+          "description": "Zapisuje na szkolenie obronne wGotowości (id z szkolenia_obronne).",
+          "line": 81,
+          "parameters": [
+            "kurs_id"
+          ],
+          "required": [
+            "kurs_id"
+          ]
+        },
+        {
+          "name": "zglos_podroz",
+          "description": "Rejestruje podróż w systemie Odyseusz MSZ.",
+          "line": 82,
+          "parameters": [
+            "kraj",
+            "od",
+            "do",
+            "osoby"
+          ],
+          "required": [
+            "kraj"
+          ]
+        },
+        {
+          "name": "zmien_miejsce_glosowania",
+          "description": "Zmiana miejsca głosowania. rodzaj=staly: zmiana stałego obwodu dla osoby, która stale mieszka w gminie bez meldunku na pobyt stały (w każdej chwili, decyzja urzędu w 5 dni, wszystkie wybory). rodzaj=jednorazowy: głosowanie w innym miejscu w konkretnych wyborach, tylko od 44. do 3. dnia przed dniem wyborów.",
+          "line": 83,
+          "parameters": [
+            "rodzaj",
+            "miejscowosc",
+            "adres"
+          ],
+          "required": [
+            "rodzaj",
+            "miejscowosc"
+          ]
+        },
+        {
+          "name": "zaloz_firme",
+          "description": "Wniosek CEIDG-1 o założenie jednoosobowej działalności (kody PKD 2025). Nazwę firmy i formę opodatkowania MUSI podać użytkowniczka: jeśli ich nie podała, najpierw zapytaj (bez wywoływania tego narzędzia). Zgłoszenia do ubezpieczeń w ZUS i VAT-R nie złożysz w aplikacji.",
+          "line": 85,
+          "parameters": [
+            "nazwa",
+            "pkd",
+            "data_rozpoczecia",
+            "forma_opodatkowania"
+          ],
+          "required": [
+            "nazwa",
+            "pkd",
+            "data_rozpoczecia",
+            "forma_opodatkowania"
+          ]
+        },
+        {
+          "name": "aktualizuj_dane_kontaktowe",
+          "description": "Zmienia telefon lub e-mail w Rejestrze Danych Kontaktowych. Najpierw bez kodu: wysyła kod na nowy numer lub adres. Gdy użytkowniczka poda kod, wywołaj ponownie z kodem, żeby zapisać zmianę.",
+          "line": 87,
+          "parameters": [
+            "telefon",
+            "email",
+            "kod"
+          ],
+          "required": []
+        }
+      ],
+      "UI": [
+        {
+          "name": "przekaz_dane",
+          "description": "Usługa „Potwierdź swoje dane”: gdy KTOŚ INNY (strona internetowa na komputerze, wypożyczalnia, hotel, urzędnik, kasa muzeum, kasjerka, druga osoba z telefonem) chce dostać lub sprawdzić dane UŻYTKOWNICZKI. Otwiera skaner: ona skanuje znak mObywatela odbiorcy (na jego telefonie, stronie albo w okienku), widzi, kto prosi i o jakie dane (zakres ustala odbiorca), i potwierdza Face ID. Zwraca wynik (komu i co przekazano albo że odmówiła). Nie wymaga osobnej akcji.",
+          "line": 91,
+          "parameters": [
+            "kto",
+            "dokument"
+          ],
+          "required": []
+        },
+        {
+          "name": "przyjmij_dane",
+          "description": "Gdy UŻYTKOWNICZKA chce dostać lub sprawdzić dane INNEJ osoby: tożsamość (tozsamosc), pełnoletność np. klienta w sklepie (pelnoletnosc; funkcja zapowiadana, dziś w mObywatelu sprawdza się cały mDowód), prawo jazdy (prawo_jazdy), a przy stłuczce dane drugiego kierowcy (mstluczka). Pokazuje na jej ekranie duży znak mObywatela z wybranym zakresem; tamta osoba skanuje go w swoim mObywatelu przyciskiem Potwierdź swoje dane i potwierdza u siebie. Zwraca otrzymane dane.",
+          "line": 93,
+          "parameters": [
+            "cel"
+          ],
+          "required": [
+            "cel"
+          ]
+        },
+        {
+          "name": "zaproponuj_odpowiedzi",
+          "description": "Pokazuje 2–4 przyciski z odpowiedziami lub następnymi krokami. Wywołaj NA KOŃCU swojej wypowiedzi, gdy zadajesz pytanie zamknięte lub proponujesz dalsze kroki. Po tym czekasz na użytkowniczkę.",
+          "line": 95,
+          "parameters": [
+            "opcje"
+          ],
+          "required": [
+            "opcje"
+          ]
+        },
+        {
+          "name": "wybor_wielokrotny",
+          "description": "Pokazuje listę do zaznaczenia kilku pozycji (np. co było w portfelu) z przyciskiem Dalej. Po tym czekasz na odpowiedź.",
+          "line": 97,
+          "parameters": [
+            "opcje"
+          ],
+          "required": [
+            "opcje"
+          ]
+        },
+        {
+          "name": "pokaz_dokument",
+          "description": "Wyświetla dokument z portfela w rozmowie.",
+          "line": 99,
+          "parameters": [
+            "dokument"
+          ],
+          "required": [
+            "dokument"
+          ]
+        },
+        {
+          "name": "zakoncz_rozmowe",
+          "description": "Kończy rozmowę i wraca na ekran główny aplikacji (w rozmowie głosowej wyłącza mikrofon). Wywołaj, gdy użytkowniczka żegna się albo mówi, że to wszystko i nie ma więcej spraw, po krótkim pożegnaniu w tekście.",
+          "line": 100,
+          "parameters": [],
+          "required": []
+        }
+      ]
+    },
+    "read_handlers": {
+      "moje_dane": {
+        "line": 64,
+        "end_line": 69
+      },
+      "moje_dokumenty": {
+        "line": 84,
+        "end_line": 95
+      },
+      "status_pesel": {
+        "line": 97,
+        "end_line": 101
+      },
+      "sprawdz_pesel_osoby": {
+        "line": 109,
+        "end_line": 125
+      },
+      "sprawdz_dowod": {
+        "line": 127,
+        "end_line": 139
+      },
+      "twoje_sprawy": {
+        "line": 141,
+        "end_line": 144
+      },
+      "skrzynka": {
+        "line": 146,
+        "end_line": 157
+      },
+      "moje_pliki": {
+        "line": 159,
+        "end_line": 162
+      },
+      "naleznosci": {
+        "line": 169,
+        "end_line": 184
+      },
+      "emerytura": {
+        "line": 186,
+        "end_line": 198
+      },
+      "terminy_zus": {
+        "line": 200,
+        "end_line": 202
+      },
+      "moje_pojazdy": {
+        "line": 211,
+        "end_line": 222
+      },
+      "punkty_karne": {
+        "line": 224,
+        "end_line": 237
+      },
+      "historia_pojazdu": {
+        "line": 246,
+        "end_line": 276
+      },
+      "sprawdz_oc": {
+        "line": 279,
+        "end_line": 293
+      },
+      "uprawnienia_kierowcy": {
+        "line": 295,
+        "end_line": 301
+      },
+      "bezpieczny_autobus": {
+        "line": 303,
+        "end_line": 308
+      },
+      "recepty": {
+        "line": 329,
+        "end_line": 353
+      },
+      "jakosc_powietrza": {
+        "line": 355,
+        "end_line": 358
+      },
+      "szkolenia_obronne": {
+        "line": 360,
+        "end_line": 365
+      },
+      "poradnik": {
+        "line": 367,
+        "end_line": 378
+      },
+      "informacje_o_kraju": {
+        "line": 381,
+        "end_line": 400
+      },
+      "wybory": {
+        "line": 402,
+        "end_line": 406
+      },
+      "firma": {
+        "line": 408,
+        "end_line": 410
+      },
+      "szukaj_pkd": {
+        "line": 412,
+        "end_line": 422
+      },
+      "ksiegi_wieczyste": {
+        "line": 425,
+        "end_line": 431
+      },
+      "partnerzy_kdr": {
+        "line": 433,
+        "end_line": 437
+      },
+      "analizuj_wiadomosc": {
+        "line": 444,
+        "end_line": 464
+      },
+      "bilety": {
+        "line": 466,
+        "end_line": 469
+      },
+      "ustaw_przypomnienie": {
+        "line": 471,
+        "end_line": 472
+      },
+      "do_zalatwienia": {
+        "line": 474,
+        "end_line": 496
+      },
+      "gdzie_zalatwic": {
+        "line": 557,
+        "end_line": 567
+      },
+      "karta_uslugi": {
+        "line": 569,
+        "end_line": 578
+      }
+    },
+    "action_handlers": {
+      "zastrzez_dokumenty": {
+        "podglad": {
+          "line": 90,
+          "end_line": 102
+        },
+        "wykonaj": {
+          "line": 105,
+          "end_line": 121
+        }
+      },
+      "zawies_dowod": {
+        "podglad": {
+          "line": 124,
+          "end_line": 132
+        },
+        "wykonaj": {
+          "line": 135,
+          "end_line": 140
+        }
+      },
+      "odwies_dowod": {
+        "podglad": {
+          "line": 143,
+          "end_line": 149
+        },
+        "wykonaj": {
+          "line": 152,
+          "end_line": 155
+        }
+      },
+      "cofnij_zastrzezenie_dokumentu": {
+        "podglad": {
+          "line": 158,
+          "end_line": 168
+        },
+        "wykonaj": {
+          "line": 171,
+          "end_line": 177
+        }
+      },
+      "zastrzez_pesel": {
+        "podglad": {
+          "line": 180,
+          "end_line": 184
+        },
+        "wykonaj": {
+          "line": 186,
+          "end_line": 189
+        }
+      },
+      "cofnij_zastrzezenie_pesel": {
+        "podglad": {
+          "line": 197,
+          "end_line": 201
+        },
+        "wykonaj": {
+          "line": 203,
+          "end_line": 207
+        }
+      },
+      "wniosek_dowod": {
+        "podglad": {
+          "line": 211,
+          "end_line": 223
+        },
+        "wykonaj": {
+          "line": 225,
+          "end_line": 240
+        }
+      },
+      "wniosek_paszport": {
+        "podglad": {
+          "line": 243,
+          "end_line": 256
+        },
+        "wykonaj": {
+          "line": 258,
+          "end_line": 264
+        }
+      },
+      "zglos_urodzenie": {
+        "podglad": {
+          "line": 268,
+          "end_line": 277
+        },
+        "wykonaj": {
+          "line": 279,
+          "end_line": 288
+        }
+      },
+      "wniosek_800plus": {
+        "podglad": {
+          "line": 295,
+          "end_line": 299
+        },
+        "wykonaj": {
+          "line": 301,
+          "end_line": 305
+        }
+      },
+      "wyslij_pismo": {
+        "podglad": {
+          "line": 309,
+          "end_line": 312
+        },
+        "wykonaj": {
+          "line": 314,
+          "end_line": 317
+        }
+      },
+      "podpisz_dokument": {
+        "podglad": {
+          "line": 320,
+          "end_line": 328
+        },
+        "wykonaj": {
+          "line": 330,
+          "end_line": 331
+        }
+      },
+      "zamow_odpis_kw": {
+        "podglad": {
+          "line": 336,
+          "end_line": 340
+        },
+        "wykonaj": {
+          "line": 342,
+          "end_line": 345
+        }
+      },
+      "zaplac": {
+        "podglad": {
+          "line": 365,
+          "end_line": 370
+        },
+        "wykonaj": {
+          "line": 372,
+          "end_line": 378
+        }
+      },
+      "umow_ewizyte_zus": {
+        "podglad": {
+          "line": 385,
+          "end_line": 387
+        },
+        "wykonaj": {
+          "line": 389,
+          "end_line": 391
+        }
+      },
+      "zglos_zbycie_pojazdu": {
+        "podglad": {
+          "line": 404,
+          "end_line": 411
+        },
+        "wykonaj": {
+          "line": 413,
+          "end_line": 416
+        }
+      },
+      "umowa_kupna_pojazdu": {
+        "podglad": {
+          "line": 419,
+          "end_line": 422
+        },
+        "wykonaj": {
+          "line": 424,
+          "end_line": 427
+        }
+      },
+      "oswiadczenie_kolizji": {
+        "podglad": {
+          "line": 430,
+          "end_line": 436
+        },
+        "wykonaj": {
+          "line": 438,
+          "end_line": 442
+        }
+      },
+      "zglos_szkode": {
+        "podglad": {
+          "line": 445,
+          "end_line": 446
+        },
+        "wykonaj": {
+          "line": 448,
+          "end_line": 450
+        }
+      },
+      "zloz_pcc3": {
+        "podglad": {
+          "line": 454,
+          "end_line": 459
+        },
+        "wykonaj": {
+          "line": 461,
+          "end_line": 463
+        }
+      },
+      "zglos_incydent_cert": {
+        "podglad": {
+          "line": 472,
+          "end_line": 476
+        },
+        "wykonaj": {
+          "line": 478,
+          "end_line": 481
+        }
+      },
+      "zgloszenie": {
+        "podglad": {
+          "line": 486,
+          "end_line": 490
+        },
+        "wykonaj": {
+          "line": 492,
+          "end_line": 497
+        }
+      },
+      "zapisz_na_szkolenie": {
+        "podglad": {
+          "line": 500,
+          "end_line": 502
+        },
+        "wykonaj": {
+          "line": 504,
+          "end_line": 505
+        }
+      },
+      "zglos_podroz": {
+        "podglad": {
+          "line": 517,
+          "end_line": 522
+        },
+        "wykonaj": {
+          "line": 524,
+          "end_line": 527
+        }
+      },
+      "zmien_miejsce_glosowania": {
+        "podglad": {
+          "line": 550,
+          "end_line": 558
+        },
+        "wykonaj": {
+          "line": 560,
+          "end_line": 568
+        }
+      },
+      "zaloz_firme": {
+        "podglad": {
+          "line": 581,
+          "end_line": 586
+        },
+        "wykonaj": {
+          "line": 588,
+          "end_line": 594
+        }
+      },
+      "aktualizuj_dane_kontaktowe": {
+        "podglad": {
+          "line": 603,
+          "end_line": 611
+        },
+        "wykonaj": {
+          "line": 613,
+          "end_line": 622
+        }
+      }
+    },
+    "frontend_wait_tools": [
+      "przekaz_dane",
+      "przyjmij_dane"
+    ],
+    "read_group_mutation_exception": "ustaw_przypomnienie jest w ODCZYTY; zwraca sukces bez zapisu stanu.",
+    "schema_note": "pokaz_karte jest dodawane automatycznie do odczytów poza ustaw_przypomnienie (narzedzia.py:102–104). Schematy służą API LLM; brak ogólnego walidatora JSON Schema przy wykonaniu."
+  },
+  "script_mode": {
+    "flag": "?tryb=skrypt",
+    "methods": [
+      {
+        "name": "portfel",
+        "line": 5
+      },
+      {
+        "name": "zastrzez",
+        "line": 14
+      },
+      {
+        "name": "reszty",
+        "line": 23
+      },
+      {
+        "name": "koniec",
+        "line": 29
+      },
+      {
+        "name": "koniec2",
+        "line": 39
+      },
+      {
+        "name": "uniewaznij",
+        "line": 40
+      },
+      {
+        "name": "znaleziony",
+        "line": 49
+      },
+      {
+        "name": "cards",
+        "line": 57
+      },
+      {
+        "name": "pesel",
+        "line": 58
+      },
+      {
+        "name": "renew",
+        "line": 62
+      },
+      {
+        "name": "stluczka",
+        "line": 71
+      },
+      {
+        "name": "stl2",
+        "line": 76
+      },
+      {
+        "name": "stl3",
+        "line": 85
+      },
+      {
+        "name": "auto",
+        "line": 100
+      },
+      {
+        "name": "autoNr",
+        "line": 105
+      },
+      {
+        "name": "auto2",
+        "line": 109
+      },
+      {
+        "name": "dziecko",
+        "line": 117
+      },
+      {
+        "name": "dz2",
+        "line": 122
+      },
+      {
+        "name": "todo",
+        "line": 132
+      },
+      {
+        "name": "letter",
+        "line": 140
+      },
+      {
+        "name": "oc",
+        "line": 148
+      },
+      {
+        "name": "pay",
+        "line": 153
+      },
+      {
+        "name": "sms",
+        "line": 156
+      },
+      {
+        "name": "sms2",
+        "line": 161
+      },
+      {
+        "name": "cert",
+        "line": 166
+      },
+      {
+        "name": "punkty",
+        "line": 169
+      },
+      {
+        "name": "docShow",
+        "line": 172
+      },
+      {
+        "name": "dowodWaz",
+        "line": 177
+      },
+      {
+        "name": "kdr",
+        "line": 178
+      },
+      {
+        "name": "fallback",
+        "line": 179
+      }
+    ],
+    "route_conditions": [
+      {
+        "line": 186,
+        "code": "if(/pokaz.*(dowod|mdowod)/.test(n))return S.docShow('dowod');"
+      },
+      {
+        "line": 187,
+        "code": "if(/pokaz.*(prawo|prawk)/.test(n))return S.docShow('pj');"
+      },
+      {
+        "line": 188,
+        "code": "if(/pokaz.*(auto|pojazd|samoch)/.test(n))return S.docShow('auto');"
+      },
+      {
+        "line": 189,
+        "code": "if(/pokaz.*(kdr|duzej rodziny)/.test(n))return S.docShow('kdr');"
+      },
+      {
+        "line": 190,
+        "code": "if(/dowod.*(waz|traci)|waznosc dowodu/.test(n))return S.dowodWaz();"
+      },
+      {
+        "line": 191,
+        "code": "if(/zastrz.*pesel/.test(n))return S.pesel();"
+      },
+      {
+        "line": 192,
+        "code": "if(/znalaz|odblok\\w* dowod/.test(n))return S.znaleziony();"
+      },
+      {
+        "line": 193,
+        "code": "if(/portfel|zgubil|ukradl|ukradzi|zastrz/.test(n))return S.portfel();"
+      },
+      {
+        "line": 194,
+        "code": "if(/stluczk|kolizj|wypadek|stluk|uderzyl|obtar/.test(n))return S.stluczka();"
+      },
+      {
+        "line": 195,
+        "code": "if(/kupuj|uzywan|historia pojazdu|sprawdz (auto|samoch)|kupic auto/.test(n))return S.auto();"
+      },
+      {
+        "line": 196,
+        "code": "if(/urodzil|urodzi|noworod|urodzenie/.test(n))return S.dziecko();"
+      },
+      {
+        "line": 197,
+        "code": "if(/sms|phishing|oszust|dziwn|podejrzan/.test(n))return S.sms();"
+      },
+      {
+        "line": 198,
+        "code": "if(/punkt/.test(n))return S.punkty();"
+      },
+      {
+        "line": 199,
+        "code": "if(/skrzynk|pismo|list z urzedu|e-doreczen/.test(n))return S.letter();"
+      },
+      {
+        "line": 200,
+        "code": "if(/\\boc\\b|ubezpiecz/.test(n))return S.oc();"
+      },
+      {
+        "line": 201,
+        "code": "if(/podatek|zaplac|oplac|oplat/.test(n))return S.pay();"
+      },
+      {
+        "line": 202,
+        "code": "if(/duzej rodziny|\\bkdr\\b/.test(n))return S.kdr();"
+      },
+      {
+        "line": 203,
+        "code": "if(/do zalatwienia|co mam|zaleg|przypomn|sprawy|powiadom/.test(n))return S.todo();"
+      },
+      {
+        "line": 204,
+        "code": "return S.fallback();"
+      }
+    ],
+    "state": "globalny OFF: zastrz/zab/uniew; pending w rozmowie; brak trwałości"
+  },
+  "personas": [
+    {
+      "id": "marta",
+      "label": "Marta Kowalska",
+      "city": "Warszawa",
+      "profile": "35 lat, rodzina z trojgiem dzieci",
+      "frontend_line": 4,
+      "backend_line": 30,
+      "wallet": [
+        "dowod",
+        "kdr",
+        "pj",
+        "auto"
+      ],
+      "reminder_tiles": 3,
+      "e_id": true,
+      "payment_channels": [
+        "eplatnosci"
+      ],
+      "initial_pesel": "niezastrzeżony"
+    },
+    {
+      "id": "jan",
+      "label": "Jan Wiśniewski",
+      "city": "Kraków",
+      "profile": "43 lata, przedsiębiorca, troje dzieci, dwa pojazdy w tym leasing",
+      "frontend_line": 21,
+      "backend_line": 82,
+      "wallet": [
+        "dowod",
+        "kdr",
+        "pj",
+        "auto"
+      ],
+      "reminder_tiles": 4,
+      "e_id": true,
+      "payment_channels": [
+        "zus",
+        "przelew"
+      ],
+      "initial_pesel": "zastrzeżony"
+    },
+    {
+      "id": "ewa",
+      "label": "Ewa Nowak",
+      "city": "Lublin",
+      "profile": "57 lat, nauczycielka, opieka nad mamą z upoważnieniem IKP",
+      "frontend_line": 41,
+      "backend_line": 138,
+      "wallet": [
+        "dowod",
+        "kdr",
+        "pj",
+        "auto"
+      ],
+      "reminder_tiles": 4,
+      "e_id": false,
+      "payment_channels": [
+        "eplatnosci"
+      ],
+      "initial_pesel": "niezastrzeżony"
+    },
+    {
+      "id": "kacper",
+      "label": "Kacper Zieliński",
+      "city": "Gdańsk",
+      "profile": "20 lat, student, pierwszy rok prawa jazdy, meldunek w Elblągu",
+      "frontend_line": 59,
+      "backend_line": 188,
+      "wallet": [
+        "dowod",
+        "leg",
+        "pj",
+        "auto"
+      ],
+      "reminder_tiles": 4,
+      "e_id": true,
+      "payment_channels": [
+        "mandat"
+      ],
+      "initial_pesel": "niezastrzeżony"
+    }
+  ],
+  "layouts": [
+    "stos",
+    "karuzela",
+    "pion",
+    "lista",
+    "siatka"
+  ],
+  "languages": [
+    "pl",
+    "en",
+    "de",
+    "fr",
+    "es",
+    "it",
+    "pt",
+    "nl",
+    "cs",
+    "sk",
+    "sl",
+    "hu",
+    "ro",
+    "el",
+    "sv",
+    "uk"
+  ],
+  "i18n_dictionary_entries": {
+    "cs": 1988,
+    "de": 1988,
+    "el": 1988,
+    "en": 1988,
+    "es": 1988,
+    "fr": 1988,
+    "hu": 1988,
+    "it": 1988,
+    "nl": 1988,
+    "pt": 1988,
+    "ro": 1988,
+    "sk": 1988,
+    "sl": 1988,
+    "sv": 1988,
+    "uk": 1988
+  },
+  "glossary_top_level_keys": {
+    "cs": 4,
+    "de": 4,
+    "el": 4,
+    "en": 4,
+    "es": 4,
+    "fr": 4,
+    "hu": 4,
+    "it": 4,
+    "nl": 4,
+    "pt": 4,
+    "ro": 4,
+    "sk": 4,
+    "sl": 4,
+    "sv": 4,
+    "uk": 4
+  },
+  "knowledge_files": [
+    {
+      "path": "serwer/wiedza/cards.jsonl",
+      "rows": 1844,
+      "unique_urls": 1613,
+      "earliest_last_update": "2014-11-05",
+      "latest_last_update": "2026-10-14",
+      "bytes": 29027336
+    },
+    {
+      "path": "serwer/wiedza/chunks.jsonl",
+      "rows": 22676,
+      "unique_urls": 1613,
+      "earliest_last_update": "2014-11-05",
+      "latest_last_update": "2026-10-14",
+      "bytes": 35764865
+    },
+    {
+      "path": "serwer/wiedza/fakty_cards.jsonl",
+      "rows": 17,
+      "unique_urls": 17,
+      "earliest_last_update": "2026-10-18",
+      "latest_last_update": "2026-10-18",
+      "bytes": 53993
+    },
+    {
+      "path": "serwer/wiedza/fakty_chunks.jsonl",
+      "rows": 93,
+      "unique_urls": 17,
+      "earliest_last_update": "2026-10-18",
+      "latest_last_update": "2026-10-18",
+      "bytes": 84795
+    }
+  ],
+  "endpoints": {
+    "GET": [
+      "/api/health",
+      "/api/i18n",
+      "/api/i18n.js",
+      "/api/znak/kto"
+    ],
+    "POST": [
+      "/api/agent",
+      "/api/i18n/brak",
+      "/api/znak/beat",
+      "/api/znak/przekaz",
+      "/api/glos",
+      "/api/stt",
+      "/api/tts"
+    ],
+    "static_aliases": [
+      "/aplikacja → /index.html",
+      "/komputer → /komputer.html",
+      "/v2[/…] → 301 /"
+    ]
+  },
+  "backend_state_keys": [
+    "pesel",
+    "zastrzezone",
+    "uniewaznione",
+    "zawieszone",
+    "zaplacone",
+    "pisma_wyslane",
+    "dzieci_nowe",
+    "sprawy (dodawane leniwie)",
+    "kontakt_kod (dodawany leniwie)"
+  ],
+  "limitations": [
+    {
+      "topic": "Face ID",
+      "source": "mockup/core.js:161",
+      "finding": "animacja oparta o timeout; brak natywnej biometrii lub WebAuthn"
+    },
+    {
+      "topic": "idempotency",
+      "source": "serwer/agent.py:384–403",
+      "finding": "confirm.ok wykonuje akcję z historii dostarczonej przez klienta; brak trwałego rejestru wykonanych call id, tokenu zatwierdzenia i klucza idempotencji"
+    },
+    {
+      "topic": "stan",
+      "source": "mockup/agent.js:4–5,15–21",
+      "finding": "historia i świat osobne dla rozmowy, przesyłane w JSON; brak trwałego backendu świata"
+    },
+    {
+      "topic": "integracje państwowe",
+      "source": "serwer/dane.py; serwer/akcje.py",
+      "finding": "lokalne dane i karty; brak połączeń do państwowych rejestrów i płatności"
+    },
+    {
+      "topic": "aparat dokumentu",
+      "source": "mockup/agent.js:197; mockup/scenarios.js:220",
+      "finding": "ustalony odczyt jednego dowodu rejestracyjnego; brak OCR i przesłania zdjęcia"
+    },
+    {
+      "topic": "znak transport",
+      "source": "mockup/znak.js:93–97",
+      "finding": "po błędzie przekazania fetch catch jest pusty i UI może przejść do sukcesu"
+    },
+    {
+      "topic": "komputer płatność",
+      "source": "mockup/komputer.html:108,114–142",
+      "finding": "przycisk Przejdź do płatności bez handlera"
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+- generic: 19:07
+- banner:
+  - button "Ekran główny"
+  - button "Historia rozmów":
+    - generic: "4"
+  - button "Nowa rozmowa":
+  - 'button "Potwierdź swoje dane: zeskanuj znak mObywatela odbiorcy"':
+  - button "Skrzynka, 1 nowa wiadomość":
+- button "Dokumenty":
+  - text: Dokumenty
+- menu "Układ dokumentów i osoba":
+  - generic: Układ dokumentów
+  - button "Stos Jak dziś w mObywatelu i Apple Wallet":
+    - generic: Stos
+    - generic: Jak dziś w mObywatelu i Apple Wallet
+  - button "Karuzela Duża karta przewijana w bok, akcje pod spodem":
+    - generic: Karuzela
+    - generic: Duża karta przewijana w bok, akcje pod spodem
+  - button "Pionowa karuzela Karta na środku, przewijanie w górę i w dół":
+    - generic: Pionowa karuzela
+    - generic: Karta na środku, przewijanie w górę i w dół
+  - button "Lista ze statusem Zdjęcie, dane i alerty w jednym wierszu":
+    - generic: Lista ze statusem
+    - generic: Zdjęcie, dane i alerty w jednym wierszu
+  - button "Siatka 2×2 Wszystkie dokumenty naraz":
+    - generic: Siatka 2×2
+    - generic: Wszystkie dokumenty naraz
+  - generic: Osoba w pokazie
+  - button "Marta Kowalska, Warszawa, 35 lat, mama trójki dzieci":
+    - generic: Marta
+    - generic: Warszawa
+  - button "Jan Wiśniewski, Kraków, 43 lata, własna firma, troje dzieci":
+    - generic: Jan
+    - generic: Kraków
+  - button "Ewa Nowak, Lublin, 57 lat, nauczycielka, opiekuje się mamą":
+    - generic: Ewa
+    - generic: Lublin
+  - button "Kacper Zieliński, Gdańsk, 20 lat, student, prawo jazdy od stycznia":
+    - generic: Kacper
+    - generic: Gdańsk
+- dialog "Historia rozmów":
+  - generic: Rozmowy
+  - button "+ Nowa rozmowa"
+  - button "Dostałam dziwnego SMS-a Nie otwieraj linku. Czy podałaś na tej stronie dane karty albo logowania do banku? 19:07":
+    - generic: Dostałam dziwnego SMS-a
+    - generic: Nie otwieraj linku. Czy podałaś na tej stronie dane karty albo logowania do banku?
+    - time: 19:07
+  - button "Urodziło nam się dziecko Mogę też złożyć wniosek o 800+ i o Kartę Dużej Rodziny dla syna. 19:07":
+    - generic: Urodziło nam się dziecko
+    - generic: Mogę też złożyć wniosek o 800+ i o Kartę Dużej Rodziny dla syna.
+    - time: 19:07
+  - button "Kupuję używane auto Przygotuję umowę. Podpiszecie ją oboje w mObywatelu, podpisem zaufanym albo osobistym. Potem złożysz tutaj PCC-3, a auto zarejestrujesz w wydziale komunikacji w ciągu 30 dni. Tablice i dowód rejestracyjny odbierzesz w urzędzie. 19:06":
+    - generic: Kupuję używane auto
+    - generic: Przygotuję umowę. Podpiszecie ją oboje w mObywatelu, podpisem zaufanym albo osobistym. Potem złożysz tutaj PCC-3, a auto zarejestrujesz w wydziale komunikacji w ciągu 30 dni. Tablice i dowód rejestracyjny odbierzesz w urzędzie.
+    - time: 19:06
+  - 'button "Co mam do załatwienia? Oto, co czeka na Ciebie: 19:06"':
+    - generic: Co mam do załatwienia?
+    - generic: "Oto, co czeka na Ciebie:"
+    - time: 19:06
+- button "Moje pojazdy":
+  - generic: Moje pojazdy
+  - generic: PL
+  - generic: WX 4521K
+  - generic: TOYOTA COROLLA 1.8 HYBRID
+  - generic: OC do
+  - generic: 29.10.2026
+  - generic: Badanie do
+  - generic: 12.04.2027
+- button "mPrawo jazdy":
+  - generic: mPrawo jazdy
+  - 'img "Zdjęcie: Marta Kowalska"'
+  - generic: MARTA KOWALSKA
+  - generic: Kategorie
+  - generic: B
+  - generic: Ważne do
+  - generic: 30.06.2035
+  - generic: Nr blankietu
+  - generic: 01234/20/1465
+  - generic: Punkty karne
+  - generic: "5"
+- button "Karta Dużej Rodziny":
+  - generic: Karta Dużej Rodziny
+  - 'img "Zdjęcie: Marta Kowalska"'
+  - generic: MARTA KOWALSKA
+  - generic: Nr karty
+  - generic: 2024/118 554
+  - generic: Ważna
+  - generic: bezterminowo
+  - generic: PESEL
+  - generic: "91071427765"
+- button "mDowód":
+  - generic: mDowód
+  - 'button "Mój znak mObywatela: powiększ, aby przyjąć dane"':
+    - img "Znak mObywatela"
+  - 'img "Zdjęcie: Marta Kowalska"'
+  - generic: MARTA
+  - button "Pokaż dane z mDowodu":
+    - text: Pokaż dane
+- 'button "Zdjęcie: Marta Kowalska mDowód Marta Dane ukryte"':
+  - 'img "Zdjęcie: Marta Kowalska"'
+  - generic: mDowód
+  - generic: Marta
+  - emphasis: Dane ukryte
+- 'button "Zdjęcie: Marta Kowalska Karta Dużej Rodziny Marta Kowalska Nr KDR 2024/118 554"':
+  - 'img "Zdjęcie: Marta Kowalska"'
+  - generic: Karta Dużej Rodziny
+  - generic: Marta Kowalska
+  - emphasis: Nr KDR 2024/118 554
+- 'button "Zdjęcie: Marta Kowalska mPrawo jazdy Marta Kowalska Kategoria B, nr 01234/20/1465"':
+  - 'img "Zdjęcie: Marta Kowalska"'
+  - generic: mPrawo jazdy
+  - generic: Marta Kowalska
+  - emphasis: Kategoria B, nr 01234/20/1465
+- button "PL WX 4521K Moje pojazdy Toyota Corolla 1.8 Hybrid OC do 29.10.2026, badanie do 12.04.2027 OC za 11 dni":
+  - generic: PL
+  - generic: WX 4521K
+  - generic: Moje pojazdy
+  - generic: Toyota Corolla 1.8 Hybrid
+  - emphasis: OC do 29.10.2026, badanie do 12.04.2027
+  - generic: OC za 11 dni
+- region "Przypomnienia":
+  - 'button "Do załatwienia: 3 sprawy"':
+    - generic: "3"
+    - generic: Pismo z Urzędu Skarbowego
+    - emphasis: Odpowiedź do 26.10
+    - text: · i 2 inne sprawy
+- generic: Dostałam dziwnego SMS-a
+- generic: Wklej treść albo zrzut ekranu wiadomości.
+- generic: "„Poczta: paczka zatrzymana z powodu braku opłaty 1,20 zł. Opłać: poczta-dostawa24.top/pl”"
+- generic: To oszustwo (phishing)
+- generic: Domena
+- generic: poczta-dostawa24.top
+- generic: Zarejestrowana
+- generic: 3 dni temu
+- generic: Na Liście Ostrzeżeń
+- generic: tak, od wczoraj
+- generic: Wzorzec
+- generic: fałszywa dopłata do przesyłki
+- text: Lista Ostrzeżeń CERT Polska
+- generic: Nie otwieraj linku. Czy podałaś na tej stronie dane karty albo logowania do banku?
+- generic: Nie, tylko przeczytałam
+- generic: Zgłoszenie do CERT Polska
+- text: Potwierdzone
+- generic: Kategoria
+- generic: Złośliwa strona internetowa
+- generic: Adres
+- generic: poczta-dostawa24.top
+- generic: Skąd
+- generic: link z SMS-a
+- text: Bezpiecznie w sieci
+- generic: Zgłoszenie wysłane
+- generic: Status
+- generic: przekazane do CERT Polska
+- generic: SMS
+- generic: prześlij go jeszcze na bezpłatny numer 8080
+- text: Bezpiecznie w sieci
+- region "Rozmowa głosowa":
+  - paragraph
+  - paragraph: Dotknij, aby mówić
+  - button "Mów":
+  - button "Pisz zamiast mówić":
+    - text: Pisz zamiast mówić
+- button "Zrób zdjęcie dokumentu":
+- textbox "Wiadomość":
+  - /placeholder: Co chcesz załatwić?
+- button "Powiedz":
+- button "Wyślij":
+- dialog:
+  - heading [level=2]: Do załatwienia
+  - button:
+  - button: Zapytaj asystenta o wszystkie sprawy
+- dialog:
+  - button "Wróć":
+    - text: Wróć
+  - generic: Moje pojazdy
+  - generic: "Czas: 19:07:32 17.11.2026"
+  - generic: Moje pojazdy
+  - generic: PL
+  - generic: WX 4521K
+  - generic: TOYOTA COROLLA 1.8 HYBRID
+  - generic: OC do
+  - generic: 29.10.2026
+  - generic: Badanie do
+  - generic: 12.04.2027
+  - text: Dokument ważny
+  - generic: Pojazd
+  - generic: Toyota Corolla 1.8 Hybrid, 2021
+  - generic: Nr rejestracyjny
+  - generic: WX 4521K
+  - generic: Kolor
+  - generic: srebrny
+  - generic: OC
+  - generic: Warta, do 29.10.2026
+  - generic: Badanie techniczne
+  - generic: do 12.04.2027
+  - generic: Ostatni odczyt licznika
+  - generic: 58 210 km
+  - button "Potwierdź dane":
+    - text: Potwierdź dane
+  - button "Szczegóły":
+    - text: Szczegóły
+  - button "Zgubiony portfel":
+    - text: Zgubiony portfel
+  - button "Zapytaj asystenta":
+    - text: Zapytaj asystenta
+- generic: Face ID

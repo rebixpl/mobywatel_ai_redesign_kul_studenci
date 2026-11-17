@@ -1,0 +1,686 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Kierunki redesignu mObywatela</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Brygada+1918:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* Układ: tablica koncepcji. Strona jest cicha i neutralna, kolor i charakter mają tylko ekrany telefonów. */
+:root{
+  --bg:#ECEFF3; --panel:#FFFFFF; --stage:#DDE2E9; --fg:#141A26; --muted:#566074; --line:#CDD4DE; --mark:#B3122C;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#101319; --panel:#191E27; --stage:#07090D; --fg:#EDF0F5; --muted:#9BA5B7; --line:#2B3340; --mark:#FF7A8E; color-scheme:dark }
+}
+:root[data-theme="dark"]{ --bg:#101319; --panel:#191E27; --stage:#07090D; --fg:#EDF0F5; --muted:#9BA5B7; --line:#2B3340; --mark:#FF7A8E; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.55}
+.wrap{max-width:1160px;margin:0 auto;padding-block:40px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.15}
+h1{font-size:clamp(28px,4.4vw,44px);font-weight:700;letter-spacing:-.02em;max-width:18ch}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:-.015em}
+h3{font-size:15px;font-weight:700}
+p{margin:0}
+.lede{max-width:62ch;color:var(--muted);font-size:17px}
+.intro{display:flex;flex-direction:column;gap:14px}
+.fine{font-size:13px;color:var(--muted);max-width:70ch}
+.case{display:flex;flex-wrap:wrap;gap:8px 24px;padding:14px 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px}
+.case b{font-weight:600}
+.case span{color:var(--muted)}
+
+.concept{display:flex;flex-direction:column;gap:20px}
+.concept header{display:flex;flex-direction:column;gap:8px}
+.concept .letter{color:var(--mark)}
+.thesis{max-width:66ch;font-size:17px}
+.stage{background:var(--stage);border-radius:20px;padding:32px 16px 22px;display:flex;flex-wrap:wrap;justify-content:center;gap:28px 32px}
+.shot{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0;max-width:100%}
+.shot figcaption{font-size:13px;color:var(--muted);text-align:center;max-width:300px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 32px}
+.notes div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.notes p{font-size:14.5px;color:var(--muted)}
+.notes h3{color:var(--fg)}
+
+.pick{display:flex;flex-direction:column;gap:18px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:13px}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;white-space:nowrap}
+.rec{border-left:3px solid var(--mark);padding:4px 0 4px 18px;max-width:70ch;display:flex;flex-direction:column;gap:8px}
+
+/* ---------- telefon ---------- */
+.phone{flex:none;width:316px;max-width:100%;padding:10px;border-radius:48px;background:#0D0E11;box-shadow:inset 0 1px 0 #3A3D44,0 28px 48px -28px rgba(8,16,36,.55)}
+.screen{position:relative;width:296px;height:624px;border-radius:38px;overflow:hidden;display:flex;flex-direction:column;font-size:13px;line-height:1.4;text-align:left}
+.screen p{margin:0}
+.screen svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sb{flex:none;height:38px;padding:13px 26px 0;display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+.sb i{position:relative;width:22px;height:11px;margin-top:2px;border:1.5px solid currentColor;border-radius:3.5px;opacity:.75}
+.sb i::after{content:"";position:absolute;inset:1.5px 5px 1.5px 1.5px;background:currentColor;border-radius:1px}
+.hi{position:absolute;left:50%;bottom:7px;width:104px;height:4px;margin-left:-52px;border-radius:2px;background:currentColor;opacity:.3}
+.grow{flex:1}
+.sim{font-size:10.5px;text-align:center;opacity:.7}
+
+/* ---------- A. Teczka ---------- */
+.a{background:#E7EBF0;color:#14233F;font-family:"Instrument Sans",system-ui,sans-serif}
+.a-head{display:flex;justify-content:space-between;align-items:flex-end;padding:6px 16px 12px}
+.a-date{font-size:12px;color:#55617A}
+.a-h1{font-family:"Brygada 1918",Georgia,serif;font-weight:600;font-size:29px;line-height:1.05;letter-spacing:-.01em}
+.a-av{width:34px;height:34px;border-radius:50%;background:#14233F;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+.a-docs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 16px 14px}
+.a-doc{background:#fff;border:1px solid #C9D1DC;border-radius:4px;padding:8px 0 7px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:500;white-space:nowrap}
+.a-doc svg{font-size:18px}
+.a-sec{padding:0 16px 6px;font-size:12px;font-weight:600;color:#55617A}
+.a-folder{padding:0 16px 14px}
+.a-tab{display:inline-block;background:#DCC9A0;color:#3F3212;font-size:11px;font-weight:600;padding:4px 10px 3px;border-radius:5px 5px 0 0;margin-left:10px}
+.a-card{background:#fff;border:1px solid #C9D1DC;border-top:3px solid #DCC9A0;border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.a-ttl{font-family:"Brygada 1918",Georgia,serif;font-weight:600;font-size:17px;line-height:1.2}
+.a-top{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.a-stamp{flex:none;border:1.5px solid #C4122F;color:#C4122F;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 6px 2px;border-radius:3px;transform:rotate(-3deg);margin-top:2px}
+.a-txt{font-size:12.5px;color:#3B4963}
+.a-steps{list-style:none;margin:2px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.a-steps li{border-top:3px solid #CFD6E0;padding-top:4px;font-size:10px;color:#75809A}
+.a-steps .done{border-color:#1E7A4D;color:#1E7A4D}
+.a-steps .now{border-color:#14233F;color:#14233F;font-weight:700}
+.a-btn{background:#14233F;color:#fff;font-weight:600;text-align:center;padding:10px;border-radius:4px}
+.a-btn.ghost{background:none;color:#14233F;border:1px solid #14233F}
+.a-list{margin:0 16px;background:#fff;border:1px solid #C9D1DC;border-radius:4px}
+.a-li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid #E3E8EE}
+.a-li:last-child{border-bottom:0}
+.a-li b{display:block;font-weight:600;font-size:12.5px}
+.a-li small{font-size:11px;color:#55617A}
+.a-li em{font-style:normal;font-size:11px;color:#55617A;white-space:nowrap;margin-top:1px}
+.a-ask{margin:0 16px 20px;background:#fff;border:1px solid #14233F;border-radius:4px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;color:#55617A}
+.a-ask svg{font-size:17px;color:#14233F}
+.a-bar{display:flex;justify-content:space-between;align-items:center;padding:4px 16px 10px;font-size:12px;color:#55617A}
+.a-bar svg{font-size:18px;color:#14233F}
+.a-sig{font-variant-numeric:tabular-nums}
+.a-body{padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.a-who{font-size:12px;color:#55617A}
+.a-plain{background:#fff;border-left:3px solid #14233F;padding:10px 12px;font-size:12.5px;display:flex;flex-direction:column;gap:5px}
+.a-plain a,.a-chg{color:#14233F;font-weight:600;text-decoration:underline;text-underline-offset:2px;font-size:12px}
+.a-tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.a-tl li{position:relative;padding:0 0 13px 26px}
+.a-tl li::before{content:"";position:absolute;left:7px;top:16px;bottom:-2px;width:2px;background:#C9D1DC}
+.a-tl li:last-child{padding-bottom:0}
+.a-tl li:last-child::before{display:none}
+.a-dot{position:absolute;left:0;top:1px;width:16px;height:16px;border-radius:50%;border:2px solid #A9B4C4;background:#E7EBF0;display:grid;place-items:center}
+.done .a-dot{background:#1E7A4D;border-color:#1E7A4D;color:#fff}
+.done .a-dot svg{font-size:10px;stroke-width:3}
+.now .a-dot{border-color:#14233F;background:#14233F;box-shadow:0 0 0 3px #C3CDDB}
+.a-tl b{display:block;font-size:13px;font-weight:600}
+.a-tl small{display:block;font-size:11.5px;color:#55617A}
+.a-tl .a-btn{margin-top:7px;display:inline-block;padding:8px 14px}
+.a-foot{margin:0 16px 20px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #C9D1DC;padding-top:10px;font-size:12px}
+.a-foot b{color:#C4122F}
+.a-chk{background:#fff;border:1px solid #C9D1DC;border-radius:4px}
+.a-chk div{display:grid;grid-template-columns:74px 1fr auto;gap:8px;padding:8px 10px;border-bottom:1px solid #E3E8EE;align-items:start}
+.a-chk div:last-child{border-bottom:0}
+.a-chk dt{font-size:11.5px;color:#55617A}
+.a-chk dd{margin:0;font-size:12.5px;font-weight:600}
+.a-chk dd small{display:block;font-weight:400;font-size:11px;color:#55617A}
+.a-chk dl{margin:0}
+.a-warn{font-size:11.5px;color:#3B4963;border:1px dashed #C4122F;border-radius:4px;padding:8px 10px}
+.a-warn b{color:#C4122F}
+
+/* ---------- B. Dziś ---------- */
+.b{background:#fff;color:#0F172A;font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.b-top{padding:6px 18px 10px}
+.b-date{font-size:12.5px;color:#5B6478}
+.b-h1{font-size:25px;font-weight:700;line-height:1.08;letter-spacing:-.02em;margin-top:4px!important}
+.b-stack{padding:0 12px;display:flex;flex-direction:column;gap:6px}
+.b-tile{border-radius:24px;padding:12px 15px 13px;display:flex;flex-direction:column;gap:6px}
+.b-cobalt{background:#2346F5;color:#fff}
+.b-sun{background:#FFD447;color:#1F1700}
+.b-mint{background:#D3F3E1;color:#0B3B25}
+.b-when{align-self:flex-start;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.22)}
+.b-sun .b-when,.b-mint .b-when{background:rgba(0,0,0,.1)}
+.b-t{font-size:19px;font-weight:700;line-height:1.12;letter-spacing:-.01em}
+.b-sun .b-t,.b-mint .b-t{font-size:16px}
+.b-d{font-size:12.5px;opacity:.9}
+.b-acts{display:flex;align-items:center;gap:12px;margin-top:4px}
+.b-btn{background:#fff;color:#0F172A;font-weight:700;padding:9px 16px;border-radius:99px;font-size:13px}
+.b-btn.dark{background:#0F172A;color:#fff}
+.b-btn.line{background:none;border:1.5px solid #0F172A}
+.b-why{font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.b-nav{margin:8px auto 22px;display:flex;gap:4px;background:#0F172A;color:#fff;border-radius:99px;padding:5px;font-size:12.5px;font-weight:600}
+.b-nav span{padding:8px 15px;border-radius:99px;display:flex;align-items:center;gap:6px}
+.b-nav .on{background:#fff;color:#0F172A}
+.b-hero{background:#2346F5;color:#fff;padding:0 18px 40px}
+.b-back{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:6px 0 18px}
+.b-big{font-size:25px;font-weight:700;line-height:1.08;letter-spacing:-.02em;margin-top:10px!important}
+.b-sheet{flex:1;margin-top:-22px;background:#fff;border-radius:26px 26px 0 0;padding:18px 18px 0;display:flex;flex-direction:column;gap:13px}
+.b-lbl{font-size:12px;font-weight:700;color:#5B6478}
+.b-p{font-size:13.5px;line-height:1.4}
+.b-src{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.b-src li{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;background:#F1F3F8;border-radius:12px;padding:8px 10px}
+.b-src svg{font-size:15px;margin-top:1px;color:#2346F5}
+.b-col{display:flex;flex-direction:column;gap:8px;padding-bottom:22px}
+.b-col .b-btn{text-align:center;padding:12px}
+.b-done{padding:14px 18px 0;display:flex;flex-direction:column;gap:6px}
+.b-ok{width:46px;height:46px;border-radius:50%;background:#D3F3E1;color:#0B3B25;display:grid;place-items:center;font-size:22px;margin-bottom:6px}
+.b-ok svg{stroke-width:2.6}
+.b-track{list-style:none;margin:14px 18px 0;padding:14px 16px;background:#F1F3F8;border-radius:22px;display:flex;flex-direction:column;gap:9px}
+.b-track li{display:flex;align-items:center;gap:10px;font-size:13px;color:#8791A5}
+.b-track i{width:14px;height:14px;border-radius:50%;border:2px solid #B9C0CF;flex:none}
+.b-track .ok{color:#0F172A}
+.b-track .ok i{background:#16A163;border-color:#16A163}
+.b-track .wait{color:#0F172A;font-weight:700}
+.b-track .wait i{border-color:#2346F5;box-shadow:0 0 0 3px #CBD4FF}
+.b-track small{margin-left:auto;font-size:11.5px;font-weight:400;color:#5B6478}
+.b .b-note{margin:12px 18px 0;font-size:12.5px;color:#3A4358}
+.b-next{margin:12px 12px 0}
+
+/* ---------- C. Rozmowa z kartą sprawy ---------- */
+.c{background:#0C1730;color:#F2F5FB;font-family:"Manrope",system-ui,sans-serif}
+.c-top{display:flex;justify-content:space-between;align-items:center;padding:4px 16px 0}
+.c-mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(#F2F5FB 50%,#D93A52 50%)}
+.c-who{display:flex;align-items:center;gap:6px;background:#17264C;border:1px solid #2B3E70;border-radius:99px;padding:5px 10px 5px 5px;font-size:11.5px;font-weight:600}
+.c-who b{width:20px;height:20px;border-radius:50%;background:#7AA2FF;color:#0C1730;display:grid;place-items:center;font-size:9.5px}
+.c-h1{padding:22px 16px 14px;font-size:27px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.c-lbl{padding:0 16px 7px;font-size:11.5px;font-weight:600;color:#9DAED3}
+.c-sugs{padding:0 16px;display:flex;flex-direction:column;gap:6px}
+.c-sug{background:#17264C;border:1px solid #2B3E70;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.c-sug b{display:block;font-size:13px;font-weight:700}
+.c-sug small{font-size:11.5px;color:#9DAED3}
+.c-sug small.hot{color:#FFB648}
+.c-sug svg{font-size:15px;color:#9DAED3}
+.c-cats{padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:6px}
+.c-cat{border:1px solid #2B3E70;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:600}
+.c-cat.all{background:#F2F5FB;color:#0C1730;border-color:#F2F5FB}
+.c-in{margin:0 12px 22px;background:#17264C;border:1px solid #2B3E70;border-radius:99px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;color:#9DAED3;font-size:13px}
+.c-in span:first-child{flex:1}
+.c-in svg{font-size:18px}
+.c-send{width:34px;height:34px;border-radius:50%;background:#7AA2FF;color:#0C1730;display:grid;place-items:center}
+.c-sheet{margin:8px 10px 0;background:#F2F5FB;color:#0C1730;border-radius:18px;padding:12px 14px 11px}
+.c-sh-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.c-sh-top b{font-size:14px;font-weight:800}
+.c-sh-top span{font-size:11px;font-weight:700;color:#4A5878;white-space:nowrap}
+.c-prog{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:8px 0 6px}
+.c-prog i{height:4px;border-radius:2px;background:#CBD3E4}
+.c-prog .ok{background:#1E9C6B}
+.c-prog .chk{background:#F0A020}
+.c-rows{display:flex;flex-direction:column}
+.c-row{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;padding:5px 0;border-top:1px solid #DCE2EE;font-size:12px}
+.c-row span:first-child{color:#4A5878}
+.c-row b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-st{font-size:10.5px;font-weight:700;border-radius:99px;padding:2px 7px}
+.c-st.ok{background:#D5F2E4;color:#0C5B3C}
+.c-st.chk{background:#FFE5B8;color:#6B4300}
+.c-st.no{background:#E1E6F0;color:#4A5878}
+.c-chat{flex:1;padding:12px 12px 8px;display:flex;flex-direction:column;gap:8px;justify-content:flex-end}
+.c-me{align-self:flex-end;background:#7AA2FF;color:#0C1730;font-weight:600;border-radius:16px 16px 4px 16px;padding:8px 12px;max-width:84%}
+.c-ai{align-self:flex-start;background:#17264C;border:1px solid #2B3E70;border-radius:16px 16px 16px 4px;padding:10px 12px;max-width:92%;display:flex;flex-direction:column;gap:7px}
+.c-cite{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:11px;font-weight:600;color:#9DAED3;border:1px solid #2B3E70;border-radius:8px;padding:3px 7px}
+.c-cite svg{font-size:12px}
+.c-chips{display:flex;flex-wrap:wrap;gap:6px}
+.c-chip{border:1.5px solid #7AA2FF;color:#C9D9FF;border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:700}
+.c-chip.pri{background:#F2F5FB;border-color:#F2F5FB;color:#0C1730}
+.c-dim{opacity:.35}
+.c-modal{position:absolute;left:0;right:0;bottom:0;background:#F2F5FB;color:#0C1730;border-radius:24px 24px 0 0;padding:10px 16px 26px;display:flex;flex-direction:column;gap:10px}
+.c-grab{align-self:center;width:36px;height:4px;border-radius:2px;background:#C3CCDE}
+.c-m-t{font-size:18px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.c-m-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.c-m-l li{display:flex;gap:8px}
+.c-m-l svg{font-size:15px;margin-top:1px;color:#1E9C6B;stroke-width:2.4}
+.c-m-w{font-size:12px;background:#FFE5B8;color:#553500;border-radius:10px;padding:8px 10px}
+.c-hold{display:flex;align-items:center;gap:12px;background:#0C1730;color:#fff;border-radius:99px;padding:6px 18px 6px 6px;font-weight:700;font-size:13.5px}
+.c-ring{width:40px;height:40px;border-radius:50%;background:conic-gradient(#7AA2FF 0 38%,#2B3E70 38% 100%);display:grid;place-items:center}
+.c-ring::after{content:"";width:30px;height:30px;border-radius:50%;background:#0C1730}
+.c-back{text-align:center;font-size:12.5px;font-weight:700;color:#2A4BB0}
+
+/* ---------- D. Prosto ---------- */
+.d{background:#fff;color:#0B0C0C;font-family:"Atkinson Hyperlegible",Verdana,sans-serif;font-size:15px}
+.d-pad{padding:6px 16px 0;display:flex;flex-direction:column;gap:12px;flex:1}
+.d-h1{font-size:25px;font-weight:700;line-height:1.15}
+.d-urgent{background:#FFDD00;border:3px solid #0B0C0C;padding:12px 12px 14px;display:flex;flex-direction:column;gap:8px}
+.d-tag{align-self:flex-start;background:#0B0C0C;color:#fff;font-size:13px;font-weight:700;padding:2px 8px}
+.d-q{font-size:19px;font-weight:700;line-height:1.2}
+.d-btn{background:#0B0C0C;color:#fff;font-size:17px;font-weight:700;text-align:center;padding:12px;border:3px solid #0B0C0C}
+.d-btn.sec{background:#fff;color:#0B0C0C}
+.d-btn.go{background:#00703C;border-color:#00703C;box-shadow:0 3px 0 #002D18}
+.d-small{font-size:14px}
+.d-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid #0B0C0C;padding:13px 12px;font-size:17px;font-weight:700}
+.d-row svg{font-size:20px;stroke-width:2.4}
+.d-nav{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.d-nav u{text-underline-offset:3px;display:flex;align-items:center;gap:4px;font-weight:700}
+.d-prog{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.d-prog i{height:6px;background:#B1B4B6}
+.d-prog .on{background:#0B0C0C}
+.d-big{font-size:23px;font-weight:700;line-height:1.15}
+.d-inv{border:2px solid #0B0C0C}
+.d-inv div{display:flex;align-items:center;gap:10px;padding:9px 10px;border-bottom:1px solid #0B0C0C}
+.d-inv div:last-child{border-bottom:0}
+.d-box{flex:none;width:24px;height:24px;border:2px solid #0B0C0C;display:grid;place-items:center}
+.d-box svg{font-size:17px;stroke-width:3}
+.d-inv b{display:block;font-size:15px}
+.d-inv small{font-size:13.5px;color:#383F43}
+.d-links{display:flex;justify-content:space-between;font-size:14px}
+.d-links u{text-underline-offset:3px;display:flex;align-items:center;gap:5px}
+.d-okp{background:#00703C;color:#fff;padding:18px 14px;display:flex;flex-direction:column;gap:4px;text-align:center}
+.d-okp b{font-size:25px;line-height:1.15}
+.d-okp span{font-size:14.5px}
+.d-okp strong{font-size:17px;margin-top:6px;font-variant-numeric:tabular-nums}
+.d-ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:7px;font-size:15px}
+.d-inset{border-left:6px solid #B1B4B6;padding:4px 0 4px 12px;font-size:14.5px}
+.d-end{padding:0 16px 24px;display:flex;flex-direction:column;gap:8px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 5.400-1.600 6 0M15 10h3M15 14h3"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 11l1.600-4.200A2 2 0 0 1 8.500 5.500h7a2 2 0 0 1 1.900 1.300L19 11M4 11h16v5H4zM7 16v2M17 16v2"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 14v6M4.300 10.500l5.800 1M19.700 10.500l-5.800 1"/></symbol>
+  <symbol id="i-fam" viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.500"/><circle cx="16.500" cy="9.500" r="2"/><path d="M3.500 19c.4-3.400 2-5 4.500-5s4.100 1.600 4.500 5M14 19c.2-2.400 1.100-3.800 2.800-3.800 1.800 0 2.900 1.400 3.200 3.800"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.500"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/></symbol>
+</svg>
+
+<div class="wrap">
+
+  <div class="intro">
+    <h1>Cztery kierunki dla mObywatela z&nbsp;AI</h1>
+    <p class="lede">Każdy kierunek inaczej odpowiada na jedno pytanie: gdzie w aplikacji mieszka asystent. Żeby dało się je uczciwie porównać, wszystkie pokazują tę samą sprawę w trzech momentach.</p>
+    <div class="case">
+      <p><b>Sprawa:</b> <span>Urząd Skarbowy prosi Martę o faktury do ulgi termomodernizacyjnej</span></p>
+      <p><b>Dziś:</b> <span>wtorek 17.11.2026</span></p>
+      <p><b>Termin:</b> <span>poniedziałek 23.11, zostało 6 dni</span></p>
+    </div>
+    <p class="fine">Niezależna koncepcja konkursowa. Osoby, numery i pisma są fikcyjne. Makiety nie używają godła ani oficjalnych znaków aplikacji. To szkice kierunku, a nie gotowe ekrany.</p>
+  </div>
+
+  <!-- ================= A ================= -->
+  <section class="concept">
+    <header>
+      <h2><span class="letter">A.</span> Teczka</h2>
+      <p class="thesis">Aplikacja pamięta sprawy, a nie rozmowy. Każda sprawa ma etapy, termin i stan, do którego można wrócić po tygodniu. Asystent pracuje w środku sprawy: tłumaczy pismo i przygotowuje szkic.</p>
+    </header>
+    <div class="stage">
+      <figure class="shot">
+        <div class="phone"><div class="screen a">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="a-head">
+            <div><p class="a-date">wtorek, 17 listopada</p><p class="a-h1">Twoje sprawy</p></div>
+            <span class="a-av">MK</span>
+          </div>
+          <div class="a-docs">
+            <span class="a-doc"><svg><use href="#i-id"/></svg>mDowód</span>
+            <span class="a-doc"><svg><use href="#i-wheel"/></svg>Prawo jazdy</span>
+            <span class="a-doc"><svg><use href="#i-car"/></svg>Pojazdy</span>
+            <span class="a-doc"><svg><use href="#i-fam"/></svg>KDR</span>
+          </div>
+          <p class="a-sec">Czeka na Ciebie</p>
+          <div class="a-folder">
+            <span class="a-tab">Urząd Skarbowy Warszawa-Mokotów</span>
+            <div class="a-card">
+              <div class="a-top"><p class="a-ttl">Wezwanie w sprawie ulgi w PIT-37</p><span class="a-stamp">do 23.11</span></div>
+              <p class="a-txt">Szkic odpowiedzi czeka na sprawdzenie.</p>
+              <ol class="a-steps"><li class="done">Odebrane</li><li class="now">Odpowiedź</li><li>Podpis</li><li>Doręczenie</li></ol>
+              <span class="a-btn">Wróć do sprawy</span>
+            </div>
+          </div>
+          <p class="a-sec">W toku, bez Twojego udziału</p>
+          <div class="a-list">
+            <div class="a-li"><span><b>Karta Dużej Rodziny</b><small>Gmina rozpatruje wniosek</small></span><em>wysłane 10.11</em></div>
+            <div class="a-li"><span><b>OC Toyoty Yaris</b><small>Przypomnę 22.11</small></span><em>koniec 29.11</em></div>
+          </div>
+          <div class="grow"></div>
+          <div class="a-ask"><span>Opisz, co chcesz załatwić</span><svg><use href="#i-mic"/></svg></div>
+          <span class="hi"></span>
+        </div></div>
+        <figcaption>1. Start. Sprawy ze stanem zamiast pustego czatu, dokumenty zawsze na górze.</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="phone"><div class="screen a">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="a-bar"><svg><use href="#i-back"/></svg><span class="a-sig">Sprawa DKP.4120.118.2026</span></div>
+          <div class="a-body">
+            <div>
+              <p class="a-ttl" style="font-size:21px">Wezwanie w sprawie ulgi w PIT-37</p>
+              <p class="a-who">Sprawa Marty Kowalskiej w Urzędzie Skarbowym Warszawa-Mokotów</p>
+            </div>
+            <div class="a-plain">
+              <p><b>W skrócie:</b> urząd chce zobaczyć faktury za docieplenie domu, które odliczyłaś w zeznaniu za 2025 rok.</p>
+              <p><a>Pokaż pismo, strona 1</a></p>
+            </div>
+            <ol class="a-tl">
+              <li class="done"><span class="a-dot"><svg><use href="#i-check"/></svg></span><b>Pismo odebrane</b><small>pon. 16.11 przez e-Doręczenia</small></li>
+              <li class="now"><span class="a-dot"></span><b>Przygotuj odpowiedź</b><small>Szkic gotowy. 3 załączniki do sprawdzenia.</small><span class="a-btn">Sprawdź szkic</span></li>
+              <li><span class="a-dot"></span><b>Podpisz i wyślij</b><small>Podpis zaufany</small></li>
+              <li><span class="a-dot"></span><b>Potwierdzenie doręczenia</b><small>Urząd potwierdza odbiór osobno</small></li>
+            </ol>
+          </div>
+          <div class="grow"></div>
+          <div class="a-foot"><span>Termin odpowiedzi</span><b>pon. 23.11, zostało 6 dni</b></div>
+          <span class="hi"></span>
+        </div></div>
+        <figcaption>2. W sprawie. Pismo prostym językiem ze źródłem i oś etapów. Wysłanie i doręczenie to dwa różne stany.</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="phone"><div class="screen a">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="a-bar"><svg><use href="#i-back"/></svg><span>Krok 3 z 4</span></div>
+          <div class="a-body">
+            <p class="a-ttl" style="font-size:21px">Sprawdź przed wysłaniem</p>
+            <div class="a-chk"><dl>
+              <div><dt>Kto wysyła</dt><dd>Marta Kowalska<small>z mDowodu</small></dd><span></span></div>
+              <div><dt>Do kogo</dt><dd>US Warszawa-Mokotów<small>z pisma z 12.11</small></dd><span></span></div>
+              <div><dt>Treść</dt><dd>Przekazuję faktury dokumentujące wydatki…<small>szkic asystenta</small></dd><a class="a-chg">Zmień</a></div>
+              <div><dt>Załączniki</dt><dd>3 faktury (PDF)<small>z Twoich plików</small></dd><a class="a-chg">Zmień</a></div>
+            </dl></div>
+            <p class="a-warn"><b>Skutek:</b> urząd dostanie odpowiedź przez e-Doręczenia. Wysłanego pisma nie da się cofnąć.</p>
+          </div>
+          <div class="grow"></div>
+          <div class="a-body" style="padding-bottom:22px;gap:7px">
+            <span class="a-btn">Podpisz i wyślij do urzędu</span>
+            <span class="a-btn ghost">Zapisz szkic i wróć później</span>
+            <p class="sim">Symulacja. Podpis nie jest prawdziwy.</p>
+          </div>
+          <span class="hi"></span>
+        </div></div>
+        <figcaption>3. Przed wysłaniem. Każde pole ma źródło i można je zmienić, a skutek jest nazwany wprost.</figcaption>
+      </figure>
+    </div>
+    <div class="notes">
+      <div><h3>Co zyskujemy</h3><p>Odpowiada wprost na największe luki prototypu: znikającą historię, mieszanie osób i „wysłane” udające „doręczone”. Łatwo to wytłumaczyć komuś, kto nie zna się na AI.</p></div>
+      <div><h3>Ryzyko</h3><p>Jest poważna i urzędowa, więc robi najmniejsze pierwsze wrażenie. Przy prostym pytaniu, na przykład o punkty karne, teczka to za dużo ceremonii.</p></div>
+      <div><h3>Wygląd</h3><p>Papier, atrament i pieczątka terminu. Tytuły składa Brygada 1918, polski krój z lat 20., zdigitalizowany na stulecie niepodległości.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= B ================= -->
+  <section class="concept">
+    <header>
+      <h2><span class="letter">B.</span> Dziś</h2>
+      <p class="thesis">Asystent odzywa się pierwszy. Ekran startowy mówi, co wymaga uwagi, w kolejności terminów, i od razu podaje gotowy następny krok. Nikt nie musi wymyślać, o co zapytać.</p>
+    </header>
+    <div class="stage">
+      <figure class="shot">
+        <div class="phone"><div class="screen b">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="b-top"><p class="b-date">wtorek, 17 listopada</p><p class="b-h1">Marto, trzy rzeczy czekają na Ciebie.</p></div>
+          <div class="b-stack">
+            <div class="b-tile b-cobalt">
+              <span class="b-when">za 6 dni</span>
+              <p class="b-t">Urząd Skarbowy prosi o 3 faktury</p>
+              <p class="b-d">Znalazłem je w Twoich plikach i przygotowałem szkic odpowiedzi.</p>
+              <div class="b-acts"><span class="b-btn">Zobacz szkic</span><span class="b-why">Skąd to wiem?</span></div>
+            </div>
+            <div class="b-tile b-sun">
+              <span class="b-when">za 12 dni</span>
+              <p class="b-t">Kończy się OC Toyoty Yaris</p>
+              <div class="b-acts"><span class="b-btn dark">Przypomnij 22.11</span><span class="b-why">Szczegóły</span></div>
+            </div>
+            <div class="b-tile b-mint">
+              <span class="b-when">bez pośpiechu</span>
+              <p class="b-t">Gmina rozpatruje wniosek o Kartę Dużej Rodziny</p>
+            </div>
+          </div>
+          <div class="grow"></div>
+          <div class="b-nav"><span class="on"><svg><use href="#i-sun"/></svg>Dziś</span><span>Dokumenty</span><span><svg><use href="#i-mic"/></svg>Zapytaj</span></div>
+          <span class="hi"></span>
+        </div></div>
+        <figcaption>1. Start. Kolor i kolejność oznaczają pilność. Dokumenty i pytanie własne są o jedno dotknięcie dalej.</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="phone"><div class="screen b">
+          <div class="b-hero">
+            <div class="sb" style="padding-left:8px;padding-right:8px"><span>9:41</span><i></i></div>
+            <p class="b-back"><svg><use href="#i-back"/></svg>Dziś</p>
+            <span class="b-when">za 6 dni, do pon. 23.11</span>
+            <p class="b-big">Urząd Skarbowy prosi o 3 faktury</p>
+          </div>
+          <div class="b-sheet">
+            <div><p class="b-lbl">Co się stało</p><p class="b-p">Odliczyłaś docieplenie domu w PIT-37 za 2025 rok. Urząd chce zobaczyć faktury, które to potwierdzają.</p></div>
+            <div><p class="b-lbl">Skąd to wiem</p>
+              <ul class="b-src">
+                <li><svg><use href="#i-doc"/></svg>Pismo z e-Doręczeń, odebrane 16.11</li>
+                <li><svg><use href="#i-doc"/></svg>3 faktury w Twoich plikach, 2025 r.</li>
+              </ul>
+            </div>
+            <div class="grow"></div>
+            <div class="b-col">
+              <span class="b-btn dark">Zobacz szkic odpowiedzi</span>
+              <span class="b-btn line">Odpowiem samodzielnie</span>
+            </div>
+          </div>
+          <span class="hi"></span>
+        </div></div>
+        <figcaption>2. W sprawie. Aplikacja tłumaczy, skąd wie o sprawie, zanim cokolwiek zaproponuje.</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="phone"><div class="screen b">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="b-done">
+            <span class="b-ok"><svg><use href="#i-check"/></svg></span>
+            <p class="b-h1" style="font-size:24px">Wysłane. Czekamy, aż urząd odbierze pismo.</p>
+          </div>
+          <ol class="b-track">
+            <li class="ok"><i></i>Szkic sprawdzony</li>
+            <li class="ok"><i></i>Podpisane</li>
+            <li class="ok"><i></i>Wysłane<small>dziś, 9:41</small></li>
+            <li class="wait"><i></i>Doręczenie<small>zwykle do 2 dni</small></li>
+            <li><i></i>Decyzja urzędu</li>
+          </ol>
+          <p class="b-note">Dam znać, gdy tylko urząd potwierdzi odbiór. Numer nadania: ED-2026-4471.</p>
+          <div class="b-tile b-sun b-next">
+            <span class="b-when">następne, za 12 dni</span>
+            <p class="b-t">Kończy się OC Toyoty Yaris</p>
+          </div>
+          <div class="grow"></div>
+          <div class="b-nav"><span class="on"><svg><use href="#i-sun"/></svg>Dziś</span><span>Dokumenty</span><span><svg><use href="#i-mic"/></svg>Zapytaj</span></div>
+          <span class="hi"></span>
+        </div></div>
+        <figcaption>3. Po wysłaniu. Uczciwy stan: wysłane to jeszcze nie doręczone. Od razu widać następną rzecz.</figcaption>
+      </figure>
+    </div>
+    <div class="notes">
+      <div><h3>Co zyskujemy</h3><p>Wartość AI widać w pięć sekund, bez pisania czegokolwiek. To ważne, bo według GUS z narzędzi AI korzysta 39,8% osób, więc większość nie ma nawyku rozmowy z czatem.</p></div>
+      <div><h3>Ryzyko</h3><p>Państwowa aplikacja, która sama coś wie, może niepokoić. Dlatego każda karta ma „Skąd to wiem?”. Kolorowy styl jest najdalej od dzisiejszego mObywatela.</p></div>
+      <div><h3>Wygląd</h3><p>Duża typografia i pełne kolorowe pola. Kolor niesie informację: kobalt to pilne, żółty to wkrótce, mięta to sprawy, które toczą się same.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= C ================= -->
+  <section class="concept">
+    <header>
+      <h2><span class="letter">C.</span> Rozmowa z kartą sprawy</h2>
+      <p class="thesis">Zostaje rozmowa znana z prototypu konkursowego, ale nad nią stale widać kartę sprawy, która wypełnia się w trakcie. Zawsze wiadomo, czyja to sprawa, co jest pewne, a co trzeba sprawdzić. Asystent pyta, zamiast zgadywać.</p>
+    </header>
+    <div class="stage">
+      <figure class="shot">
+        <div class="phone"><div class="screen c">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="c-top"><span class="c-mark"></span><span class="c-who"><b>MK</b>Sprawy Marty Kowalskiej</span></div>
+          <p class="c-h1">Co chcesz załatwić?</p>
+          <p class="c-lbl">Podpowiedzi z Twoich dokumentów</p>
+          <div class="c-sugs">
+            <div class="c-sug"><span><b>Odpowiedz na pismo z Urzędu Skarbowego</b><small class="hot">termin 23.11, zostało 6 dni</small></span><svg><use href="#i-chev"/></svg></div>
+            <div class="c-sug"><span><b>Przedłuż OC Toyoty Yaris</b><small>kończy się 29.11</small></span><svg><use href="#i-chev"/></svg></div>
+            <div class="c-sug"><span><b>Pokaż mDowód</b><small>ważny do 14.03.2031</small></span><svg><use href="#i-chev"/></svg></div>
+          </div>
+          <div class="c-cats">
+            <span class="c-cat">Podatki</span><span class="c-cat">Pojazdy</span><span class="c-cat">Rodzina</span><span class="c-cat">Zdrowie</span><span class="c-cat all">Wszystkie usługi</span>
+          </div>
+          <div class="grow"></div>
+          <div class="c-in"><span>Napisz lub powiedz</span><svg><use href="#i-mic"/></svg><span class="c-send"><svg><use href="#i-up"/></svg></span></div>
+          <span class="hi"></span>
+        </div></div>
+        <figcaption>1. Start. Trzy równorzędne wejścia: podpowiedzi, lista usług i własne słowa.</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="phone"><div class="screen c">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="c-sheet">
+            <div class="c-sh-top"><b>Odpowiedź na wezwanie urzędu</b><span>3 z 5</span></div>
+            <div class="c-prog"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="chk"></i><i></i></div>
+            <div class="c-rows">
+              <div class="c-row"><span>Kto</span><b>Marta Kowalska</b><span class="c-st ok">z mDowodu</span></div>
+              <div class="c-row"><span>Do kogo</span><b>US Mokotów</b><span class="c-st ok">z pisma</span></div>
+              <div class="c-row"><span>Treść</span><b>Szkic odpowiedzi</b><span class="c-st ok">sprawdzona</span></div>
+              <div class="c-row"><span>Pliki</span><b>2 z 3 faktur</b><span class="c-st chk">sprawdź</span></div>
+              <div class="c-row"><span>Podpis</span><b>Jeszcze nie</b><span class="c-st no">na końcu</span></div>
+            </div>
+          </div>
+          <div class="c-chat">
+            <p class="c-me">Dołącz faktury za docieplenie</p>
+            <div class="c-ai">
+              <p>Dwie faktury są na Ciebie. Trzecia jest wystawiona na Jana Kowalskiego. Dołączyć ją mimo to?</p>
+              <span class="c-cite"><svg><use href="#i-doc"/></svg>FV 2025/05/301, Twoje pliki</span>
+            </div>
+            <div class="c-chips"><span class="c-chip pri">Pokaż fakturę</span><span class="c-chip">Dołącz</span><span class="c-chip">Pomiń</span></div>
+          </div>
+          <div class="c-in"><span>Napisz lub powiedz</span><svg><use href="#i-mic"/></svg><span class="c-send"><svg><use href="#i-up"/></svg></span></div>
+          <span class="hi"></span>
+        </div></div>
+        <figcaption>2. W sprawie. Karta rośnie razem z rozmową. Przy wątpliwości asystent zatrzymuje się i pyta.</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="phone"><div class="screen c">
+          <div class="sb c-dim"><span>9:41</span><i></i></div>
+          <div class="c-sheet c-dim">
+            <div class="c-sh-top"><b>Odpowiedź na wezwanie urzędu</b><span>4 z 5</span></div>
+            <div class="c-prog"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i></i></div>
+          </div>
+          <div class="c-chat c-dim" style="justify-content:flex-start"><div class="c-ai"><p>Wszystko sprawdzone. Został tylko Twój podpis.</p></div></div>
+          <div class="c-modal">
+            <span class="c-grab"></span>
+            <p class="c-m-t">Podpisać i wysłać do Urzędu Skarbowego Warszawa-Mokotów?</p>
+            <ul class="c-m-l">
+              <li><svg><use href="#i-check"/></svg>Odpowiedź na wezwanie z 12.11</li>
+              <li><svg><use href="#i-check"/></svg>3 faktury za docieplenie, razem 41 300 zł</li>
+              <li><svg><use href="#i-check"/></svg>Podpis zaufany Marty Kowalskiej</li>
+            </ul>
+            <p class="c-m-w">Wysłanego pisma nie da się cofnąć. Urząd potwierdzi odbiór osobno.</p>
+            <div class="c-hold"><span class="c-ring"></span>Przytrzymaj, żeby podpisać</div>
+            <p class="c-back">Wróć do rozmowy</p>
+            <p class="sim">Symulacja. Nic nie trafia do urzędu.</p>
+          </div>
+          <span class="hi" style="color:#0C1730"></span>
+        </div></div>
+        <figcaption>3. Przed wysłaniem. Przytrzymanie zamiast dotknięcia, żeby nie podpisać przez przypadek.</figcaption>
+      </figure>
+    </div>
+    <div class="notes">
+      <div><h3>Co zyskujemy</h3><p>Jest najbliżej punktu odniesienia konkursu, więc najłatwiej pokazać jury „to samo, tylko lepiej”. Karta sprawy naprawia mieszanie osób i zgadywanie danych.</p></div>
+      <div><h3>Ryzyko</h3><p>Nadal trzeba rozmawiać, więc próg wejścia zostaje. Dwie warstwy na małym ekranie robią tłok. Oficjalny mObywatel ma już czat, więc różnicę trzeba wyraźnie nazwać.</p></div>
+      <div><h3>Wygląd</h3><p>Ciemny granat i jasna karta, która wygląda jak dokument leżący na biurku. Bursztyn zawsze znaczy „sprawdź”, zieleń „potwierdzone”.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= D ================= -->
+  <section class="concept">
+    <header>
+      <h2><span class="letter">D.</span> Prosto</h2>
+      <p class="thesis">AI bez czatu. Aplikacja zadaje jedno pytanie na ekran, dużym tekstem, z dwiema odpowiedziami. Model pracuje w tle: czyta pismo, dobiera załączniki i pisze odpowiedź, a człowiek tylko decyduje.</p>
+    </header>
+    <div class="stage">
+      <figure class="shot">
+        <div class="phone"><div class="screen d">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="d-pad">
+            <p class="d-h1">Dzień dobry, Marto.</p>
+            <div class="d-urgent">
+              <span class="d-tag">Pilne</span>
+              <p class="d-q">Urząd Skarbowy czeka na Twoją odpowiedź.</p>
+              <p class="d-small">Termin: poniedziałek 23 listopada. Zostało 6 dni.</p>
+              <span class="d-btn">Zacznij</span>
+              <p class="d-small">4 krótkie pytania, około 2 minut.</p>
+            </div>
+            <div class="d-row"><span>Pokaż dokument</span><svg><use href="#i-chev"/></svg></div>
+            <div class="d-row"><span>Załatw inną sprawę</span><svg><use href="#i-chev"/></svg></div>
+            <div class="d-row"><span>Powiedz, czego potrzebujesz</span><svg><use href="#i-mic"/></svg></div>
+          </div>
+          <span class="hi"></span>
+        </div></div>
+        <figcaption>1. Start. Jedna pilna rzecz i trzy duże przyciski. Nic do przewijania.</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="phone"><div class="screen d">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="d-pad">
+            <div class="d-nav"><u><svg><use href="#i-back"/></svg>Wróć</u><span>Pytanie 2 z 4</span></div>
+            <div class="d-prog"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+            <p class="d-big">Czy wysłać urzędowi te 3 faktury?</p>
+            <div class="d-inv">
+              <div><span class="d-box"><svg><use href="#i-check"/></svg></span><span><b>Docieplenie ścian</b><small>marzec 2025, 18 400 zł</small></span></div>
+              <div><span class="d-box"><svg><use href="#i-check"/></svg></span><span><b>Wymiana okien</b><small>kwiecień 2025, 14 200 zł</small></span></div>
+              <div><span class="d-box"><svg><use href="#i-check"/></svg></span><span><b>Docieplenie dachu</b><small>maj 2025, 8 700 zł</small></span></div>
+            </div>
+            <div class="d-links"><u>Dlaczego te faktury?</u><u><svg><use href="#i-vol"/></svg>Przeczytaj</u></div>
+          </div>
+          <div class="d-end">
+            <span class="d-btn go">Tak, wyślij te faktury</span>
+            <span class="d-btn sec">Nie, wybiorę inne</span>
+          </div>
+          <span class="hi"></span>
+        </div></div>
+        <figcaption>2. W sprawie. Jedno pytanie, dwie odpowiedzi. Asystent wybrał faktury, człowiek je zatwierdza.</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="phone"><div class="screen d">
+          <div class="sb"><span>9:41</span><i></i></div>
+          <div class="d-pad">
+            <div class="d-okp">
+              <b>Odpowiedź wysłana</b>
+              <span>wtorek 17 listopada, godz. 9:41</span>
+              <strong>Numer: ED-2026-4471</strong>
+            </div>
+            <p class="d-q">Co będzie dalej</p>
+            <ol class="d-ol">
+              <li>Urząd potwierdzi odbiór. Zwykle trwa to do 2 dni.</li>
+              <li>Damy Ci znać w aplikacji i SMS-em.</li>
+              <li>Teraz nie musisz nic robić.</li>
+            </ol>
+            <p class="d-inset">Urząd może jeszcze poprosić o więcej dokumentów. Wtedy zobaczysz to na pierwszym ekranie.</p>
+          </div>
+          <div class="d-end">
+            <span class="d-btn">Wróć na początek</span>
+            <span class="d-btn sec">Pokaż, co wysłałam</span>
+          </div>
+          <span class="hi"></span>
+        </div></div>
+        <figcaption>3. Po wysłaniu. Potwierdzenie z numerem i jasna odpowiedź na pytanie „co teraz?”.</figcaption>
+      </figure>
+    </div>
+    <div class="notes">
+      <div><h3>Co zyskujemy</h3><p>Dostępność staje się główną cechą, a nie dodatkiem. Trudno tu coś potwierdzić przez przypadek. Działa bez klucza API, bo każdy krok da się przygotować z góry.</p></div>
+      <div><h3>Ryzyko</h3><p>Dla jury może wyglądać na „mało AI”, bo model jest schowany. Sprawa ma więcej ekranów, a nietypowe pytania gorzej się mieszczą w sztywnych krokach.</p></div>
+      <div><h3>Wygląd</h3><p>Krój Atkinson Hyperlegible, zaprojektowany dla osób słabowidzących. Grube obramowania, bardzo wysoki kontrast i żółć zarezerwowana dla rzeczy pilnych.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= wybór ================= -->
+  <section class="pick">
+    <h2>Jak wybrać</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Kierunek</th><th>Gdzie jest AI</th><th>Najmocniejszy argument</th><th>Główne ryzyko</th><th>Praca do 30.11</th></tr></thead>
+        <tbody>
+          <tr><td>A. Teczka</td><td>W środku sprawy</td><td>Stan i ciągłość, których prototyp nie ma</td><td>Mało efektowna</td><td>Średnia</td></tr>
+          <tr><td>B. Dziś</td><td>Na ekranie startowym, odzywa się sama</td><td>Wartość widać od razu, bez pisania</td><td>„Skąd oni to wiedzą?”</td><td>Średnia</td></tr>
+          <tr><td>C. Rozmowa z kartą</td><td>W rozmowie, pod kontrolą karty</td><td>Bezpośrednie porównanie z prototypem</td><td>Nadal czat</td><td>Największa</td></tr>
+          <tr><td>D. Prosto</td><td>W tle, niewidoczna</td><td>Dostępność i brak pomyłek</td><td>Wygląda na mało AI</td><td>Najmniejsza</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rec">
+      <h3>Moja propozycja</h3>
+      <p>Kierunków nie trzeba brać w całości. Układ i wygląd da się łączyć, na przykład strukturę z jednego i styl z drugiego.</p>
+      <p>Postawiłbym na szkielet z A, czyli sprawy ze stanem, i dał mu start z B, gdzie aplikacja mówi pierwsza. Kroki wewnątrz sprawy wziąłbym z D: jedno pytanie na ekran. C zostawiłbym jako wariant zachowawczy, najbliższy prototypowi.</p>
+    </div>
+  </section>
+
+</div>

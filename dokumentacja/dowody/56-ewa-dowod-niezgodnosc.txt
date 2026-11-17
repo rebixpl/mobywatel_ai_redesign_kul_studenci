@@ -1,0 +1,142 @@
+- generic: 18:58
+- banner:
+  - button "Ekran główny"
+  - button "Historia rozmów":
+  - button "Nowa rozmowa":
+  - 'button "Potwierdź swoje dane: zeskanuj znak mObywatela odbiorcy"':
+  - button "Skrzynka, 1 nowa wiadomość":
+- button "Dokumenty":
+  - text: Dokumenty
+- menu "Układ dokumentów i osoba":
+  - generic: Układ dokumentów
+  - generic: Osoba w pokazie
+- dialog "Historia rozmów":
+  - generic: Rozmowy
+  - button "+ Nowa rozmowa"
+  - button "Mój dowód traci ważność, co mam zrobić? Wniosek wyślę stąd, ale w ciągu 30 dni musisz pójść do urzędu na odciski palców. Dowód odbierzesz tam osobiście. 18:58":
+    - generic: Mój dowód traci ważność, co mam zrobić?
+    - generic: Wniosek wyślę stąd, ale w ciągu 30 dni musisz pójść do urzędu na odciski palców. Dowód odbierzesz tam osobiście.
+    - time: 18:58
+- button "Moje pojazdy":
+  - generic: Moje pojazdy
+  - generic: PL
+  - generic: LU 5521P
+  - generic: FIAT PANDA 1.2
+  - generic: OC do
+  - generic: 14.06.2027
+  - generic: Badanie do
+  - generic: 08.11.2026
+- button "mPrawo jazdy":
+  - generic: mPrawo jazdy
+  - 'img "Zdjęcie: Ewa Nowak"'
+  - generic: EWA NOWAK
+  - generic: Kategorie
+  - generic: B
+  - generic: Ważne
+  - generic: bezterminowo
+  - generic: Nr blankietu
+  - generic: 03311/98/0663
+  - generic: Punkty karne
+  - generic: "0"
+- button "Karta Dużej Rodziny":
+  - generic: Karta Dużej Rodziny
+  - 'img "Zdjęcie: Ewa Nowak"'
+  - generic: EWA NOWAK
+  - generic: Nr karty
+  - generic: 2019/302 881
+  - generic: Ważna
+  - generic: bezterminowo
+  - generic: PESEL
+  - generic: "69020312845"
+- button "mDowód":
+  - generic: mDowód
+  - 'button "Mój znak mObywatela: powiększ, aby przyjąć dane"':
+    - img "Znak mObywatela"
+  - 'img "Zdjęcie: Ewa Nowak"'
+  - generic: EWA
+  - button "Pokaż dane z mDowodu":
+    - text: Pokaż dane
+- 'button "mDowód Mój znak mObywatela: powiększ, aby przyjąć dane Zdjęcie: Ewa Nowak EWA mDowód Ważny jeszcze 48 dni"':
+  - generic: mDowód
+  - 'button "Mój znak mObywatela: powiększ, aby przyjąć dane"':
+    - img "Znak mObywatela"
+  - 'img "Zdjęcie: Ewa Nowak"'
+  - generic: EWA
+  - generic: mDowód
+  - text: Ważny jeszcze 48 dni
+- 'button "Karta Dużej Rodziny Zdjęcie: Ewa Nowak EWA NOWAK Karta Dużej Rodziny Ważna bezterminowo"':
+  - generic: Karta Dużej Rodziny
+  - 'img "Zdjęcie: Ewa Nowak"'
+  - generic: EWA NOWAK
+  - generic: Karta Dużej Rodziny
+  - text: Ważna bezterminowo
+- 'button "mPrawo jazdy Zdjęcie: Ewa Nowak EWA NOWAK mPrawo jazdy Kat. B, bezterminowe"':
+  - generic: mPrawo jazdy
+  - 'img "Zdjęcie: Ewa Nowak"'
+  - generic: EWA NOWAK
+  - generic: mPrawo jazdy
+  - text: Kat. B, bezterminowe
+- button "Moje pojazdy PL LU 5521P FIAT PANDA 1.2 Moje pojazdy Badanie za 21 dni":
+  - generic: Moje pojazdy
+  - generic: PL
+  - generic: LU 5521P
+  - generic: FIAT PANDA 1.2
+  - generic: Moje pojazdy
+  - text: Badanie za 21 dni
+- region "Przypomnienia":
+  - 'button "Do załatwienia: 4 sprawy"':
+    - generic: "4"
+    - generic: Dowód traci ważność
+    - emphasis: 05.12.2026, za 48 dni
+    - text: · i 3 inne sprawy
+- generic: Mój dowód traci ważność, co mam zrobić?
+- generic: Wniosek wyślę stąd, ale w ciągu 30 dni musisz pójść do urzędu na odciski palców. Dowód odbierzesz tam osobiście.
+- generic: Wniosek o dowód osobisty
+- generic: Wnioskodawczyni
+- generic: Marta Kowalska
+- generic: Powód
+- generic: kończy się ważność
+- generic: Zdjęcie
+- generic: z aparatu, urząd może poprosić o inne
+- generic: Urząd
+- generic: Urząd Dzielnicy Mokotów
+- generic: Wizyta w urzędzie
+- generic: do 17.12.2026, odciski palców i podpis
+- generic: Opłata
+- generic: bezpłatnie
+- button "Anuluj"
+- button "Podpisz i wyślij"
+- text: Rejestr PESEL, Rejestr Dowodów Osobistych
+- region "Rozmowa głosowa":
+  - paragraph
+  - paragraph: Dotknij, aby mówić
+  - button "Mów":
+  - button "Pisz zamiast mówić":
+    - text: Pisz zamiast mówić
+- button "Zrób zdjęcie dokumentu":
+- textbox "Wiadomość":
+  - /placeholder: Co chcesz załatwić?
+- button "Powiedz":
+- button "Wyślij":
+- dialog:
+  - heading [level=2]: Do załatwienia
+  - button:
+  - button [active]:
+    - generic: Dowód traci ważność
+    - generic: 05.12.2026, za 48 dni
+    - emphasis: Wniosek złożysz tutaj, potem odciski palców w urzędzie do 30 dni
+  - button:
+    - generic: Badanie techniczne Pandy
+    - generic: Do 08.11, za 21 dni
+    - emphasis: LU 5521P, stacja kontroli pojazdów
+  - button:
+    - generic: Podatek od nieruchomości
+    - generic: 164 zł do 16.11
+    - emphasis: IV rata 2026, Urząd Miasta Lublin, BLIK
+  - button:
+    - generic: Informacja z ZUS o emeryturze
+    - generic: Nowa wiadomość
+    - emphasis: Wiek emerytalny 03.02.2029, wniosek złożysz od 04.01.2029
+  - button: Zapytaj asystenta o wszystkie sprawy
+- dialog
+- generic: Face ID

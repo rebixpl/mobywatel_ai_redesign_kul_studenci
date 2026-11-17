@@ -1,0 +1,131 @@
+- generic: 18:58
+- banner:
+  - button "Ekran główny"
+  - button "Historia rozmów":
+  - button "Nowa rozmowa":
+  - 'button "Potwierdź swoje dane: zeskanuj znak mObywatela odbiorcy"':
+  - button "Skrzynka, 1 nowa wiadomość":
+- button "Dokumenty":
+  - text: Dokumenty
+- menu "Układ dokumentów i osoba":
+  - generic: Układ dokumentów
+  - generic: Osoba w pokazie
+- dialog "Historia rozmów":
+  - generic: Rozmowy
+  - button "+ Nowa rozmowa"
+  - button "Co chce ode mnie Urząd Skarbowy? W Twoich plikach są 3 faktury za docieplenie z 2025 r. Przygotować odpowiedź z załącznikami? 18:58":
+    - generic: Co chce ode mnie Urząd Skarbowy?
+    - generic: W Twoich plikach są 3 faktury za docieplenie z 2025 r. Przygotować odpowiedź z załącznikami?
+    - time: 18:58
+- button "Moje pojazdy":
+  - generic: Moje pojazdy
+  - generic: PL
+  - generic: KR 7G210
+  - generic: SKODA OCTAVIA COMBI 2.0 TDI
+  - generic: OC do
+  - generic: 02.03.2027
+  - generic: Badanie do
+  - generic: 15.01.2027
+- button "mPrawo jazdy":
+  - generic: mPrawo jazdy
+  - 'img "Zdjęcie: Jan Wiśniewski"'
+  - generic: JAN WIŚNIEWSKI
+  - generic: Kategorie
+  - generic: B, C
+  - generic: Ważne do
+  - generic: 30.09.2033
+  - generic: Nr blankietu
+  - generic: 00871/12/1261
+  - generic: Punkty karne
+  - generic: "0"
+- button "Karta Dużej Rodziny":
+  - generic: Karta Dużej Rodziny
+  - 'img "Zdjęcie: Jan Wiśniewski"'
+  - generic: JAN WIŚNIEWSKI
+  - generic: Nr karty
+  - generic: 2021/044 117
+  - generic: Ważna
+  - generic: bezterminowo
+  - generic: PESEL
+  - generic: "83051203455"
+- button "mDowód":
+  - generic: mDowód
+  - 'button "Mój znak mObywatela: powiększ, aby przyjąć dane"':
+    - img "Znak mObywatela"
+  - 'img "Zdjęcie: Jan Wiśniewski"'
+  - generic: JAN
+  - button "Pokaż dane z mDowodu":
+    - text: Pokaż dane
+- 'button "mDowód Mój znak mObywatela: powiększ, aby przyjąć dane Zdjęcie: Jan Wiśniewski JAN mDowód Dowód ważny do 20.05.2030"':
+  - generic: mDowód
+  - 'button "Mój znak mObywatela: powiększ, aby przyjąć dane"':
+    - img "Znak mObywatela"
+  - 'img "Zdjęcie: Jan Wiśniewski"'
+  - generic: JAN
+  - generic: mDowód
+  - text: Dowód ważny do 20.05.2030
+- 'button "Karta Dużej Rodziny Zdjęcie: Jan Wiśniewski JAN WIŚNIEWSKI Karta Dużej Rodziny Ważna bezterminowo"':
+  - generic: Karta Dużej Rodziny
+  - 'img "Zdjęcie: Jan Wiśniewski"'
+  - generic: JAN WIŚNIEWSKI
+  - generic: Karta Dużej Rodziny
+  - text: Ważna bezterminowo
+- 'button "mPrawo jazdy Zdjęcie: Jan Wiśniewski JAN WIŚNIEWSKI mPrawo jazdy Kat. B, C, bez punktów"':
+  - generic: mPrawo jazdy
+  - 'img "Zdjęcie: Jan Wiśniewski"'
+  - generic: JAN WIŚNIEWSKI
+  - generic: mPrawo jazdy
+  - text: Kat. B, C, bez punktów
+- button "Moje pojazdy PL KR 7G210 SKODA OCTAVIA COMBI 2.0 TDI Moje pojazdy OC Transportera za 16 dni":
+  - generic: Moje pojazdy
+  - generic: PL
+  - generic: KR 7G210
+  - generic: SKODA OCTAVIA COMBI 2.0 TDI
+  - generic: Moje pojazdy
+  - text: OC Transportera za 16 dni
+- region "Przypomnienia":
+  - 'button "Do załatwienia: 4 sprawy"':
+    - generic: "4"
+    - generic: Wyjaśnienia VAT dla urzędu
+    - emphasis: Odpowiedź do 28.10
+    - text: · i 3 inne sprawy
+- generic: Co chce ode mnie Urząd Skarbowy?
+- generic: Wezwanie do złożenia wyjaśnień
+- generic: "Urząd prosi o udokumentowanie ulgi termomodernizacyjnej z zeznania PIT-37 za 2025 r. za dom jednorodzinny przy ul. Kwiatowej 12. Wymagane są faktury za materiały i usługi. Termin: 7 dni od odebrania. 24.10 to sobota, więc masz czas do poniedziałku 26.10."
+- text: e-Doręczenia, Urząd Skarbowy Warszawa-Mokotów, odebrane 17.10
+- generic: W Twoich plikach są 3 faktury za docieplenie z 2025 r. Przygotować odpowiedź z załącznikami?
+- button "Przygotuj odpowiedź"
+- button "Później"
+- region "Rozmowa głosowa":
+  - paragraph
+  - paragraph: Dotknij, aby mówić
+  - button "Mów":
+  - button "Pisz zamiast mówić":
+    - text: Pisz zamiast mówić
+- button "Zrób zdjęcie dokumentu":
+- textbox "Wiadomość":
+  - /placeholder: Co chcesz załatwić?
+- button "Powiedz":
+- button "Wyślij":
+- dialog:
+  - heading [level=2]: Do załatwienia
+  - button:
+  - button [active]:
+    - generic: Wyjaśnienia VAT dla urzędu
+    - generic: Odpowiedź do 28.10
+    - emphasis: Czynności sprawdzające JPK_V7M za sierpień, US Kraków-Podgórze
+  - button:
+    - generic: Koniec okresu OC Transportera
+    - generic: Za 16 dni, 03.11
+    - emphasis: Allianz, KR 2M884, auto w leasingu, OC uzgodnij z VW Leasing
+  - button:
+    - generic: Składki ZUS za październik
+    - generic: 1 926,76 zł do 20.11
+    - emphasis: Składki społeczne, zdrowotna osobno
+  - button:
+    - generic: Podatek od nieruchomości
+    - generic: 186 zł do 16.11
+    - emphasis: IV rata 2026, Urząd Miasta Krakowa, przelewem
+  - button: Zapytaj asystenta o wszystkie sprawy
+- dialog
+- generic: Face ID
