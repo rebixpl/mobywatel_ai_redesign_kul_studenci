@@ -15,6 +15,7 @@ export function makeId(rand: () => number): string {
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp, useCase } from './AppProvider';
+import { SERVICES } from '../domain/services';
 
 /**
  * Wysyłka i sprawdzenie statusu z opóźnieniem. Brak połączenia czytany w chwili końca opóźnienia.
@@ -67,4 +68,17 @@ export function useSubmitCase(caseId: string): { sending: boolean; submit: () =>
   }, []);
 
   return { sending, submit, check, checking };
+}
+
+/** Otwiera usługę: sprawę bieżącej osoby, jeśli usługa ją ma, inaczej ekran usługi. */
+export function useOpenService(): (serviceId: string) => void {
+  const { persona, dispatch } = useApp();
+  return useCallback((serviceId: string) => {
+    const service = SERVICES.find((s) => s.id === serviceId);
+    if (service?.caseIds.includes(persona.heroCaseId)) {
+      dispatch({ type: 'push', screen: { name: 'case', caseId: persona.heroCaseId } });
+    } else {
+      dispatch({ type: 'push', screen: { name: 'service', serviceId } });
+    }
+  }, [persona.heroCaseId, dispatch]);
 }

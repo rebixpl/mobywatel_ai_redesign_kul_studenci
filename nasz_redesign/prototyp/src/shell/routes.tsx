@@ -6,6 +6,8 @@ import { CaseScreen } from '../screens/CaseScreen';
 import { LetterSheet } from '../screens/sheets/LetterSheet';
 import { HistorySheet } from '../screens/sheets/HistorySheet';
 import { FlowScreen } from '../screens/FlowScreen';
+import { DocumentsScreen } from '../screens/DocumentsScreen';
+import { DocumentScreen } from '../screens/DocumentScreen';
 import { WhySheet } from '../screens/sheets/WhySheet';
 import { LargeTitle } from '../ui/LargeTitle';
 
@@ -24,6 +26,8 @@ export function renderTab(tab: Tab): ReactNode {
   switch (tab) {
     case 'today':
       return <TodayScreen />;
+    case 'documents':
+      return <DocumentsScreen />;
     default:
       return <Placeholder title={TAB_TITLES[tab]} />;
   }
@@ -35,6 +39,8 @@ export function renderScreen(screen: Screen): ReactNode {
       return <CaseScreen caseId={screen.caseId} focusStatus={screen.focusStatus} />;
     case 'flow':
       return <FlowScreen caseId={screen.caseId} />;
+    case 'document':
+      return <DocumentScreen documentId={screen.documentId} reveal={screen.reveal} />;
     default:
       return <Placeholder title="W przygotowaniu" />;
   }

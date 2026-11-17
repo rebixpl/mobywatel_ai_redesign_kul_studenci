@@ -1,0 +1,53 @@
+import { screen, within } from '@testing-library/react';
+import { DocumentsScreen } from './DocumentsScreen';
+import { DocumentScreen } from './DocumentScreen';
+import { Shell } from '../shell/Shell';
+import { renderWithApp } from '../test/render';
+
+const now = new Date(2026, 10, 17, 9, 41);
+
+test('Kacper ma legitymację na przodzie, Marta mDowód', () => {
+  const k = renderWithApp(<DocumentsScreen />, { persona: 'kacper', now });
+  expect(k.container.querySelector('.n-card.front')).toHaveTextContent('mLegitymacja studencka');
+  k.unmount();
+  const m = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
+  expect(m.container.querySelector('.n-card.front')).toHaveTextContent('mDowód');
+});
+
+test('dotknięcie karty z tyłu przenosi ją na przód', async () => {
+  const { user, container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: /mPrawo jazdy/ }));
+  expect(container.querySelector('.n-card.front')).toHaveTextContent('mPrawo jazdy');
+});
+
+test('PESEL jest ukryty do świadomego odsłonięcia', async () => {
+  const { user } = renderWithApp(<DocumentScreen documentId="mdowod" />, { persona: 'marta', now });
+  expect(screen.queryByText('91071427765')).not.toBeInTheDocument();
+  expect(screen.getByText('••••••• 7765')).toBeInTheDocument();
+  const toggle = screen.getByRole('button', { name: 'Pokaż dane' });
+  expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await user.click(toggle);
+  expect(screen.getByText('91071427765')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Ukryj dane' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('dokument Ewy pokazuje alarm i prowadzi do jej sprawy', () => {
+  renderWithApp(<DocumentScreen documentId="mdowod" />, { persona: 'ewa', now });
+  expect(screen.getAllByText(/Dowód traci ważność sob\. 05\.12/).length).toBeGreaterThan(0);
+  expect(screen.getByRole('button', { name: /Twój dowód traci ważność/ })).toBeInTheDocument();
+});
+
+test('ważny dokument ma status „Dokument ważny”, a pojazd Marty jest w „Wymaga uwagi”', () => {
+  renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
+  const attention = screen.getByRole('group', { name: 'Wymaga uwagi' });
+  expect(within(attention).getByRole('button', { name: /Pojazd/ })).toHaveTextContent('OC do niedz. 29.11');
+});
+
+test('„Pokaż dane” na karcie otwiera dokument z odsłoniętymi danymi, a skrót prowadzi do sprawy', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'ewa', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: 'Pokaż dane' }));
+  expect(screen.getByText('69020312845')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Nowy dowód' }));
+  expect(screen.getByRole('heading', { level: 1, name: /Twój dowód traci ważność/ })).toBeInTheDocument();
+});

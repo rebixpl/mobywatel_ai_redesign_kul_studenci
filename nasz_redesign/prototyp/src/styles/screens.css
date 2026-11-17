@@ -65,3 +65,10 @@
 .spinner{width:44px;height:44px;border-radius:50%;border:4px solid var(--n-tint);border-top-color:var(--n-pri);animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){ .spinner{animation:spin 2.4s steps(8) infinite!important} }
+
+/* dokumenty */
+.documents .n-stack{margin-top:4px}
+.document .n-pad{padding-bottom:4px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;padding-right:16px}
+.sec-head .n-sec{flex:1}
+.doc-ask{padding-top:6px}

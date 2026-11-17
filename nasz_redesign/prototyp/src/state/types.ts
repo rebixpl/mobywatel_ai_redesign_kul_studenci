@@ -5,7 +5,7 @@ export type Tab = 'today' | 'documents' | 'services' | 'qr';
 export type AssistantContext = { caseId?: string; documentId?: string };
 export type Screen =
   | { name: 'case'; caseId: string; focusStatus?: boolean } | { name: 'flow'; caseId: string }
-  | { name: 'document'; documentId: string } | { name: 'service'; serviceId: string }
+  | { name: 'document'; documentId: string; reveal?: boolean } | { name: 'service'; serviceId: string }
   | { name: 'inbox' } | { name: 'assistant'; context?: AssistantContext } | { name: 'about' };
 export type SheetState =
   | { name: 'sources'; itemId: string } | { name: 'caseSources'; caseId: string }

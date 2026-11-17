@@ -162,7 +162,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card[data-kind="kdr"]{background:var(--doc-kdr)}
 .n-card[data-kind="pojazd"]{background:var(--doc-pojazd)}
 .n-card[data-kind="legitymacja"]{background:var(--doc-legitymacja)}
-.n-card.back{height:96px}
+.n-card.back{height:96px;display:flex;flex-direction:column;justify-content:flex-start;padding-top:15px}
 .n-card.back+.n-card{margin-top:-42px}
 .n-card.front{display:flex;flex-direction:column;gap:14px;box-shadow:0 -8px 18px -10px rgba(21,23,60,.5)}
 .n-ctop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:var(--fs-15);font-weight:700}
