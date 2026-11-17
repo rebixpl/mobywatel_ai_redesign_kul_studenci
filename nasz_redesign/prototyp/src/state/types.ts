@@ -1,0 +1,35 @@
+import type { AssistantAction } from '../assistant/types';
+import type { CaseAction, CaseState, PersonaId, Source } from '../domain/types';
+
+export type Tab = 'today' | 'documents' | 'services' | 'qr';
+export type AssistantContext = { caseId?: string; documentId?: string };
+export type Screen =
+  | { name: 'case'; caseId: string } | { name: 'flow'; caseId: string }
+  | { name: 'document'; documentId: string } | { name: 'service'; serviceId: string }
+  | { name: 'inbox' } | { name: 'assistant'; context?: AssistantContext } | { name: 'about' };
+export type SheetState =
+  | { name: 'sources'; itemId: string } | { name: 'caseSources'; caseId: string }
+  | { name: 'letter'; letterId: string } | { name: 'profile' }
+  | { name: 'why'; caseId: string; stepId: string } | { name: 'history'; caseId: string } | null;
+export interface ChatMessage {
+  id: string; role: 'user' | 'assistant'; text: string; at: string;
+  sources?: Source[]; actions?: AssistantAction[]; mode?: 'scripted' | 'model'; error?: boolean;
+}
+export interface PersonaState {
+  cases: Record<string, CaseState>; readLetters: string[]; hiddenItems: string[]; chat: ChatMessage[];
+}
+export interface Settings { contrast: boolean; largeText: boolean; simulateOffline: boolean }
+export interface NavState { tab: Tab; stack: Screen[]; sheet: SheetState }
+export interface AppState {
+  version: 1; personaId: PersonaId; byPersona: Record<PersonaId, PersonaState>;
+  settings: Settings; nav: NavState;
+}
+export type AppAction =
+  | { type: 'selectPersona'; personaId: PersonaId } | { type: 'selectTab'; tab: Tab }
+  | { type: 'push'; screen: Screen } | { type: 'pop' } | { type: 'popToRoot' }
+  | { type: 'openSheet'; sheet: Exclude<SheetState, null> } | { type: 'closeSheet' }
+  | { type: 'case'; caseId: string; action: CaseAction }
+  | { type: 'setSetting'; key: keyof Settings; value: boolean }
+  | { type: 'markLetterRead'; letterId: string } | { type: 'hideItem'; itemId: string }
+  | { type: 'chatAppend'; message: ChatMessage } | { type: 'chatClear' }
+  | { type: 'resetPersona' } | { type: 'resetAll' };

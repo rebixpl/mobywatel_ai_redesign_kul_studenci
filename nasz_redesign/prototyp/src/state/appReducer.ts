@@ -1,0 +1,97 @@
+import { CASES } from '../domain/cases';
+import { caseReducer, initialCaseState } from '../domain/caseEngine';
+import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
+import type { PersonaId } from '../domain/types';
+import type { AppAction, AppState, NavState, PersonaState, Settings } from './types';
+
+export const DEFAULT_SETTINGS: Settings = { contrast: false, largeText: false, simulateOffline: false };
+export const defaultNav = (): NavState => ({ tab: 'today', stack: [], sheet: null });
+
+export function initialPersonaState(id: PersonaId): PersonaState {
+  const p = PERSONAS[id];
+  const def = CASES[p.heroCaseId];
+  return {
+    cases: def ? { [def.id]: initialCaseState(def) } : {},
+    readLetters: p.inbox.filter((l) => !l.unreadByDefault).map((l) => l.id),
+    hiddenItems: [],
+    chat: [],
+  };
+}
+
+export function initialAppState(personaId: PersonaId = 'marta'): AppState {
+  const byPersona = Object.fromEntries(PERSONA_ORDER.map((id) => [id, initialPersonaState(id)])) as Record<PersonaId, PersonaState>;
+  return { version: 1, personaId, byPersona, settings: { ...DEFAULT_SETTINGS }, nav: defaultNav() };
+}
+
+function updatePersona(state: AppState, fn: (p: PersonaState) => PersonaState): AppState {
+  const current = state.byPersona[state.personaId];
+  const next = fn(current);
+  if (next === current) return state;
+  return { ...state, byPersona: { ...state.byPersona, [state.personaId]: next } };
+}
+
+export function appReducer(state: AppState, action: AppAction): AppState {
+  switch (action.type) {
+    case 'selectPersona':
+      return { ...state, personaId: action.personaId, nav: defaultNav() };
+
+    case 'selectTab':
+      return { ...state, nav: { tab: action.tab, stack: [], sheet: null } };
+
+    case 'push':
+      return { ...state, nav: { ...state.nav, stack: [...state.nav.stack, action.screen], sheet: null } };
+
+    case 'pop':
+      if (state.nav.sheet) return { ...state, nav: { ...state.nav, sheet: null } };
+      if (state.nav.stack.length === 0) return state;
+      return { ...state, nav: { ...state.nav, stack: state.nav.stack.slice(0, -1) } };
+
+    case 'popToRoot':
+      return { ...state, nav: { ...state.nav, stack: [], sheet: null } };
+
+    case 'openSheet':
+      return { ...state, nav: { ...state.nav, sheet: action.sheet } };
+
+    case 'closeSheet':
+      if (!state.nav.sheet) return state;
+      return { ...state, nav: { ...state.nav, sheet: null } };
+
+    case 'case': {
+      const def = CASES[action.caseId];
+      if (!def || def.personaId !== state.personaId) return state;
+      return updatePersona(state, (p) => {
+        const before = p.cases[def.id] ?? initialCaseState(def);
+        const after = caseReducer(def, before, action.action);
+        if (after === p.cases[def.id]) return p;
+        return { ...p, cases: { ...p.cases, [def.id]: after } };
+      });
+    }
+
+    case 'setSetting':
+      return { ...state, settings: { ...state.settings, [action.key]: action.value } };
+
+    case 'markLetterRead':
+      return updatePersona(state, (p) =>
+        p.readLetters.includes(action.letterId) ? p : { ...p, readLetters: [...p.readLetters, action.letterId] });
+
+    case 'hideItem':
+      return updatePersona(state, (p) =>
+        p.hiddenItems.includes(action.itemId) ? p : { ...p, hiddenItems: [...p.hiddenItems, action.itemId] });
+
+    case 'chatAppend':
+      return updatePersona(state, (p) => ({ ...p, chat: [...p.chat, action.message] }));
+
+    case 'chatClear':
+      return updatePersona(state, (p) => (p.chat.length === 0 ? p : { ...p, chat: [] }));
+
+    case 'resetPersona':
+      return {
+        ...state,
+        byPersona: { ...state.byPersona, [state.personaId]: initialPersonaState(state.personaId) },
+        nav: defaultNav(),
+      };
+
+    case 'resetAll':
+      return initialAppState(state.personaId);
+  }
+}
