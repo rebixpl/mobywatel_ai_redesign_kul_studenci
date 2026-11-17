@@ -1638,3 +1638,14 @@ Testy (z podstawionym `fetchImpl`): poprawne zapytanie i nagłówki; prompt nie 
 Zadania 1–5 są fundamentem i muszą iść po kolei. 6 i 7 po 5. Ekrany 8–15 zależą od 7; wśród nich 8 → 9 → 10 → 11 idą po kolei (jedna ścieżka sprawy), a 12, 13, 14, 15 można robić w dowolnej kolejności po 9. Zadanie 16 po 11. Zadanie 17 po wszystkich ekranach. Zadanie 18 na końcu. Zadanie 19 jest osobnym etapem.
 
 Jeśli czasu zabraknie, tnij w tej kolejności: Kod QR do statycznego ekranu, czytanie na głos, przycisk wstecz przeglądarki, grupa „Wymaga uwagi" w Dokumentach. Nie tnij: czterech osób, trzech gałęzi poza sukcesem, zapisu stanu, trybu kontrastu.
+
+## Odstępstwa od planu
+
+Dopisywane w trakcie budowy (co, dlaczego).
+
+- **Zadanie 1.** Dodana zależność deweloperska `@testing-library/dom`. Wymaga jej `@testing-library/react` 16 jako zależności równorzędnej.
+- **Zadanie 3.** Dodany plik `src/domain/personas/shared.ts` z budowaniem mDowodu i mPrawa jazdy oraz wspólnymi skrótami. Cztery osoby mają dzięki temu ten sam układ pól.
+- **Zadanie 3.** Akapity pism i jednozdaniowe opisy usług napisane neutralnie tam, gdzie `tresci-person.md` podaje tylko temat. Do sprawdzenia przez zespół razem ze zdaniami `[W]`.
+- **Zadanie 4.** Ekran wyjścia u Marty mówi „Nic nie zostało wysłane." zamiast „Niczego nie wysłałam.", tak jak u Jana: asystent mówi o sobie w formie neutralnej.
+- **Zadanie 4.** W teście poprawki ze sprawdzenia wyrażenie regularne dopuszcza spację niełamiącą przed „zł" (`41.300.zł`), zgodnie z uwagą z Zadania 2. W `cases.test.ts` akcje mają typ `CaseAction[]` zamiast `as const`, bo `as const` daje tablicę tylko do odczytu i `tsc` jej nie przyjmuje.
+- **Zadanie 4.** Dodany plik `src/domain/cases/helpers.ts` (odmiana „faktura", suma załączników, tytuł wybranej opcji). Daty w treści pism urzędowych w formacie liczbowym (`{D-5:num}`).

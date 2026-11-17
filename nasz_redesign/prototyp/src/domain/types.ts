@@ -34,3 +34,74 @@ export interface ServiceDef {
   id: string; group: string; title: string; icon: IconName; tint: Tint;
   description: string; caseIds: string[];
 }
+
+// ——— Sprawy ———
+
+export type Answer =
+  | { kind: 'confirm'; value: boolean }
+  | { kind: 'attachments'; selected: string[] }
+  | { kind: 'choice'; optionId: string }
+  | { kind: 'text'; value: string; edited: boolean }
+  | { kind: 'upload'; fileName: string };
+export type Answers = Record<string, Answer>;
+
+interface StepBase { id: string; question: string; why: string }
+export interface ConfirmStep extends StepBase {
+  kind: 'confirm'; facts: Field[]; yes: string; no: string;
+  exit: { title: string; body: string };
+}
+export interface AttachmentItem { id: string; title: string; meta: string; amount?: number; flag?: string }
+export interface AttachmentsStep extends StepBase {
+  kind: 'attachments'; items: AttachmentItem[];
+  decision?: { itemId: string; yes: string; no: string; showLabel: string };
+}
+export interface ChoiceOption { id: string; title: string; meta?: string; defer?: boolean }
+export interface ChoiceStep extends StepBase { kind: 'choice'; options: ChoiceOption[]; cta: string; note?: string }
+export interface TextStep extends StepBase {
+  kind: 'text'; draft: (a: Answers) => string; maxLength: number;
+  keep: string; edit: string;
+  /** id pytania, od którego zależy szkic */
+  dependsOn?: string;
+}
+export interface UploadStep extends StepBase { kind: 'upload'; description: string; sampleFileName: string }
+export type StepDef = ConfirmStep | AttachmentsStep | ChoiceStep | TextStep | UploadStep;
+
+export interface StageDef { id: string; label: string; short: string; note?: string }
+export interface ReviewRowDef {
+  label: string; source: (a: Answers) => string;
+  value: (a: Answers, p: Persona) => string; editStepId?: string;
+}
+export type CaseStatus = 'new' | 'draft' | 'exited' | 'unknown' | 'notSent' | 'sent' | 'delivered';
+export interface CaseDef {
+  id: string; personaId: PersonaId; kind: 'reply' | 'application' | 'payment';
+  authority: string; title: string; summary: string; sourceLinkLabel: string; letterId?: string;
+  deadlineInDays: number; reference?: string; sources: Source[];
+  stages: StageDef[];
+  /** indeks etapu „w toku" dla stanów */
+  stageAt: { before: number; sent: number; delivered: number };
+  steps: StepDef[]; review: ReviewRowDef[];
+  effect: string; confirmLabel: string; holdLabel: string;
+  sentTitle: string; refLabel: string; refPrefix: string; afterNote: string;
+  /** true tylko dla ewa-dowod */
+  userActsAfterSend: boolean;
+  serviceId: string;
+}
+export interface LogEntry {
+  at: string;
+  type: 'started' | 'saved' | 'exited' | 'sendFailed' | 'checkedOffline' | 'checkedNotSent' | 'sent' | 'delivered';
+}
+export interface CaseState {
+  caseId: string; status: CaseStatus; stepIndex: number; answers: Answers; returnToReview: boolean;
+  exitStepId?: string; submissionId?: string; reference?: string; sentAt?: string; attempts: number; log: LogEntry[];
+}
+export type CaseAction =
+  | { type: 'start'; at: string }
+  | { type: 'answer'; stepId: string; answer: Answer; at: string }
+  | { type: 'back' }
+  | { type: 'edit'; stepId: string }
+  | { type: 'saveAndExit'; at: string }
+  | { type: 'reopen' }
+  | { type: 'submit'; at: string; online: boolean; submissionId: string; reference: string }
+  | { type: 'checkStatus'; at: string; online: boolean }
+  | { type: 'advance'; at: string }
+  | { type: 'reset' };
