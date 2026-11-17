@@ -72,3 +72,24 @@
 .sec-head{display:flex;align-items:center;justify-content:space-between;padding-right:16px}
 .sec-head .n-sec{flex:1}
 .doc-ask{padding-top:6px}
+
+/* usługi */
+.search{position:relative;margin:0 16px 4px;display:flex;align-items:center}
+.search .ic{position:absolute;left:14px;font-size:19px;color:var(--n-mut);pointer-events:none}
+.search input{width:100%;min-height:48px;border-radius:14px;border:0;background:#E4E6F0;padding:0 14px 0 42px;font-size:var(--fs-13)}
+.search input::placeholder{color:#6A6E86}
+.search input:focus-visible{outline:3px solid var(--n-pri);outline-offset:1px;background:#fff}
+.empty{padding-top:24px;align-items:flex-start}
+.empty-title{font-size:var(--fs-17)}
+
+/* kod QR */
+.qr-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 16px 16px}
+.qr-tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--n-sf);border-radius:var(--r-card);padding:16px 14px;min-height:150px;text-align:left}
+.qr-tile b{font-size:var(--fs-15);font-weight:700}
+.qr-tile small{font-size:var(--fs-11);color:var(--n-mut);line-height:1.3}
+.qr-tile.on{box-shadow:inset 0 0 0 2px var(--n-pri)}
+.qr-panel{background:var(--n-sf);border-radius:var(--r-card);padding:20px 18px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.qr-code{width:min(220px,70%);height:auto;border-radius:10px}
+.qr-digits{font-size:var(--fs-22);font-weight:800;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.qr-timer{font-size:var(--fs-12);color:var(--n-mut)}
+.qr-timer span{font-weight:700;color:var(--n-ink);font-variant-numeric:tabular-nums}

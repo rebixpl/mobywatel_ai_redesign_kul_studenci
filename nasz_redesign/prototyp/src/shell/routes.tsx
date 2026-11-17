@@ -8,6 +8,9 @@ import { HistorySheet } from '../screens/sheets/HistorySheet';
 import { FlowScreen } from '../screens/FlowScreen';
 import { DocumentsScreen } from '../screens/DocumentsScreen';
 import { DocumentScreen } from '../screens/DocumentScreen';
+import { ServicesScreen } from '../screens/ServicesScreen';
+import { ServiceScreen } from '../screens/ServiceScreen';
+import { QrScreen } from '../screens/QrScreen';
 import { WhySheet } from '../screens/sheets/WhySheet';
 import { LargeTitle } from '../ui/LargeTitle';
 
@@ -28,6 +31,10 @@ export function renderTab(tab: Tab): ReactNode {
       return <TodayScreen />;
     case 'documents':
       return <DocumentsScreen />;
+    case 'services':
+      return <ServicesScreen />;
+    case 'qr':
+      return <QrScreen />;
     default:
       return <Placeholder title={TAB_TITLES[tab]} />;
   }
@@ -39,6 +46,8 @@ export function renderScreen(screen: Screen): ReactNode {
       return <CaseScreen caseId={screen.caseId} focusStatus={screen.focusStatus} />;
     case 'flow':
       return <FlowScreen caseId={screen.caseId} />;
+    case 'service':
+      return <ServiceScreen serviceId={screen.serviceId} />;
     case 'document':
       return <DocumentScreen documentId={screen.documentId} reveal={screen.reveal} />;
     default:
