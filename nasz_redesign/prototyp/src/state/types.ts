@@ -6,7 +6,8 @@ export type AssistantContext = { caseId?: string; documentId?: string };
 export type Screen =
   | { name: 'case'; caseId: string; focusStatus?: boolean } | { name: 'flow'; caseId: string }
   | { name: 'document'; documentId: string; reveal?: boolean } | { name: 'service'; serviceId: string }
-  | { name: 'inbox' } | { name: 'assistant'; context?: AssistantContext; ask?: string } | { name: 'about' };
+  | { name: 'inbox' } | { name: 'assistant'; context?: AssistantContext; ask?: string } | { name: 'about' }
+  | { name: 'demo' };
 export type SheetState =
   | { name: 'sources'; itemId: string } | { name: 'caseSources'; caseId: string }
   | { name: 'letter'; letterId: string } | { name: 'profile' }

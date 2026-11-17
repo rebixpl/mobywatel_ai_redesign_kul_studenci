@@ -11,6 +11,9 @@ import { DocumentScreen } from '../screens/DocumentScreen';
 import { ServicesScreen } from '../screens/ServicesScreen';
 import { ServiceScreen } from '../screens/ServiceScreen';
 import { QrScreen } from '../screens/QrScreen';
+import { InboxScreen } from '../screens/InboxScreen';
+import { AboutScreen } from '../screens/AboutScreen';
+import { ProfileSheet } from '../screens/sheets/ProfileSheet';
 import { WhySheet } from '../screens/sheets/WhySheet';
 import { LargeTitle } from '../ui/LargeTitle';
 
@@ -48,6 +51,10 @@ export function renderScreen(screen: Screen): ReactNode {
       return <FlowScreen caseId={screen.caseId} />;
     case 'service':
       return <ServiceScreen serviceId={screen.serviceId} />;
+    case 'inbox':
+      return <InboxScreen />;
+    case 'about':
+      return <AboutScreen />;
     case 'document':
       return <DocumentScreen documentId={screen.documentId} reveal={screen.reveal} />;
     default:
@@ -66,6 +73,8 @@ export function renderSheet(sheet: SheetState): ReactNode {
       return <LetterSheet letterId={sheet.letterId} />;
     case 'history':
       return <HistorySheet caseId={sheet.caseId} />;
+    case 'profile':
+      return <ProfileSheet />;
     case 'why':
       return <WhySheet caseId={sheet.caseId} stepId={sheet.stepId} />;
     default:

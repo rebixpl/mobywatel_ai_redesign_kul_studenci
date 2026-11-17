@@ -93,3 +93,24 @@
 .qr-digits{font-size:var(--fs-22);font-weight:800;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .qr-timer{font-size:var(--fs-12);color:var(--n-mut)}
 .qr-timer span{font-weight:700;color:var(--n-ink);font-variant-numeric:tabular-nums}
+
+/* skrzynka */
+.letter-row{padding-left:22px}
+.letter-row .unread-dot{position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:transparent}
+.letter-row.unread .unread-dot{background:var(--n-pri)}
+.letter-row:not(.unread) b{font-weight:500}
+.inbox li+li .n-r::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--n-line)}
+
+/* profil */
+.profile-head{display:flex;align-items:center;gap:14px;padding:0 6px;font-size:var(--fs-13);color:var(--n-mut)}
+.profile-head .n-av{font-size:var(--fs-17)}
+.n-switch{justify-content:space-between}
+.n-switch .track{flex:none;width:52px;height:32px;border-radius:16px;background:#D5D7E3;position:relative;transition:background .15s}
+.n-switch .knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.n-switch[aria-checked="true"] .track{background:var(--n-ok)}
+.n-switch[aria-checked="true"] .knob{transform:translateX(20px)}
+@media (min-width:900px) and (min-height:620px){ .only-phone{display:none} }
+
+/* o prototypie */
+.about-sec h2{font-size:var(--fs-15);font-weight:700;margin-bottom:6px}
+.about-sec ul{list-style:disc;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-13);line-height:1.45}
