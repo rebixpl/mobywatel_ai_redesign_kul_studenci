@@ -5,6 +5,8 @@ import { SourcesSheet } from '../screens/sheets/SourcesSheet';
 import { CaseScreen } from '../screens/CaseScreen';
 import { LetterSheet } from '../screens/sheets/LetterSheet';
 import { HistorySheet } from '../screens/sheets/HistorySheet';
+import { FlowScreen } from '../screens/FlowScreen';
+import { WhySheet } from '../screens/sheets/WhySheet';
 import { LargeTitle } from '../ui/LargeTitle';
 
 /** Ekran w budowie (do czasu kolejnych zadań). */
@@ -31,6 +33,8 @@ export function renderScreen(screen: Screen): ReactNode {
   switch (screen.name) {
     case 'case':
       return <CaseScreen caseId={screen.caseId} />;
+    case 'flow':
+      return <FlowScreen caseId={screen.caseId} />;
     default:
       return <Placeholder title="W przygotowaniu" />;
   }
@@ -47,6 +51,8 @@ export function renderSheet(sheet: SheetState): ReactNode {
       return <LetterSheet letterId={sheet.letterId} />;
     case 'history':
       return <HistorySheet caseId={sheet.caseId} />;
+    case 'why':
+      return <WhySheet caseId={sheet.caseId} stepId={sheet.stepId} />;
     default:
       return null;
   }

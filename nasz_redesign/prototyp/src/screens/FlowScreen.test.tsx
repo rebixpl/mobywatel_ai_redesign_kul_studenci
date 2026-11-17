@@ -1,0 +1,81 @@
+import { screen, within } from '@testing-library/react';
+import { FlowScreen } from './FlowScreen';
+import { Shell } from '../shell/Shell';
+import { loadState } from '../state/persistence';
+import { renderWithApp, storageWithDraft } from '../test/render';
+
+const now = new Date(2026, 10, 17, 9, 41);
+
+test('Marta przechodzi trzy pytania i trafia na sprawdzenie', async () => {
+  const { user } = renderWithApp(<FlowScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 0) });
+  expect(screen.getByRole('heading', { level: 1, name: 'Czy to pismo dotyczy Ciebie i tej ulgi?' })).toBeInTheDocument();
+  expect(screen.getByText('1 z 4')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Tak, to moja sprawa' }));
+  expect(screen.getByRole('heading', { level: 1, name: /Jedna faktura jest na Jana Kowalskiego/ })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: /Jedna faktura/ })).toHaveFocus();
+  await user.click(screen.getByRole('button', { name: 'Nie, wyślij tylko 2' }));
+  await user.click(screen.getByRole('button', { name: 'Zostaw tę treść' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Sprawdź przed wysłaniem' })).toBeInTheDocument();
+});
+
+test('„nie” pokazuje wyjście bez wysyłki i pozwala wrócić', async () => {
+  const { user } = renderWithApp(<FlowScreen caseId="kacper-mandat" />, { persona: 'kacper', now, storage: storageWithDraft('kacper', 'kacper-mandat', 0) });
+  await user.click(screen.getByRole('button', { name: 'Nie zgadzam się' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Tego nie załatwisz w prototypie' })).toBeInTheDocument();
+  expect(screen.getByText(/Nic nie zostało zapłacone/)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Wróć do pytania' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Czy to Twój mandat?' })).toBeInTheDocument();
+});
+
+test('własna treść zastępuje szkic, pusta nie przechodzi', async () => {
+  const { user } = renderWithApp(<FlowScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 2) });
+  await user.click(screen.getByRole('button', { name: 'Popraw treść' }));
+  const box = screen.getByRole('textbox', { name: 'Treść odpowiedzi' });
+  await user.clear(box);
+  expect(screen.getByRole('button', { name: 'Zapisz treść' })).toBeDisabled();
+  await user.type(box, 'Przesyłam faktury.');
+  expect(screen.getByText('18/600')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Zapisz treść' }));
+  expect(screen.getByText('Przesyłam faktury.')).toBeInTheDocument(); // na sprawdzeniu
+});
+
+test('opcja „nie wiem” u Jana zapisuje szkic zamiast odpowiedzi', async () => {
+  const { user, storage } = renderWithApp(<Shell />, { persona: 'jan', now, storage: storageWithDraft('jan', 'jan-vat', 1) });
+  await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  await user.click(screen.getByRole('radio', { name: /Nie wiem, muszę sprawdzić/ }));
+  expect(screen.getByRole('status')).toHaveTextContent('Szkic zapisany. Wróć, gdy sprawdzisz fakturę.');
+  expect(loadState(storage)!.byPersona.jan.cases['jan-vat']!.stepIndex).toBe(1);
+  expect(screen.getByRole('heading', { level: 1, name: /Urząd pyta o jedną fakturę/ })).toBeInTheDocument();
+});
+
+test('Ewa dodaje przykładowe zdjęcie i wybiera urząd', async () => {
+  const { user } = renderWithApp(<FlowScreen caseId="ewa-dowod" />, { persona: 'ewa', now, storage: storageWithDraft('ewa', 'ewa-dowod', 1) });
+  await user.click(screen.getByRole('button', { name: 'Dodaj zdjęcie' }));
+  expect(screen.getByText(/Przykładowy plik\. Symulacja\./)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Dalej' }));
+  expect(screen.getByRole('button', { name: 'Wybierz ten urząd' })).toBeDisabled();
+  await user.click(screen.getByRole('radio', { name: /Wieniawska 14/ }));
+  await user.click(screen.getByRole('button', { name: 'Wybierz ten urząd' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Sprawdź przed wysłaniem' })).toBeInTheDocument();
+});
+
+test('Jan może odznaczyć załączniki i wtedy przycisk mówi to wprost', async () => {
+  const { user } = renderWithApp(<FlowScreen caseId="jan-vat" />, { persona: 'jan', now, storage: storageWithDraft('jan', 'jan-vat', 2) });
+  await user.click(screen.getByRole('checkbox', { name: /Faktura FV 114\/08/ }));
+  await user.click(screen.getByRole('checkbox', { name: /Potwierdzenie przelewu/ }));
+  await user.click(screen.getByRole('button', { name: 'Dalej bez załączników' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Czy treść wyjaśnienia jest w porządku?' })).toBeInTheDocument();
+});
+
+test('wstecz wraca do poprzedniego pytania bez utraty odpowiedzi, „Dlaczego” otwiera wyjaśnienie', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 1) });
+  await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  await user.click(screen.getByRole('button', { name: 'Dlaczego o to pytam?' }));
+  expect(within(screen.getByRole('dialog', { name: 'Dlaczego o to pytam?' })).getByText(/nie decyduję za Ciebie/)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Zamknij' }));
+  await user.click(screen.getByRole('button', { name: 'Wstecz' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Czy to pismo dotyczy Ciebie i tej ulgi?' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Zapisz i wyjdź' }));
+  expect(screen.getByRole('status')).toHaveTextContent('Szkic zapisany. Wrócisz do tego samego pytania.');
+  expect(screen.getByRole('heading', { level: 1, name: /Urząd prosi o 3 faktury/ })).toBeInTheDocument();
+});

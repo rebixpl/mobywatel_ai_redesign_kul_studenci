@@ -1,0 +1,130 @@
+import { useCallback, useEffect, useRef } from 'react';
+import type { Answer, CaseDef, StepDef } from '../domain/types';
+import { fillTemplate } from '../lib/template';
+import { useApp, useCase } from '../state/AppProvider';
+import { useAnnounce } from '../shell/Shell';
+import { Icon } from '../ui/Icon';
+import { NavBar } from '../ui/NavBar';
+import { ProgressBar } from '../ui/ProgressBar';
+import { ExitScreen } from './ExitScreen';
+import { AttachmentsStep } from './steps/AttachmentsStep';
+import { ChoiceStep } from './steps/ChoiceStep';
+import { ConfirmStep } from './steps/ConfirmStep';
+import { ReviewStep } from './steps/ReviewStep';
+import { StepFrameContext } from './steps/StepFrame';
+import { TextStep } from './steps/TextStep';
+import { UploadStep } from './steps/UploadStep';
+import { useNav } from './useNav';
+import { useSpeech } from './useSpeech';
+
+const KIND_TITLE: Record<CaseDef['kind'], string> = {
+  reply: 'Odpowiedź do urzędu',
+  application: 'Wniosek',
+  payment: 'Płatność',
+};
+
+function StepView(p: { step: StepDef; answer?: Answer; answers: Record<string, Answer>; onAnswer: (a: Answer) => void; onDefer: () => void }) {
+  const common = { answer: p.answer, answers: p.answers, onAnswer: p.onAnswer, onDefer: p.onDefer };
+  switch (p.step.kind) {
+    case 'confirm': return <ConfirmStep def={p.step} {...common} />;
+    case 'attachments': return <AttachmentsStep def={p.step} {...common} />;
+    case 'choice': return <ChoiceStep def={p.step} {...common} />;
+    case 'text': return <TextStep def={p.step} {...common} />;
+    case 'upload': return <UploadStep def={p.step} {...common} />;
+  }
+}
+
+export function FlowScreen({ caseId }: { caseId: string }) {
+  const { now, state: app } = useApp();
+  const { def, state, send } = useCase(caseId);
+  const nav = useNav();
+  const announce = useAnnounce();
+  const speech = useSpeech();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const at = () => now.toISOString();
+
+  useEffect(() => {
+    if (state.status === 'new') send({ type: 'start', at: at() });
+    // tylko przy wejściu
+  }, []);
+
+  // Każdy krok zaczyna się od góry, z fokusem na pytaniu.
+  useEffect(() => {
+    const h = headingRef.current;
+    const main = h?.closest('main');
+    if (main) main.scrollTop = 0;
+    h?.focus({ preventScroll: true });
+  }, [state.stepIndex, state.status]);
+
+  const stack = app.nav.stack;
+  const leaveToCase = useCallback(() => {
+    const below = stack[stack.length - 2];
+    nav.pop();
+    if (!(below?.name === 'case' && below.caseId === caseId)) nav.push({ name: 'case', caseId });
+  }, [stack, nav, caseId]);
+
+  const saveAndExit = (message: string) => {
+    send({ type: 'saveAndExit', at: at() });
+    leaveToCase();
+    announce(message);
+  };
+
+  if (state.status === 'exited') {
+    const step = def.steps.find((s) => s.id === state.exitStepId);
+    if (step?.kind === 'confirm') {
+      return <ExitScreen def={def} step={step} onReopen={() => send({ type: 'reopen' })} onBack={leaveToCase} />;
+    }
+  }
+
+  const total = def.steps.length + 1;
+  const index = Math.min(state.stepIndex, def.steps.length);
+  const step = def.steps[index];
+  const onBack = () => (index === 0 ? leaveToCase() : send({ type: 'back' }));
+  const saveLink = (
+    <button type="button" className="n-link save-exit" onClick={() => saveAndExit('Szkic zapisany. Wrócisz do tego samego pytania.')}>
+      Zapisz i wyjdź
+    </button>
+  );
+
+  if (!step) {
+    return (
+      <div className="screen flow">
+        <NavBar title={KIND_TITLE[def.kind]} onBack={onBack} trailing={`${total} z ${total}`} />
+        <ProgressBar current={total} total={total} />
+        <ReviewStep caseId={caseId} />
+      </div>
+    );
+  }
+
+  const question = fillTemplate(step.question, now);
+  const head = <h1 className="n-h2" ref={headingRef} tabIndex={-1}>{question}</h1>;
+  const links = (
+    <div className="step-links">
+      <button type="button" className="n-link" onClick={() => nav.sheet({ name: 'why', caseId, stepId: step.id })}>
+        Dlaczego o to pytam?
+      </button>
+      {speech.available ? (
+        <button type="button" className="n-link" onClick={() => speech.speak(question)}>
+          <Icon name="vol" />Przeczytaj
+        </button>
+      ) : null}
+    </div>
+  );
+
+  return (
+    <div className="screen flow">
+      <NavBar title={KIND_TITLE[def.kind]} onBack={onBack} trailing={`${index + 1} z ${total}`} />
+      <ProgressBar current={index + 1} total={total} />
+      <StepFrameContext.Provider value={{ head, links, foot: saveLink }}>
+        <StepView
+          key={step.id}
+          step={step}
+          answer={state.answers[step.id]}
+          answers={state.answers}
+          onAnswer={(answer) => send({ type: 'answer', stepId: step.id, answer, at: at() })}
+          onDefer={() => saveAndExit('Szkic zapisany. Wróć, gdy sprawdzisz fakturę.')}
+        />
+      </StepFrameContext.Provider>
+    </div>
+  );
+}
