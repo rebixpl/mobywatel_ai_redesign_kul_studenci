@@ -69,3 +69,22 @@ test('adres z ?osoba= idzie za wyborem osoby', async () => {
     window.history.replaceState(null, '', '/');
   }
 });
+
+describe('wybór osoby w panelu obok telefonu nie zabiera fokusu', () => {
+  test('przy otwartym ekranie', async () => {
+    const { user } = renderWithApp(app(), { persona: 'marta', now });
+    await user.click(screen.getByRole('button', { name: /^Skrzynka/ }));
+    await user.click(screen.getByRole('button', { name: /^Jan/ }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Janie' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Jan/ })).toHaveFocus();
+  });
+
+  test('przy otwartym arkuszu', async () => {
+    const { user } = renderWithApp(app(), { persona: 'marta', now });
+    await user.click(screen.getByRole('button', { name: /^Profil/ }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Jan/ }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Jan/ })).toHaveFocus();
+  });
+});

@@ -103,3 +103,15 @@ test('„Zapisz i wyjdź” zachowuje zaznaczoną kwotę u Jana', async () => {
   await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
   expect(screen.getByRole('radio', { name: /1 230/ })).toHaveAttribute('aria-checked', 'true');
 });
+
+test('szkic zostawiony bez zmian liczy datę od dnia wznowienia', async () => {
+  const first = renderWithApp(<FlowScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 2) });
+  expect(screen.getByText(/z dnia 12\.11\.2026/)).toBeInTheDocument();
+  await first.user.click(screen.getByRole('button', { name: 'Zostaw tę treść' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Sprawdź przed wysłaniem' })).toBeInTheDocument();
+  first.unmount();
+  // Trzy dni później ta sama sprawa: pismo jest z „pięć dni temu”, więc data w treści też się przesuwa.
+  renderWithApp(<FlowScreen caseId="marta-us" />, { persona: 'marta', now: new Date(2026, 10, 20, 9, 41), storage: first.storage });
+  expect(screen.getByText(/z dnia 15\.11\.2026/)).toBeInTheDocument();
+  expect(screen.queryByText(/12\.11\.2026/)).not.toBeInTheDocument();
+});

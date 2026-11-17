@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { Dispatch, ReactNode } from 'react';
 import { CASES } from '../domain/cases';
 import { initialCaseState } from '../domain/caseEngine';
@@ -6,7 +6,7 @@ import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
 import type { CaseAction, CaseDef, CaseState, Persona, PersonaId } from '../domain/types';
 import { safeLocalStorage } from '../lib/storage';
 import { appReducer, initialAppState } from './appReducer';
-import { loadState, saveState } from './persistence';
+import { STORAGE_KEY, loadState, saveState } from './persistence';
 import type { AppAction, AppState, PersonaState } from './types';
 
 interface AppContextValue {
@@ -38,18 +38,38 @@ export function AppProvider(props: {
   storage?: Storage | null;
   initialPersona?: PersonaId;
 }) {
-  const storageRef = useRef<Storage | null>(props.storage !== undefined ? props.storage : safeLocalStorage());
-  const storage = storageRef.current;
+  const [storage] = useState<Storage | null>(() => (props.storage !== undefined ? props.storage : safeLocalStorage()));
 
-  const [state, rawDispatch] = useReducer(appReducer, undefined, () => {
+  const [state, dispatch] = useReducer(appReducer, undefined, () => {
     const loaded = loadState(storage) ?? initialAppState();
     const personaId = props.initialPersona ?? personaFromUrl() ?? loaded.personaId;
     return personaId === loaded.personaId ? loaded : { ...loaded, personaId };
   });
 
+  // Zapis tylko przy zmianie danych, nie nawigacji. Dane z drugiej karty nie wracają do niej echem.
+  const fromOtherTab = useRef(false);
   useEffect(() => {
+    if (fromOtherTab.current) {
+      fromOtherTab.current = false;
+      return;
+    }
     saveState(storage, state);
-  }, [storage, state]);
+    // `state` bez nawigacji to dokładnie te trzy pola; zmiana samej nawigacji nie zapisuje.
+  }, [storage, state.byPersona, state.settings, state.personaId]);
+
+  // Druga karta zapisała dane osób: ta karta je przejmuje, zostaje przy swojej osobie i ekranie.
+  useEffect(() => {
+    if (!storage) return;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY) return;
+      const loaded = loadState(storage);
+      if (!loaded) return;
+      fromOtherTab.current = true;
+      dispatch({ type: 'syncFromOtherTab', byPersona: loaded.byPersona, settings: loaded.settings });
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [storage]);
 
   // Adres z ?osoba= idzie za wyborem osoby, żeby odświeżenie nie wracało do poprzedniej.
   useEffect(() => {
@@ -63,19 +83,49 @@ export function AppProvider(props: {
     } catch { /* bez adresu */ }
   }, [state.personaId]);
 
-  // Przycisk wstecz przeglądarki zamyka arkusz albo zdejmuje ekran.
-  const dispatch = useCallback<Dispatch<AppAction>>((action) => {
-    if ((action.type === 'push' || action.type === 'openSheet') && canUseHistory()) {
-      try { window.history.pushState({ sdz: true }, ''); } catch { /* bez historii */ }
-    }
-    rawDispatch(action);
-  }, []);
+  // Historia przeglądarki idzie za głębokością nawigacji (ekrany + arkusz): wpis `{ sdz, sid }` na poziom.
+  // Wstecz przeglądarki zdejmuje poziomy, Dalej jest cofane, a zejście w aplikacji zjada własne wpisy.
+  const depth = state.nav.stack.length + (state.nav.sheet ? 1 : 0);
+  const sid = useState(() => Math.random().toString(36).slice(2))[0];
+  const pos = useRef(0); // poziom wpisu, na którym według aplikacji stoi przeglądarka
 
   useEffect(() => {
-    const onPop = () => rawDispatch({ type: 'pop' });
+    if (!canUseHistory()) return;
+    try {
+      const prev: unknown = window.history.state;
+      window.history.replaceState({ ...(typeof prev === 'object' ? prev : null), sdz: 0, sid }, '');
+    } catch { /* bez historii */ }
+    pos.current = 0;
+    const onPop = (e: PopStateEvent) => {
+      const s = (typeof e.state === 'object' && e.state !== null ? e.state : {}) as { sdz?: unknown; sid?: unknown };
+      // shortcut: wpisy sprzed odświeżenia strony (inny sid) są pomijane, więc po odświeżeniu w głębi
+      // ekranu Wstecz bywa puste; wystarczy, dopóki nie trzeba odtwarzać nawigacji po przeładowaniu.
+      if (s.sid !== undefined && s.sid !== sid) return;
+      const target = typeof s.sdz === 'number' ? s.sdz : 0;
+      if (target < pos.current) {
+        const steps = pos.current - target;
+        pos.current = target;
+        for (let i = 0; i < steps; i++) dispatch({ type: 'pop' });
+      } else if (target > pos.current) {
+        // Dalej prowadzi do ekranu, którego już nie ma: przeglądarka wraca tam, gdzie jest aplikacja.
+        try { window.history.go(pos.current - target); } catch { /* bez historii */ }
+      }
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, []);
+  }, [sid]);
+
+  useEffect(() => {
+    if (!canUseHistory() || depth === pos.current) return;
+    try {
+      if (depth > pos.current) {
+        for (let d = pos.current + 1; d <= depth; d++) window.history.pushState({ sdz: d, sid }, '');
+      } else {
+        window.history.go(depth - pos.current);
+      }
+    } catch { /* bez historii */ }
+    pos.current = depth;
+  }, [depth, sid]);
 
   const now = (props.now ?? (() => new Date()))();
   const persona = PERSONAS[state.personaId];

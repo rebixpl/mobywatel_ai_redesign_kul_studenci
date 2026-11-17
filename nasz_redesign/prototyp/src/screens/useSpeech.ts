@@ -18,6 +18,10 @@ export function useSpeech(): { available: boolean; speak: (text: string) => void
     synth.addEventListener('voiceschanged', update);
     return () => synth.removeEventListener('voiceschanged', update);
   }, []);
+  // Wyjście z ekranu (także przy zmianie osoby) przerywa czytanie.
+  useEffect(() => () => {
+    try { window.speechSynthesis?.cancel(); } catch { /* bez syntezy mowy */ }
+  }, []);
   const speak = useCallback((text: string) => {
     if (!voice) return;
     const synth = window.speechSynthesis;

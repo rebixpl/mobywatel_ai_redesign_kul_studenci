@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { Sheet } from './Sheet';
@@ -62,4 +62,19 @@ test('otwarcie i zamknięcie przenosi fokus bez przewijania (arkusz wjeżdża sp
   expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   expect(focus.mock.calls.every(([opts]) => opts?.preventScroll === true)).toBe(true);
   focus.mockRestore();
+});
+
+test('z animacjami arkusz najpierw zjeżdża, a onClose woła raz, po 200 ms', () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('no-preference'), media: q }));
+  const onClose = vi.fn();
+  const { container } = render(<Sheet title="Pismo" onClose={onClose}><p>treść</p></Sheet>);
+  fireEvent.click(screen.getByRole('button', { name: 'Zamknij' }));
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(container.querySelector('.sheet-layer.closing')).not.toBeNull();
+  expect(onClose).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(200);
+  expect(onClose).toHaveBeenCalledTimes(1);
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
 });

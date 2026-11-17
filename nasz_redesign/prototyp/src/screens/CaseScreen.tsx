@@ -26,8 +26,8 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
   useEffect(() => {
     if (focusStatus && statusRef.current) statusRef.current.focus({ preventScroll: true });
     else headingRef.current?.focus({ preventScroll: true });
-    // tylko przy wejściu na ekran
-  }, []); // eslint-disable-line
+    // Celowo tylko przy wejściu na ekran, nie przy każdej zmianie propsów.
+  }, []);
 
   const isSent = state.status === 'sent' || state.status === 'delivered';
   const action = heroAction(def, state);

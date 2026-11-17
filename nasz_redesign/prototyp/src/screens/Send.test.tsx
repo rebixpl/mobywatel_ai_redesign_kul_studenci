@@ -36,7 +36,9 @@ test('wysyłka kończy się statusem z numerem, a dwa przytrzymania dają jedną
   const { storage } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 3) });
   fireEvent.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
   hold(/Podpisz i wyślij do urzędu/);
-  expect(screen.getByText('Wysyłam…')).toBeInTheDocument();
+  expect(document.querySelector('.sending')).toHaveTextContent('Wysyłam…');
+  // Czytnik słyszy to z jedynego obszaru komunikatów, który istnieje, zanim tekst się pojawi.
+  expect(screen.getByRole('status')).toHaveTextContent('Wysyłam…');
   expect(screen.getByText('Symulacja. Nic nie wychodzi poza tę przeglądarkę.')).toBeInTheDocument();
   act(() => vi.advanceTimersByTime(900));
   expect(await screen.findByText('Wysłane')).toBeInTheDocument();

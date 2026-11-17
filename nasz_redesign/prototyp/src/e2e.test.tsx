@@ -42,7 +42,8 @@ test('Ewa po wysłaniu nadal widzi swoją kolej na Dziś', () => {
 });
 
 test('aplikacja działa bez pamięci przeglądarki', async () => {
-  const { user } = renderWithApp(<Shell />, { persona: 'marta', now, storage: null });
+  const { user, storage } = renderWithApp(<Shell />, { persona: 'marta', now, storage: null });
+  expect(storage).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Zacznij' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Czy to pismo dotyczy Ciebie i tej ulgi?' })).toBeInTheDocument();
 });

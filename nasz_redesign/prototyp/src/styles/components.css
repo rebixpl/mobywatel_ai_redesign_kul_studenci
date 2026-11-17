@@ -82,7 +82,8 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-warn{border:1px solid var(--n-warnline);background:var(--n-warnbg);color:var(--n-warnfg);border-radius:14px;padding:12px 14px;font-size:var(--fs-12);line-height:1.42}
 .n-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--n-pri);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
 .n-link .ic{font-size:1.15em}
-.n-info .n-link{min-height:0;display:inline}
+/* Link w zdaniu: wygląda jak tekst, ale pole dotyku ma 44 px (dopełnienie zjedzone ujemnym marginesem). */
+.n-info .n-link{min-height:0;display:inline;padding:12px 0;margin:-12px 0}
 
 /* ---------- oś etapów ---------- */
 .n-tl{margin:0;padding:16px 14px;display:flex;flex-direction:column}
@@ -112,15 +113,19 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-end{padding:16px 16px 20px;display:flex;flex-direction:column;gap:10px}
 .n-sim{font-size:var(--fs-10);text-align:center;color:var(--n-mut)}
 .n-prog{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:0 16px 14px}
-.n-prog i{height:5px;border-radius:3px;background:#D9DBE8}
-.n-prog .on{background:var(--n-pri)}
+.n-prog i{position:relative;overflow:hidden;height:5px;border-radius:3px;background:#D9DBE8}
+.n-prog i::after{content:"";position:absolute;inset:0;background:var(--n-pri);transform:scaleX(0);transform-origin:left center;
+  transition:transform .3s var(--ease-in-out)}
+.n-prog .on::after{transform:none}
 
 /* ---------- przytrzymanie ---------- */
 .hold{display:flex;flex-direction:column;gap:6px}
 .hold-btn{position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.hold-fill{position:absolute;inset:0;background:rgba(255,255,255,.28);transform:scaleX(0);transform-origin:left center}
+/* Wypełnienie przyciemnia przycisk: biały napis ma nad nim kontrast powyżej 7:1 (jasne dawało 3,94:1). */
+.hold-fill{position:absolute;inset:0;background:rgba(8,12,64,.34);transform:scaleX(0);transform-origin:left center}
 .hold-btn.holding .hold-fill{animation:hold-fill var(--hold-ms,1200ms) linear forwards}
 .hold-btn.done .hold-fill{transform:scaleX(1)}
+.hold-btn.done{animation:pulse-once .4s var(--ease-in-out)}
 .hold-label{position:relative}
 .hold-hint{text-align:center;font-size:var(--fs-11);color:var(--n-mut)}
 @keyframes hold-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -132,6 +137,10 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-status{display:flex;align-items:center;gap:13px;padding:15px 14px}
 .n-okc{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--n-ok);color:var(--n-ok);display:grid;place-items:center;font-size:20px}
 .n-okc .ic{stroke-width:2.6}
+/* Po wysłaniu: jedno pulsowanie, gdy ekran sprawy już wjechał. */
+.case .n-status.ok .n-okc{animation:pulse-ok .45s var(--ease-in-out) .2s}
+@keyframes pulse-ok{40%{transform:scale(1.14)}}
+@keyframes pulse-once{40%{transform:scale(1.03)}}
 .n-status.warn .n-okc{border-color:#B98A00;color:#8A6700}
 .n-status.alert .n-okc{border-color:var(--n-alert);color:var(--n-alert)}
 .n-status b{display:block;font-size:var(--fs-17);font-weight:700;letter-spacing:0;outline:none}
@@ -140,16 +149,21 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 
 /* ---------- arkusz ---------- */
 .sheet-layer{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end}
-.sheet-scrim{position:absolute;inset:0;background:var(--scrim);animation:fade-in .18s ease-out}
+.sheet-scrim{position:absolute;inset:0;background:var(--scrim);animation:fade-in .25s var(--ease-out)}
 .sheet{position:relative;max-height:88%;display:flex;flex-direction:column;background:var(--n-bg);border-radius:28px 28px 0 0;
-  box-shadow:0 -12px 40px -12px rgba(8,16,36,.4);animation:sheet-up .24s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom,0px)}
+  box-shadow:0 -12px 40px -12px rgba(8,16,36,.4);animation:sheet-up .25s var(--ease-out);padding-bottom:env(safe-area-inset-bottom,0px)}
 .sheet-grip{display:block;width:40px;height:5px;border-radius:3px;background:#C9CBDB;margin:8px auto 0}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px 10px 22px}
 .sheet-head h2{font-size:var(--fs-19);font-weight:700;letter-spacing:0;line-height:1.2;outline:none}
 .sheet-body{overflow-y:auto;padding:4px 16px 24px;display:flex;flex-direction:column;gap:14px}
 .sheet-body .n-grp{margin:0}
+/* Zamknięcie z arkusza (X, tło, Escape): Sheet.tsx czeka 200 ms z onClose. */
+.sheet-layer.closing .sheet{animation:sheet-down .2s var(--ease-in) forwards}
+.sheet-layer.closing .sheet-scrim{animation:fade-out .2s var(--ease-in) forwards}
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheet-down{from{transform:none}to{transform:translateY(100%)}}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes fade-out{from{opacity:1}to{opacity:0}}
 
 /* ---------- dokumenty ---------- */
 .n-stack{margin:0 16px;display:flex;flex-direction:column}
@@ -182,6 +196,13 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-short i{width:52px;height:52px;border-radius:50%;background:var(--n-sf);color:var(--n-pri);display:grid;place-items:center;font-size:23px;font-style:normal}
 .n-short [aria-disabled="true"]{opacity:.55}
 .n-av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--n-tint);color:var(--n-pri);font-weight:700;font-size:var(--fs-12)}
+
+/* ---------- naciśnięcie ---------- */
+/* Wszystko, co się naciska, odpowiada od razu lekkim zmniejszeniem. */
+:is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-card.back,.n-cacts button,.n-cap button,.n-fab,button.n-circ,
+  button.n-pill,.n-short button,.qr-tile,.chat-sugg button,.chat-send,.demo-person){transition:transform .15s var(--ease-out)}
+:is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-card.back,.n-cacts button,.n-cap button,.n-fab,button.n-circ,
+  button.n-pill,.n-short button,.qr-tile,.chat-sugg button,.chat-send,.demo-person):active:not(:disabled){transform:scale(.97)}
 
 /* ---------- większy tekst ---------- */
 /* Pasek zakładek, jak w iOS, nie rośnie z tekstem (stałe 12 px wyżej). Na kaflu widać nazwę

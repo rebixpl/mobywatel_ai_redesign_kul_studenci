@@ -30,6 +30,8 @@
   --fs-13:calc(16.5px*var(--ts)); --fs-15:calc(17.5px*var(--ts)); --fs-17:calc(20px*var(--ts));
   --fs-19:calc(23px*var(--ts)); --fs-22:calc(27px*var(--ts)); --fs-28:calc(33px*var(--ts));
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+  /* ruch: wejścia ease-out, przesunięcia ease-in-out, wyjścia ease-in (krótsze o ~20%) */
+  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-in-out:cubic-bezier(.45,0,.25,1); --ease-in:cubic-bezier(.4,0,1,1);
 }
 .app[data-large="on"]{ --ts:1.25 }
 

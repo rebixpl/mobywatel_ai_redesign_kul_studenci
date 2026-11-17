@@ -33,4 +33,5 @@ export type AppAction =
   | { type: 'setSetting'; key: keyof Settings; value: boolean }
   | { type: 'markLetterRead'; letterId: string } | { type: 'hideItem'; itemId: string }
   | { type: 'chatAppend'; message: ChatMessage } | { type: 'chatClear' }
-  | { type: 'resetPersona' } | { type: 'resetAll' };
+  | { type: 'resetPersona' }
+  | { type: 'syncFromOtherTab'; byPersona: Record<PersonaId, PersonaState>; settings: Settings };

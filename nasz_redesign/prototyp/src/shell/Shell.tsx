@@ -6,7 +6,8 @@ import { IconSprite } from '../ui/Icon';
 import { TabBar } from '../ui/TabBar';
 import { renderScreen, renderSheet, renderTab, viewKey } from './routes';
 
-type Announce = (text: string) => void;
+/** `srOnly`: tylko dla czytnika, gdy ten sam tekst już widać na ekranie. */
+type Announce = (text: string, opts?: { srOnly?: boolean }) => void;
 const AnnounceContext = createContext<Announce>(() => {});
 
 /** Ogłasza krótki komunikat w jedynym globalnym obszarze `role="status"`. */
@@ -15,6 +16,9 @@ export function useAnnounce(): Announce {
 }
 
 const TOAST_MS = 4000;
+
+/** Ostatnia zmiana widoku, dla animacji przejść (`.app[data-nav]`). */
+type NavChange = 'push' | 'pop' | 'tab' | 'none';
 
 function StatusBar({ now }: { now: Date }) {
   const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -30,13 +34,13 @@ function StatusBar({ now }: { now: Date }) {
 export function Shell({ children }: { children?: ReactNode }) {
   const { state, now, dispatch } = useApp();
   const mainRef = useRef<HTMLElement>(null);
-  const [message, setMessage] = useState<{ text: string; id: number } | null>(null);
+  const [message, setMessage] = useState<{ text: string; id: number; srOnly?: boolean } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const announce = useCallback<Announce>((text) => {
+  const announce = useCallback<Announce>((text, opts) => {
     if (timer.current) clearTimeout(timer.current);
     // Nowy klucz wymienia węzeł, więc czytnik ogłasza także powtórzony tekst.
-    setMessage((prev) => ({ text, id: (prev?.id ?? 0) + 1 }));
+    setMessage((prev) => ({ text, id: (prev?.id ?? 0) + 1, srOnly: opts?.srOnly }));
     timer.current = setTimeout(() => setMessage(null), TOAST_MS);
   }, []);
 
@@ -44,13 +48,34 @@ export function Shell({ children }: { children?: ReactNode }) {
     if (timer.current) clearTimeout(timer.current);
   }, []);
 
-  const { contrast, largeText } = state.settings;
+  // Komunikat poprzedniej osoby (np. „Wróć, gdy sprawdzisz fakturę.”) nie zostaje u następnej.
+  const toastFor = useRef(state.personaId);
+  useEffect(() => {
+    if (toastFor.current === state.personaId) return;
+    toastFor.current = state.personaId;
+    if (timer.current) clearTimeout(timer.current);
+    setMessage(null);
+  }, [state.personaId]);
+
+  const { contrast, largeText, simulateOffline } = state.settings;
   const { tab, stack, sheet } = state.nav;
   const top = stack[stack.length - 1];
   const showTabs = !children && !top;
   const key = viewKey(tab, stack);
 
+  // Liczone w renderze (wzorzec „stan z poprzedniego renderu”), żeby atrybut był już przy montowaniu nowego ekranu.
+  const [view, setView] = useState<{ key: string; depth: number; sheet: typeof sheet; nav: NavChange }>(
+    { key, depth: stack.length, sheet, nav: 'none' });
+  if (view.key !== key || view.sheet !== sheet) {
+    const nav: NavChange = view.key === key ? 'none'
+      : stack.length > view.depth ? 'push'
+      : stack.length < view.depth ? 'pop'
+      : stack.length === 0 ? 'tab' : 'push';
+    setView({ key, depth: stack.length, sheet, nav });
+  }
+
   // Po zmianie ekranu: przewinięcie do góry i fokus na tytuł (nie przy pierwszym renderze).
+  const appRef = useRef<HTMLDivElement>(null);
   const firstView = useRef(true);
   useEffect(() => {
     if (firstView.current) {
@@ -59,9 +84,12 @@ export function Shell({ children }: { children?: ReactNode }) {
     }
     const main = mainRef.current;
     if (!main) return;
+    const active = document.activeElement;
     // Ekran mógł już sam ustawić fokus (np. na statusie po wysyłce).
-    if (main.contains(document.activeElement) && document.activeElement !== main) return;
+    if (main.contains(active) && active !== main) return;
     main.scrollTop = 0;
+    // Fokus poza telefonem (panel demonstracji obok) zostaje na miejscu.
+    if (active && active !== document.body && !appRef.current?.contains(active)) return;
     const heading = main.querySelector<HTMLElement>('h1');
     heading?.focus({ preventScroll: true });
   }, [key]);
@@ -70,8 +98,11 @@ export function Shell({ children }: { children?: ReactNode }) {
     <AnnounceContext.Provider value={announce}>
       <IconSprite />
       <PhoneFrame>
-        <div className={`app${showTabs ? ' has-tabs' : ''}`} data-contrast={contrast ? 'on' : 'off'} data-large={largeText ? 'on' : 'off'}>
+        <div className={`app${showTabs ? ' has-tabs' : ''}`} ref={appRef} data-nav={view.nav}
+          data-contrast={contrast ? 'on' : 'off'} data-large={largeText ? 'on' : 'off'}>
           <StatusBar now={now} />
+          {/* Poza paskiem stanu, bo ten widać tylko w ramce na komputerze. */}
+          {simulateOffline ? <p className="offline-ind">Symulacja: brak połączenia</p> : null}
           <main className="app-body" tabIndex={-1} ref={mainRef} key={children ? undefined : key}>
             {children ?? (top ? renderScreen(top) : renderTab(tab))}
           </main>
@@ -84,7 +115,7 @@ export function Shell({ children }: { children?: ReactNode }) {
           ) : null}
           {children ? null : renderSheet(sheet)}
           <div className="toast" role="status" aria-live="polite">
-            {message ? <span key={message.id}>{message.text}</span> : null}
+            {message ? <span key={message.id} className={message.srOnly ? 'sr-only' : undefined}>{message.text}</span> : null}
           </div>
           <span className="home-ind" aria-hidden="true" />
         </div>

@@ -37,8 +37,9 @@ export function setSettingForTest(key: keyof import('../state/types').Settings, 
 export function renderWithApp(
   ui: ReactElement,
   opts: { persona?: PersonaId; now?: Date; storage?: Storage | null } = {},
-): RenderResult & { user: UserEvent; storage: Storage } {
-  const storage = opts.storage ?? memoryStorage();
+): RenderResult & { user: UserEvent; storage: Storage | null } {
+  // null znaczy „bez pamięci przeglądarki”, więc tylko brak opcji daje pamięć testową.
+  const storage = opts.storage === undefined ? memoryStorage() : opts.storage;
   const now = opts.now ?? TEST_NOW;
   const user = userEvent.setup();
   const result = render(
@@ -55,13 +56,12 @@ export function renderWithApp(
 import { CASES } from '../domain/cases';
 import { caseReducer, initialCaseState } from '../domain/caseEngine';
 import type { Answer, Answers, CaseAction, CaseState, StepDef } from '../domain/types';
-import { fillTemplate } from '../lib/template';
 import { appReducer, initialAppState } from '../state/appReducer';
 import { saveState } from '../state/persistence';
 import type { AppState, Settings } from '../state/types';
 
-/** „Główna" odpowiedź kroku: tak, wszystkie załączniki, pierwsza opcja, szkic, przykładowy plik. */
-export function happyAnswer(step: StepDef, answers: Answers, now: Date = TEST_NOW): Answer {
+/** „Główna" odpowiedź kroku: tak, wszystkie załączniki, pierwsza opcja, szkic (jako szablon, jak w aplikacji), przykładowy plik. */
+export function happyAnswer(step: StepDef, answers: Answers): Answer {
   switch (step.kind) {
     case 'confirm':
       return { kind: 'confirm', value: true };
@@ -70,7 +70,7 @@ export function happyAnswer(step: StepDef, answers: Answers, now: Date = TEST_NO
     case 'choice':
       return { kind: 'choice', optionId: step.options.find((o) => !o.defer)!.id };
     case 'text':
-      return { kind: 'text', value: fillTemplate(step.draft(answers), now), edited: false };
+      return { kind: 'text', value: step.draft(answers), edited: false };
     case 'upload':
       return { kind: 'upload', fileName: step.sampleFileName };
   }

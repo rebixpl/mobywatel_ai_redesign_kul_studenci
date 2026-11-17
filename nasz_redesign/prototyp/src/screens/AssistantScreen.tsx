@@ -99,7 +99,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
       clearTimeout(timer);
       ctrl.abort();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- odpowiadamy raz na każdą wiadomość
+    // Celowo tylko `last?.id`: odpowiadamy raz na każdą wiadomość, nie przy każdej zmianie stanu.
   }, [last?.id]);
 
   // Pytanie przekazane z innego ekranu (np. z wyszukiwarki Usług) wysyłamy raz.
@@ -108,7 +108,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
       asked.current = true;
       send(p.ask);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Celowo tylko przy wejściu na ekran.
   }, []);
 
   useEffect(() => {

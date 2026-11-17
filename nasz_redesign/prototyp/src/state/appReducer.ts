@@ -91,7 +91,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         nav: defaultNav(),
       };
 
-    case 'resetAll':
-      return initialAppState(state.personaId);
+    case 'syncFromOtherTab':
+      return { ...state, byPersona: action.byPersona, settings: action.settings };
   }
 }

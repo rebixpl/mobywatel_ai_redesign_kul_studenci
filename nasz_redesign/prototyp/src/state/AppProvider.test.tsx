@@ -1,11 +1,12 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { AppProvider, useApp, useCase } from './AppProvider';
-import { STORAGE_KEY } from './persistence';
+import { STORAGE_KEY, loadState, saveState } from './persistence';
+import { appReducer, initialAppState } from './appReducer';
 import { memoryStorage } from '../test/render';
 import { makeId, makeReference } from './effects';
 
 function Probe() {
-  const { state, persona, now } = useApp();
+  const { state, persona, now, dispatch } = useApp();
   const { state: c, send } = useCase(persona.heroCaseId);
   return (
     <div>
@@ -15,6 +16,8 @@ function Probe() {
       <p data-testid="year">{now.getFullYear()}</p>
       <p data-testid="stack">{state.nav.stack.length}</p>
       <button onClick={() => send({ type: 'start', at: 'x' })}>start</button>
+      <button onClick={() => dispatch({ type: 'push', screen: { name: 'inbox' } })}>ekran-z-probe</button>
+      <button onClick={() => dispatch({ type: 'hideItem', itemId: 'x' })}>ukryj</button>
     </div>
   );
 }
@@ -61,4 +64,91 @@ test('numery i identyfikatory', () => {
   expect(makeReference('ED', new Date(2026, 10, 17), () => 0.3471)).toBe('ED-2026-4123');
   expect(makeReference('MP', new Date(2027, 0, 2), () => 0)).toBe('MP-2027-1000');
   expect(makeId(() => 0.5)).toMatch(/^[a-z0-9]{6,}$/);
+});
+
+// ——— historia przeglądarki ———
+
+function NavProbe() {
+  const { state, dispatch } = useApp();
+  return (
+    <div>
+      <p data-testid="nav">{state.nav.stack.length}{state.nav.sheet ? '+arkusz' : ''}</p>
+      <button onClick={() => dispatch({ type: 'push', screen: { name: 'inbox' } })}>ekran</button>
+      <button onClick={() => dispatch({ type: 'openSheet', sheet: { name: 'profile' } })}>arkusz</button>
+      <button onClick={() => dispatch({ type: 'pop' })}>wstecz</button>
+    </div>
+  );
+}
+
+/** Przejścia po historii w jsdom są asynchroniczne. */
+const settle = () => act(() => new Promise((r) => setTimeout(r, 30)));
+const click = (name: string) => act(() => screen.getByText(name).click());
+
+test('Wstecz w przeglądarce zamyka arkusz, potem ekran', async () => {
+  render(<AppProvider storage={null} now={fixedNow}><NavProbe /></AppProvider>);
+  click('ekran');
+  click('arkusz');
+  act(() => window.history.back());
+  await waitFor(() => expect(screen.getByTestId('nav')).toHaveTextContent(/^1$/));
+  act(() => window.history.back());
+  await waitFor(() => expect(screen.getByTestId('nav')).toHaveTextContent(/^0$/));
+});
+
+test('Wstecz w aplikacji zdejmuje też wpis historii, bez pustych naciśnięć', async () => {
+  window.history.replaceState({ test: 'start' }, '');
+  render(<AppProvider storage={null} now={fixedNow}><NavProbe /></AppProvider>);
+  click('ekran');
+  click('arkusz');
+  click('wstecz');
+  click('wstecz');
+  await settle();
+  expect(window.history.state?.test).toBe('start');
+});
+
+test('Dalej w przeglądarce nie zamyka ekranu', async () => {
+  render(<AppProvider storage={null} now={fixedNow}><NavProbe /></AppProvider>);
+  click('ekran');
+  click('arkusz');
+  act(() => window.history.back());
+  await waitFor(() => expect(screen.getByTestId('nav')).toHaveTextContent(/^1$/));
+  act(() => window.history.forward());
+  await settle();
+  expect(screen.getByTestId('nav')).toHaveTextContent(/^1$/);
+});
+
+// ——— dwie karty ———
+
+test('zmiana samej nawigacji niczego nie zapisuje', () => {
+  const st = memoryStorage();
+  const setItem = vi.spyOn(st, 'setItem');
+  render(<AppProvider storage={st} now={fixedNow}><NavProbe /></AppProvider>);
+  setItem.mockClear();
+  click('ekran');
+  click('arkusz');
+  expect(setItem).not.toHaveBeenCalled();
+});
+
+test('zmiana z drugiej karty trafia do tej, bez zmiany osoby i bez zapisu echem', () => {
+  const st = memoryStorage();
+  render(<AppProvider storage={st} now={fixedNow}><Probe /></AppProvider>);
+  click('ekran-z-probe');
+  expect(screen.getByTestId('stack')).toHaveTextContent('1');
+  // Druga karta: Jan na wierzchu, Marta zaczęła swoją sprawę.
+  let other = initialAppState('jan');
+  other = appReducer(other, { type: 'selectPersona', personaId: 'marta' });
+  other = appReducer(other, { type: 'case', caseId: 'marta-us', action: { type: 'start', at: 'x' } });
+  other = appReducer(other, { type: 'selectPersona', personaId: 'jan' });
+  saveState(st, other);
+  const setItem = vi.spyOn(st, 'setItem');
+  act(() => { window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY })); });
+  expect(screen.getByTestId('persona')).toHaveTextContent('Marta');
+  expect(screen.getByTestId('status')).toHaveTextContent('draft');
+  expect(screen.getByTestId('stack')).toHaveTextContent('1');
+  expect(setItem).not.toHaveBeenCalled();
+  // Następna zmiana w tej karcie zapisuje już dane z obu kart.
+  click('ukryj');
+  const saved = loadState(st)!;
+  expect(saved.byPersona.marta.cases['marta-us']!.status).toBe('draft');
+  expect(saved.byPersona.marta.hiddenItems).toEqual(['x']);
+  expect(saved.personaId).toBe('marta');
 });

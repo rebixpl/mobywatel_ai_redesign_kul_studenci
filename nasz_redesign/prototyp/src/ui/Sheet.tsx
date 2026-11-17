@@ -1,8 +1,12 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Icon } from './Icon';
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select, [tabindex]:not([tabindex="-1"])';
+/** Tyle trwa zjazd arkusza (.sheet-layer.closing w components.css). */
+const EXIT_MS = 200;
+// Bez matchMedia (testy) albo przy ograniczonym ruchu arkusz znika od razu.
+const animates = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
 /** Arkusz od dołu: dialog modalny z pułapką fokusu i powrotem fokusu po zamknięciu. */
 export function Sheet(p: { title: string; onClose: () => void; children: ReactNode }) {
@@ -11,20 +15,39 @@ export function Sheet(p: { title: string; onClose: () => void; children: ReactNo
   const headingRef = useRef<HTMLHeadingElement>(null);
   const onCloseRef = useRef(p.onClose);
   onCloseRef.current = p.onClose;
+  const [closing, setClosing] = useState(false);
+  const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Zamknięcie z wnętrza arkusza (X, tło, Escape): najpierw zjazd, potem onClose.
+  const close = () => {
+    if (exitTimer.current) return;
+    if (!animates()) {
+      onCloseRef.current();
+      return;
+    }
+    setClosing(true);
+    exitTimer.current = setTimeout(() => onCloseRef.current(), EXIT_MS);
+  };
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
+    const dialog = dialogRef.current;
     headingRef.current?.focus({ preventScroll: true });
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onCloseRef.current();
+        close();
       }
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+      if (exitTimer.current) clearTimeout(exitTimer.current);
+      // Fokus wraca do otwierającego tylko z arkusza (albo z body, gdy zniknął razem z arkuszem),
+      // nie z panelu demonstracji obok telefonu.
+      const active = document.activeElement;
+      const fromSheet = !active || active === document.body || (dialog?.contains(active) ?? false);
+      if (fromSheet && opener && opener.isConnected) opener.focus({ preventScroll: true });
     };
   }, []);
 
@@ -45,8 +68,8 @@ export function Sheet(p: { title: string; onClose: () => void; children: ReactNo
   };
 
   return (
-    <div className="sheet-layer">
-      <div className="sheet-scrim" onClick={p.onClose} aria-hidden="true" />
+    <div className={`sheet-layer${closing ? ' closing' : ''}`}>
+      <div className="sheet-scrim" onClick={close} aria-hidden="true" />
       <div
         ref={dialogRef}
         className="sheet"
@@ -58,7 +81,7 @@ export function Sheet(p: { title: string; onClose: () => void; children: ReactNo
         <span className="sheet-grip" aria-hidden="true" />
         <div className="sheet-head">
           <h2 id={titleId} ref={headingRef} tabIndex={-1}>{p.title}</h2>
-          <button type="button" className="n-circ glass" aria-label="Zamknij" onClick={p.onClose}>
+          <button type="button" className="n-circ glass" aria-label="Zamknij" onClick={close}>
             <Icon name="close" />
           </button>
         </div>

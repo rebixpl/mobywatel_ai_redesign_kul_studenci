@@ -78,7 +78,8 @@ export function FlowScreen({ caseId }: { caseId: string }) {
     nav.pop();
     if (below?.name === 'case' && below.caseId === caseId) nav.pop();
     nav.push({ name: 'case', caseId, focusStatus: true });
-  }, [isSent]); // eslint-disable-line
+    // Tylko przy przejściu w „wysłane”; stos i nawigacja są czytane z tego samego renderu.
+  }, [isSent]);
 
   const saveAndExit = (message: string, withPending = true) => {
     const current = def.steps[state.stepIndex];

@@ -1,13 +1,17 @@
 import { useEffect, useRef } from 'react';
 import type { CaseState } from '../domain/types';
+import { useAnnounce } from '../shell/Shell';
 import { Button } from '../ui/Button';
 import { Callout } from '../ui/Callout';
 
 export function SendingView({ label = 'Wysyłam…' }: { label?: string }) {
+  const announce = useAnnounce();
+  // Nowy obszar aria-live z gotowym tekstem bywa pomijany; globalny obszar istnieje wcześniej.
+  useEffect(() => announce(label, { srOnly: true }), [announce, label]);
   return (
     <div className="n-pad sending">
       <span className="spinner" aria-hidden="true" />
-      <p aria-live="polite">{label}</p>
+      <p>{label}</p>
       <p className="n-note">Symulacja. Nic nie wychodzi poza tę przeglądarkę.</p>
     </div>
   );

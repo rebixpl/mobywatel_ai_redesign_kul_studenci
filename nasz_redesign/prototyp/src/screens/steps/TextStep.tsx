@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import type { TextStep as Def } from '../../domain/types';
+import type { Answer, TextStep as Def } from '../../domain/types';
 import { fillTemplate } from '../../lib/template';
 import { useApp } from '../../state/AppProvider';
 import { Button } from '../../ui/Button';
@@ -9,12 +9,17 @@ import { StepBody, StepFooter, usePendingAnswer } from './StepFrame';
 export function TextStep({ def, answer, answers, onAnswer }: StepProps<Def>) {
   const { now } = useApp();
   const fieldId = useId();
-  const draft = fillTemplate(def.draft(answers), now);
+  // Niezmieniony szkic zapisujemy jako szablon: daty liczą się od dnia, w którym sprawa jest otwarta.
+  const template = def.draft(answers);
+  const draft = fillTemplate(template, now);
   const own = answer?.kind === 'text' && answer.edited ? answer.value : null;
   const shown = own ?? draft;
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(shown);
-  usePendingAnswer(editing && value.trim() !== '' ? { kind: 'text', value: value.trim(), edited: value.trim() !== draft.trim() } : null);
+  const typed = (): Answer => (value.trim() === draft.trim()
+    ? { kind: 'text', value: template, edited: false }
+    : { kind: 'text', value: value.trim(), edited: true });
+  usePendingAnswer(editing && value.trim() !== '' ? typed() : null);
 
   if (editing) {
     return (
@@ -29,7 +34,7 @@ export function TextStep({ def, answer, answers, onAnswer }: StepProps<Def>) {
         </StepBody>
         <StepFooter>
           <Button disabled={value.trim() === ''}
-            onClick={() => onAnswer({ kind: 'text', value: value.trim(), edited: value.trim() !== draft.trim() })}>
+            onClick={() => onAnswer(typed())}>
             Zapisz treść
           </Button>
           <Button variant="secondary" onClick={() => setValue(draft)}>Przywróć szkic</Button>
@@ -47,7 +52,7 @@ export function TextStep({ def, answer, answers, onAnswer }: StepProps<Def>) {
         </figure>
       </StepBody>
       <StepFooter>
-        <Button onClick={() => onAnswer({ kind: 'text', value: shown, edited: own !== null })}>{def.keep}</Button>
+        <Button onClick={() => onAnswer(own !== null ? { kind: 'text', value: own, edited: true } : { kind: 'text', value: template, edited: false })}>{def.keep}</Button>
         <Button variant="secondary" onClick={() => { setValue(shown); setEditing(true); }}>{def.edit}</Button>
       </StepFooter>
     </>

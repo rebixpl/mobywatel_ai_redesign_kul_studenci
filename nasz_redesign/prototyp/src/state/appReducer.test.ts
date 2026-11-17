@@ -68,10 +68,3 @@ test('pismo przeczytane, pozycja ukryta, rozmowa', () => {
   s = appReducer(s, { type: 'chatClear' });
   expect(s.byPersona.marta.chat).toHaveLength(0);
 });
-
-test('reset wszystkiego wraca do stanu początkowego z tą samą osobą', () => {
-  let s = initialAppState('kacper');
-  s = appReducer(s, { type: 'setSetting', key: 'largeText', value: true });
-  s = appReducer(s, { type: 'resetAll' });
-  expect(s).toEqual(initialAppState('kacper'));
-});
