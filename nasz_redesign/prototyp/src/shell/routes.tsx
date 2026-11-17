@@ -32,7 +32,7 @@ export function renderTab(tab: Tab): ReactNode {
 export function renderScreen(screen: Screen): ReactNode {
   switch (screen.name) {
     case 'case':
-      return <CaseScreen caseId={screen.caseId} />;
+      return <CaseScreen caseId={screen.caseId} focusStatus={screen.focusStatus} />;
     case 'flow':
       return <FlowScreen caseId={screen.caseId} />;
     default:

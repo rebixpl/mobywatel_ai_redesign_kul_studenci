@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
-import { AppProvider } from '../state/AppProvider';
+import { AppProvider, useApp } from '../state/AppProvider';
 import type { PersonaId } from '../domain/types';
 
 type UserEvent = ReturnType<typeof userEvent.setup>;
@@ -22,6 +22,18 @@ export function memoryStorage(): Storage {
   } as Storage;
 }
 
+let lastDispatch: ((a: import('../state/types').AppAction) => void) | null = null;
+
+function DispatchGrabber() {
+  lastDispatch = useApp().dispatch;
+  return null;
+}
+
+/** Zmienia ustawienie w ostatnio wyrenderowanym dostawcy (jak panel demonstracji). */
+export function setSettingForTest(key: keyof import('../state/types').Settings, value: boolean) {
+  lastDispatch?.({ type: 'setSetting', key, value });
+}
+
 export function renderWithApp(
   ui: ReactElement,
   opts: { persona?: PersonaId; now?: Date; storage?: Storage | null } = {},
@@ -31,6 +43,7 @@ export function renderWithApp(
   const user = userEvent.setup();
   const result = render(
     <AppProvider storage={storage} now={() => now} initialPersona={opts.persona}>
+      <DispatchGrabber />
       {ui}
     </AppProvider>,
   );

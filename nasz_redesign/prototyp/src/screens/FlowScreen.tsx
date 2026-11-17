@@ -11,6 +11,8 @@ import { AttachmentsStep } from './steps/AttachmentsStep';
 import { ChoiceStep } from './steps/ChoiceStep';
 import { ConfirmStep } from './steps/ConfirmStep';
 import { ReviewStep } from './steps/ReviewStep';
+import { SendingView, UnknownView } from './SendStates';
+import { useSubmitCase } from '../state/effects';
 import { StepFrameContext } from './steps/StepFrame';
 import { TextStep } from './steps/TextStep';
 import { UploadStep } from './steps/UploadStep';
@@ -40,6 +42,7 @@ export function FlowScreen({ caseId }: { caseId: string }) {
   const nav = useNav();
   const announce = useAnnounce();
   const speech = useSpeech();
+  const sender = useSubmitCase(caseId);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const at = () => now.toISOString();
 
@@ -63,11 +66,43 @@ export function FlowScreen({ caseId }: { caseId: string }) {
     if (!(below?.name === 'case' && below.caseId === caseId)) nav.push({ name: 'case', caseId });
   }, [stack, nav, caseId]);
 
+  // Po wysłaniu przebieg ustępuje miejsca ekranowi sprawy z fokusem na statusie.
+  const isSent = state.status === 'sent' || state.status === 'delivered';
+  useEffect(() => {
+    if (!isSent) return;
+    const top = stack[stack.length - 1];
+    if (top?.name !== 'flow' || top.caseId !== caseId) return;
+    const below = stack[stack.length - 2];
+    nav.pop();
+    if (below?.name === 'case' && below.caseId === caseId) nav.pop();
+    nav.push({ name: 'case', caseId, focusStatus: true });
+  }, [isSent]); // eslint-disable-line
+
   const saveAndExit = (message: string) => {
     send({ type: 'saveAndExit', at: at() });
     leaveToCase();
     announce(message);
   };
+
+  if (sender.sending) {
+    return (
+      <div className="screen flow">
+        <NavBar title={KIND_TITLE[def.kind]} />
+        <SendingView />
+      </div>
+    );
+  }
+
+  if (isSent) return null;
+
+  if (state.status === 'unknown') {
+    return (
+      <div className="screen flow">
+        <NavBar title={KIND_TITLE[def.kind]} onBack={leaveToCase} />
+        <UnknownView state={state} checking={sender.checking} onCheck={sender.check} />
+      </div>
+    );
+  }
 
   if (state.status === 'exited') {
     const step = def.steps.find((s) => s.id === state.exitStepId);
@@ -91,7 +126,8 @@ export function FlowScreen({ caseId }: { caseId: string }) {
       <div className="screen flow">
         <NavBar title={KIND_TITLE[def.kind]} onBack={onBack} trailing={`${total} z ${total}`} />
         <ProgressBar current={total} total={total} />
-        <ReviewStep caseId={caseId} />
+        <ReviewStep caseId={caseId} onSubmit={sender.submit}
+          onSaveLater={() => saveAndExit('Szkic zapisany. Wrócisz do tego samego pytania.')} />
       </div>
     );
   }

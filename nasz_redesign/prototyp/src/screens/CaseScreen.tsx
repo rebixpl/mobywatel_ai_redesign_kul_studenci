@@ -14,17 +14,20 @@ import { useNav } from './useNav';
 
 const STAGE_ACTION = { start: 'Zacznij', resume: 'Dokończ', check: 'Sprawdź status' } as const;
 
-export function CaseScreen({ caseId }: { caseId: string }) {
+export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatus?: boolean }) {
   const { persona, now, dispatch } = useApp();
   const { def, state, send } = useCase(caseId);
   const nav = useNav();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const statusRef = useRef<HTMLElement>(null);
   const [showSent, setShowSent] = useState(false);
   const t = (s: string) => fillTemplate(s, now);
 
   useEffect(() => {
-    headingRef.current?.focus({ preventScroll: true });
-  }, []);
+    if (focusStatus && statusRef.current) statusRef.current.focus({ preventScroll: true });
+    else headingRef.current?.focus({ preventScroll: true });
+    // tylko przy wejściu na ekran
+  }, []); // eslint-disable-line
 
   const isSent = state.status === 'sent' || state.status === 'delivered';
   const action = heroAction(def, state);
@@ -62,7 +65,7 @@ export function CaseScreen({ caseId }: { caseId: string }) {
 
         {isSent ? (
           <Group>
-            <StatusRow tone="ok" title={def.sentTitle}
+            <StatusRow tone="ok" title={def.sentTitle} titleRef={statusRef}
               subtitle={`${def.refLabel} ${state.reference ?? ''}${state.status === 'delivered' ? '. Urząd potwierdził odbiór.' : ''}`} />
           </Group>
         ) : null}

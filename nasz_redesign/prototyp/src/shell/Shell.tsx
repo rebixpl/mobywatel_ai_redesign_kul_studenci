@@ -59,6 +59,8 @@ export function Shell({ children }: { children?: ReactNode }) {
     }
     const main = mainRef.current;
     if (!main) return;
+    // Ekran mógł już sam ustawić fokus (np. na statusie po wysyłce).
+    if (main.contains(document.activeElement) && document.activeElement !== main) return;
     main.scrollTop = 0;
     const heading = main.querySelector<HTMLElement>('h1');
     heading?.focus({ preventScroll: true });

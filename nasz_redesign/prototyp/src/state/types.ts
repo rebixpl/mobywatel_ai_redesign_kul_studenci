@@ -4,7 +4,7 @@ import type { CaseAction, CaseState, PersonaId, Source } from '../domain/types';
 export type Tab = 'today' | 'documents' | 'services' | 'qr';
 export type AssistantContext = { caseId?: string; documentId?: string };
 export type Screen =
-  | { name: 'case'; caseId: string } | { name: 'flow'; caseId: string }
+  | { name: 'case'; caseId: string; focusStatus?: boolean } | { name: 'flow'; caseId: string }
   | { name: 'document'; documentId: string } | { name: 'service'; serviceId: string }
   | { name: 'inbox' } | { name: 'assistant'; context?: AssistantContext } | { name: 'about' };
 export type SheetState =
