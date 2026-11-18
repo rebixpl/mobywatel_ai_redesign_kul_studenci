@@ -4,6 +4,8 @@ import { Icon } from './Icon';
 
 export function Row(p: {
   icon?: { name: IconName; tint: Tint };
+  /** Własny element na początku wiersza (np. flaga) zamiast ikony. */
+  lead?: ReactNode;
   title: string;
   subtitle?: ReactNode;
   trailing?: ReactNode;
@@ -22,7 +24,7 @@ export function Row(p: {
           <span aria-hidden="true">{p.cal.month}</span>
           <span className="sr-only">{p.cal.label}</span>
         </span>
-      ) : p.icon ? (
+      ) : p.lead ? p.lead : p.icon ? (
         <span className={`n-ic ${p.icon.tint}`}><Icon name={p.icon.name} /></span>
       ) : null}
       <span className="tx">

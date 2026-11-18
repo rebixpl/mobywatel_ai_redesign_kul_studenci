@@ -117,8 +117,11 @@
 .inbox li+li .n-r::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--n-line)}
 
 /* profil */
-.profile-head{display:flex;align-items:center;gap:14px;padding:0 6px;font-size:var(--fs-13);color:var(--n-mut)}
-.profile-head .n-av{font-size:var(--fs-17)}
+.profile-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r-card);background:var(--n-sf)}
+.profile-card .n-av{flex:none;font-size:var(--fs-15);background:var(--n-pri);color:#fff}
+.profile-card .tx{display:flex;flex-direction:column;min-width:0}
+.profile-card b{font-size:var(--fs-15);font-weight:700;line-height:1.25}
+.profile-card small{font-size:var(--fs-11);line-height:1.35;color:var(--n-mut)}
 .n-switch{justify-content:space-between}
 .n-switch .track{flex:none;width:52px;height:32px;border-radius:16px;background:var(--n-ctl);position:relative;
   transition:background-color .2s var(--ease-in-out),box-shadow .2s var(--ease-in-out)}

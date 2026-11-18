@@ -13,7 +13,7 @@
 .n-top{display:flex;justify-content:space-between;align-items:center;padding:6px 16px 0;min-height:52px}
 .n-top .n-logo{overflow:hidden;box-shadow:0 12px 30px -10px rgba(21,23,60,.3),0 1px 3px rgba(21,23,60,.08)}
 .flag{display:block;width:100%;height:100%}
-.lang-flag{flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(21,23,43,.12)}
+.lang-flag{flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px rgba(21,23,43,.14)}
 .lang-flag .flag{border-radius:50%}
 .lang-check{flex:none;color:var(--n-pri);font-size:22px}
 .lang-note{margin:12px 4px 0;font-size:var(--fs-11);color:var(--n-mut);line-height:1.4}
@@ -262,7 +262,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* ---------- wysoki kontrast ---------- */
 .app[data-contrast="on"] .glass{-webkit-backdrop-filter:none;backdrop-filter:none;border-width:2px}
 .app[data-contrast="on"] .n-hero::before,.app[data-contrast="on"] .n-card::before{display:none}
-.app[data-contrast="on"] :is(.n-hero,.n-grp,.letter,.draft,.chat-msg.bot,.chat-empty>p,.chat-field,.demo-person,.sheet){border:2px solid var(--n-line)}
+.app[data-contrast="on"] :is(.n-hero,.n-grp,.profile-card,.letter,.draft,.chat-msg.bot,.chat-empty>p,.chat-field,.demo-person,.sheet){border:2px solid var(--n-line)}
 .app[data-contrast="on"] :is(.n-pill,.n-short i,.n-av){box-shadow:inset 0 0 0 2px var(--n-line)}
 .app[data-contrast="on"] :is(.n-info,.n-warn){border-width:2px}
 .app[data-contrast="on"] :is(.n-btn.tint,.chat-sugg button,.n-cap .on,.chat-ctx){box-shadow:inset 0 0 0 2px var(--n-pri)}

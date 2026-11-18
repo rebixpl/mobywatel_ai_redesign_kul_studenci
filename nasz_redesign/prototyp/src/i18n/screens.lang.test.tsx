@@ -31,7 +31,7 @@ test('po angielsku profil ma przełączniki „High contrast” i „Larger text
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   act(() => setLangForTest('en'));
   await user.click(screen.getByRole('button', { name: 'Profile: Marta Kowalska' }));
-  const dialog = screen.getByRole('dialog', { name: 'Marta Kowalska' });
+  const dialog = screen.getByRole('dialog', { name: 'Your profile' });
   expect(within(dialog).getByRole('switch', { name: 'High contrast' })).toBeInTheDocument();
   expect(within(dialog).getByRole('switch', { name: 'Larger text' })).toBeInTheDocument();
   expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument();

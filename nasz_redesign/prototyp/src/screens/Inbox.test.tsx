@@ -29,8 +29,10 @@ test('pisma są od najnowszego, a pismo ze sprawą prowadzi do niej', async () =
 test('przełączniki wyglądu zmieniają tryb aplikacji', async () => {
   const { user, container } = renderWithApp(<Shell />, { persona: 'ewa', now });
   await user.click(screen.getByRole('button', { name: /Profil: Ewa Nowak/ }));
-  const dialog = screen.getByRole('dialog', { name: 'Ewa Nowak' });
-  expect(within(dialog).getByText('Lublin, 57 lat, nauczycielka, opiekuje się mamą')).toBeInTheDocument();
+  const dialog = screen.getByRole('dialog', { name: 'Twój profil' });
+  expect(within(dialog).getByText('Ewa Nowak')).toBeInTheDocument();
+  expect(within(dialog).getByText(/^PESEL ••••••• \d{4}$/)).toBeInTheDocument();
+  expect(within(dialog).queryByText(/Lublin|57 lat|nauczycielka/)).not.toBeInTheDocument();
   await user.click(screen.getByRole('switch', { name: 'Większy tekst' }));
   expect(container.querySelector('.app')).toHaveAttribute('data-large', 'on');
   expect(screen.getByRole('switch', { name: 'Większy tekst' })).toHaveAttribute('aria-checked', 'true');
@@ -39,7 +41,6 @@ test('przełączniki wyglądu zmieniają tryb aplikacji', async () => {
 test('„O prototypie” mówi wprost, czym prototyp nie jest', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
   await user.click(screen.getByRole('button', { name: /Profil: Jan Wiśniewski/ }));
-  expect(screen.getByText('Kraków, 43 lata, własna firma, troje dzieci')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'O prototypie' }));
   expect(screen.getByRole('heading', { level: 1, name: 'O prototypie' })).toBeInTheDocument();
   expect(screen.getByText(/To nie jest aplikacja mObywatel ani usługa administracji publicznej/)).toBeInTheDocument();

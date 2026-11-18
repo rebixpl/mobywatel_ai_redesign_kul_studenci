@@ -26,3 +26,11 @@ test('po ukraińsku pasek zakładek i kafel sprawy są przetłumaczone', async (
   expect(screen.getByRole('button', { name: 'Документи' })).toBeInTheDocument();
   expect(screen.getByText('Залишилося 6 днів')).toBeInTheDocument();
 });
+
+test('w profilu jest wiersz języka, który otwiera wybór', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Profil: Marta Kowalska' }));
+  const profile = screen.getByRole('dialog', { name: 'Twój profil' });
+  await user.click(within(profile).getByRole('button', { name: /^Język/ }));
+  expect(screen.getByRole('dialog', { name: 'Język' })).toBeInTheDocument();
+});

@@ -1,5 +1,7 @@
 /** Tłumaczenia: klucz to polski tekst, wartość to tłumaczenie. Znaczniki {nazwa} muszą się zgadzać. */
 const uk: Record<string, string> = {
+  'Twój profil': 'Ваш профіль',
+  'Wygląd i język': 'Вигляд і мова',
   // wspólne elementy interfejsu
   'Zamknij': 'Закрити',
   'Wstecz': 'Назад',
@@ -149,15 +151,10 @@ const uk: Record<string, string> = {
   'Wróć do Dziś': 'Повернутися до «Сьогодні»',
 
   // Profil
-  'Wygląd': 'Вигляд',
   'Wysoki kontrast': 'Висока контрастність',
   'Większy tekst': 'Більший текст',
   'Panel demonstracji': 'Панель демонстрації',
   'Zmiana osoby i sterowanie pokazem': 'Зміна особи та керування показом',
-  'mama trójki dzieci': 'мама трьох дітей',
-  'własna firma, troje dzieci': 'власна фірма, троє дітей',
-  'nauczycielka, opiekuje się mamą': 'вчителька, доглядає за мамою',
-  'student, prawo jazdy od stycznia': 'студент, водійські права з січня',
 
   // Historia działań
   'Historia działań': 'Історія дій',
@@ -207,6 +204,8 @@ const uk: Record<string, string> = {
 };
 
 const en: Record<string, string> = {
+  'Twój profil': 'Your profile',
+  'Wygląd i język': 'Appearance and language',
   // wspólne elementy interfejsu
   'Zamknij': 'Close',
   'Wstecz': 'Back',
@@ -356,15 +355,10 @@ const en: Record<string, string> = {
   'Wróć do Dziś': 'Back to Today',
 
   // Profil
-  'Wygląd': 'Appearance',
   'Wysoki kontrast': 'High contrast',
   'Większy tekst': 'Larger text',
   'Panel demonstracji': 'Demo panel',
   'Zmiana osoby i sterowanie pokazem': 'Switch person and control the demo',
-  'mama trójki dzieci': 'mum of three',
-  'własna firma, troje dzieci': 'runs his own business, three children',
-  'nauczycielka, opiekuje się mamą': 'teacher, looks after her mum',
-  'student, prawo jazdy od stycznia': 'student, driving licence since January',
 
   // Historia działań
   'Historia działań': 'Activity history',
