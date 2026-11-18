@@ -94,8 +94,12 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-cap.dragging .n-cap-lens{transition:none}
 .n-cap-lens i{transition:transform .2s var(--ease-out)}
 .n-cap.dragging .n-cap-lens i{transform:scale(1.08)}
-.n-fab{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:var(--n-pri)}
+.n-fab{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:32px;color:var(--n-pri)}
 @media (max-width:359px){ .n-tabs{left:8px;right:8px;gap:6px} .n-fab{width:54px;height:54px} }
+/* Spoczynek asystenta: kreski fali w dymku powoli „oddychają” po kolei, jak spokojny głos. */
+.fab-ic .w{transform-box:fill-box;transform-origin:center;animation:fab-wave 1.6s var(--ease-in-out) infinite}
+.fab-ic .w:nth-of-type(3){animation-delay:.16s} .fab-ic .w:nth-of-type(4){animation-delay:.32s} .fab-ic .w:nth-of-type(5){animation-delay:.48s}
+@keyframes fab-wave{0%,100%{transform:scaleY(.6)}50%{transform:scaleY(1.25)}}
 @media (min-width:900px) and (min-height:620px){ .n-tabs{bottom:22px} }
 
 /* ---------- ramki ---------- */
