@@ -99,7 +99,7 @@ export const jan: Persona = {
   ],
   heroCaseId: 'jan-vat',
   hints: [
-    'Odpowiedz urzędowi w sprawie VAT. Wybierz »Nie wiem, muszę sprawdzić« i zobacz, co się stanie.',
+    'Odpowiedz urzędowi w sprawie VAT. Wybierz „Nie wiem, muszę sprawdzić” i zobacz, co się stanie.',
     'Zapisz szkic, odśwież stronę i wróć.',
     'Zapytaj asystenta o składki ZUS.',
   ],

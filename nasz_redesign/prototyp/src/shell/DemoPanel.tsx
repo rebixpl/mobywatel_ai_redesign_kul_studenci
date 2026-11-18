@@ -68,24 +68,24 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
           <Switch label="Symuluj brak połączenia" hint="Wysyłka urwie się w trakcie" checked={settings.simulateOffline} onChange={set('simulateOffline')} />
           <Switch label="Wysoki kontrast" checked={settings.contrast} onChange={set('contrast')} />
           <Switch label="Większy tekst" checked={settings.largeText} onChange={set('largeText')} />
-        </div>
-        <div className="demo-btns">
-          <div>
-            <button type="button" className="n-btn sec" disabled={status !== 'sent'} aria-describedby={ids.adv}
-              onClick={() => hero.send({ type: 'advance', at: now.toISOString() })}>
-              {hero.def.deliveredLabel}
-            </button>
-            <p id={ids.adv} className="demo-note">{ADVANCE_HINT[status] ?? 'Działa po wysłaniu sprawy.'}</p>
-          </div>
-          <button type="button" className="n-btn sec" onClick={() => dispatch({ type: 'resetPersona' })}>
-            Zacznij tę osobę od nowa
+          <button type="button" className="n-r demo-act" disabled={status !== 'sent'}
+            aria-labelledby={`${ids.adv}-l`} aria-describedby={ids.adv}
+            onClick={() => hero.send({ type: 'advance', at: now.toISOString() })}>
+            <span className="tx">
+              <b id={`${ids.adv}-l`}>{hero.def.deliveredLabel}</b>
+              <small id={ids.adv}>{ADVANCE_HINT[status] ?? 'Działa po wysłaniu sprawy.'}</small>
+            </span>
+            <span className="demo-go" aria-hidden="true">Pokaż</span>
           </button>
         </div>
       </section>
 
       <footer className="demo-foot">
+        <div className="demo-links">
+          <button type="button" className="n-link" onClick={() => dispatch({ type: 'resetPersona' })}>Zacznij tę osobę od nowa</button>
+          <button type="button" className="n-link" onClick={() => nav.push({ name: 'about' })}>O prototypie</button>
+        </div>
         <p>Osoby i dane są fikcyjne. To nie jest usługa administracji publicznej.</p>
-        <button type="button" className="n-link" onClick={() => nav.push({ name: 'about' })}>O prototypie</button>
       </footer>
     </div>
   );

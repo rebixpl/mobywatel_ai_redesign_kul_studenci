@@ -75,7 +75,7 @@ export const ewa: Persona = {
   ],
   heroCaseId: 'ewa-dowod',
   hints: [
-    'Złóż wniosek o nowy dowód. Na pytaniu o dane wybierz »Coś się zmieniło«.',
+    'Złóż wniosek o nowy dowód. Na pytaniu o dane wybierz „Coś się zmieniło”.',
     'Włącz większy tekst w profilu i przejdź sprawę jeszcze raz.',
     'Po wysłaniu zobacz, co aplikacja mówi o wizycie w urzędzie.',
   ],

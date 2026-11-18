@@ -91,8 +91,8 @@ export const kacper: Persona = {
   ],
   heroCaseId: 'kacper-mandat',
   hints: [
-    'Zapłać mandat i zobacz różnicę między »zapłacone« a »zaksięgowane«.',
-    'Na pierwszym pytaniu wybierz »Nie zgadzam się«.',
+    'Zapłać mandat i zobacz różnicę między „zapłacone” a „zaksięgowane”.',
+    'Na pierwszym pytaniu wybierz „Nie zgadzam się”.',
     'Pokaż legitymację bez rozmowy z asystentem.',
   ],
   assistantSuggestions: [
