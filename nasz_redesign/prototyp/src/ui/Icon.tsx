@@ -26,20 +26,19 @@ const PATHS: Record<IconName, string> = {
 };
 
 /** Jeden ukryty zestaw symboli, wstawiany raz w powłoce. */
-// Mapa przesunięć szkła: czerwony rośnie w prawo (oś x), niebieski w dół (oś y), środek obojętny (#800080),
-// więc tło przesuwa się tylko przy krawędziach, jak w soczewce. Rozciąga się do kształtu przycisku.
+// Mapa przesunięć szkła: czerwony rośnie w prawo (oś x), środek obojętny (#800080), niebieski stały (bez
+// przesunięcia w pionie, które cięło tekst na górnej krawędzi). Tło wygina się tylko na zaokrąglonych końcach.
 const GLASS_MAP = `data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'>"
-  + "<defs><linearGradient id='x'><stop offset='0' stop-color='#000'/><stop offset='1' stop-color='#f00'/></linearGradient>"
-  + "<linearGradient id='y' x2='0' y2='1'><stop offset='0' stop-color='#000'/><stop offset='1' stop-color='#00f'/></linearGradient>"
+  + "<defs><linearGradient id='x'><stop offset='0' stop-color='#000080'/><stop offset='1' stop-color='#f00080'/></linearGradient>"
   + "<filter id='b'><feGaussianBlur stdDeviation='5'/></filter></defs>"
-  + "<rect width='100' height='100' fill='url(#x)'/><rect width='100' height='100' fill='url(#y)' style='mix-blend-mode:screen'/>"
-  + "<rect x='12' y='12' width='76' height='76' rx='38' fill='#800080' filter='url(#b)'/></svg>",
+  + "<rect width='100' height='100' fill='url(#x)'/>"
+  + "<rect x='7' y='7' width='86' height='86' rx='43' fill='#800080' filter='url(#b)'/></svg>",
 )}`;
 
 const GLASS_FILTER = `<filter id="lg" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">`
   + `<feImage href="${GLASS_MAP}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/>`
-  + `<feDisplacementMap in="SourceGraphic" in2="map" scale="0.16" xChannelSelector="R" yChannelSelector="B"/></filter>`;
+  + `<feDisplacementMap in="SourceGraphic" in2="map" scale="0.12" xChannelSelector="R" yChannelSelector="B"/></filter>`;
 
 export function IconSprite() {
   const symbols = (Object.keys(PATHS) as IconName[])

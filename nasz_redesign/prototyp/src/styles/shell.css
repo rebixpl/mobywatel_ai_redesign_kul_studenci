@@ -17,6 +17,9 @@
   padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);
   padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));outline:none}
 .app.has-tabs .app-body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+/* Jak w iOS 26: treść łagodnie gaśnie pod paskiem zakładek, zamiast urywać się na jego krawędzi. */
+.app.has-tabs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(130px + env(safe-area-inset-bottom,0px));
+  z-index:19;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--n-bg) 80%,transparent) 55%)}
 
 /* Zmiana ekranu (data-nav ustawia Shell, .app-body montuje się od nowa przy każdym widoku):
    nowy ekran wjeżdża z prawej, powrót z lewej (krócej), zakładka tylko się przenika. */
