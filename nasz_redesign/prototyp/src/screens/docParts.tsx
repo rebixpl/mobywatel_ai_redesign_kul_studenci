@@ -26,11 +26,11 @@ export function Shortcuts({ doc }: { doc: DocumentDef }) {
       {doc.shortcuts.map((s) =>
         s.serviceId ? (
           <button key={s.label} type="button" onClick={() => open(s.serviceId!)}>
-            <i><Icon name={s.icon} /></i>{s.label}
+            <i className="glass"><Icon name={s.icon} /></i>{s.label}
           </button>
         ) : (
           <span key={s.label} className="off" aria-disabled="true">
-            <i><Icon name={s.icon} /></i>{s.label}
+            <i className="glass"><Icon name={s.icon} /></i>{s.label}
           </span>
         ),
       )}

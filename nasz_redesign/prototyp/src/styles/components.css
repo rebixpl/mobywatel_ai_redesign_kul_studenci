@@ -203,7 +203,8 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-cacts .fill{background:#fff;color:var(--n-pri);border-color:#fff}
 .n-short{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:16px 14px 12px;text-align:center;font-size:var(--fs-10);line-height:1.25}
 .n-short button,.n-short span.off{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:44px;color:var(--n-ink)}
-.n-short i{width:52px;height:52px;border-radius:50%;background:var(--n-sf);color:var(--n-pri);display:grid;place-items:center;font-size:23px;font-style:normal}
+/* skróty: szklane kółka (klasa .glass), większe ikony */
+.n-short i{width:58px;height:58px;border-radius:50%;color:var(--n-pri);display:grid;place-items:center;font-size:27px;font-style:normal}
 .n-short [aria-disabled="true"]{opacity:.55}
 .n-av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--n-tint);color:var(--n-pri);font-weight:700;font-size:var(--fs-12)}
 
