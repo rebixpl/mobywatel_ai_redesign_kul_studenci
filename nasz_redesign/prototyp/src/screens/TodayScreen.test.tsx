@@ -68,3 +68,14 @@ test('pasek zakładek jest widoczny na Dziś', () => {
   expect(screen.getByRole('navigation', { name: 'Główna' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Dziś' })).toHaveAttribute('aria-current', 'page');
 });
+
+test('wpis w Nadchodzi ma kartkę z datą i krótki opis z odliczaniem', () => {
+  renderWithApp(<Shell />, { persona: 'marta', now });
+  const upcoming = screen.getByRole('group', { name: 'Nadchodzi' });
+  const tax = within(upcoming).getByRole('button', { name: /Podatek od nieruchomości/ });
+  expect(within(tax).getByText('210 zł, za 20 dni')).toBeInTheDocument();
+  expect([...tax.querySelectorAll('.n-cal [aria-hidden]')].map((e) => e.textContent)).toEqual(['7', 'gru']);
+  expect(within(tax).getByText('poniedziałek 7 grudnia')).toHaveClass('sr-only');
+  const oc = within(upcoming).getByRole('button', { name: /Kończy się OC/ });
+  expect(within(oc).getByText('Polisa w Warcie, za 12 dni')).toBeInTheDocument();
+});

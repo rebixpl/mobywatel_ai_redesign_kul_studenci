@@ -7,13 +7,22 @@ export function Row(p: {
   title: string;
   subtitle?: ReactNode;
   trailing?: ReactNode;
+  /** Kartka z kalendarza zamiast ikony; kolor bierze z `tone`, `label` czyta czytnik ekranu. */
+  cal?: { day: number; month: string; label: string };
   tone?: Tone;
   onClick?: () => void;
   chevron?: boolean;
 }) {
+  const toneCls = p.tone === 'alert' ? 'hot' : p.tone === 'warn' ? 'warm' : undefined;
   const body = (
     <>
-      {p.icon ? (
+      {p.cal ? (
+        <span className={toneCls ? `n-cal ${toneCls}` : 'n-cal'}>
+          <b aria-hidden="true">{p.cal.day}</b>
+          <span aria-hidden="true">{p.cal.month}</span>
+          <span className="sr-only">{p.cal.label}</span>
+        </span>
+      ) : p.icon ? (
         <span className={`n-ic ${p.icon.tint}`}><Icon name={p.icon.name} /></span>
       ) : null}
       <span className="tx">
@@ -21,7 +30,7 @@ export function Row(p: {
         {p.subtitle ? <small>{p.subtitle}</small> : null}
       </span>
       {p.trailing !== undefined && p.trailing !== null ? (
-        <em className={p.tone === 'alert' ? 'hot' : p.tone === 'warn' ? 'warm' : undefined}>{p.trailing}</em>
+        <em className={toneCls}>{p.trailing}</em>
       ) : null}
       {p.chevron ? <span className="n-chev"><Icon name="chev" /></span> : null}
     </>

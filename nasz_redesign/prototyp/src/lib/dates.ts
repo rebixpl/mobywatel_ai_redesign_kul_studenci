@@ -40,6 +40,16 @@ function daysWord(n: number): 'zostały' | 'zostało' {
   return lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'zostały' : 'zostało';
 }
 
+/** "dziś", "jutro", "za 12 dni", "po terminie" */
+export function countdown(days: number): string {
+  return days < 0 ? 'po terminie' : days === 0 ? 'dziś' : days === 1 ? 'jutro' : `za ${days} dni`;
+}
+
+/** "lis", "paź" (do kartki z kalendarza) */
+export function monthShort(d: Date): string {
+  return MONTHS_GEN[d.getMonth()]!.slice(0, 3);
+}
+
 /** "dziś", "jutro", "zostały 2 dni", "zostało 5 dni", "po terminie" */
 export function relativeDue(days: number): string {
   if (days < 0) return 'po terminie';

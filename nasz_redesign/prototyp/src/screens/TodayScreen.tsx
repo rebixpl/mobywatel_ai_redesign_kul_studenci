@@ -1,7 +1,7 @@
 import { CASES } from '../domain/cases';
 import { currentStage, heroAction, needsDecision, stageStates } from '../domain/caseSelectors';
 import type { CaseDef, CaseState, TodayItem } from '../domain/types';
-import { addDays, formatShort, greeting, relativeAgo, relativeDue } from '../lib/dates';
+import { addDays, countdown, formatLong, formatShort, greeting, monthShort, relativeAgo, relativeDue } from '../lib/dates';
 import { formatPLN } from '../lib/text';
 import { fillTemplate } from '../lib/template';
 import { useApp, useCase } from '../state/AppProvider';
@@ -58,10 +58,14 @@ function HeroTile({ caseId }: { caseId: string }) {
 }
 
 function itemSubtitle(item: TodayItem, now: Date): string {
-  const parts = [fillTemplate(item.subtitle, now)];
-  if (item.amount !== undefined) parts.push(formatPLN(item.amount));
-  if (item.dueInDays !== undefined) parts.push(relativeDue(item.dueInDays));
-  return parts.join(', ');
+  const lead = item.amount !== undefined ? formatPLN(item.amount) : fillTemplate(item.subtitle, now);
+  return item.dueInDays !== undefined ? `${lead}, ${countdown(item.dueInDays)}` : lead;
+}
+
+function itemCal(item: TodayItem, now: Date) {
+  if (item.dueInDays === undefined) return undefined;
+  const d = addDays(now, item.dueInDays);
+  return { day: d.getDate(), month: monthShort(d), label: formatLong(d) };
 }
 
 export function TodayScreen() {
@@ -94,7 +98,7 @@ export function TodayScreen() {
               icon={{ name: item.icon, tint: item.tint }}
               title={fillTemplate(item.title, now)}
               subtitle={itemSubtitle(item, now)}
-              trailing={item.dueInDays !== undefined ? formatShort(addDays(now, item.dueInDays)) : undefined}
+              cal={itemCal(item, now)}
               tone={item.dueInDays !== undefined && item.dueInDays <= 7 ? 'alert' : undefined}
               onClick={() => nav.sheet({ name: 'sources', itemId: item.id })}
             />
