@@ -4,7 +4,6 @@ import { useApp } from '../state/AppProvider';
 import { Button } from '../ui/Button';
 import { Callout } from '../ui/Callout';
 import { Icon } from '../ui/Icon';
-import { LargeTitle } from '../ui/LargeTitle';
 import { TopBar } from './TopBar';
 
 const SIZE = 25;
@@ -86,8 +85,7 @@ export function QrScreen() {
   const [mode, setMode] = useState<'show' | 'scan' | null>(null);
   return (
     <div className="screen qr">
-      <TopBar />
-      <LargeTitle title={t('Kod QR')} subtitle={t('Potwierdź swoje dane albo sprawdź dane innej osoby.')} />
+      <TopBar title={t('Kod QR')} subtitle={t('Potwierdź swoje dane albo sprawdź dane innej osoby.')} />
       <div className="qr-tiles">
         <button type="button" className={`qr-tile${mode === 'show' ? ' on' : ''}`} aria-pressed={mode === 'show'} onClick={() => setMode('show')}>
           <span className="n-ic violet"><Icon name="qr" /></span>

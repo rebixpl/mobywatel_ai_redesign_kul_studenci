@@ -1,7 +1,7 @@
-import { LANGS, plural } from '../i18n';
+import type { ReactNode } from 'react';
+import { plural } from '../i18n';
 import { useT } from '../i18n/useT';
 import { useApp } from '../state/AppProvider';
-import { Flag } from '../ui/Flag';
 import { Icon } from '../ui/Icon';
 import { useNav } from './useNav';
 
@@ -11,8 +11,8 @@ const UNREAD = {
   en: ['unread', 'unread', 'unread'],
 } as const;
 
-/** Nagłówek zakładek: wybór języka (flaga), Skrzynka z licznikiem, profil. */
-export function TopBar() {
+/** Nagłówek zakładek: duży tytuł ekranu w jednym rzędzie ze Skrzynką i profilem. Język zmienia się w profilu. */
+export function TopBar(p: { title: ReactNode; subtitle?: string }) {
   const { persona, personaState } = useApp();
   const nav = useNav();
   const t = useT();
@@ -20,23 +20,22 @@ export function TopBar() {
   const inboxLabel = unread === 0
     ? t('Skrzynka, brak nieprzeczytanych')
     : t('Skrzynka, {n} {word}', { n: unread, word: plural(t.lang, unread, UNREAD[t.lang]) });
-  const native = LANGS.find((l) => l.id === t.lang)!.native;
   return (
-    <div className="n-top">
-      <button type="button" className="n-circ n-logo glass" aria-label={t('Język: {name}. Zmień język', { name: native })}
-        onClick={() => nav.sheet({ name: 'language' })}>
-        <Flag lang={t.lang} />
-      </button>
-      <span className="n-tools">
-        <button type="button" className="n-circ glass" aria-label={inboxLabel} onClick={() => nav.push({ name: 'inbox' })}>
-          <Icon name="mail" />
-          {unread > 0 ? <span className="dot" /> : null}
-        </button>
-        <button type="button" className="n-circ av glass" aria-label={t('Profil: {name}', { name: `${persona.firstName} ${persona.lastName}` })}
-          onClick={() => nav.sheet({ name: 'profile' })}>
-          {persona.initials}
-        </button>
-      </span>
+    <div className="n-ltw n-ltw-bar">
+      <div className="n-top">
+        <h1 className="n-lt" tabIndex={-1}>{p.title}</h1>
+        <span className="n-tools">
+          <button type="button" className="n-circ glass" aria-label={inboxLabel} onClick={() => nav.push({ name: 'inbox' })}>
+            <Icon name="mail" />
+            {unread > 0 ? <span className="dot" /> : null}
+          </button>
+          <button type="button" className="n-circ av glass" aria-label={t('Profil: {name}', { name: `${persona.firstName} ${persona.lastName}` })}
+            onClick={() => nav.sheet({ name: 'profile' })}>
+            {persona.initials}
+          </button>
+        </span>
+      </div>
+      {p.subtitle ? <p className="n-ls">{p.subtitle}</p> : null}
     </div>
   );
 }

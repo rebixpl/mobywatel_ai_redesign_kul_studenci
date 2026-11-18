@@ -4,9 +4,14 @@ import { renderWithApp } from '../test/render';
 
 const now = new Date(2026, 10, 17, 9, 41);
 
-test('flaga otwiera wybór języka, a angielski zmienia ekran Dziś i atrybut lang', async () => {
+async function openLanguage(user: ReturnType<typeof renderWithApp>['user']) {
+  await user.click(screen.getByRole('button', { name: 'Profil: Marta Kowalska' }));
+  await user.click(within(screen.getByRole('dialog', { name: 'Twój profil' })).getByRole('button', { name: /^Język/ }));
+}
+
+test('wybór języka z profilu: angielski zmienia ekran Dziś i atrybut lang', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
-  await user.click(screen.getByRole('button', { name: 'Język: Polski. Zmień język' }));
+  await openLanguage(user);
   const dialog = screen.getByRole('dialog', { name: 'Język' });
   expect(within(dialog).getByRole('radio', { name: 'Polski' })).toHaveAttribute('aria-checked', 'true');
   await user.click(within(dialog).getByRole('radio', { name: 'English' }));
@@ -14,13 +19,12 @@ test('flaga otwiera wybór języka, a angielski zmienia ekran Dziś i atrybut la
   expect(document.documentElement.lang).toBe('en');
   expect(screen.getByRole('heading', { level: 1, name: 'Good morning, Marta' })).toBeInTheDocument();
   expect(screen.getByRole('group', { name: 'Coming up' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Language: English. Change language' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
 });
 
 test('po ukraińsku pasek zakładek i kafel sprawy są przetłumaczone', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
-  await user.click(screen.getByRole('button', { name: 'Język: Polski. Zmień język' }));
+  await openLanguage(user);
   await user.click(screen.getByRole('radio', { name: 'Українська' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Добрий день, Марто' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Документи' })).toBeInTheDocument();
@@ -33,4 +37,13 @@ test('w profilu jest wiersz języka, który otwiera wybór', async () => {
   const profile = screen.getByRole('dialog', { name: 'Twój profil' });
   await user.click(within(profile).getByRole('button', { name: /^Język/ }));
   expect(screen.getByRole('dialog', { name: 'Język' })).toBeInTheDocument();
+});
+
+test('pasek u góry to tytuł ekranu, Skrzynka i profil, bez flagi języka', () => {
+  renderWithApp(<Shell />, { persona: 'marta', now });
+  const bar = screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Marto' }).closest('.n-top')!;
+  expect(bar).not.toBeNull();
+  expect(within(bar as HTMLElement).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+    'Skrzynka, 1 nieprzeczytana', 'Profil: Marta Kowalska',
+  ]);
 });

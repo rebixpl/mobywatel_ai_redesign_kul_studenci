@@ -8,7 +8,6 @@ import type { T } from '../i18n/useT';
 import { useT } from '../i18n/useT';
 import { useApp, useCase } from '../state/AppProvider';
 import { Group } from '../ui/Group';
-import { LargeTitle } from '../ui/LargeTitle';
 import { Row } from '../ui/Row';
 import { StageBar } from '../ui/StageBar';
 import { TopBar } from './TopBar';
@@ -95,9 +94,9 @@ export function TodayScreen() {
 
   return (
     <div className="screen today">
-      <TopBar />
-      <LargeTitle
-        title={`${greeting(now, t.lang)}, ${t(persona.vocative)}`}
+      <TopBar
+        // obok przycisków mieści się mniej: łam po przecinku, a nie w środku powitania
+        title={<><span className="keep">{greeting(now, t.lang)},</span> {t(persona.vocative)}</>}
         subtitle={t(decide ? 'Jedna sprawa czeka na Ciebie.' : 'Nic nie wymaga dziś Twojej decyzji.')}
       />
       {decide ? <HeroTile caseId={def.id} /> : null}

@@ -5,7 +5,6 @@ import { useApp } from '../state/AppProvider';
 import { Avatar } from '../ui/Avatar';
 import { DocCard } from '../ui/DocCard';
 import { Group } from '../ui/Group';
-import { LargeTitle } from '../ui/LargeTitle';
 import { Row } from '../ui/Row';
 import { captureStack, playStack, type StackSnapshot } from '../ui/stackFlip';
 import { Shortcuts, cardIdentity, statusText } from './docParts';
@@ -40,8 +39,7 @@ export function DocumentsScreen() {
 
   return (
     <div className="screen documents">
-      <TopBar />
-      <LargeTitle title={t('Dokumenty')} />
+      <TopBar title={t('Dokumenty')} />
       <div className="n-stack" ref={stackRef}>
         {back.map((d) => (
           <DocCard key={d.id} doc={d} front={false} statusText={statusText(d, now, t)} onClick={() => pick(d.id)} />

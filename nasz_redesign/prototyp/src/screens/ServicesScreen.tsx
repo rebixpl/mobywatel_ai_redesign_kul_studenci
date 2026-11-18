@@ -8,7 +8,6 @@ import { useOpenService } from '../state/effects';
 import { Button } from '../ui/Button';
 import { Group } from '../ui/Group';
 import { Icon } from '../ui/Icon';
-import { LargeTitle } from '../ui/LargeTitle';
 import { Row } from '../ui/Row';
 import { TopBar } from './TopBar';
 import { useNav } from './useNav';
@@ -36,8 +35,7 @@ export function ServicesScreen() {
 
   return (
     <div className="screen services">
-      <TopBar />
-      <LargeTitle title={t('Usługi')} />
+      <TopBar title={t('Usługi')} />
       <div className="search">
         <label htmlFor={searchId} className="sr-only">{t('Szukaj usługi')}</label>
         <Icon name="search" />
