@@ -9,7 +9,7 @@
   --n-infobg:#F1F2FE; --n-infoline:#C3C8F9;
   --h-bg:linear-gradient(135deg,#2A36E4 0%,#3449EC 55%,#2656E6 100%); --h-fg:#FFFFFF; --h-sub:rgba(255,255,255,.9);
   --h-note:#FFE08A; --h-step:#9BF0C0; --h-rest:rgba(255,255,255,.3); --h-btn:#FFFFFF; --h-btnfg:#2F3CED;
-  --h-gl:rgba(255,255,255,.085); --h-sh:0 14px 26px -14px rgba(47,60,237,.7);
+  --h-gl:rgba(255,255,255,.085); --h-sh:0 1px 2px rgba(21,23,43,.06),0 10px 24px -10px rgba(21,23,43,.18);
   --doc-mdowod:linear-gradient(135deg,#2A36E4,#3868F3 60%,#0C71DA);
   --doc-prawo-jazdy:linear-gradient(120deg,#6A3FE8,#B141C4 55%,#E31430);
   --doc-kdr:linear-gradient(130deg,#5B2FD6,#7C4DE8 55%,#3868F3);

@@ -13,7 +13,7 @@ export function TopBar() {
     : `Skrzynka, ${unread} ${plural(unread, 'nieprzeczytana', 'nieprzeczytane', 'nieprzeczytanych')}`;
   return (
     <div className="n-top">
-      <span className="n-logo" aria-hidden="true" />
+      <span className="n-circ n-logo glass" aria-hidden="true" />
       <span className="n-tools">
         <button type="button" className="n-circ glass" aria-label={inboxLabel} onClick={() => nav.push({ name: 'inbox' })}>
           <Icon name="mail" />

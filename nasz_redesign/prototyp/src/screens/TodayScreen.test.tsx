@@ -9,7 +9,10 @@ test('Marta widzi powitanie, pilną sprawę i termin', () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Marto' })).toBeInTheDocument();
   expect(screen.getByText('Jedna sprawa czeka na Ciebie.')).toBeInTheDocument();
   expect(screen.getByText('Urząd prosi o 3 faktury do ulgi w PIT-37')).toBeInTheDocument();
-  expect(screen.getByText('Termin: pon. 23.11, zostało 6 dni')).toBeInTheDocument();
+  const hero = screen.getByRole('region', { name: 'Sprawa do załatwienia' });
+  expect(within(hero).getByText('Termin pon. 23.11')).toBeInTheDocument();
+  expect(within(hero).getByText('Zostało 6 dni')).toHaveClass('hot');
+  expect(within(hero).getByRole('button', { name: 'Zacznij' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Zacznij' })).toBeInTheDocument();
 });
 
@@ -49,7 +52,8 @@ test('szkic pokazuje numer pytania i przycisk „Dokończ sprawę”', () => {
 
 test('u Ewy po wysłaniu kafel zostaje z wizytą w urzędzie', () => {
   renderWithApp(<Shell />, { persona: 'ewa', now, storage: storageWithSentCase('ewa', 'ewa-dowod') });
-  expect(screen.getByText(/Wizyta w urzędzie do/)).toBeInTheDocument();
+  expect(screen.getByText(/^Wizyta w urzędzie$/)).toBeInTheDocument();
+  expect(screen.getByText(/^do \S+ \d\d\.\d\d$/)).not.toHaveClass('hot');
   expect(screen.getByRole('button', { name: 'Zobacz szczegóły' })).toBeInTheDocument();
 });
 

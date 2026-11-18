@@ -50,5 +50,6 @@ test('aplikacja działa bez pamięci przeglądarki', async () => {
 
 test('uruchomienie 30 grudnia nie psuje terminów', () => {
   renderWithApp(<Shell />, { persona: 'marta', now: new Date(2026, 11, 30, 10, 0) });
-  expect(screen.getByText('Termin: wt. 05.01, zostało 6 dni')).toBeInTheDocument();
+  expect(screen.getByText('Termin wt. 05.01')).toBeInTheDocument();
+  expect(screen.getByText('Zostało 6 dni')).toBeInTheDocument();
 });

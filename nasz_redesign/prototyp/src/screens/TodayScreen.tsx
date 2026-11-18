@@ -22,6 +22,8 @@ function draftLine(def: CaseDef, s: CaseState): string | null {
   return `Szkic, pytanie ${s.stepIndex + 1} z ${def.steps.length + 1}`;
 }
 
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 function HeroTile({ caseId }: { caseId: string }) {
   const { now } = useApp();
   const { def, state, send } = useCase(caseId);
@@ -32,9 +34,10 @@ function HeroTile({ caseId }: { caseId: string }) {
   const t = (s: string) => fillTemplate(s, now);
   const stages = stageStates(def, state).map((st, i) => ({ short: def.stages[i]!.short, state: st }));
   const sentDate = state.sentAt ? new Date(state.sentAt) : now;
-  const due = action === 'details'
-    ? `${def.stages[currentStage(def, state)]!.label} do ${formatShort(addDays(sentDate, 30))}`
-    : `Termin: ${formatShort(addDays(now, def.deadlineInDays))}, ${relativeDue(def.deadlineInDays)}`;
+  const details = action === 'details';
+  const dueLabel = details ? def.stages[currentStage(def, state)]!.label : `Termin ${formatShort(addDays(now, def.deadlineInDays))}`;
+  const dueMain = details ? `do ${formatShort(addDays(sentDate, 30))}` : capitalize(relativeDue(def.deadlineInDays));
+  const urgent = !details && def.deadlineInDays <= 7;
   const draft = draftLine(def, state);
 
   const onAction = () => {
@@ -44,14 +47,18 @@ function HeroTile({ caseId }: { caseId: string }) {
 
   return (
     <section className="n-hero" aria-label="Sprawa do załatwienia">
-      <p className="n-hfrom">{def.authority}</p>
-      <button type="button" className="n-ht" onClick={() => nav.push({ name: 'case', caseId })}>{t(def.title)}</button>
-      <p className="n-hdue">{due}</p>
-      {draft ? <p className="n-hdraft">{draft}</p> : null}
-      <StageBar stages={stages} />
-      <div className="n-hacts">
+      <div className="n-htop">
+        <p className="n-hfrom">{def.authority}</p>
+        <button type="button" className="n-ht" onClick={() => nav.push({ name: 'case', caseId })}>{t(def.title)}</button>
+        {draft ? <p className="n-hdraft">{draft}</p> : null}
+        <StageBar stages={stages} />
+      </div>
+      <div className="n-hfoot">
+        <p className="n-hdue">
+          <small>{dueLabel}</small>
+          <b className={urgent ? 'hot' : undefined}>{dueMain}</b>
+        </p>
         <button type="button" className="n-hbtn" onClick={onAction}>{ACTION_LABEL[action]}</button>
-        <button type="button" className="n-hlink" onClick={() => nav.sheet({ name: 'caseSources', caseId })}>Skąd to wiem?</button>
       </div>
     </section>
   );

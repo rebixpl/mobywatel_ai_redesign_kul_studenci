@@ -11,7 +11,7 @@
 
 /* ---------- nagłówki ---------- */
 .n-top{display:flex;justify-content:space-between;align-items:center;padding:6px 16px 0;min-height:52px}
-.n-logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(#fff 50%,#D4213D 50%);box-shadow:inset 0 0 0 1px rgba(21,23,43,.1)}
+.n-top .n-logo.glass{background:linear-gradient(#fff 50%,#D4213D 50%) border-box;box-shadow:0 12px 30px -10px rgba(21,23,60,.3),0 1px 3px rgba(21,23,60,.08),inset 0 0 0 1px rgba(21,23,43,.12)}
 .n-tools{display:flex;gap:10px}
 .n-circ{position:relative;flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:23px;color:var(--n-ink)}
 .n-circ.av{font-size:var(--fs-11);font-weight:700;color:var(--n-pri)}
@@ -29,22 +29,27 @@
 .n-sub{font-size:var(--fs-12);color:var(--n-mut);margin-top:4px}
 
 /* ---------- kafel sprawy ---------- */
-.n-hero{position:relative;overflow:hidden;margin:0 16px;border-radius:var(--r-hero);padding:18px 18px 20px;background:var(--h-bg);color:var(--h-fg);box-shadow:var(--h-sh);display:flex;flex-direction:column;gap:10px}
+.n-hero{position:relative;overflow:hidden;margin:0 16px;border-radius:var(--r-hero);background:var(--h-bg);color:var(--h-fg);box-shadow:var(--h-sh);display:flex;flex-direction:column}
 .n-hero::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 118% -34%,transparent 0 9px,var(--h-gl) 9px 10px);pointer-events:none}
 .n-hero>*{position:relative}
+.n-htop{display:flex;flex-direction:column;gap:10px;padding:18px 18px 16px}
+.n-hfoot{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;background:var(--n-sf);color:var(--n-ink)}
+.n-hdue{flex:1;min-width:0}
+.n-hdue small{display:block;font-size:var(--fs-11);color:var(--n-mut)}
+.n-hdue b{display:block;font-size:var(--fs-15);font-weight:700;line-height:1.25}
+.n-hdue b.hot{color:var(--n-alert)}
+.n-hfoot .n-hbtn{background:var(--n-pri);color:#fff}
+.n-hero .n-hfoot :focus-visible{outline-color:var(--n-pri)}
 .n-hfrom{font-size:var(--fs-11);font-weight:600;color:var(--h-sub)}
-.n-ht{display:block;width:100%;font-size:var(--fs-19);font-weight:700;letter-spacing:0;line-height:1.2;text-align:left;color:inherit}
-.n-hdue{font-size:var(--fs-12);font-weight:700;color:var(--h-note)}
+.n-ht{display:block;width:100%;font-size:var(--fs-19);font-weight:700;letter-spacing:0;line-height:1.2;text-align:left;color:inherit;text-wrap:balance}
 .n-hdraft{font-size:var(--fs-11);font-weight:600;color:var(--h-sub)}
-.n-steps{margin:2px 0;display:flex;gap:5px}
-.n-steps li{flex:1 1 auto;min-width:0;border-top:3px solid var(--h-rest);border-radius:1px;padding-top:6px;font-size:var(--fs-10);color:var(--h-sub);line-height:1.2;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.n-steps .now{flex-shrink:0}
-.n-steps .done{border-color:var(--h-step);color:var(--h-fg)}
-.n-steps .now{border-color:var(--h-fg);color:var(--h-fg);font-weight:700}
-.n-hacts{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-top:4px}
+.n-stagebar{margin:4px 0 2px}
+.n-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+.n-steps li{height:4px;border-radius:2px;background:var(--h-rest)}
+.n-steps .done{background:var(--h-step)}
+.n-steps .now{background:var(--h-fg)}
+.n-steps-cap{margin-top:8px;font-size:var(--fs-11);font-weight:600;color:var(--h-sub);text-wrap:balance}
 .n-hbtn{background:var(--h-btn);color:var(--h-btnfg);font-weight:650;font-size:var(--fs-13);padding:0 20px;min-height:46px;border-radius:var(--r-pill);white-space:nowrap}
-.n-hlink{font-size:var(--fs-12);font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;min-height:44px;color:inherit}
 
 /* ---------- listy ---------- */
 .n-grp{margin:0 16px;background:var(--n-sf);border-radius:var(--r-card);overflow:hidden}
@@ -245,7 +250,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .app[data-large="on"] .n-ctop{flex-wrap:wrap}
 .app[data-large="on"] .n-ctitle{white-space:normal}
 .app[data-large="on"] .n-card.back{height:auto;min-height:96px;padding-bottom:54px}
-.app[data-large="on"] .n-steps li:not(.now) .n-step-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- fokus na kolorowym tle ---------- */
 .n-hero :focus-visible,.n-card :focus-visible,.chat-msg.me :focus-visible{outline-color:#fff}
@@ -253,7 +257,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* ---------- wysoki kontrast ---------- */
 .app[data-contrast="on"] .glass{-webkit-backdrop-filter:none;backdrop-filter:none;border-width:2px}
 .app[data-contrast="on"] .n-hero::before,.app[data-contrast="on"] .n-card::before{display:none}
-.app[data-contrast="on"] :is(.n-grp,.letter,.draft,.chat-msg.bot,.chat-empty>p,.chat-field,.demo-person,.sheet){border:2px solid var(--n-line)}
+.app[data-contrast="on"] :is(.n-hero,.n-grp,.letter,.draft,.chat-msg.bot,.chat-empty>p,.chat-field,.demo-person,.sheet){border:2px solid var(--n-line)}
 .app[data-contrast="on"] :is(.n-pill,.n-short i,.n-av){box-shadow:inset 0 0 0 2px var(--n-line)}
 .app[data-contrast="on"] :is(.n-info,.n-warn){border-width:2px}
 .app[data-contrast="on"] :is(.n-btn.tint,.chat-sugg button,.n-cap .on,.chat-ctx){box-shadow:inset 0 0 0 2px var(--n-pri)}
