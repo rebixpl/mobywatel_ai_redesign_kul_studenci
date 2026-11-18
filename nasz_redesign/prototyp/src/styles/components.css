@@ -89,6 +89,11 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 @keyframes lens-stretch{50%{transform:scale(1.08,.9)}}
 .n-cap.moved .on .ic{animation:tab-pop .3s var(--ease-out) .08s backwards}
 @keyframes tab-pop{from{transform:scale(.88)}to{transform:none}}
+/* Przeciąganie po pasku: kropla bez opóźnienia idzie za palcem i lekko się unosi; pasek nie przewija strony. */
+.n-cap{touch-action:none;-webkit-user-select:none;user-select:none}
+.n-cap.dragging .n-cap-lens{transition:none}
+.n-cap-lens i{transition:transform .2s var(--ease-out)}
+.n-cap.dragging .n-cap-lens i{transform:scale(1.08)}
 .n-fab{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:var(--n-pri)}
 @media (max-width:359px){ .n-tabs{left:8px;right:8px;gap:6px} .n-fab{width:54px;height:54px} }
 @media (min-width:900px) and (min-height:620px){ .n-tabs{bottom:22px} }
