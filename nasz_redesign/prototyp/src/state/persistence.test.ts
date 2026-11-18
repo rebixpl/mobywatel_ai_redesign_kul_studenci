@@ -103,3 +103,13 @@ test('język zapisuje się, a nieznany wraca do polskiego', () => {
   st.setItem(STORAGE_KEY, JSON.stringify(raw));
   expect(loadState(st)!.settings.lang).toBe('pl');
 });
+
+test('motyw zapisuje się, a nieznany wraca do automatycznego', () => {
+  const st = mem();
+  saveState(st, appReducer(initialAppState('marta'), { type: 'setTheme', theme: 'dark' }));
+  expect(loadState(st)!.settings.theme).toBe('dark');
+  const raw = JSON.parse(st.getItem(STORAGE_KEY)!);
+  raw.settings.theme = 'sepia';
+  st.setItem(STORAGE_KEY, JSON.stringify(raw));
+  expect(loadState(st)!.settings.theme).toBe('auto');
+});

@@ -4,7 +4,7 @@ import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
 import type { PersonaId } from '../domain/types';
 import type { AppAction, AppState, NavState, PersonaState, Settings } from './types';
 
-export const DEFAULT_SETTINGS: Settings = { contrast: false, largeText: false, simulateOffline: false, lang: 'pl' };
+export const DEFAULT_SETTINGS: Settings = { contrast: false, largeText: false, simulateOffline: false, lang: 'pl', theme: 'auto' };
 export const defaultNav = (): NavState => ({ tab: 'today', stack: [], sheet: null });
 
 export function initialPersonaState(id: PersonaId): PersonaState {
@@ -71,6 +71,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, settings: { ...state.settings, [action.key]: action.value } };
     case 'setLang':
       return { ...state, settings: { ...state.settings, lang: action.lang } };
+    case 'setTheme':
+      return { ...state, settings: { ...state.settings, theme: action.theme } };
 
     case 'markLetterRead':
       return updatePersona(state, (p) =>

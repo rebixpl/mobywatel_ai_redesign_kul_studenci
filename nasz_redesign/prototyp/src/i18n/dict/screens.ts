@@ -1,6 +1,10 @@
 /** Tłumaczenia: klucz to polski tekst, wartość to tłumaczenie. Znaczniki {nazwa} muszą się zgadzać. */
 const uk: Record<string, string> = {
   'Twój profil': 'Ваш профіль',
+  'Motyw': 'Тема',
+  'Automatyczny': 'Автоматично',
+  'Jasny': 'Світла',
+  'Ciemny': 'Темна',
   'Wygląd i język': 'Вигляд і мова',
   // wspólne elementy interfejsu
   'Zamknij': 'Закрити',
@@ -205,6 +209,10 @@ const uk: Record<string, string> = {
 
 const en: Record<string, string> = {
   'Twój profil': 'Your profile',
+  'Motyw': 'Theme',
+  'Automatyczny': 'Automatic',
+  'Jasny': 'Light',
+  'Ciemny': 'Dark',
   'Wygląd i język': 'Appearance and language',
   // wspólne elementy interfejsu
   'Zamknij': 'Close',

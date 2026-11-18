@@ -21,7 +21,8 @@ export interface PersonaState {
   cases: Record<string, CaseState>; readLetters: string[]; hiddenItems: string[]; chat: ChatMessage[];
 }
 export type SettingToggle = 'contrast' | 'largeText' | 'simulateOffline';
-export type Settings = Record<SettingToggle, boolean> & { lang: Lang };
+export type Theme = 'auto' | 'light' | 'dark';
+export type Settings = Record<SettingToggle, boolean> & { lang: Lang; theme: Theme };
 export interface NavState { tab: Tab; stack: Screen[]; sheet: SheetState }
 export interface AppState {
   version: 1; personaId: PersonaId; byPersona: Record<PersonaId, PersonaState>;
@@ -32,7 +33,7 @@ export type AppAction =
   | { type: 'push'; screen: Screen } | { type: 'pop' } | { type: 'popToRoot' }
   | { type: 'openSheet'; sheet: Exclude<SheetState, null> } | { type: 'closeSheet' }
   | { type: 'case'; caseId: string; action: CaseAction }
-  | { type: 'setSetting'; key: SettingToggle; value: boolean } | { type: 'setLang'; lang: Lang }
+  | { type: 'setSetting'; key: SettingToggle; value: boolean } | { type: 'setLang'; lang: Lang } | { type: 'setTheme'; theme: Theme }
   | { type: 'markLetterRead'; letterId: string } | { type: 'hideItem'; itemId: string }
   | { type: 'chatAppend'; message: ChatMessage } | { type: 'chatClear' }
   | { type: 'resetPersona' }

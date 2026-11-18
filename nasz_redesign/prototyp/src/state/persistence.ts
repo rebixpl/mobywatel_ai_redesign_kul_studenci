@@ -4,7 +4,7 @@ import { initialCaseState } from '../domain/caseEngine';
 import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
 import type { Answers, CaseDef, CaseState, CaseStatus, LogEntry, PersonaId, StepDef } from '../domain/types';
 import { DEFAULT_SETTINGS, defaultNav } from './appReducer';
-import type { AppState, ChatMessage, PersonaState } from './types';
+import type { AppState, ChatMessage, PersonaState, Theme } from './types';
 
 export const STORAGE_KEY = 'sprawy-na-dzis:v1';
 
@@ -112,6 +112,7 @@ export function loadState(storage: Storage | null): AppState | null {
       largeText: s.largeText === true,
       simulateOffline: s.simulateOffline === true,
       lang: isLang(s.lang) ? s.lang : 'pl' as const,
+      theme: (s.theme === 'light' || s.theme === 'dark' ? s.theme : 'auto') as Theme,
     };
     return { version: 1, personaId: data.personaId, byPersona, settings: { ...DEFAULT_SETTINGS, ...settings }, nav: defaultNav() };
   } catch {

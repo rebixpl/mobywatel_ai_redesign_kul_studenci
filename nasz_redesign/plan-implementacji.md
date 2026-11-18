@@ -1692,3 +1692,4 @@ Dopisywane w trakcie budowy (co, dlaczego).
   - Tłumaczenia w `src/i18n/`: kluczem jest polski tekst, brak tłumaczenia zostawia polski; daty i odmiana po liczebniku przez `Intl`.
   - Przetłumaczony interfejs, ekran Dziś, kafel sprawy, asystent (odpowiedzi i podpowiedzi) oraz przyciski odpowiedzi w sprawach. Treść pism, pytania w sprawach, dane z rejestrów, nazwy i adresy urzędów zostają po polsku z `lang="pl"` i dopiskiem, że to oryginał z urzędu.
   - Panel demonstracji zostaje po polsku (narzędzie prowadzącego pokaz).
+- Motyw jasny/ciemny (poza planem, na prośbę zespołu): w profilu przełącznik „Automatyczny / Jasny / Ciemny”, domyślnie automatyczny (idzie za ustawieniem systemu). Ciemna paleta jako tokeny w `tokens.css`; stałe kolory w stylach zamienione na tokeny, jasny wygląd bez zmian. Wysoki kontrast zawsze jasny, panel demonstracji zostaje jasny.

@@ -1,7 +1,9 @@
+import { useId } from 'react';
 import { LANGS } from '../../i18n';
 import { maskSensitive } from '../../lib/text';
 import { useT } from '../../i18n/useT';
 import { useApp } from '../../state/AppProvider';
+import type { Theme } from '../../state/types';
 import { Avatar } from '../../ui/Avatar';
 import { Flag } from '../../ui/Flag';
 import { Group } from '../../ui/Group';
@@ -10,10 +12,13 @@ import { Sheet } from '../../ui/Sheet';
 import { Switch } from '../../ui/Switch';
 import { useNav } from '../useNav';
 
+const THEMES: [Theme, string][] = [['auto', 'Automatyczny'], ['light', 'Jasny'], ['dark', 'Ciemny']];
+
 export function ProfileSheet() {
   const { persona, state, dispatch } = useApp();
   const nav = useNav();
   const t = useT();
+  const themeId = useId();
   const name = `${persona.firstName} ${persona.lastName}`;
   // Profil pokazuje to, co aplikacja wie z rejestru, a nie opis osoby z pokazu.
   const pesel = persona.documents.flatMap((d) => d.fields).find((f) => f.label === 'PESEL')?.value;
@@ -29,6 +34,17 @@ export function ProfileSheet() {
         </div>
       </div>
       <Group label={t('Wygląd i język')}>
+        <div className="n-r theme-row">
+          <b id={themeId}>{t('Motyw')}</b>
+          <div className="seg" role="radiogroup" aria-labelledby={themeId}>
+            {THEMES.map(([value, label]) => (
+              <button key={value} type="button" role="radio" aria-checked={state.settings.theme === value}
+                onClick={() => dispatch({ type: 'setTheme', theme: value })}>
+                {t(label)}
+              </button>
+            ))}
+          </div>
+        </div>
         <Switch label={t('Wysoki kontrast')} checked={state.settings.contrast} onChange={set('contrast')} />
         <Switch label={t('Większy tekst')} checked={state.settings.largeText} onChange={set('largeText')} />
         <Row lead={<span className="lang-flag"><Flag lang={t.lang} /></span>} title={t('Język')}

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { useApp } from '../state/AppProvider';
 import { translate } from '../i18n';
@@ -58,7 +58,10 @@ export function Shell({ children }: { children?: ReactNode }) {
     setMessage(null);
   }, [state.personaId]);
 
-  const { contrast, largeText, simulateOffline, lang } = state.settings;
+  const { contrast, largeText, simulateOffline, lang, theme } = state.settings;
+  const systemDark = useSystemDark();
+  // Wysoki kontrast ma własną, jasną paletę, więc zawsze wygrywa z ciemnym motywem.
+  const dark = !contrast && (theme === 'dark' || (theme === 'auto' && systemDark));
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const { tab, stack, sheet } = state.nav;
   const top = stack[stack.length - 1];
@@ -101,7 +104,7 @@ export function Shell({ children }: { children?: ReactNode }) {
       <IconSprite />
       <PhoneFrame>
         <div className={`app${showTabs ? ' has-tabs' : ''}`} ref={appRef} data-nav={view.nav}
-          data-contrast={contrast ? 'on' : 'off'} data-large={largeText ? 'on' : 'off'}>
+          data-contrast={contrast ? 'on' : 'off'} data-large={largeText ? 'on' : 'off'} data-theme={dark ? 'dark' : 'light'}>
           <StatusBar now={now} />
           {/* Poza paskiem stanu, bo ten widać tylko w ramce na komputerze. */}
           {simulateOffline ? <p className="offline-ind">{translate(lang, 'Symulacja: brak połączenia')}</p> : null}
@@ -123,5 +126,20 @@ export function Shell({ children }: { children?: ReactNode }) {
         </div>
       </PhoneFrame>
     </AnnounceContext.Provider>
+  );
+}
+
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+/** Czy system ma włączony ciemny wygląd (śledzi zmiany na żywo). */
+function useSystemDark(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia?.(DARK_QUERY);
+      mq?.addEventListener?.('change', onChange);
+      return () => mq?.removeEventListener?.('change', onChange);
+    },
+    () => window.matchMedia?.(DARK_QUERY).matches ?? false,
+    () => false,
   );
 }
