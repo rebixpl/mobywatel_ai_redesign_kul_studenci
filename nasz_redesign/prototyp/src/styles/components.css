@@ -13,9 +13,10 @@
 .n-top{display:flex;justify-content:space-between;align-items:center;padding:6px 16px 0;min-height:52px}
 .n-logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(#fff 50%,#D4213D 50%);box-shadow:inset 0 0 0 1px rgba(21,23,43,.1)}
 .n-tools{display:flex;gap:10px}
-.n-circ{position:relative;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;color:var(--n-ink)}
+.n-circ{position:relative;flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:23px;color:var(--n-ink)}
 .n-circ.av{font-size:var(--fs-11);font-weight:700;color:var(--n-pri)}
-.n-circ .dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--n-alert);box-shadow:0 0 0 2px #fff}
+/* plakietka na brzegu kółka, jak w iOS, a nie na ikonie */
+.n-circ .dot{position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:var(--n-alert);box-shadow:0 0 0 2px #fff}
 .n-ltw{padding:10px 20px 14px}
 .n-lt{font-size:var(--fs-28);font-weight:700;letter-spacing:0;line-height:1.15;outline:none}
 .n-ls{margin-top:4px;color:var(--n-mut);font-size:var(--fs-13)}
