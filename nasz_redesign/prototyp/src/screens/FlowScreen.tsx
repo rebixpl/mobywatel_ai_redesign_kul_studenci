@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { Answer, CaseDef, StepDef } from '../domain/types';
 import { fillTemplate } from '../lib/template';
+import { useT } from '../i18n/useT';
 import { useApp, useCase } from '../state/AppProvider';
 import { useAnnounce } from '../shell/Shell';
 import { Icon } from '../ui/Icon';
@@ -41,7 +42,9 @@ export function FlowScreen({ caseId }: { caseId: string }) {
   const { def, state, send } = useCase(caseId);
   const nav = useNav();
   const announce = useAnnounce();
-  const speech = useSpeech();
+  const speech = useSpeech('pl'); // czyta pytanie sprawy, które zawsze jest po polsku
+  const t = useT();
+  const kindTitle = t(KIND_TITLE[def.kind]);
   const sender = useSubmitCase(caseId);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const at = () => now.toISOString();
@@ -87,13 +90,13 @@ export function FlowScreen({ caseId }: { caseId: string }) {
     const pending = withPending && held && held.stepId === current?.id ? held.answer : undefined;
     send({ type: 'saveAndExit', at: at(), pending });
     leaveToCase();
-    announce(message);
+    announce(t(message));
   };
 
   if (sender.sending) {
     return (
       <div className="screen flow">
-        <NavBar title={KIND_TITLE[def.kind]} />
+        <NavBar title={kindTitle} />
         <SendingView />
       </div>
     );
@@ -104,7 +107,7 @@ export function FlowScreen({ caseId }: { caseId: string }) {
   if (state.status === 'unknown') {
     return (
       <div className="screen flow">
-        <NavBar title={KIND_TITLE[def.kind]} onBack={leaveToCase} />
+        <NavBar title={kindTitle} onBack={leaveToCase} />
         <UnknownView state={state} checking={sender.checking} onCheck={sender.check} />
       </div>
     );
@@ -123,14 +126,14 @@ export function FlowScreen({ caseId }: { caseId: string }) {
   const onBack = () => (index === 0 ? leaveToCase() : send({ type: 'back' }));
   const saveLink = (
     <button type="button" className="n-link save-exit" onClick={() => saveAndExit('Szkic zapisany. Wrócisz do tego samego pytania.')}>
-      Zapisz i wyjdź
+      {t('Zapisz i wyjdź')}
     </button>
   );
 
   if (!step) {
     return (
       <div className="screen flow">
-        <NavBar title={KIND_TITLE[def.kind]} onBack={onBack} trailing={`${total} z ${total}`} />
+        <NavBar title={kindTitle} onBack={onBack} trailing={t('{n} z {total}', { n: total, total })} />
         <ProgressBar current={total} total={total} />
         <ReviewStep caseId={caseId} onSubmit={sender.submit}
           onSaveLater={() => saveAndExit('Szkic zapisany. Wrócisz do tego samego pytania.')} />
@@ -139,15 +142,20 @@ export function FlowScreen({ caseId }: { caseId: string }) {
   }
 
   const question = fillTemplate(step.question, now);
-  const head = <h1 className="n-h2" ref={headingRef} tabIndex={-1}>{question}</h1>;
+  const head = (
+    <>
+      {t.lang !== 'pl' ? <p className="n-note">{t('Pytania w tej sprawie są po polsku, tak jak w urzędzie.')}</p> : null}
+      <h1 className="n-h2" ref={headingRef} tabIndex={-1} lang="pl">{question}</h1>
+    </>
+  );
   const links = (
     <div className="step-links">
       <button type="button" className="n-link" onClick={() => nav.sheet({ name: 'why', caseId, stepId: step.id })}>
-        Dlaczego o to pytam?
+        {t('Dlaczego o to pytam?')}
       </button>
       {speech.available ? (
         <button type="button" className="n-link" onClick={() => speech.speak(question)}>
-          <Icon name="vol" />Przeczytaj
+          <Icon name="vol" />{t('Przeczytaj')}
         </button>
       ) : null}
     </div>
@@ -155,7 +163,7 @@ export function FlowScreen({ caseId }: { caseId: string }) {
 
   return (
     <div className="screen flow">
-      <NavBar title={KIND_TITLE[def.kind]} onBack={onBack} trailing={`${index + 1} z ${total}`} />
+      <NavBar title={kindTitle} onBack={onBack} trailing={t('{n} z {total}', { n: index + 1, total })} />
       <ProgressBar current={index + 1} total={total} />
       <StepFrameContext.Provider value={{ head, links, foot: saveLink, setPending: (answer) => {
         pendingRef.current = answer ? { stepId: step.id, answer } : null;

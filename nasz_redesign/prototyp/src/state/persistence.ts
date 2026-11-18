@@ -1,3 +1,4 @@
+import { isLang } from '../i18n';
 import { CASES } from '../domain/cases';
 import { initialCaseState } from '../domain/caseEngine';
 import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
@@ -110,6 +111,7 @@ export function loadState(storage: Storage | null): AppState | null {
       contrast: s.contrast === true,
       largeText: s.largeText === true,
       simulateOffline: s.simulateOffline === true,
+      lang: isLang(s.lang) ? s.lang : 'pl' as const,
     };
     return { version: 1, personaId: data.personaId, byPersona, settings: { ...DEFAULT_SETTINGS, ...settings }, nav: defaultNav() };
   } catch {

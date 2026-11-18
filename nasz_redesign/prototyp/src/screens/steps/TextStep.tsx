@@ -2,12 +2,14 @@ import { useId, useState } from 'react';
 import type { Answer, TextStep as Def } from '../../domain/types';
 import { fillTemplate } from '../../lib/template';
 import { useApp } from '../../state/AppProvider';
+import { useT } from '../../i18n/useT';
 import { Button } from '../../ui/Button';
 import type { StepProps } from './types';
 import { StepBody, StepFooter, usePendingAnswer } from './StepFrame';
 
 export function TextStep({ def, answer, answers, onAnswer }: StepProps<Def>) {
   const { now } = useApp();
+  const t = useT();
   const fieldId = useId();
   // Niezmieniony szkic zapisujemy jako szablon: daty liczą się od dnia, w którym sprawa jest otwarta.
   const template = def.draft(answers);
@@ -26,7 +28,7 @@ export function TextStep({ def, answer, answers, onAnswer }: StepProps<Def>) {
       <>
         <StepBody>
           <div className="text-edit">
-            <label htmlFor={fieldId}>Treść odpowiedzi</label>
+            <label htmlFor={fieldId}>{t('Treść odpowiedzi')}</label>
             <textarea id={fieldId} value={value} maxLength={def.maxLength} rows={8}
               onChange={(e) => setValue(e.target.value)} />
             <p className="text-count" aria-live="polite">{value.length}/{def.maxLength}</p>
@@ -35,9 +37,9 @@ export function TextStep({ def, answer, answers, onAnswer }: StepProps<Def>) {
         <StepFooter>
           <Button disabled={value.trim() === ''}
             onClick={() => onAnswer(typed())}>
-            Zapisz treść
+            {t('Zapisz treść')}
           </Button>
-          <Button variant="secondary" onClick={() => setValue(draft)}>Przywróć szkic</Button>
+          <Button variant="secondary" onClick={() => setValue(draft)}>{t('Przywróć szkic')}</Button>
         </StepFooter>
       </>
     );
@@ -47,13 +49,13 @@ export function TextStep({ def, answer, answers, onAnswer }: StepProps<Def>) {
     <>
       <StepBody>
         <figure className="draft">
-          <figcaption>{own ? 'Twoja treść' : 'Szkic asystenta'}</figcaption>
-          <p>{shown}</p>
+          <figcaption>{t(own ? 'Twoja treść' : 'Szkic asystenta')}</figcaption>
+          <p lang="pl">{shown}</p>
         </figure>
       </StepBody>
       <StepFooter>
-        <Button onClick={() => onAnswer(own !== null ? { kind: 'text', value: own, edited: true } : { kind: 'text', value: template, edited: false })}>{def.keep}</Button>
-        <Button variant="secondary" onClick={() => { setValue(shown); setEditing(true); }}>{def.edit}</Button>
+        <Button onClick={() => onAnswer(own !== null ? { kind: 'text', value: own, edited: true } : { kind: 'text', value: template, edited: false })}>{t(def.keep)}</Button>
+        <Button variant="secondary" onClick={() => { setValue(shown); setEditing(true); }}>{t(def.edit)}</Button>
       </StepFooter>
     </>
   );

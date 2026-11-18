@@ -1,0 +1,28 @@
+import { screen, within } from '@testing-library/react';
+import { Shell } from '../shell/Shell';
+import { renderWithApp } from '../test/render';
+
+const now = new Date(2026, 10, 17, 9, 41);
+
+test('flaga otwiera wybór języka, a angielski zmienia ekran Dziś i atrybut lang', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Język: Polski. Zmień język' }));
+  const dialog = screen.getByRole('dialog', { name: 'Język' });
+  expect(within(dialog).getByRole('radio', { name: 'Polski' })).toHaveAttribute('aria-checked', 'true');
+  await user.click(within(dialog).getByRole('radio', { name: 'English' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('en');
+  expect(screen.getByRole('heading', { level: 1, name: 'Good morning, Marta' })).toBeInTheDocument();
+  expect(screen.getByRole('group', { name: 'Coming up' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Language: English. Change language' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+});
+
+test('po ukraińsku pasek zakładek i kafel sprawy są przetłumaczone', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Język: Polski. Zmień język' }));
+  await user.click(screen.getByRole('radio', { name: 'Українська' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Добрий день, Марто' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Документи' })).toBeInTheDocument();
+  expect(screen.getByText('Залишилося 6 днів')).toBeInTheDocument();
+});

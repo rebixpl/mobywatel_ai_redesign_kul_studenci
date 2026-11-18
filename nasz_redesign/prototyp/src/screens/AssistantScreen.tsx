@@ -5,6 +5,8 @@ import type { AssistantAction, AssistantProvider } from '../assistant/types';
 import { CASES } from '../domain/cases';
 import type { Persona } from '../domain/types';
 import { fillTemplate } from '../lib/template';
+import { useT } from '../i18n/useT';
+import type { T } from '../i18n/useT';
 import { useApp } from '../state/AppProvider';
 import { makeId, useOpenService } from '../state/effects';
 import type { AssistantContext, ChatMessage } from '../state/types';
@@ -17,20 +19,21 @@ export const TYPING_MS = 500;
 const MAX_LENGTH = 500;
 const provider: AssistantProvider = scriptedProvider;
 
-function contextTitle(context: AssistantContext | undefined, persona: Persona, now: Date): string | null {
+function contextTitle(context: AssistantContext | undefined, persona: Persona, now: Date, t: T): string | null {
   if (context?.caseId) {
     const def = CASES[context.caseId];
-    return def ? fillTemplate(def.title, now) : null;
+    return def ? fillTemplate(t(def.title), now, t.lang) : null;
   }
   if (context?.documentId) return persona.documents.find((d) => d.id === context.documentId)?.title ?? null;
   return null;
 }
 
 function Message({ m, onAction }: { m: ChatMessage; onAction: (a: AssistantAction) => void }) {
+  const t = useT();
   if (m.role === 'user') {
     return (
       <p className="chat-msg me">
-        <span className="sr-only">Ty: </span>
+        <span className="sr-only">{t('Ty:')} </span>
         <span>{m.text}</span>
       </p>
     );
@@ -38,11 +41,11 @@ function Message({ m, onAction }: { m: ChatMessage; onAction: (a: AssistantActio
   return (
     <div className="chat-msg bot">
       <p>
-        <span className="sr-only">Asystent: </span>
+        <span className="sr-only">{t('Asystent:')} </span>
         <span className="chat-text">{m.text}</span>
       </p>
       {m.sources?.length ? (
-        <ul className="chat-src" aria-label="Źródła">
+        <ul className="chat-src" aria-label={t('Źródła')}>
           {m.sources.map((s) => <li key={s.label}>{s.label}</li>)}
         </ul>
       ) : null}
@@ -66,12 +69,13 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const asked = useRef(false);
+  const t = useT();
 
   const chat = personaState.chat;
   const last = chat[chat.length - 1];
   // Ostatnie pytanie bez odpowiedzi: pokazujemy „Piszę…" i przygotowujemy odpowiedź.
   const waiting = last?.role === 'user';
-  const title = contextTitle(context, persona, now);
+  const title = contextTitle(context, persona, now, t);
 
   const send = (raw: string) => {
     const text = raw.trim().slice(0, MAX_LENGTH);
@@ -85,7 +89,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
   useEffect(() => {
     if (!last || last.role !== 'user') return;
     const ctrl = new AbortController();
-    const input = { persona, caseStates: personaState.cases, context, history: chat.slice(0, -1), text: last.text, now };
+    const input = { persona, caseStates: personaState.cases, context, history: chat.slice(0, -1), text: last.text, now, lang: t.lang };
     const timer = setTimeout(() => {
       void provider.reply(input, ctrl.signal).then((r) => {
         if (ctrl.signal.aborted) return;
@@ -152,25 +156,25 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
 
   return (
     <div className="screen assistant">
-      <h1 className="sr-only" tabIndex={-1}>Asystent</h1>
+      <h1 className="sr-only" tabIndex={-1}>{t('Asystent')}</h1>
       <NavBar
-        title="Asystent"
+        title={t('Asystent')}
         onClose={nav.pop}
         trailing={
-          <button type="button" className="chat-clear" aria-label="Wyczyść rozmowę" disabled={chat.length === 0}
+          <button type="button" className="chat-clear" aria-label={t('Wyczyść rozmowę')} disabled={chat.length === 0}
             onClick={() => { dispatch({ type: 'chatClear' }); focusField(); }}>
-            Wyczyść
+            {t('Wyczyść')}
           </button>
         }
       />
       <p className="chat-mode">
         <Icon name="assistant" />
-        <span>Tryb:</span> <b>{provider.label}</b>
+        <span>{t('Tryb:')}</span> <b>{t(provider.label)}</b>
       </p>
       {title ? (
         <div className="chat-ctx">
-          <span>Pytasz o: {title}</span>
-          <button type="button" aria-label="Pytaj ogólnie" onClick={() => { setContext(undefined); focusField(); }}>
+          <span>{t('Pytasz o: {title}', { title })}</span>
+          <button type="button" aria-label={t('Pytaj ogólnie')} onClick={() => { setContext(undefined); focusField(); }}>
             <Icon name="close" />
           </button>
         </div>
@@ -178,39 +182,40 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
 
       {chat.length === 0 ? (
         <div className="chat-empty">
-          <p>Jestem asystentem opartym na sztucznej inteligencji, nie człowiekiem. Pomagam znaleźć i zrozumieć Twoje sprawy. Niczego nie wysyłam bez Ciebie.</p>
-          <div className="chat-sugg" role="group" aria-label="Przykładowe pytania">
+          <p>{t('Jestem asystentem opartym na sztucznej inteligencji, nie człowiekiem. Pomagam znaleźć i zrozumieć Twoje sprawy. Niczego nie wysyłam bez Ciebie.')}</p>
+          <div className="chat-sugg" role="group" aria-label={t('Przykładowe pytania')}>
             {persona.assistantSuggestions.map((s) => (
-              <button key={s} type="button" onClick={() => { send(s); focusField(); }}>{s}</button>
+              // Podpowiedź wysyła tekst w języku interfejsu; dostawca dopasuje go do polskiej reguły.
+              <button key={s} type="button" onClick={() => { send(t(s)); focusField(); }}>{t(s)}</button>
             ))}
           </div>
         </div>
       ) : null}
 
-      <div className="chat-log" role="log" aria-live="polite" aria-label="Rozmowa z asystentem">
+      <div className="chat-log" role="log" aria-live="polite" aria-label={t('Rozmowa z asystentem')}>
         {chat.map((m) => <Message key={m.id} m={m} onAction={act} />)}
-        {waiting ? <p className="chat-typing">Piszę…</p> : null}
+        {waiting ? <p className="chat-typing">{t('Piszę…')}</p> : null}
         <div ref={endRef} />
       </div>
 
       <form className="chat-compose" onSubmit={onSubmit}>
         <div className="chat-field">
-          <label className="sr-only" htmlFor="chat-input">Twoje pytanie</label>
+          <label className="sr-only" htmlFor="chat-input">{t('Twoje pytanie')}</label>
           <textarea
             id="chat-input"
             ref={fieldRef}
             rows={1}
             maxLength={MAX_LENGTH}
-            placeholder="Napisz pytanie"
+            placeholder={t('Napisz pytanie')}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
           />
-          <button type="submit" className="chat-send" aria-label="Wyślij" disabled={!draft.trim() || waiting}>
+          <button type="submit" className="chat-send" aria-label={t('Wyślij')} disabled={!draft.trim() || waiting}>
             <Icon name="send" />
           </button>
         </div>
-        <p className="chat-foot">Odpowiedzi sztucznej inteligencji mogą zawierać błędy. Dane w prototypie są fikcyjne.</p>
+        <p className="chat-foot">{t('Odpowiedzi sztucznej inteligencji mogą zawierać błędy. Dane w prototypie są fikcyjne.')}</p>
       </form>
     </div>
   );

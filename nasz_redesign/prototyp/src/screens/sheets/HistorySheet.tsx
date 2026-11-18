@@ -1,5 +1,7 @@
 import { CASES } from '../../domain/cases';
 import type { LogEntry } from '../../domain/types';
+import type { Lang } from '../../i18n';
+import { useT } from '../../i18n/useT';
 import { relativeAgo } from '../../lib/dates';
 import { useApp } from '../../state/AppProvider';
 import { Sheet } from '../../ui/Sheet';
@@ -16,30 +18,31 @@ const TEXT: Record<LogEntry['type'], string> = {
   delivered: 'Urząd potwierdził odbiór',
 };
 
-function when(at: string, now: Date): string {
+function when(at: string, now: Date, lang: Lang): string {
   const d = new Date(at);
   if (Number.isNaN(d.getTime())) return '';
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const days = Math.round((day(now) - day(d)) / 86_400_000);
-  return `${relativeAgo(days)}, ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${relativeAgo(days, lang)}, ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
 export function HistorySheet({ caseId }: { caseId: string }) {
   const { personaState, now } = useApp();
   const nav = useNav();
+  const t = useT();
   const def = CASES[caseId];
   const log = personaState.cases[caseId]?.log ?? [];
   if (!def) return null;
   return (
-    <Sheet title="Historia działań" onClose={nav.closeSheet}>
+    <Sheet title={t('Historia działań')} onClose={nav.closeSheet}>
       {log.length === 0 ? (
-        <p className="n-note">Jeszcze nic się nie wydarzyło.</p>
+        <p className="n-note">{t('Jeszcze nic się nie wydarzyło.')}</p>
       ) : (
         <div className="n-grp">
           <ul className="history">
             {[...log].reverse().map((e, i) => (
               <li key={i} className="n-r">
-                <span className="tx"><b>{e.type === 'delivered' ? def.deliveredLabel : TEXT[e.type]}</b><small>{when(e.at, now)}</small></span>
+                <span className="tx"><b>{t(e.type === 'delivered' ? def.deliveredLabel : TEXT[e.type])}</b><small>{when(e.at, now, t.lang)}</small></span>
               </li>
             ))}
           </ul>

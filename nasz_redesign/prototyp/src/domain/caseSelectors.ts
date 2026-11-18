@@ -1,4 +1,5 @@
 import { fillTemplate } from '../lib/template';
+import { translate, type Lang } from '../i18n';
 import type { CaseDef, CaseState, Persona } from './types';
 
 /** Ekran sprawdzenia: indeks za ostatnim pytaniem. */
@@ -50,10 +51,11 @@ export function needsDecision(def: CaseDef, s: CaseState): boolean {
 
 export interface ReviewRow { label: string; source: string; value: string; editStepId?: string }
 
-export function reviewRows(def: CaseDef, s: CaseState, p: Persona, now: Date): ReviewRow[] {
+/** Etykiety i źródła w języku interfejsu, wartości zostają po polsku (dane z urzędu i rejestrów). */
+export function reviewRows(def: CaseDef, s: CaseState, p: Persona, now: Date, lang: Lang = 'pl'): ReviewRow[] {
   return def.review.map((row) => ({
-    label: row.label,
-    source: fillTemplate(row.source(s.answers), now),
+    label: translate(lang, row.label),
+    source: fillTemplate(translate(lang, row.source(s.answers)), now, lang),
     value: fillTemplate(row.value(s.answers, p), now),
     editStepId: row.editStepId,
   }));

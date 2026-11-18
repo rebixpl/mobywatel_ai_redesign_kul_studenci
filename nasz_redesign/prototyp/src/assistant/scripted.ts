@@ -1,8 +1,9 @@
 import { CASES } from '../domain/cases';
 import type { CaseDef, DocumentDef, Persona, Source } from '../domain/types';
+import { DICT, plural, translate, type Lang, type Vars } from '../i18n';
 import { addDays, formatShort, relativeDue } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
-import { formatPLN, plural } from '../lib/text';
+import { formatPLN } from '../lib/text';
 import { matchRule, zusItem } from './rules';
 import type { RuleId } from './rules';
 import type { AssistantAction, AssistantInput, AssistantProvider, AssistantReply } from './types';
@@ -10,11 +11,30 @@ import type { AssistantAction, AssistantInput, AssistantProvider, AssistantReply
 export { matchRule };
 
 type Draft = Omit<AssistantReply, 'mode'>;
+/** Tłumaczy szablon odpowiedzi na język rozmowy. */
+type Tr = (key: string, vars?: Vars) => string;
 
 const NO_ANSWER =
   'Na to pytanie nie mam przygotowanej odpowiedzi w tej wersji. Zobacz Usługi albo zapytaj o swoją sprawę, dokumenty lub terminy.';
 
-const showDocument = (documentId: string): AssistantAction => ({ kind: 'openDocument', documentId, label: 'Pokaż dokument' });
+const POINT_FORMS: Record<Lang, readonly [string, string, string]> = {
+  pl: ['punkt karny', 'punkty karne', 'punktów karnych'],
+  uk: ['штрафний бал', 'штрафні бали', 'штрафних балів'],
+  en: ['penalty point', 'penalty points', 'penalty points'],
+};
+
+/**
+ * Reguły szukają polskich słów, więc tekst, który jest tłumaczeniem polskiego klucza
+ * (np. kliknięta podpowiedź po ukraińsku), wraca do polskiego oryginału.
+ */
+export function polishText(lang: Lang, text: string): string {
+  if (lang === 'pl') return text;
+  const dict = DICT[lang];
+  const t = text.trim();
+  return Object.keys(dict).find((k) => dict[k] === t) ?? text;
+}
+
+const showDocument = (documentId: string, tr: Tr): AssistantAction => ({ kind: 'openDocument', documentId, label: tr('Pokaż dokument') });
 
 function doc(persona: Persona, id: string): DocumentDef | undefined {
   return persona.documents.find((d) => d.id === id);
@@ -31,49 +51,49 @@ function caseFor(input: AssistantInput): CaseDef {
 }
 
 /** Po wysłaniu termin przestaje być ważny: mówimy, co dalej. */
-function afterSend(def: CaseDef, input: AssistantInput): string | null {
+function afterSend(def: CaseDef, input: AssistantInput, tr: Tr): string | null {
   const status = input.caseStates[def.id]?.status;
-  if (status === 'delivered') return `${def.deliveredLabel}. ${def.deliveredNote}`;
-  return status === 'sent' ? `${def.sentTitle}. ${def.afterNote}` : null;
+  if (status === 'delivered') return `${tr(def.deliveredLabel)}. ${tr(def.deliveredNote)}`;
+  return status === 'sent' ? `${tr(def.sentTitle)}. ${tr(def.afterNote)}` : null;
 }
 
 /** „pon. 23.11" bez łamania wiersza po skrócie dnia. */
-function day(now: Date, days: number): string {
-  return formatShort(addDays(now, days)).replace(' ', '\u00a0');
+function day(now: Date, days: number, lang: Lang): string {
+  return formatShort(addDays(now, days), lang).replace(' ', ' ');
 }
 
-function deadline(def: CaseDef, now: Date): string {
-  return `${day(now, def.deadlineInDays)}, ${relativeDue(def.deadlineInDays)}`;
+function deadline(def: CaseDef, now: Date, lang: Lang): string {
+  return `${day(now, def.deadlineInDays, lang)}, ${relativeDue(def.deadlineInDays, lang)}`;
 }
 
-function caseReply(rule: 'case-what' | 'case-ignore' | 'case-how', input: AssistantInput): Draft {
+function caseReply(rule: 'case-what' | 'case-ignore' | 'case-how', input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const def = caseFor(input);
-  const fill = (s: string) => fillTemplate(s, input.now);
-  const open: AssistantAction[] = [{ kind: 'openCase', caseId: def.id, label: 'Otwórz sprawę' }];
+  const fill = (s: string) => fillTemplate(tr(s), input.now, lang);
+  const open: AssistantAction[] = [{ kind: 'openCase', caseId: def.id, label: tr('Otwórz sprawę') }];
   const sources = def.sources.map((s) => ({ ...s, label: fill(s.label) }));
-  const done = afterSend(def, input);
+  const done = afterSend(def, input, tr);
   if (rule === 'case-what') {
-    const status = done ?? `Termin: ${deadline(def, input.now)}.`;
+    const status = done ?? tr('Termin: {date}.', { date: deadline(def, input.now, lang) });
     return { text: `${fill(def.summary)} ${status}`, sources, actions: open };
   }
   if (rule === 'case-ignore') {
     const text = done
-      ?? `Termin mija ${day(input.now, def.deadlineInDays)}. Nie wiem, co urząd zrobi po terminie w Twojej sprawie, więc nie będę zgadywać. Najbezpieczniej odpowiedzieć przed terminem.`;
+      ?? tr('Termin mija {date}. Nie wiem, co urząd zrobi po terminie w Twojej sprawie, więc nie będę zgadywać. Najbezpieczniej odpowiedzieć przed terminem.', { date: day(input.now, def.deadlineInDays, lang) });
     return { text, sources, actions: open };
   }
-  const text = done ?? 'Przeprowadzę Cię przez to w kilku pytaniach. Na końcu wszystko sprawdzisz przed wysłaniem.';
+  const text = done ?? tr('Przeprowadzę Cię przez to w kilku pytaniach. Na końcu wszystko sprawdzisz przed wysłaniem.');
   return { text, sources: [], actions: open };
 }
 
-function pointsReply(input: AssistantInput): Draft {
+function pointsReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const licence = doc(input.persona, 'prawo-jazdy');
-  if (!licence) return { text: 'Nie widzę prawa jazdy w Twoich dokumentach.', sources: [], actions: [] };
+  if (!licence) return { text: tr('Nie widzę prawa jazdy w Twoich dokumentach.'), sources: [], actions: [] };
   const n = Number(field(licence, 'Punkty karne') ?? 0);
   const count = n === 0
-    ? 'Nie masz punktów karnych.'
-    : `Masz ${n} ${plural(n, 'punkt karny', 'punkty karne', 'punktów karnych')}.`;
-  const probation = field(licence, 'Okres próbny do') ? ' W okresie próbnym limit to 20 punktów.' : '';
-  return { text: count + probation, sources: [{ label: 'mPrawo jazdy' }], actions: [showDocument(licence.id)] };
+    ? tr('Nie masz punktów karnych.')
+    : tr('Masz {n} {word}.', { n, word: plural(lang, n, POINT_FORMS[lang]) });
+  const probation = field(licence, 'Okres próbny do') ? ` ${tr('W okresie próbnym limit to 20 punktów.')}` : '';
+  return { text: count + probation, sources: [{ label: 'mPrawo jazdy' }], actions: [showDocument(licence.id, tr)] };
 }
 
 /** „Toyota Corolla 1.8 Hybrid (WX 4521K)" albo pusty tekst, gdy dokument opisuje kilka pojazdów. */
@@ -83,95 +103,104 @@ function vehicleName(d: DocumentDef): string {
   return model ? `${model}${plate ? ` (${plate})` : ''}` : '';
 }
 
-function vehicleReply(rule: 'oc' | 'inspection', input: AssistantInput): Draft {
+/** Etykiety i wartości z rejestru pojazdów zostają po polsku; tłumaczymy tylko zdanie wokół nich. */
+function vehicleReply(rule: 'oc' | 'inspection', input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const vehicle = doc(input.persona, 'pojazd');
-  const fill = (s: string) => fillTemplate(s, input.now);
+  const fill = (s: string) => fillTemplate(s, input.now, lang);
   const name = vehicle ? vehicleName(vehicle) : '';
   const lines = (vehicle?.fields ?? [])
     .filter((f) => (rule === 'oc' ? /\bOC\b/.test(f.label) : f.label.startsWith('Badanie')))
     .map((f) => {
       const value = fill(f.value);
-      if (rule === 'inspection') return `Badanie techniczne${name ? ` pojazdu ${name}` : ''} jest ważne do ${value}.`;
-      return f.label === 'Ubezpieczenie OC' && name ? `OC pojazdu ${name}: ${value}.` : `${f.label}: ${value}.`;
+      if (rule === 'inspection') {
+        return name
+          ? tr('Badanie techniczne pojazdu {name} jest ważne do {date}.', { name, date: value })
+          : tr('Badanie techniczne jest ważne do {date}.', { date: value });
+      }
+      return f.label === 'Ubezpieczenie OC' && name ? tr('OC pojazdu {name}: {value}.', { name, value }) : `${f.label}: ${value}.`;
     });
   if (!vehicle || lines.length === 0) {
-    const what = rule === 'oc' ? 'ubezpieczenia OC' : 'daty badania technicznego';
-    return { text: `Nie widzę ${what} w Twoich dokumentach.`, sources: [], actions: [] };
+    const text = rule === 'oc'
+      ? tr('Nie widzę ubezpieczenia OC w Twoich dokumentach.')
+      : tr('Nie widzę daty badania technicznego w Twoich dokumentach.');
+    return { text, sources: [], actions: [] };
   }
-  const source: Source = { label: rule === 'oc' ? 'Rejestr pojazdów (UFG)' : 'Rejestr pojazdów' };
-  return { text: lines.join('\n'), sources: [source], actions: [showDocument(vehicle.id)] };
+  const source: Source = { label: tr(rule === 'oc' ? 'Rejestr pojazdów (UFG)' : 'Rejestr pojazdów') };
+  return { text: lines.join('\n'), sources: [source], actions: [showDocument(vehicle.id, tr)] };
 }
 
-function idReply(input: AssistantInput): Draft {
+function idReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const id = doc(input.persona, 'mdowod');
   const until = field(id, 'Dowód ważny do');
-  if (!id || !until) return { text: 'Nie widzę dowodu osobistego w Twoich dokumentach.', sources: [], actions: [] };
+  if (!id || !until) return { text: tr('Nie widzę dowodu osobistego w Twoich dokumentach.'), sources: [], actions: [] };
   return {
-    text: `Twój dowód osobisty jest ważny do ${fillTemplate(until, input.now)}.`,
+    text: tr('Twój dowód osobisty jest ważny do {date}.', { date: fillTemplate(until, input.now, lang) }),
     sources: [{ label: 'mDowód' }],
-    actions: [showDocument(id.id)],
+    actions: [showDocument(id.id, tr)],
   };
 }
 
-function studentReply(input: AssistantInput): Draft {
+function studentReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const card = doc(input.persona, 'legitymacja');
   const until = field(card, 'Ważna do');
-  if (!card || !until) return { text: 'Nie widzę legitymacji studenckiej w Twoich dokumentach.', sources: [], actions: [] };
+  if (!card || !until) return { text: tr('Nie widzę legitymacji studenckiej w Twoich dokumentach.'), sources: [], actions: [] };
   return {
-    text: `Twoja legitymacja studencka jest ważna do ${fillTemplate(until, input.now)}.`,
+    text: tr('Twoja legitymacja studencka jest ważna do {date}.', { date: fillTemplate(until, input.now, lang) }),
     sources: [{ label: 'mLegitymacja' }],
-    actions: [showDocument(card.id)],
+    actions: [showDocument(card.id, tr)],
   };
 }
 
-function zusReply(input: AssistantInput): Draft {
+function zusReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const item = zusItem(input.persona)!;
   const days = item.dueInDays ?? 0;
-  const when = `${day(input.now, days)}, ${relativeDue(days)}`;
+  const when = `${day(input.now, days, lang)}, ${relativeDue(days, lang)}`;
+  const fill = (s: string) => fillTemplate(tr(s), input.now, lang);
   return {
-    text: `${fillTemplate(item.title, input.now)}: ${formatPLN(item.amount ?? 0)}. Termin: ${when}.`,
-    sources: item.sources.map((s) => ({ ...s, label: fillTemplate(s.label, input.now) })),
+    text: `${fill(item.title)}: ${formatPLN(item.amount ?? 0)}. ${tr('Termin: {date}.', { date: when })}`,
+    sources: item.sources.map((s) => ({ ...s, label: fill(s.label) })),
     actions: [],
   };
 }
 
-function build(rule: RuleId, input: AssistantInput): Draft {
+function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
+  const tr: Tr = (key, vars) => translate(lang, key, vars);
   switch (rule) {
     case 'case-what':
     case 'case-ignore':
     case 'case-how':
-      return caseReply(rule, input);
+      return caseReply(rule, input, tr, lang);
     case 'points':
-      return pointsReply(input);
+      return pointsReply(input, tr, lang);
     case 'oc':
     case 'inspection':
-      return vehicleReply(rule, input);
+      return vehicleReply(rule, input, tr, lang);
     case 'id-valid':
-      return idReply(input);
+      return idReply(input, tr, lang);
     case 'student':
-      return studentReply(input);
+      return studentReply(input, tr, lang);
     case 'zus':
-      return zusReply(input);
+      return zusReply(input, tr, lang);
     case 'lost':
       return {
-        text: 'Najpierw warto zastrzec dokument i PESEL. W prototypie te usługi są tylko pokazane.',
+        text: tr('Najpierw warto zastrzec dokument i PESEL. W prototypie te usługi są tylko pokazane.'),
         sources: [],
-        actions: [{ kind: 'openService', serviceId: 'zastrzez-dokument', label: 'Przejdź do usługi: Zastrzeż dokument' }],
+        actions: [{ kind: 'openService', serviceId: 'zastrzez-dokument', label: tr('Przejdź do usługi: Zastrzeż dokument') }],
       };
     case 'sms':
       return {
-        text: 'Nie klikaj linków z wiadomości. Podejrzany SMS możesz zgłosić w usłudze Bezpiecznie w sieci.',
+        text: tr('Nie klikaj linków z wiadomości. Podejrzany SMS możesz zgłosić w usłudze Bezpiecznie w sieci.'),
         sources: [],
-        actions: [{ kind: 'openService', serviceId: 'bezpiecznie-w-sieci', label: 'Przejdź do usługi: Bezpiecznie w sieci' }],
+        actions: [{ kind: 'openService', serviceId: 'bezpiecznie-w-sieci', label: tr('Przejdź do usługi: Bezpiecznie w sieci') }],
       };
     case 'hello':
       return {
-        text: ['Mogę pomóc na przykład w takich sprawach:', ...input.persona.assistantSuggestions.map((s) => `• ${s}`)].join('\n'),
+        text: [tr('Mogę pomóc na przykład w takich sprawach:'), ...input.persona.assistantSuggestions.map((s) => `• ${tr(s)}`)].join('\n'),
         sources: [],
         actions: [],
       };
     case 'fallback':
-      return { text: NO_ANSWER, sources: [], actions: [{ kind: 'openTab', tab: 'services', label: 'Otwórz Usługi' }] };
+      return { text: tr(NO_ANSWER), sources: [], actions: [{ kind: 'openTab', tab: 'services', label: tr('Otwórz Usługi') }] };
   }
 }
 
@@ -179,6 +208,8 @@ export const scriptedProvider: AssistantProvider = {
   id: 'scripted',
   label: 'Przygotowane odpowiedzi',
   reply(input) {
-    return Promise.resolve({ ...build(matchRule(input), input), mode: 'scripted' });
+    const lang = input.lang ?? 'pl';
+    const rule = matchRule({ ...input, text: polishText(lang, input.text) });
+    return Promise.resolve({ ...build(rule, input, lang), mode: 'scripted' });
   },
 };

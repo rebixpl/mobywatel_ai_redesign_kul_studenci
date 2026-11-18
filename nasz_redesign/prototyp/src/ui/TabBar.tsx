@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent } from 'react';
 import type { IconName } from '../domain/types';
 import type { Tab } from '../state/types';
+import { useT } from '../i18n/useT';
 import { Icon } from './Icon';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -12,6 +13,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 ];
 
 export function TabBar(p: { tab: Tab; onTab: (t: Tab) => void; onAssistant: () => void }) {
+  const tr = useT();
   // Jedna kropla przesuwa się pod zaznaczoną zakładkę; animacja dopiero po pierwszej zmianie, nie przy wejściu.
   const capRef = useRef<HTMLDivElement>(null);
   const [lens, setLens] = useState<{ x: number; w: number } | null>(null);
@@ -79,7 +81,7 @@ export function TabBar(p: { tab: Tab; onTab: (t: Tab) => void; onAssistant: () =
   };
 
   return (
-    <nav className="n-tabs" aria-label="Główna">
+    <nav className="n-tabs" aria-label={tr('Główna')}>
       <div className={`n-cap glass${moved ? ' moved' : ''}${dragX !== null ? ' dragging' : ''}`} ref={capRef}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}
         onClickCapture={(e) => {
@@ -103,11 +105,11 @@ export function TabBar(p: { tab: Tab; onTab: (t: Tab) => void; onAssistant: () =
             onClick={() => p.onTab(t.id)}
           >
             <Icon name={t.icon} />
-            <span>{t.label}</span>
+            <span>{tr(t.label)}</span>
           </button>
         ))}
       </div>
-      <button type="button" className="n-fab glass" aria-label="Asystent" onClick={p.onAssistant}>
+      <button type="button" className="n-fab glass" aria-label={tr('Asystent')} onClick={p.onAssistant}>
         {/* Ta sama ikona co `assistant`, ale wbudowana, żeby kreski fali mogły się ruszać osobno. */}
         <svg className="ic fab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-4.5 3.5V18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" />

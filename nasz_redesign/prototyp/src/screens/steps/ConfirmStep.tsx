@@ -1,16 +1,18 @@
 import type { ConfirmStep as Def } from '../../domain/types';
 import { fillTemplate } from '../../lib/template';
 import { useApp } from '../../state/AppProvider';
+import { useT } from '../../i18n/useT';
 import { Button } from '../../ui/Button';
 import type { StepProps } from './types';
 import { StepBody, StepFooter } from './StepFrame';
 
 export function ConfirmStep({ def, onAnswer }: StepProps<Def>) {
   const { now } = useApp();
+  const t = useT();
   return (
     <>
       <StepBody>
-        <div className="n-grp">
+        <div className="n-grp" lang="pl">
           {def.facts.map((f) => (
             <div className="n-r n-kv" key={f.label}>
               <span className="tx"><small>{f.label}</small><b>{fillTemplate(f.value, now)}</b></span>
@@ -19,8 +21,8 @@ export function ConfirmStep({ def, onAnswer }: StepProps<Def>) {
         </div>
       </StepBody>
       <StepFooter>
-        <Button onClick={() => onAnswer({ kind: 'confirm', value: true })}>{def.yes}</Button>
-        <Button variant="secondary" onClick={() => onAnswer({ kind: 'confirm', value: false })}>{def.no}</Button>
+        <Button onClick={() => onAnswer({ kind: 'confirm', value: true })}>{t(def.yes)}</Button>
+        <Button variant="secondary" onClick={() => onAnswer({ kind: 'confirm', value: false })}>{t(def.no)}</Button>
       </StepFooter>
     </>
   );

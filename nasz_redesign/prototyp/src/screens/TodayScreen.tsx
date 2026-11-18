@@ -4,6 +4,8 @@ import type { CaseDef, CaseState, TodayItem } from '../domain/types';
 import { addDays, countdown, formatLong, formatShort, greeting, monthShort, relativeAgo, relativeDue } from '../lib/dates';
 import { formatPLN } from '../lib/text';
 import { fillTemplate } from '../lib/template';
+import type { T } from '../i18n/useT';
+import { useT } from '../i18n/useT';
 import { useApp, useCase } from '../state/AppProvider';
 import { Group } from '../ui/Group';
 import { LargeTitle } from '../ui/LargeTitle';
@@ -14,12 +16,12 @@ import { useNav } from './useNav';
 
 const ACTION_LABEL = { start: 'Zacznij', resume: 'Dokończ sprawę', check: 'Sprawdź status', details: 'Zobacz szczegóły' } as const;
 
-function draftLine(def: CaseDef, s: CaseState): string | null {
-  if (s.status === 'notSent') return 'Nie wysłano. Możesz wysłać ponownie.';
-  if (s.status === 'unknown') return 'Nie wiemy, czy dotarło.';
+function draftLine(def: CaseDef, s: CaseState, t: T): string | null {
+  if (s.status === 'notSent') return t('Nie wysłano. Możesz wysłać ponownie.');
+  if (s.status === 'unknown') return t('Nie wiemy, czy dotarło.');
   if (s.status !== 'draft') return null;
-  if (s.stepIndex >= def.steps.length) return 'Szkic, zostało sprawdzenie';
-  return `Szkic, pytanie ${s.stepIndex + 1} z ${def.steps.length + 1}`;
+  if (s.stepIndex >= def.steps.length) return t('Szkic, zostało sprawdzenie');
+  return t('Szkic, pytanie {n} z {total}', { n: s.stepIndex + 1, total: def.steps.length + 1 });
 }
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -28,17 +30,18 @@ function HeroTile({ caseId }: { caseId: string }) {
   const { now } = useApp();
   const { def, state, send } = useCase(caseId);
   const nav = useNav();
+  const tr = useT();
   const action = heroAction(def, state);
   if (!action) return null;
 
-  const t = (s: string) => fillTemplate(s, now);
+  const t = (s: string) => fillTemplate(tr(s), now, tr.lang);
   const stages = stageStates(def, state).map((st, i) => ({ short: def.stages[i]!.short, state: st }));
   const sentDate = state.sentAt ? new Date(state.sentAt) : now;
   const details = action === 'details';
-  const dueLabel = details ? def.stages[currentStage(def, state)]!.label : `Termin ${formatShort(addDays(now, def.deadlineInDays))}`;
-  const dueMain = details ? `do ${formatShort(addDays(sentDate, 30))}` : capitalize(relativeDue(def.deadlineInDays));
+  const dueLabel = details ? tr(def.stages[currentStage(def, state)]!.label) : tr('Termin {date}', { date: formatShort(addDays(now, def.deadlineInDays), tr.lang) });
+  const dueMain = details ? tr('do {date}', { date: formatShort(addDays(sentDate, 30), tr.lang) }) : capitalize(relativeDue(def.deadlineInDays, tr.lang));
   const urgent = !details && def.deadlineInDays <= 7;
-  const draft = draftLine(def, state);
+  const draft = draftLine(def, state, tr);
 
   const onAction = () => {
     if (action === 'start') send({ type: 'start', at: now.toISOString() });
@@ -46,7 +49,7 @@ function HeroTile({ caseId }: { caseId: string }) {
   };
 
   return (
-    <section className="n-hero" aria-label="Sprawa do załatwienia">
+    <section className="n-hero" aria-label={tr('Sprawa do załatwienia')}>
       <div className="n-htop">
         <p className="n-hfrom">{def.authority}</p>
         <button type="button" className="n-ht" onClick={() => nav.push({ name: 'case', caseId })}>{t(def.title)}</button>
@@ -58,26 +61,28 @@ function HeroTile({ caseId }: { caseId: string }) {
           <small>{dueLabel}</small>
           <b className={urgent ? 'hot' : undefined}>{dueMain}</b>
         </p>
-        <button type="button" className="n-hbtn" onClick={onAction}>{ACTION_LABEL[action]}</button>
+        <button type="button" className="n-hbtn" onClick={onAction}>{tr(ACTION_LABEL[action])}</button>
       </div>
     </section>
   );
 }
 
-function itemSubtitle(item: TodayItem, now: Date): string {
-  const lead = item.amount !== undefined ? formatPLN(item.amount) : fillTemplate(item.subtitle, now);
-  return item.dueInDays !== undefined ? `${lead}, ${countdown(item.dueInDays)}` : lead;
+function itemSubtitle(item: TodayItem, now: Date, t: T): string {
+  const lead = item.amount !== undefined ? formatPLN(item.amount) : fillTemplate(t(item.subtitle), now, t.lang);
+  return item.dueInDays !== undefined ? `${lead}, ${countdown(item.dueInDays, t.lang)}` : lead;
 }
 
-function itemCal(item: TodayItem, now: Date) {
+function itemCal(item: TodayItem, now: Date, t: T) {
   if (item.dueInDays === undefined) return undefined;
   const d = addDays(now, item.dueInDays);
-  return { day: d.getDate(), month: monthShort(d), label: formatLong(d) };
+  return { day: d.getDate(), month: monthShort(d, t.lang), label: formatLong(d, t.lang) };
 }
 
 export function TodayScreen() {
   const { persona, personaState, now } = useApp();
   const nav = useNav();
+  const t = useT();
+  const tt = (s: string) => fillTemplate(t(s), now, t.lang);
   const def = CASES[persona.heroCaseId]!;
   const caseState = personaState.cases[def.id];
   const decide = caseState ? needsDecision(def, caseState) : true;
@@ -92,20 +97,20 @@ export function TodayScreen() {
     <div className="screen today">
       <TopBar />
       <LargeTitle
-        title={`${greeting(now)}, ${persona.vocative}`}
-        subtitle={decide ? 'Jedna sprawa czeka na Ciebie.' : 'Nic nie wymaga dziś Twojej decyzji.'}
+        title={`${greeting(now, t.lang)}, ${t(persona.vocative)}`}
+        subtitle={t(decide ? 'Jedna sprawa czeka na Ciebie.' : 'Nic nie wymaga dziś Twojej decyzji.')}
       />
       {decide ? <HeroTile caseId={def.id} /> : null}
 
       {upcoming.length > 0 ? (
-        <Group label="Nadchodzi">
+        <Group label={t('Nadchodzi')}>
           {upcoming.map((item) => (
             <Row
               key={item.id}
               icon={{ name: item.icon, tint: item.tint }}
-              title={fillTemplate(item.title, now)}
-              subtitle={itemSubtitle(item, now)}
-              cal={itemCal(item, now)}
+              title={tt(item.title)}
+              subtitle={itemSubtitle(item, now, t)}
+              cal={itemCal(item, now, t)}
               tone={item.dueInDays !== undefined && item.dueInDays <= 7 ? 'alert' : undefined}
               onClick={() => nav.sheet({ name: 'sources', itemId: item.id })}
             />
@@ -114,14 +119,14 @@ export function TodayScreen() {
       ) : null}
 
       {showCaseInBackground || background.length > 0 ? (
-        <Group label="Toczy się bez Twojego udziału">
+        <Group label={t('Toczy się bez Twojego udziału')}>
           {showCaseInBackground ? (() => {
             const stage = def.stages[currentStage(def, caseState)]!;
             return (
               <Row
                 icon={{ name: def.kind === 'payment' ? 'coin' : def.kind === 'application' ? 'id' : 'mail', tint: 'blue' }}
-                title={fillTemplate(def.title, now)}
-                subtitle={stage.note ? `${stage.label}, ${stage.note}` : stage.label}
+                title={tt(def.title)}
+                subtitle={stage.note ? `${t(stage.label)}, ${t(stage.note)}` : t(stage.label)}
                 chevron
                 onClick={() => nav.push({ name: 'case', caseId: def.id })}
               />
@@ -131,9 +136,9 @@ export function TodayScreen() {
             <Row
               key={item.id}
               icon={{ name: item.icon, tint: item.tint }}
-              title={fillTemplate(item.title, now)}
-              subtitle={fillTemplate(item.subtitle, now)}
-              trailing={item.agoDays !== undefined ? relativeAgo(item.agoDays) : undefined}
+              title={tt(item.title)}
+              subtitle={tt(item.subtitle)}
+              trailing={item.agoDays !== undefined ? relativeAgo(item.agoDays, t.lang) : undefined}
               onClick={() => nav.sheet({ name: 'sources', itemId: item.id })}
             />
           ))}

@@ -1,21 +1,29 @@
+import { plural } from '../i18n';
+import { useT } from '../i18n/useT';
 import { relativeAgo } from '../lib/dates';
-import { plural } from '../lib/text';
 import { useApp } from '../state/AppProvider';
 import { Icon } from '../ui/Icon';
 import { LargeTitle } from '../ui/LargeTitle';
 import { NavBar } from '../ui/NavBar';
 import { useNav } from './useNav';
 
+const UNREAD = {
+  pl: ['nieprzeczytane pismo', 'nieprzeczytane pisma', 'nieprzeczytanych pism'],
+  uk: ['непрочитаний лист', 'непрочитані листи', 'непрочитаних листів'],
+  en: ['unread letter', 'unread letters', 'unread letters'],
+} as const;
+
 export function InboxScreen() {
   const { persona, personaState } = useApp();
   const nav = useNav();
+  const t = useT();
   const letters = [...persona.inbox].sort((a, b) => a.receivedDaysAgo - b.receivedDaysAgo);
   const unread = letters.filter((l) => !personaState.readLetters.includes(l.id)).length;
   return (
     <div className="screen inbox">
       <NavBar title="" onBack={nav.pop} />
-      <LargeTitle title="Skrzynka"
-        subtitle={unread === 0 ? 'Wszystko przeczytane.' : `${unread} ${plural(unread, 'nieprzeczytane pismo', 'nieprzeczytane pisma', 'nieprzeczytanych pism')}`} />
+      <LargeTitle title={t('Skrzynka')}
+        subtitle={unread === 0 ? t('Wszystko przeczytane.') : `${unread} ${plural(t.lang, unread, UNREAD[t.lang])}`} />
       <div className="n-grp">
         <ul>
           {letters.map((l) => {
@@ -27,11 +35,11 @@ export function InboxScreen() {
                   <span className="unread-dot" aria-hidden="true" />
                   <span className="n-ic blue"><Icon name="mail" /></span>
                   <span className="tx">
-                    <b>{l.subject}</b>
-                    <small>{l.from}</small>
-                    {isUnread ? <span className="sr-only">, nieprzeczytane</span> : null}
+                    <b lang="pl">{l.subject}</b>
+                    <small lang="pl">{l.from}</small>
+                    {isUnread ? <span className="sr-only">, {t('nieprzeczytane')}</span> : null}
                   </span>
-                  <em>{relativeAgo(l.receivedDaysAgo)}</em>
+                  <em>{relativeAgo(l.receivedDaysAgo, t.lang)}</em>
                 </button>
               </li>
             );

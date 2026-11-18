@@ -13,17 +13,20 @@ import { ServiceScreen } from '../screens/ServiceScreen';
 import { QrScreen } from '../screens/QrScreen';
 import { InboxScreen } from '../screens/InboxScreen';
 import { AboutScreen } from '../screens/AboutScreen';
+import { LanguageSheet } from '../screens/sheets/LanguageSheet';
 import { ProfileSheet } from '../screens/sheets/ProfileSheet';
 import { WhySheet } from '../screens/sheets/WhySheet';
 import { AssistantScreen } from '../screens/AssistantScreen';
 import { DemoPanel } from './DemoPanel';
 import { LargeTitle } from '../ui/LargeTitle';
+import { useT } from '../i18n/useT';
 
 /** Ekran w budowie (do czasu kolejnych zadań). */
 function Placeholder({ title }: { title: string }) {
+  const t = useT();
   return (
     <div className="screen">
-      <LargeTitle title={title} subtitle="Ten ekran powstaje w kolejnym kroku." />
+      <LargeTitle title={t(title)} subtitle={t('Ten ekran powstaje w kolejnym kroku.')} />
     </div>
   );
 }
@@ -81,6 +84,8 @@ export function renderSheet(sheet: SheetState): ReactNode {
       return <HistorySheet caseId={sheet.caseId} />;
     case 'profile':
       return <ProfileSheet />;
+    case 'language':
+      return <LanguageSheet />;
     case 'why':
       return <WhySheet caseId={sheet.caseId} stepId={sheet.stepId} />;
     default:

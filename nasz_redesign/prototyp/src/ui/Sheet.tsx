@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import { useT } from '../i18n/useT';
 import { Icon } from './Icon';
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select, [tabindex]:not([tabindex="-1"])';
@@ -9,7 +10,8 @@ const EXIT_MS = 200;
 const animates = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
 /** Arkusz od dołu: dialog modalny z pułapką fokusu i powrotem fokusu po zamknięciu. */
-export function Sheet(p: { title: string; onClose: () => void; children: ReactNode }) {
+export function Sheet(p: { title: string; onClose: () => void; children: ReactNode; titleLang?: string }) {
+  const t = useT();
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -80,8 +82,8 @@ export function Sheet(p: { title: string; onClose: () => void; children: ReactNo
       >
         <span className="sheet-grip" aria-hidden="true" />
         <div className="sheet-head">
-          <h2 id={titleId} ref={headingRef} tabIndex={-1}>{p.title}</h2>
-          <button type="button" className="n-circ glass" aria-label="Zamknij" onClick={close}>
+          <h2 id={titleId} ref={headingRef} tabIndex={-1} lang={p.titleLang}>{p.title}</h2>
+          <button type="button" className="n-circ glass" aria-label={t('Zamknij')} onClick={close}>
             <Icon name="close" />
           </button>
         </div>

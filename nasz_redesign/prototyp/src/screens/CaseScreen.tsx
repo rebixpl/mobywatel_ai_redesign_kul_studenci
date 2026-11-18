@@ -3,6 +3,7 @@ import { heroAction, reviewRows, stageStates } from '../domain/caseSelectors';
 import { addDays, formatShort, relativeDue } from '../lib/dates';
 import { byGender } from '../lib/text';
 import { fillTemplate } from '../lib/template';
+import { useT } from '../i18n/useT';
 import { useApp, useCase } from '../state/AppProvider';
 import { Button } from '../ui/Button';
 import { Callout } from '../ui/Callout';
@@ -21,7 +22,8 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
   const headingRef = useRef<HTMLHeadingElement>(null);
   const statusRef = useRef<HTMLElement>(null);
   const [showSent, setShowSent] = useState(false);
-  const t = (s: string) => fillTemplate(s, now);
+  const tr = useT();
+  const t = (s: string) => fillTemplate(tr(s), now, tr.lang);
 
   useEffect(() => {
     if (focusStatus && statusRef.current) statusRef.current.focus({ preventScroll: true });
@@ -39,11 +41,11 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
   };
 
   const stages = def.stages.map((s, i) => ({
-    label: s.label,
-    note: s.note,
+    label: tr(s.label),
+    note: s.note ? tr(s.note) : undefined,
     state: states[i]!,
     action: states[i] === 'now' && action && action !== 'details'
-      ? <Button onClick={openFlow}>{STAGE_ACTION[action]}</Button>
+      ? <Button onClick={openFlow}>{tr(STAGE_ACTION[action])}</Button>
       : undefined,
   }));
 
@@ -52,33 +54,33 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
     else nav.sheet({ name: 'caseSources', caseId });
   };
 
-  const sentLabel = byGender(persona.gender, 'Pokaż, co wysłałam', 'Pokaż, co wysłałem');
+  const sentLabel = tr(byGender(persona.gender, 'Pokaż, co wysłałam', 'Pokaż, co wysłałem'));
 
   return (
     <div className="screen case">
-      <NavBar title="Sprawa" onBack={nav.pop} />
+      <NavBar title={tr('Sprawa')} onBack={nav.pop} />
       <div className="n-pad">
         <div>
           <h1 className="n-h2" ref={headingRef} tabIndex={-1}>{t(def.title)}</h1>
-          <p className="n-sub">Sprawa: {persona.firstName} {persona.lastName}, {def.authority}</p>
+          <p className="n-sub">{tr('Sprawa: {name}, {authority}', { name: `${persona.firstName} ${persona.lastName}`, authority: def.authority })}</p>
         </div>
 
         {isSent ? (
           <Group>
-            <StatusRow tone="ok" title={def.sentTitle} titleRef={statusRef}
-              subtitle={`${def.refLabel} ${state.reference ?? ''}${state.status === 'delivered' ? `. ${def.deliveredLabel}.` : ''}`} />
+            <StatusRow tone="ok" title={tr(def.sentTitle)} titleRef={statusRef}
+              subtitle={`${tr(def.refLabel)} ${state.reference ?? ''}${state.status === 'delivered' ? `. ${tr(def.deliveredLabel)}.` : ''}`} />
           </Group>
         ) : null}
         {isSent ? (
           <p className="n-note sim-note">
-            {def.kind === 'payment' ? 'Symulacja. Żadne pieniądze nie zostały pobrane.' : 'Symulacja. Nic nie zostało wysłane do urzędu.'}
+            {tr(def.kind === 'payment' ? 'Symulacja. Żadne pieniądze nie zostały pobrane.' : 'Symulacja. Nic nie zostało wysłane do urzędu.')}
           </p>
         ) : null}
 
         <Callout kind="info">
           <p>
-            <b>W skrócie:</b> {t(def.summary)}{' '}
-            <button type="button" className="n-link" onClick={openSource}>{def.sourceLinkLabel}</button>
+            <b>{tr('W skrócie:')}</b> {t(def.summary)}{' '}
+            <button type="button" className="n-link" onClick={openSource}>{tr(def.sourceLinkLabel)}</button>
           </p>
         </Callout>
 
@@ -94,16 +96,16 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
 
         {!isSent ? (
           <div className="n-due">
-            <span>Termin</span>
-            <b>{formatShort(addDays(now, def.deadlineInDays))}, {relativeDue(def.deadlineInDays)}</b>
+            <span>{tr('Termin')}</span>
+            <b>{formatShort(addDays(now, def.deadlineInDays), tr.lang)}, {relativeDue(def.deadlineInDays, tr.lang)}</b>
           </div>
         ) : null}
 
         {isSent && showSent ? (
-          <Group label={byGender(persona.gender, 'Co wysłałaś', 'Co wysłałeś')}>
-            {reviewRows(def, state, persona, now).map((r) => (
+          <Group label={tr(byGender(persona.gender, 'Co wysłałaś', 'Co wysłałeś'))}>
+            {reviewRows(def, state, persona, now, tr.lang).map((r) => (
               <div className="n-r n-kv" key={r.label}>
-                <span className="tx"><small>{r.label}, {r.source}</small><b>{r.value}</b></span>
+                <span className="tx"><small>{r.label}, {r.source}</small><b lang="pl">{r.value}</b></span>
               </div>
             ))}
           </Group>
@@ -111,15 +113,15 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
 
         <div className="case-links">
           <Button variant="link" icon="assistant" onClick={() => nav.push({ name: 'assistant', context: { caseId } })}>
-            Zapytaj o tę sprawę
+            {tr('Zapytaj o tę sprawę')}
           </Button>
-          <Button variant="link" icon="cal" onClick={() => nav.sheet({ name: 'history', caseId })}>Historia działań</Button>
+          <Button variant="link" icon="cal" onClick={() => nav.sheet({ name: 'history', caseId })}>{tr('Historia działań')}</Button>
         </div>
       </div>
 
       {isSent ? (
         <div className="n-end">
-          <Button onClick={() => dispatch({ type: 'selectTab', tab: 'today' })}>Wróć do Dziś</Button>
+          <Button onClick={() => dispatch({ type: 'selectTab', tab: 'today' })}>{tr('Wróć do Dziś')}</Button>
           {!showSent ? <Button variant="secondary" onClick={() => setShowSent(true)}>{sentLabel}</Button> : null}
         </div>
       ) : null}

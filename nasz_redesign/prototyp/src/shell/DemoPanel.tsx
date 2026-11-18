@@ -3,7 +3,7 @@ import type { CaseStatus, PersonaId } from '../domain/types';
 import { plural } from '../lib/text';
 import { useNav } from '../screens/useNav';
 import { useApp, useCase } from '../state/AppProvider';
-import type { Settings } from '../state/types';
+import type { SettingToggle } from '../state/types';
 import { Avatar } from '../ui/Avatar';
 import { NavBar } from '../ui/NavBar';
 import { Switch } from '../ui/Switch';
@@ -22,7 +22,7 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
   const nav = useNav();
   const hero = useCase(persona.heroCaseId);
   const { settings } = state;
-  const set = (key: keyof Settings) => (value: boolean) => dispatch({ type: 'setSetting', key, value });
+  const set = (key: SettingToggle) => (value: boolean) => dispatch({ type: 'setSetting', key, value });
   const select = (id: PersonaId) => {
     if (id !== state.personaId) dispatch({ type: 'selectPersona', personaId: id });
   };

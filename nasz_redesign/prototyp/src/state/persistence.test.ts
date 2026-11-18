@@ -93,3 +93,13 @@ describe('sprawa o złym kształcie wraca do początku, reszta zostaje', () => {
     expect(back.byPersona.marta.cases['marta-us']!.status).toBe('draft');
   });
 });
+
+test('język zapisuje się, a nieznany wraca do polskiego', () => {
+  const st = mem();
+  saveState(st, appReducer(initialAppState('marta'), { type: 'setLang', lang: 'uk' }));
+  expect(loadState(st)!.settings.lang).toBe('uk');
+  const raw = JSON.parse(st.getItem(STORAGE_KEY)!);
+  raw.settings.lang = 'de';
+  st.setItem(STORAGE_KEY, JSON.stringify(raw));
+  expect(loadState(st)!.settings.lang).toBe('pl');
+});

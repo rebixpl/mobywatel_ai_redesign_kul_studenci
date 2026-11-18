@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CASES } from '../domain/cases';
+import { useT } from '../i18n/useT';
 import { fillTemplate } from '../lib/template';
 import { maskSensitive } from '../lib/text';
 import { useApp } from '../state/AppProvider';
@@ -16,44 +17,45 @@ import { useNav } from './useNav';
 export function DocumentScreen({ documentId, reveal }: { documentId: string; reveal?: boolean }) {
   const { persona, now } = useApp();
   const nav = useNav();
+  const t = useT();
   const [shown, setShown] = useState(Boolean(reveal));
   const doc = persona.documents.find((d) => d.id === documentId);
   if (!doc) {
     return (
       <div className="screen">
-        <NavBar title="Dokument" onBack={nav.pop} />
-        <div className="n-pad"><h1 className="n-h2" tabIndex={-1}>Nie ma takiego dokumentu</h1></div>
+        <NavBar title={t('Dokument')} onBack={nav.pop} />
+        <div className="n-pad"><h1 className="n-h2" tabIndex={-1}>{t('Nie ma takiego dokumentu')}</h1></div>
       </div>
     );
   }
-  const who = cardIdentity(doc, persona);
-  const status = statusText(doc, now);
+  const who = cardIdentity(doc, persona, t);
+  const status = statusText(doc, now, t);
   const related = doc.relatedCaseIds.map((id) => CASES[id]).filter((c) => c && c.personaId === persona.id);
   const hasSensitive = doc.fields.some((f) => f.sensitive);
 
   return (
     <div className="screen document">
-      <NavBar title={doc.title} onBack={nav.pop} />
+      <NavBar title={t(doc.title)} onBack={nav.pop} />
       <div className="n-pad">
-        <h1 className="sr-only" tabIndex={-1}>{doc.title}</h1>
+        <h1 className="sr-only" tabIndex={-1}>{t(doc.title)}</h1>
         <DocCard doc={doc} front statusText={status}>
           <div className="n-cid">
-            <Avatar initials={doc.kind === 'pojazd' ? doc.title.slice(0, 1) : persona.initials} />
-            <span><b>{who.name}</b><small>{doc.kind === 'pojazd' ? who.sub : persona.address}</small></span>
+            <Avatar initials={doc.kind === 'pojazd' ? t(doc.title).slice(0, 1) : persona.initials} />
+            <span><b>{who.name}</b><small lang="pl">{doc.kind === 'pojazd' ? who.sub : persona.address}</small></span>
           </div>
         </DocCard>
         <Group>
-          <StatusRow tone={doc.status.tone} title={doc.status.tone === 'ok' ? 'Dokument ważny' : status}
+          <StatusRow tone={doc.status.tone} title={doc.status.tone === 'ok' ? t('Dokument ważny') : status}
             subtitle={doc.status.tone === 'ok' ? status : undefined} />
         </Group>
       </div>
       <Shortcuts doc={doc} />
       <section className="n-grp-wrap">
         <div className="sec-head">
-          <h2 className="n-sec" id="doc-data">Dane dokumentu</h2>
+          <h2 className="n-sec" id="doc-data">{t('Dane dokumentu')}</h2>
           {hasSensitive ? (
             <button type="button" className="n-pill" aria-pressed={shown} onClick={() => setShown((v) => !v)}>
-              {shown ? 'Ukryj dane' : 'Pokaż dane'}
+              {shown ? t('Ukryj dane') : t('Pokaż dane')}
             </button>
           ) : null}
         </div>
@@ -61,24 +63,24 @@ export function DocumentScreen({ documentId, reveal }: { documentId: string; rev
           {doc.fields.map((f) => (
             <div className="n-r n-kv" key={f.label}>
               <span className="tx">
-                <small>{f.label}</small>
-                <b>{f.sensitive && !shown ? maskSensitive(f.value) : fillTemplate(f.value, now)}</b>
+                <small>{t(f.label)}</small>
+                <b lang="pl">{f.sensitive && !shown ? maskSensitive(f.value) : fillTemplate(f.value, now)}</b>
               </span>
             </div>
           ))}
         </div>
       </section>
       {related.length > 0 ? (
-        <Group label="Sprawy związane z tym dokumentem">
+        <Group label={t('Sprawy związane z tym dokumentem')}>
           {related.map((c) => (
-            <Row key={c!.id} icon={{ name: 'mail', tint: 'blue' }} title={fillTemplate(c!.title, now)} subtitle={c!.authority}
+            <Row key={c!.id} icon={{ name: 'mail', tint: 'blue' }} title={fillTemplate(t(c!.title), now, t.lang)} subtitle={<span lang="pl">{c!.authority}</span>}
               chevron onClick={() => nav.push({ name: 'case', caseId: c!.id })} />
           ))}
         </Group>
       ) : null}
       <div className="n-pad doc-ask">
         <Button variant="link" icon="assistant" onClick={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}>
-          Zapytaj o ten dokument
+          {t('Zapytaj o ten dokument')}
         </Button>
       </div>
     </div>

@@ -8,7 +8,7 @@ test('stan początkowy', () => {
   expect(s.nav).toEqual({ tab: 'today', stack: [], sheet: null });
   expect(s.byPersona.marta.readLetters).toEqual(['marta-decyzja-podatkowa']);
   expect(s.byPersona.ewa.cases['ewa-dowod']!.status).toBe('new');
-  expect(s.settings).toEqual({ contrast: false, largeText: false, simulateOffline: false });
+  expect(s.settings).toEqual({ contrast: false, largeText: false, simulateOffline: false, lang: 'pl' });
 });
 
 test('zmiana osoby zeruje nawigację i nie rusza szkiców', () => {

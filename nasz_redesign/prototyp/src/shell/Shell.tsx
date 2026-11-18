@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useApp } from '../state/AppProvider';
+import { translate } from '../i18n';
 import { PhoneFrame } from './PhoneFrame';
 import { IconSprite } from '../ui/Icon';
 import { TabBar } from '../ui/TabBar';
@@ -57,7 +58,8 @@ export function Shell({ children }: { children?: ReactNode }) {
     setMessage(null);
   }, [state.personaId]);
 
-  const { contrast, largeText, simulateOffline } = state.settings;
+  const { contrast, largeText, simulateOffline, lang } = state.settings;
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const { tab, stack, sheet } = state.nav;
   const top = stack[stack.length - 1];
   const showTabs = !children && !top;
@@ -102,7 +104,7 @@ export function Shell({ children }: { children?: ReactNode }) {
           data-contrast={contrast ? 'on' : 'off'} data-large={largeText ? 'on' : 'off'}>
           <StatusBar now={now} />
           {/* Poza paskiem stanu, bo ten widać tylko w ramce na komputerze. */}
-          {simulateOffline ? <p className="offline-ind">Symulacja: brak połączenia</p> : null}
+          {simulateOffline ? <p className="offline-ind">{translate(lang, 'Symulacja: brak połączenia')}</p> : null}
           <main className="app-body" tabIndex={-1} ref={mainRef} key={children ? undefined : key}>
             {children ?? (top ? renderScreen(top) : renderTab(tab))}
           </main>

@@ -1,23 +1,31 @@
 import { useCallback, useEffect, useState } from 'react';
+import { localeOf, type Lang } from '../i18n';
+import { useLang } from '../state/AppProvider';
 
-function polishVoice(): SpeechSynthesisVoice | null {
+function voiceFor(lang: Lang): SpeechSynthesisVoice | null {
   try {
-    return window.speechSynthesis?.getVoices().find((v) => v.lang.toLowerCase().startsWith('pl')) ?? null;
+    return window.speechSynthesis?.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang)) ?? null;
   } catch {
     return null;
   }
 }
 
-/** Czytanie na głos, tylko gdy przeglądarka ma polski głos. */
-export function useSpeech(): { available: boolean; speak: (text: string) => void } {
-  const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(() => polishVoice());
+/**
+ * Czytanie na głos, tylko gdy przeglądarka ma głos w danym języku.
+ * `forLang`: język czytanego tekstu (pytania w sprawach są po polsku); domyślnie język interfejsu.
+ */
+export function useSpeech(forLang?: Lang): { available: boolean; speak: (text: string) => void } {
+  const current = useLang();
+  const lang = forLang ?? current;
+  const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(() => voiceFor(lang));
   useEffect(() => {
+    setVoice(voiceFor(lang));
     const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
     if (!synth?.addEventListener) return;
-    const update = () => setVoice(polishVoice());
+    const update = () => setVoice(voiceFor(lang));
     synth.addEventListener('voiceschanged', update);
     return () => synth.removeEventListener('voiceschanged', update);
-  }, []);
+  }, [lang]);
   // Wyjście z ekranu (także przy zmianie osoby) przerywa czytanie.
   useEffect(() => () => {
     try { window.speechSynthesis?.cancel(); } catch { /* bez syntezy mowy */ }
@@ -28,8 +36,8 @@ export function useSpeech(): { available: boolean; speak: (text: string) => void
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.voice = voice;
-    u.lang = voice.lang;
+    u.lang = localeOf(lang);
     synth.speak(u);
-  }, [voice]);
+  }, [voice, lang]);
   return { available: voice !== null, speak };
 }

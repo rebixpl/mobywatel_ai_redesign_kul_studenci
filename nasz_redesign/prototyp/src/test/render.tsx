@@ -30,7 +30,11 @@ function DispatchGrabber() {
 }
 
 /** Zmienia ustawienie w ostatnio wyrenderowanym dostawcy (jak panel demonstracji). */
-export function setSettingForTest(key: keyof import('../state/types').Settings, value: boolean) {
+export function setLangForTest(lang: import('../i18n').Lang) {
+  lastDispatch?.({ type: 'setLang', lang });
+}
+
+export function setSettingForTest(key: import('../state/types').SettingToggle, value: boolean) {
   lastDispatch?.({ type: 'setSetting', key, value });
 }
 

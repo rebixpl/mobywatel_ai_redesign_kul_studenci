@@ -1,5 +1,6 @@
 import { Component, Fragment } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
+import { isLang, translate } from '../i18n';
 
 interface Props { children: ReactNode; onReset: () => void }
 interface State { failed: boolean; attempt: number }
@@ -26,11 +27,14 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.failed) {
+      // Granica jest nad AppProviderem, więc język czytamy z atrybutu, który ustawia Shell.
+      const lang = isLang(document.documentElement.lang) ? document.documentElement.lang : 'pl';
+      const t = (s: string) => translate(lang, s);
       return (
-        <div className="crash" role="alert">
-          <h1>Coś poszło nie tak</h1>
-          <p>Prototyp nie mógł pokazać tego ekranu. Możesz zacząć pokaz od nowa. Postęp wszystkich osób zostanie wyczyszczony.</p>
-          <button type="button" onClick={this.reset}>Zacznij od nowa</button>
+        <div className="crash" role="alert" lang={lang}>
+          <h1>{t('Coś poszło nie tak')}</h1>
+          <p>{t('Prototyp nie mógł pokazać tego ekranu. Możesz zacząć pokaz od nowa. Postęp wszystkich osób zostanie wyczyszczony.')}</p>
+          <button type="button" onClick={this.reset}>{t('Zacznij od nowa')}</button>
         </div>
       );
     }

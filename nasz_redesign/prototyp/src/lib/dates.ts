@@ -1,3 +1,5 @@
+import { localeOf, plural, type Lang } from '../i18n';
+
 const DAYS_SHORT = ['niedz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.'];
 const DAYS_LONG = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
 const MONTHS_NOM = [
@@ -19,13 +21,17 @@ export function addDays(base: Date, days: number): Date {
   );
 }
 
-/** "pon. 23.11" */
-export function formatShort(d: Date): string {
-  return `${DAYS_SHORT[d.getDay()]} ${pad(d.getDate())}.${pad(d.getMonth() + 1)}`;
+const intl = (lang: Lang, o: Intl.DateTimeFormatOptions) => (d: Date) => new Intl.DateTimeFormat(localeOf(lang), o).format(d);
+
+/** "pon. 23.11", "Mon 23.11", "пн 23.11" */
+export function formatShort(d: Date, lang: Lang = 'pl'): string {
+  const day = lang === 'pl' ? DAYS_SHORT[d.getDay()] : intl(lang, { weekday: 'short' })(d);
+  return `${day} ${pad(d.getDate())}.${pad(d.getMonth() + 1)}`;
 }
 
-/** "poniedziałek 23 listopada" */
-export function formatLong(d: Date): string {
+/** "poniedziałek 23 listopada", "Monday 23 November" */
+export function formatLong(d: Date, lang: Lang = 'pl'): string {
+  if (lang !== 'pl') return intl(lang, { weekday: 'long', day: 'numeric', month: 'long' })(d);
   return `${DAYS_LONG[d.getDay()]} ${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`;
 }
 
@@ -40,38 +46,59 @@ function daysWord(n: number): 'zostały' | 'zostało' {
   return lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'zostały' : 'zostało';
 }
 
+const DAY_FORMS = { pl: ['dzień', 'dni', 'dni'], uk: ['день', 'дні', 'днів'], en: ['day', 'days', 'days'] } as const;
+const NEAR = {
+  pl: { over: 'po terminie', today: 'dziś', tomorrow: 'jutro', yesterday: 'wczoraj' },
+  uk: { over: 'термін минув', today: 'сьогодні', tomorrow: 'завтра', yesterday: 'вчора' },
+  en: { over: 'overdue', today: 'today', tomorrow: 'tomorrow', yesterday: 'yesterday' },
+} as const;
+const days = (lang: Lang, n: number) => `${n} ${plural(lang, n, DAY_FORMS[lang])}`;
+
 /** "dziś", "jutro", "za 12 dni", "po terminie" */
-export function countdown(days: number): string {
-  return days < 0 ? 'po terminie' : days === 0 ? 'dziś' : days === 1 ? 'jutro' : `za ${days} dni`;
+export function countdown(n: number, lang: Lang = 'pl'): string {
+  const w = NEAR[lang];
+  if (n < 0) return w.over;
+  if (n === 0) return w.today;
+  if (n === 1) return w.tomorrow;
+  return lang === 'pl' ? `za ${n} dni` : lang === 'uk' ? `через ${days(lang, n)}` : `in ${days(lang, n)}`;
 }
 
-/** "lis", "paź" (do kartki z kalendarza) */
-export function monthShort(d: Date): string {
+/** "lis", "paź", "Nov", "лист" (do kartki z kalendarza) */
+export function monthShort(d: Date, lang: Lang = 'pl'): string {
+  if (lang !== 'pl') return intl(lang, { month: 'short' })(d).replace('.', '');
   return MONTHS_GEN[d.getMonth()]!.slice(0, 3);
 }
 
 /** "dziś", "jutro", "zostały 2 dni", "zostało 5 dni", "po terminie" */
-export function relativeDue(days: number): string {
-  if (days < 0) return 'po terminie';
-  if (days === 0) return 'dziś';
-  if (days === 1) return 'jutro';
-  return `${daysWord(days)} ${days} dni`;
+export function relativeDue(n: number, lang: Lang = 'pl'): string {
+  const w = NEAR[lang];
+  if (n < 0) return w.over;
+  if (n === 0) return w.today;
+  if (n === 1) return w.tomorrow;
+  if (lang === 'pl') return `${daysWord(n)} ${n} dni`;
+  if (lang === 'en') return `${days(lang, n)} left`;
+  return `${plural(lang, n, ['залишився', 'залишилося', 'залишилося'])} ${days(lang, n)}`;
 }
 
 /** "dziś", "wczoraj", "7 dni temu" */
-export function relativeAgo(days: number): string {
-  if (days <= 0) return 'dziś';
-  if (days === 1) return 'wczoraj';
-  return `${days} dni temu`;
+export function relativeAgo(n: number, lang: Lang = 'pl'): string {
+  const w = NEAR[lang];
+  if (n <= 0) return w.today;
+  if (n === 1) return w.yesterday;
+  return lang === 'pl' ? `${n} dni temu` : lang === 'uk' ? `${days(lang, n)} тому` : `${days(lang, n)} ago`;
 }
 
 /** Nazwa miesiąca w mianowniku, małą literą, przesunięta o `offset` miesięcy. */
-export function monthName(base: Date, offset: number): string {
+export function monthName(base: Date, offset: number, lang: Lang = 'pl'): string {
   const index = (((base.getMonth() + offset) % 12) + 12) % 12;
+  if (lang !== 'pl') return intl(lang, { month: 'long' })(new Date(base.getFullYear(), index, 1));
   return MONTHS_NOM[index] ?? '';
 }
 
-export function greeting(now: Date): 'Dzień dobry' | 'Dobry wieczór' {
+export function greeting(now: Date, lang: Lang = 'pl'): string {
   const h = now.getHours();
-  return h >= 5 && h < 18 ? 'Dzień dobry' : 'Dobry wieczór';
+  const day = h >= 5 && h < 18;
+  if (lang === 'uk') return day ? 'Добрий день' : 'Добрий вечір';
+  if (lang === 'en') return h >= 5 && h < 12 ? 'Good morning' : day ? 'Good afternoon' : 'Good evening';
+  return day ? 'Dzień dobry' : 'Dobry wieczór';
 }

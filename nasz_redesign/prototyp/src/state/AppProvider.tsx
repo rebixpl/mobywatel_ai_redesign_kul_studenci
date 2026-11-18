@@ -1,3 +1,4 @@
+import type { Lang } from '../i18n';
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { Dispatch, ReactNode } from 'react';
 import { CASES } from '../domain/cases';
@@ -144,6 +145,11 @@ export function useApp(): AppContextValue {
   const ctx = useContext(AppContext);
   if (!ctx) throw new Error('useApp poza AppProvider');
   return ctx;
+}
+
+/** Bieżący język; poza AppProvider (np. w testach pojedynczych komponentów) polski. */
+export function useLang(): Lang {
+  return useContext(AppContext)?.state.settings.lang ?? 'pl';
 }
 
 export function useCase(caseId: string): { def: CaseDef; state: CaseState; send: (a: CaseAction) => void } {

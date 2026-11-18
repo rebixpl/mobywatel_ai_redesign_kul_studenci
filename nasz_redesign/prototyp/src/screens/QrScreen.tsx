@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useT } from '../i18n/useT';
 import { useApp } from '../state/AppProvider';
 import { Button } from '../ui/Button';
 import { Callout } from '../ui/Callout';
@@ -27,6 +28,7 @@ function inFinder(x: number, y: number) {
 }
 
 function SampleCode({ seed }: { seed: number }) {
+  const t = useT();
   const cells = useMemo(() => {
     const r = rng(seed);
     const out: [number, number][] = [];
@@ -43,7 +45,7 @@ function SampleCode({ seed }: { seed: number }) {
     </g>
   );
   return (
-    <svg className="qr-code" viewBox={`-1 -1 ${SIZE + 2} ${SIZE + 2}`} role="img" aria-label="Przykładowy kod QR">
+    <svg className="qr-code" viewBox={`-1 -1 ${SIZE + 2} ${SIZE + 2}`} role="img" aria-label={t('Przykładowy kod QR')}>
       <rect x={-1} y={-1} width={SIZE + 2} height={SIZE + 2} fill="#fff" />
       {cells.map(([x, y]) => <rect key={`${x}.${y}`} x={x} y={y} width={1.02} height={1.02} fill="#15172B" />)}
       {finder(0, 0)}{finder(SIZE - 7, 0)}{finder(0, SIZE - 7)}
@@ -53,6 +55,7 @@ function SampleCode({ seed }: { seed: number }) {
 
 function ShowCode() {
   const { now } = useApp();
+  const t = useT();
   const [seed, setSeed] = useState(() => Math.floor(now.getTime() / 1000));
   const [left, setLeft] = useState(VALID_S);
   const running = left > 0;
@@ -67,38 +70,39 @@ function ShowCode() {
   return (
     <div className="qr-panel">
       <SampleCode seed={seed} />
-      <p className="qr-digits" aria-label={`Kod: ${digits.split('').join(' ')}`}>{digits.slice(0, 3)} {digits.slice(3)}</p>
+      <p className="qr-digits" aria-label={t('Kod: {digits}', { digits: digits.split('').join(' ') })}>{digits.slice(0, 3)} {digits.slice(3)}</p>
       {left > 0 ? (
-        <p className="qr-timer">Kod ważny jeszcze <span role="timer" aria-live="off">{mm}:{ss}</span></p>
+        <p className="qr-timer">{t('Kod ważny jeszcze')} <span role="timer" aria-live="off">{mm}:{ss}</span></p>
       ) : (
-        <Button onClick={() => { setSeed((s) => s + 1); setLeft(VALID_S); }}>Odśwież kod</Button>
+        <Button onClick={() => { setSeed((s) => s + 1); setLeft(VALID_S); }}>{t('Odśwież kod')}</Button>
       )}
-      <p className="n-sim">Kod przykładowy. Niczego nie potwierdza.</p>
+      <p className="n-sim">{t('Kod przykładowy. Niczego nie potwierdza.')}</p>
     </div>
   );
 }
 
 export function QrScreen() {
+  const t = useT();
   const [mode, setMode] = useState<'show' | 'scan' | null>(null);
   return (
     <div className="screen qr">
       <TopBar />
-      <LargeTitle title="Kod QR" subtitle="Potwierdź swoje dane albo sprawdź dane innej osoby." />
+      <LargeTitle title={t('Kod QR')} subtitle={t('Potwierdź swoje dane albo sprawdź dane innej osoby.')} />
       <div className="qr-tiles">
         <button type="button" className={`qr-tile${mode === 'show' ? ' on' : ''}`} aria-pressed={mode === 'show'} onClick={() => setMode('show')}>
           <span className="n-ic violet"><Icon name="qr" /></span>
-          <b>Pokaż kod</b>
-          <small>Druga osoba zeskanuje go swoim telefonem</small>
+          <b>{t('Pokaż kod')}</b>
+          <small>{t('Druga osoba zeskanuje go swoim telefonem')}</small>
         </button>
         <button type="button" className={`qr-tile${mode === 'scan' ? ' on' : ''}`} aria-pressed={mode === 'scan'} onClick={() => setMode('scan')}>
           <span className="n-ic blue"><Icon name="scan" /></span>
-          <b>Zeskanuj kod</b>
-          <small>Sprawdzisz dane z kodu innej osoby</small>
+          <b>{t('Zeskanuj kod')}</b>
+          <small>{t('Sprawdzisz dane z kodu innej osoby')}</small>
         </button>
       </div>
       <div className="n-pad">
         {mode === 'show' ? <ShowCode /> : null}
-        {mode === 'scan' ? <Callout kind="info"><p>Prototyp nie używa kamery.</p></Callout> : null}
+        {mode === 'scan' ? <Callout kind="info"><p>{t('Prototyp nie używa kamery.')}</p></Callout> : null}
       </div>
     </div>
   );
