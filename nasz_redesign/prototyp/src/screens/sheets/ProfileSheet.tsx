@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import type { CSSProperties } from 'react';
 import { LANGS } from '../../i18n';
 import { maskSensitive } from '../../lib/text';
 import { useT } from '../../i18n/useT';
@@ -12,7 +13,7 @@ import { Sheet } from '../../ui/Sheet';
 import { Switch } from '../../ui/Switch';
 import { useNav } from '../useNav';
 
-const THEMES: [Theme, string][] = [['auto', 'Automatyczny'], ['light', 'Jasny'], ['dark', 'Ciemny']];
+const THEMES: [Theme, string][] = [['auto', 'Auto'], ['light', 'Jasny'], ['dark', 'Ciemny']];
 
 export function ProfileSheet() {
   const { persona, state, dispatch } = useApp();
@@ -36,7 +37,9 @@ export function ProfileSheet() {
       <Group label={t('Wygląd i język')}>
         <div className="n-r theme-row">
           <b id={themeId}>{t('Motyw')}</b>
-          <div className="seg" role="radiogroup" aria-labelledby={themeId}>
+          <div className="seg" role="radiogroup" aria-labelledby={themeId}
+            style={{ '--i': THEMES.findIndex(([v]) => v === state.settings.theme) } as CSSProperties}>
+            <i className="seg-thumb" aria-hidden="true" />
             {THEMES.map(([value, label]) => (
               <button key={value} type="button" role="radio" aria-checked={state.settings.theme === value}
                 onClick={() => dispatch({ type: 'setTheme', theme: value })}>

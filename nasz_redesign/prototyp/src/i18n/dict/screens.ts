@@ -2,7 +2,7 @@
 const uk: Record<string, string> = {
   'Twój profil': 'Ваш профіль',
   'Motyw': 'Тема',
-  'Automatyczny': 'Автоматично',
+  'Auto': 'Авто',
   'Jasny': 'Світла',
   'Ciemny': 'Темна',
   'Wygląd i język': 'Вигляд і мова',
@@ -210,7 +210,7 @@ const uk: Record<string, string> = {
 const en: Record<string, string> = {
   'Twój profil': 'Your profile',
   'Motyw': 'Theme',
-  'Automatyczny': 'Automatic',
+  'Auto': 'Auto',
   'Jasny': 'Light',
   'Ciemny': 'Dark',
   'Wygląd i język': 'Appearance and language',

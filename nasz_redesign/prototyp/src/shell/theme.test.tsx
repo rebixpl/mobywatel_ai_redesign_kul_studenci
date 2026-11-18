@@ -18,7 +18,7 @@ test('motyw domyślnie idzie za systemem, a w profilu można wybrać jasny lub c
   await user.click(screen.getByRole('button', { name: 'Profil: Marta Kowalska' }));
   const sheet = screen.getByRole('dialog', { name: 'Twój profil' });
   const group = within(sheet).getByRole('radiogroup', { name: 'Motyw' });
-  expect(within(group).getByRole('radio', { name: 'Automatyczny' })).toHaveAttribute('aria-checked', 'true');
+  expect(within(group).getByRole('radio', { name: 'Auto' })).toHaveAttribute('aria-checked', 'true');
   await user.click(within(group).getByRole('radio', { name: 'Jasny' }));
   expect(app).toHaveAttribute('data-theme', 'light');
   await user.click(within(group).getByRole('radio', { name: 'Ciemny' }));
