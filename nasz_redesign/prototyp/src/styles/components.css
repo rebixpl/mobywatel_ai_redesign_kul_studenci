@@ -71,7 +71,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 
 /* ---------- pasek zakładek ---------- */
 .n-tabs{position:absolute;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px}
-.n-cap{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1.3fr 1fr 1fr;padding:5px;border-radius:var(--r-pill)}
+.n-cap{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr;padding:5px;border-radius:var(--r-pill)}
 .n-cap button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;padding:4px 0;border-radius:var(--r-pill);font-size:12px;font-weight:600;color:#2A2D4A;min-width:0;
   text-shadow:0 0 4px rgba(255,255,255,.85)}
 .n-cap button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
