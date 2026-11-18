@@ -11,7 +11,8 @@ const PATHS: Record<IconName, string> = {
   cards: '<rect x="4" y="9" width="16" height="11" rx="2.5"/><path d="M6.5 6h11M8.5 3.2h7"/>',
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
   qr: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v6M12 10v4M15 9v6"/>',
-  spark: '<path d="M11 3.5l1.9 5.1L18 10.5l-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+  // asystent: dymek rozmowy z falą głosu (mówi i słucha), zamiast ogólnych gwiazdek „AI”
+  assistant: '<path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-4.5 3.5V18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><path d="M8.5 10v2M10.8 8.5v5M13.2 9.3v3.4M15.5 10.3v1.4"/>',
   car: '<path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11M4 11h16v5H4zM7 16v2M17 16v2"/>',
   fam: '<circle cx="8" cy="8" r="2.5"/><circle cx="16.5" cy="9.5" r="2"/><path d="M3.5 19c.4-3.4 2-5 4.5-5s4.1 1.6 4.5 5M14 19c.2-2.4 1.1-3.8 2.8-3.8 1.8 0 2.9 1.4 3.2 3.8"/>',
   shield: '<path d="M12 3.5l7 2.5v5.5c0 4.3-2.9 7.3-7 9-4.1-1.7-7-4.7-7-9V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/>',

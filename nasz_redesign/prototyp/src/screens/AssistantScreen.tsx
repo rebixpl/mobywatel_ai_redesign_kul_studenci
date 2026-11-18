@@ -164,7 +164,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
         }
       />
       <p className="chat-mode">
-        <Icon name="spark" />
+        <Icon name="assistant" />
         <span>Tryb:</span> <b>{provider.label}</b>
       </p>
       {title ? (

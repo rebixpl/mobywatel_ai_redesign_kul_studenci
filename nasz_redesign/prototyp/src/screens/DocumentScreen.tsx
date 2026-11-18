@@ -77,7 +77,7 @@ export function DocumentScreen({ documentId, reveal }: { documentId: string; rev
         </Group>
       ) : null}
       <div className="n-pad doc-ask">
-        <Button variant="link" icon="spark" onClick={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}>
+        <Button variant="link" icon="assistant" onClick={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}>
           Zapytaj o ten dokument
         </Button>
       </div>

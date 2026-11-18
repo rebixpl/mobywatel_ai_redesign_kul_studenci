@@ -110,7 +110,7 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
         ) : null}
 
         <div className="case-links">
-          <Button variant="link" icon="spark" onClick={() => nav.push({ name: 'assistant', context: { caseId } })}>
+          <Button variant="link" icon="assistant" onClick={() => nav.push({ name: 'assistant', context: { caseId } })}>
             Zapytaj o tę sprawę
           </Button>
           <Button variant="link" icon="cal" onClick={() => nav.sheet({ name: 'history', caseId })}>Historia działań</Button>

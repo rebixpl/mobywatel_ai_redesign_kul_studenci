@@ -47,7 +47,7 @@ export function ServicesScreen() {
         <div className="n-pad empty">
           <p className="n-h2 empty-title">Nie znalazłem takiej usługi.</p>
           <p className="n-note">Asystent może pomóc znaleźć właściwą usługę albo odpowiedzieć na pytanie.</p>
-          <Button variant="tint" icon="spark" onClick={() => nav.push({ name: 'assistant', ask: query.trim() })}>
+          <Button variant="tint" icon="assistant" onClick={() => nav.push({ name: 'assistant', ask: query.trim() })}>
             Zapytaj asystenta
           </Button>
         </div>

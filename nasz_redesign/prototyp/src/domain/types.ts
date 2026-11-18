@@ -1,7 +1,7 @@
 export type PersonaId = 'marta' | 'jan' | 'ewa' | 'kacper';
 export type Tone = 'ok' | 'warn' | 'alert';
 export type IconName = 'back' | 'chev' | 'check' | 'vol' | 'mail' | 'info' | 'cal' | 'cards' | 'grid'
-  | 'qr' | 'spark' | 'car' | 'fam' | 'shield' | 'scan' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send';
+  | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send';
 export type Tint = 'violet' | 'blue' | 'green' | 'red';
 
 /** Teksty mogą zawierać znaczniki szablonu ({D+6}, {M-3}, {rok}). */
