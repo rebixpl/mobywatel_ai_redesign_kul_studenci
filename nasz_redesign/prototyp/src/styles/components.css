@@ -72,16 +72,23 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 
 /* ---------- pasek zakładek ---------- */
 .n-tabs{position:absolute;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px}
-.n-cap{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr;padding:5px;border-radius:var(--r-pill)}
-.n-cap button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;padding:4px 0;border-radius:var(--r-pill);font-size:12px;font-weight:600;color:#2A2D4A;min-width:0;
+.n-cap{position:relative;flex:1;min-width:0;display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr;padding:5px;border-radius:var(--r-pill)}
+.n-cap button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;padding:4px 0;border-radius:var(--r-pill);font-size:12px;font-weight:600;color:#2A2D4A;min-width:0;
   text-shadow:0 0 4px rgba(255,255,255,.85)}
 .n-cap button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n-cap .ic{font-size:23px}
 /* zaznaczona zakładka: szklana kropla w szkle paska */
 .n-cap .on{color:var(--n-pri)}
-/* Kropla pod zaznaczoną zakładką: cała szerokość kolumny (napis zawsze w środku), 2 px od góry i dołu przycisku. */
-.n-cap .on::before{content:"";position:absolute;z-index:-1;inset:2px 0;border-radius:var(--r-pill);
+/* Kropla zaznaczenia (TabBar mierzy przycisk): jedna, przesuwa się między zakładkami ease-in-out 320 ms,
+   w drodze lekko się rozciąga. Kolumna daje napisowi luz, kropla jest 2 px od góry i dołu przycisku. */
+.n-cap-lens{position:absolute;top:7px;bottom:7px;left:0;width:var(--lw);transform:translateX(var(--lx));pointer-events:none}
+.n-cap-lens i{position:absolute;inset:0;border-radius:var(--r-pill);
   background:color-mix(in srgb,var(--n-tint) 85%,transparent);box-shadow:inset 0 1px 1px rgba(255,255,255,.95)}
+.n-cap.moved .n-cap-lens{transition:transform .32s var(--ease-in-out),width .32s var(--ease-in-out)}
+.n-cap.moved .n-cap-lens i{animation:lens-stretch .32s var(--ease-in-out)}
+@keyframes lens-stretch{50%{transform:scale(1.08,.9)}}
+.n-cap.moved .on .ic{animation:tab-pop .3s var(--ease-out) .08s backwards}
+@keyframes tab-pop{from{transform:scale(.88)}to{transform:none}}
 .n-fab{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:var(--n-pri)}
 @media (max-width:359px){ .n-tabs{left:8px;right:8px;gap:6px} .n-fab{width:54px;height:54px} }
 @media (min-width:900px) and (min-height:620px){ .n-tabs{bottom:22px} }
@@ -249,4 +256,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .app[data-contrast="on"] .n-photo,.app[data-contrast="on"] .n-card .n-av{background:transparent;border:2px solid #fff;box-shadow:none}
 /* wysoki kontrast: obwódka na kropli, nie na całej kolumnie */
 .app[data-contrast="on"] .n-cap .on{box-shadow:none}
-.app[data-contrast="on"] .n-cap .on::before{background:#fff;box-shadow:inset 0 0 0 2px var(--n-pri)}
+.app[data-contrast="on"] .n-cap-lens i{background:#fff;box-shadow:inset 0 0 0 2px var(--n-pri)}
+/* kolor ikony i napisu przechodzi płynnie razem z kroplą */
+.n-cap button{transition:transform .15s var(--ease-out),color .25s var(--ease-out)}
