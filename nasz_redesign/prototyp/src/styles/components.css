@@ -222,6 +222,9 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card.back{height:96px;display:flex;flex-direction:column;justify-content:flex-start;padding-top:15px}
 .n-card.back+.n-card{margin-top:-42px}
 .n-card.front{display:flex;flex-direction:column;gap:14px;box-shadow:0 -8px 18px -10px rgba(21,23,60,.5)}
+/* po zmianie karty (karta z przodu montuje się od nowa) treść dochodzi chwilę po ruchu karty */
+.n-card.front>.n-cid,.n-card.front>.n-cacts{animation:rise .3s var(--ease-out) .16s backwards}
+.n-card.front>.n-cacts{animation-delay:.22s}
 .n-ctop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:var(--fs-15);font-weight:700}
 .n-ctitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n-chip{flex:none;font-size:var(--fs-10);font-weight:600;padding:4px 10px;border-radius:var(--r-pill);background:rgba(10,14,40,.18);border:1px solid rgba(255,255,255,.5)}

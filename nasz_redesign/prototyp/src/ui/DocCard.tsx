@@ -14,13 +14,13 @@ export function DocCard(p: { doc: DocumentDef; front: boolean; onClick?: () => v
   );
   if (!p.front) {
     return (
-      <button type="button" className="n-card back" data-kind={p.doc.kind} onClick={p.onClick}>
+      <button type="button" className="n-card back" data-kind={p.doc.kind} data-doc={p.doc.id} onClick={p.onClick}>
         {head}
       </button>
     );
   }
   return (
-    <div className="n-card front" data-kind={p.doc.kind}>
+    <div className="n-card front" data-kind={p.doc.kind} data-doc={p.doc.id}>
       {head}
       {p.children}
     </div>
