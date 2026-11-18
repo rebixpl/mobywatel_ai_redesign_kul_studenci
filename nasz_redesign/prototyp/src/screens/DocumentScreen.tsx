@@ -40,7 +40,7 @@ export function DocumentScreen({ documentId, reveal }: { documentId: string; rev
         <h1 className="sr-only" tabIndex={-1}>{t(doc.title)}</h1>
         <DocCard doc={doc} front statusText={status}>
           <div className="n-cid">
-            <Avatar initials={doc.kind === 'pojazd' ? t(doc.title).slice(0, 1) : persona.initials} />
+            {doc.kind === 'pojazd' ? <Avatar initials={t(doc.title).slice(0, 1)} /> : <Avatar initials={persona.initials} photo={persona.photo} />}
             <span><b>{who.name}</b><small lang="pl">{doc.kind === 'pojazd' ? who.sub : persona.address}</small></span>
           </div>
         </DocCard>

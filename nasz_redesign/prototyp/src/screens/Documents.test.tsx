@@ -51,3 +51,10 @@ test('„Pokaż dane” na karcie otwiera dokument z odsłoniętymi danymi, a sk
   await user.click(screen.getByRole('button', { name: 'Nowy dowód' }));
   expect(screen.getByRole('heading', { level: 1, name: /Twój dowód traci ważność/ })).toBeInTheDocument();
 });
+
+test('karta osoby ma jej zdjęcie, a karta pojazdu literę zamiast zdjęcia', async () => {
+  const { user, container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
+  expect(container.querySelector('.n-card.front .n-cid img')?.getAttribute('src')).toMatch(/marta\.jpg$/);
+  await user.click(container.querySelector<HTMLElement>('.n-card.back[data-kind="pojazd"]')!);
+  expect(container.querySelector('.n-card.front .n-cid img')).toBeNull();
+});

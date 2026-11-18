@@ -1,4 +1,5 @@
 import type { Persona } from '../types';
+import photo from '../../assets/osoby/ewa.jpg';
 import { VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
 
 const holder = 'Ewa Nowak';
@@ -13,6 +14,7 @@ export const ewa: Persona = {
   age: 57,
   blurb: 'nauczycielka, opiekuje się mamą',
   initials: 'EN',
+  photo,
   address: 'ul. Narutowicza 18 m. 3, Lublin',
   documents: [
     mDowod({

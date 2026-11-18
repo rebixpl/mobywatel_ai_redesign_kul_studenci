@@ -1,4 +1,5 @@
 import type { Persona } from '../types';
+import photo from '../../assets/osoby/marta.jpg';
 import { FAMILY_SHORTCUTS, VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
 
 const holder = 'Marta Kowalska';
@@ -13,6 +14,7 @@ export const marta: Persona = {
   age: 35,
   blurb: 'mama trójki dzieci',
   initials: 'MK',
+  photo,
   address: 'ul. Kwiatowa 12, Warszawa',
   documents: [
     mDowod({

@@ -46,7 +46,7 @@ export function DocumentsScreen() {
         ))}
         <DocCard key={front.id} doc={front} front statusText={statusText(front, now, t)}>
           <div className="n-cid">
-            <Avatar initials={front.kind === 'pojazd' ? t(front.title).slice(0, 1) : persona.initials} />
+            {front.kind === 'pojazd' ? <Avatar initials={t(front.title).slice(0, 1)} /> : <Avatar initials={persona.initials} photo={persona.photo} />}
             <span><b>{who.name}</b><small>{who.sub}</small></span>
           </div>
           <div className="n-cacts">

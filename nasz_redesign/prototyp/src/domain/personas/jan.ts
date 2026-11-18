@@ -1,4 +1,5 @@
 import type { Persona } from '../types';
+import photo from '../../assets/osoby/jan.jpg';
 import { FAMILY_SHORTCUTS, VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
 
 const holder = 'Jan Wiśniewski';
@@ -13,6 +14,7 @@ export const jan: Persona = {
   age: 43,
   blurb: 'własna firma, troje dzieci',
   initials: 'JW',
+  photo,
   address: 'ul. Wielicka 28 m. 15, Kraków',
   documents: [
     mDowod({

@@ -18,7 +18,7 @@
 - Interfejs wyłącznie po polsku. Teksty i dane bierz dosłownie z `tresci-person.md`. Nie wymyślaj nowych faktów urzędowych. Zdań oznaczonych `[W]` nie zaostrzaj.
 - Żadnej daty bezwzględnej dla terminów. Terminy to przesunięcia w dniach od `now`. `now` pochodzi z zegara w kontekście, nigdy z `new Date()` w komponencie ani w domenie.
 - Żadnej losowości w reduktorach. Identyfikatory i numery są przekazywane w akcji.
-- Żadnych zdjęć osób, godła, logo mObywatela ani plików z `koncepcja_ze_strony_konkursu/`. Awatar to inicjały. Znak aplikacji to biało-czerwony kwadrat z makiety.
+- Żadnych zdjęć z pierwowzoru, godła, logo mObywatela ani plików z `koncepcja_ze_strony_konkursu/`. Awatar to wygenerowany portret fikcyjnej osoby (`src/assets/osoby/`, zob. odstępstwa), bez zdjęcia inicjały. Znak aplikacji to biało-czerwony kwadrat z makiety.
 - Klasy CSS z makiety (`.n-*`, `.glass`) przenoś bez zmiany nazw. Kolory, promienie i cienie tylko przez tokeny z `src/styles/tokens.css`.
 - Rozmiary tekstu tylko przez tokeny `--fs-*` (patrz Zadanie 6), żeby działał tryb większego tekstu.
 - Każdy element klikalny to `<button>` albo `<a>`. Cel dotyku min. 44×44 px. Widoczny fokus.
@@ -1589,7 +1589,7 @@ Pomocniki `answerAllStepsHappyPath`, `answerSteps`, `holdConfirm` dodaj do `src/
 - [ ] **Step 2: Uruchom testy.** Oczekiwane: PASS (jeśli coś nie przechodzi, popraw kod, nie test).
 - [ ] **Step 3: Napisz `README.md` aplikacji:** czym jest prototyp, link do działającej strony, jak uruchomić lokalnie (trzy polecenia), jak przełączać osoby (`?osoba=jan`), co jest symulacją, struktura katalogów w pięciu wierszach, sekcja „Model na żywo" z informacją, że to następny etap i gdzie będzie konfiguracja.
 - [ ] **Step 4: Pełna kontrola.** `npm run test -- --run` (wszystko PASS), `npm run build` (bez błędów i ostrzeżeń TypeScript), `npm run preview` i ręczne przejście sprawy każdej osoby na zbudowanej wersji, w tym z brakiem połączenia i po odświeżeniu strony.
-- [ ] **Step 5: Lista kontrolna przed publikacją.** W zbudowanym `dist/` nie ma: zdjęć osób, godła, plików z prototypu odniesienia, kluczy, prawdziwych danych. Na każdym ekranie symulowanej czynności jest słowo „Symulacja". Strona „O prototypie" jest osiągalna z profilu i z panelu.
+- [ ] **Step 5: Lista kontrolna przed publikacją.** W zbudowanym `dist/` nie ma: zdjęć osób z pierwowzoru (są tylko cztery wygenerowane portrety z `src/assets/osoby/`), godła, plików z prototypu odniesienia, kluczy, prawdziwych danych. Na każdym ekranie symulowanej czynności jest słowo „Symulacja". Strona „O prototypie" jest osiągalna z profilu i z panelu.
 - [ ] **Step 6: Commit** („Dodaj testy przejścia całości i README"). Zapytaj użytkownika o zgodę na wypchnięcie gałęzi i włączenie GitHub Pages (Settings → Pages → Source: GitHub Actions). Po publikacji otwórz adres strony na telefonie i potwierdź, że działa bez logowania w oknie prywatnym.
 
 ---
@@ -1693,3 +1693,4 @@ Dopisywane w trakcie budowy (co, dlaczego).
   - Przetłumaczony interfejs, ekran Dziś, kafel sprawy, asystent (odpowiedzi i podpowiedzi) oraz przyciski odpowiedzi w sprawach. Treść pism, pytania w sprawach, dane z rejestrów, nazwy i adresy urzędów zostają po polsku z `lang="pl"` i dopiskiem, że to oryginał z urzędu.
   - Panel demonstracji zostaje po polsku (narzędzie prowadzącego pokaz).
 - Motyw jasny/ciemny (poza planem, na prośbę zespołu): w profilu przełącznik „Auto / Jasny / Ciemny”, domyślnie automatyczny (idzie za ustawieniem systemu). Ciemna paleta jako tokeny w `tokens.css`; stałe kolory w stylach zamienione na tokeny, jasny wygląd bez zmian. Wysoki kontrast zawsze jasny, panel demonstracji zostaje jasny.
+- Zdjęcia osób (poza planem, na prośbę zespołu): Marta, Jan, Ewa i Kacper mają portrety w stylu zdjęcia do dowodu, wygenerowane generatorem obrazów Codexa jako fikcyjne osoby (`src/assets/osoby/*.jpg`, 320×400, ok. 30 KB każde). Zdjęć `foto-*.jpg` z pierwowzoru nie użyto, bo jego README wyłącza je z licencji MIT. Portret jest na kartach dokumentów osoby, w profilu, w kółku profilu u góry, w panelu demonstracji i przy dodanym zdjęciu w sprawie; karta pojazdu ma dalej literę.

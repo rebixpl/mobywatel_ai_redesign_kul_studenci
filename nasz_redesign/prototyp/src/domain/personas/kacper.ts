@@ -1,4 +1,5 @@
 import type { Persona } from '../types';
+import photo from '../../assets/osoby/kacper.jpg';
 import { VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
 
 const holder = 'Kacper Zieliński';
@@ -13,6 +14,7 @@ export const kacper: Persona = {
   age: 20,
   blurb: 'student, prawo jazdy od stycznia',
   initials: 'KZ',
+  photo,
   address: 'ul. Grunwaldzka 102 m. 7, Gdańsk',
   documents: [
     {

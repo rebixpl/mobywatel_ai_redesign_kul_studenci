@@ -28,7 +28,7 @@ export function ProfileSheet() {
   return (
     <Sheet title={t('Twój profil')} onClose={nav.closeSheet}>
       <div className="profile-card">
-        <Avatar initials={persona.initials} size={56} />
+        <Avatar initials={persona.initials} photo={persona.photo} size={56} />
         <div className="tx">
           <b>{name}</b>
           {pesel ? <small>PESEL {maskSensitive(pesel)}</small> : null}

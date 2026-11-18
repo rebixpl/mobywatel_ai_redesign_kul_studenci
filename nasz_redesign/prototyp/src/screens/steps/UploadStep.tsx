@@ -19,7 +19,7 @@ export function UploadStep({ def, answer, onAnswer }: StepProps<Def>) {
         {file ? (
           <div className="n-grp">
             <div className="n-r upload-row">
-              <Avatar initials={persona.initials} size={56} />
+              <Avatar initials={persona.initials} photo={persona.photo} size={56} />
               <span className="tx"><b>{file}</b><small>{t('Przykładowy plik. Symulacja.')}</small></span>
             </div>
           </div>

@@ -44,7 +44,7 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
             const p = PERSONAS[id];
             return (
               <button key={id} type="button" className="demo-person" aria-pressed={id === state.personaId} onClick={() => select(id)}>
-                <Avatar initials={p.initials} size={40} />
+                <Avatar initials={p.initials} photo={p.photo} size={40} />
                 <span className="tx">
                   <b>{p.firstName}</b>
                   <small>{p.city}, {p.age} {plural(p.age, 'rok', 'lata', 'lat')}</small>

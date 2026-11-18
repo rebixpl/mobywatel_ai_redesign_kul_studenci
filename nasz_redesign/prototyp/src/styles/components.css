@@ -248,6 +248,10 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-short i{width:58px;height:58px;border-radius:50%;color:var(--n-pri);display:grid;place-items:center;font-size:27px;font-style:normal}
 .n-short [aria-disabled="true"]{opacity:.55}
 .n-av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--n-tint);color:var(--n-pri);font-weight:700;font-size:var(--fs-12)}
+/* zdjęcie 4:5 w kółku: twarz jest w górnej części kadru */
+.n-av.photo,.n-circ.av{overflow:hidden}
+.n-av.photo img,.n-circ.av img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 28%}
+.n-card .n-av.photo img,.upload-row .n-av.photo img{object-position:50% 40%}
 
 /* ---------- naciśnięcie ---------- */
 /* Wszystko, co się naciska, odpowiada od razu lekkim zmniejszeniem. */

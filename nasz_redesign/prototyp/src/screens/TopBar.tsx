@@ -31,7 +31,7 @@ export function TopBar(p: { title: ReactNode; subtitle?: string }) {
           </button>
           <button type="button" className="n-circ av glass" aria-label={t('Profil: {name}', { name: `${persona.firstName} ${persona.lastName}` })}
             onClick={() => nav.sheet({ name: 'profile' })}>
-            {persona.initials}
+            <img src={persona.photo} alt="" />
           </button>
         </span>
       </div>
