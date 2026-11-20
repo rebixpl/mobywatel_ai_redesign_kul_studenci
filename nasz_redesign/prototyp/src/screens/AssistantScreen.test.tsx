@@ -47,3 +47,61 @@ test('„Zapytaj asystenta” z Usług wysyła wpisany tekst', async () => {
   expect(within(log).getByText('zgubiłam portfel')).toBeInTheDocument();
   expect(await within(log).findByText(/zastrzec dokument i PESEL/)).toBeInTheDocument();
 });
+
+test('podpowiedź nie otwiera klawiatury, a „Piszę…” to dymek asystenta', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  await user.click(screen.getByRole('button', { name: 'Kiedy kończy się OC?' }));
+  expect(screen.getByRole('textbox', { name: 'Twoje pytanie' })).not.toHaveFocus();
+  expect(within(screen.getByRole('log')).getByText('Piszę…').closest('.chat-msg.bot')).not.toBeNull();
+});
+
+test('źródła są listą „Na podstawie”, a pod odpowiedzią są dwa dopytania', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  await user.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
+  const log = screen.getByRole('log');
+  const sources = await within(log).findByRole('list', { name: 'Na podstawie' });
+  expect(within(sources).getAllByRole('listitem').length).toBeGreaterThan(0);
+  const more = screen.getByRole('group', { name: 'Możesz też zapytać' });
+  const asks = within(more).getAllByRole('button').map((b) => b.textContent);
+  expect(asks).toHaveLength(2);
+  expect(asks).not.toContain('Co to za pismo z Urzędu Skarbowego?');
+  await user.click(within(more).getAllByRole('button')[0]!);
+  expect(within(log).getByText(asks[0]!)).toBeInTheDocument();
+});
+
+test('wyczyszczoną rozmowę można przywrócić', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  await user.click(screen.getByRole('button', { name: 'Kiedy kończy się OC?' }));
+  await within(screen.getByRole('log')).findByRole('list', { name: 'Na podstawie' });
+  await user.click(screen.getByRole('button', { name: 'Wyczyść rozmowę' }));
+  expect(within(screen.getByRole('log')).queryByText('Kiedy kończy się OC?')).not.toBeInTheDocument();
+  expect(screen.getByText('Rozmowa wyczyszczona.')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Cofnij' }));
+  expect(within(screen.getByRole('log')).getByText('Kiedy kończy się OC?')).toBeInTheDocument();
+  expect(screen.queryByText('Rozmowa wyczyszczona.')).not.toBeInTheDocument();
+});
+
+test('przy sprawie podpowiedzi dotyczą tej sprawy', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
+  await user.click(screen.getByRole('button', { name: /Mandat 200 zł do zapłaty/ }));
+  await user.click(screen.getByRole('button', { name: 'Zapytaj o tę sprawę' }));
+  const sugg = screen.getByRole('group', { name: 'Przykładowe pytania' });
+  expect(within(sugg).getAllByRole('button').map((b) => b.textContent))
+    .toEqual(['O co chodzi w tej sprawie?', 'Co mam zrobić?', 'Co będzie, jeśli tego nie zrobię?']);
+  await user.click(within(sugg).getByRole('button', { name: 'Co mam zrobić?' }));
+  expect(await within(screen.getByRole('log')).findByText(/Przeprowadzę Cię przez to/)).toBeInTheDocument();
+});
+
+test('asystent otwiera się nad ekranem, który pod nim zostaje', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  expect(screen.getByRole('log').closest('.assistant-layer')).not.toBeNull();
+  expect(document.querySelector('main.app-body')).toHaveAttribute('inert');
+  await user.click(screen.getByRole('button', { name: 'Zamknij' }));
+  expect(screen.queryByRole('log')).not.toBeInTheDocument();
+  expect(document.querySelector('main.app-body')).not.toHaveAttribute('inert');
+  expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Marto' })).toBeInTheDocument();
+});

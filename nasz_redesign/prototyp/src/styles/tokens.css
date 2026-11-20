@@ -21,6 +21,7 @@
   --tint-blue-bg:#E3ECFE; --tint-blue-fg:#2F5BEA;
   --tint-green-bg:#E2F5EA; --tint-green-fg:#1F7A45;
   --tint-red-bg:#FDE6EA; --tint-red-fg:#C21E3A;
+  --tint-amber-bg:#FFF1D6; --tint-amber-fg:#9A5B00; --tint-teal-bg:#DDF3F1; --tint-teal-fg:#0E7A70;
   /* Liquid Glass: przezroczysty materiał z odblaskiem krawędzi (góra-lewo jaśniej) i poświatą w środku */
   --glass-bg:rgba(255,255,255,.5); --glass-line:rgba(255,255,255,.6);
   /* cień pod szkłem, odblask górnej i dolnej krawędzi, cienki zarys, grubość (ciemniej u dołu, jaśniej u góry) */
@@ -67,6 +68,7 @@
   --tint-blue-bg:#1F2B55; --tint-blue-fg:#8FB0FF;
   --tint-green-bg:#173A2A; --tint-green-fg:#6FD69E;
   --tint-red-bg:#43202A; --tint-red-fg:#FF8A9C;
+  --tint-amber-bg:#3A2C10; --tint-amber-fg:#FFC46B; --tint-teal-bg:#12332F; --tint-teal-fg:#6FD8CB;
   --glass-bg:rgba(44,47,70,.55); --glass-line:rgba(255,255,255,.14);
   --glass-sh:0 12px 30px -10px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.35),
     inset 0 1px 1px rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.08),inset 0 -10px 18px -12px rgba(0,0,0,.45);
@@ -88,6 +90,7 @@
   --doc-mdowod:#0A1AB8; --doc-prawo-jazdy:#5B1FA8; --doc-kdr:#3A1E9E; --doc-pojazd:#7A3A00; --doc-legitymacja:#00574B;
   --tint-violet-bg:#FFFFFF; --tint-violet-fg:#4A0FB0; --tint-blue-bg:#FFFFFF; --tint-blue-fg:#0A1AB8;
   --tint-green-bg:#FFFFFF; --tint-green-fg:#005A2B; --tint-red-bg:#FFFFFF; --tint-red-fg:#A30018;
+  --tint-amber-bg:#FFFFFF; --tint-amber-fg:#6B3D00; --tint-teal-bg:#FFFFFF; --tint-teal-fg:#00544C;
   --glass-bg:#FFFFFF; --glass-line:#000000; --glass-sh:none; --scrim:rgba(0,0,0,.6); --sh-card:none;
   --n-ctl:#000000;
 }

@@ -36,7 +36,7 @@ export function ReviewStep(p: { caseId: string; onSubmit: () => void; onSaveLate
             <div className="n-r n-kv" key={r.label}>
               <span className="tx">
                 <small id={`${baseId}-${i}`}>{r.label}, {r.source}</small>
-                <b lang="pl">{r.value}</b>
+                <b lang="pl" className={r.value.length > 40 ? 'long' : undefined}>{r.value}</b>
               </span>
               {r.editStepId ? (
                 <button type="button" className="n-pill" aria-describedby={`${baseId}-${i}`}

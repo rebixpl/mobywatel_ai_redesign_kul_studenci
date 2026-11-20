@@ -1,6 +1,6 @@
 import { plural } from '../i18n';
 import { useT } from '../i18n/useT';
-import { relativeAgo } from '../lib/dates';
+import { addDays, formatNumeric, relativeAgo } from '../lib/dates';
 import { useApp } from '../state/AppProvider';
 import { Icon } from '../ui/Icon';
 import { LargeTitle } from '../ui/LargeTitle';
@@ -14,7 +14,7 @@ const UNREAD = {
 } as const;
 
 export function InboxScreen() {
-  const { persona, personaState } = useApp();
+  const { persona, personaState, now } = useApp();
   const nav = useNav();
   const t = useT();
   const letters = [...persona.inbox].sort((a, b) => a.receivedDaysAgo - b.receivedDaysAgo);
@@ -39,7 +39,7 @@ export function InboxScreen() {
                     <small lang="pl">{l.from}</small>
                     {isUnread ? <span className="sr-only">, {t('nieprzeczytane')}</span> : null}
                   </span>
-                  <em>{relativeAgo(l.receivedDaysAgo, t.lang)}</em>
+                  <em>{l.receivedDaysAgo > 30 ? formatNumeric(addDays(now, -l.receivedDaysAgo)) : relativeAgo(l.receivedDaysAgo, t.lang)}</em>
                 </button>
               </li>
             );

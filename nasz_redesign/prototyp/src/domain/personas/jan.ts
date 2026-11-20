@@ -63,8 +63,8 @@ export const jan: Persona = {
     {
       id: 'jan-oc',
       section: 'upcoming',
-      icon: 'car',
-      tint: 'violet',
+      icon: 'shield',
+      tint: 'amber',
       title: 'Kończy się OC Transportera',
       subtitle: 'Polisa w Allianz',
       dueInDays: 16,
@@ -75,8 +75,8 @@ export const jan: Persona = {
     {
       id: 'jan-paszport',
       section: 'background',
-      icon: 'id',
-      tint: 'green',
+      icon: 'passport',
+      tint: 'blue',
       title: 'Paszport dla Igora',
       subtitle: 'Urząd przygotowuje dokument',
       agoDays: 12,

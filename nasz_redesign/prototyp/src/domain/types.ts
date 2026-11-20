@@ -1,8 +1,10 @@
 export type PersonaId = 'marta' | 'jan' | 'ewa' | 'kacper';
 export type Tone = 'ok' | 'warn' | 'alert';
 export type IconName = 'back' | 'chev' | 'check' | 'vol' | 'mail' | 'info' | 'cal' | 'cards' | 'grid'
-  | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send';
-export type Tint = 'violet' | 'blue' | 'green' | 'red';
+  | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send'
+  | 'lock' | 'userlock' | 'usercheck' | 'globe' | 'passport' | 'house' | 'gauge' | 'wheel' | 'crash' | 'pill' | 'heart'
+  | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history';
+export type Tint = 'violet' | 'blue' | 'green' | 'red' | 'amber' | 'teal';
 
 /** Teksty mogą zawierać znaczniki szablonu ({D+6}, {M-3}, {rok}). */
 export interface Source { label: string; detail?: string }

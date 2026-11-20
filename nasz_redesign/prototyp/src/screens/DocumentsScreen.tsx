@@ -12,7 +12,7 @@ import { TopBar } from './TopBar';
 import { useNav } from './useNav';
 
 export const DOC_ICON: Record<DocKind, IconName> = {
-  mdowod: 'id', 'prawo-jazdy': 'car', kdr: 'fam', pojazd: 'car', legitymacja: 'id',
+  mdowod: 'id', 'prawo-jazdy': 'wheel', kdr: 'fam', pojazd: 'car', legitymacja: 'cap',
 };
 
 export function DocumentsScreen() {

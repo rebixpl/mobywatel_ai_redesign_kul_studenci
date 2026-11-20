@@ -24,6 +24,24 @@ const PATHS: Record<IconName, string> = {
   close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   search: '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>',
   send: '<path d="M4.5 12L19.5 5l-4.2 14-3.6-5.6z"/><path d="M11.7 13.4L19.5 5"/>',
+  // Usługi i dokumenty: jeden znak na jedno znaczenie (test w domain/services.test.ts).
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2.5"/>',
+  userlock: '<circle cx="9.5" cy="8" r="3.5"/><path d="M3.5 19.5c.5-3.6 2.8-5.5 6-5.5.9 0 1.8.2 2.6.5"/><rect x="14" y="14.5" width="7" height="6" rx="1.5"/><path d="M15.5 14.5v-1.3a2 2 0 0 1 4 0v1.3"/>',
+  usercheck: '<circle cx="9.5" cy="8" r="3.5"/><path d="M3.5 19.5c.5-3.6 2.8-5.5 6-5.5 1.2 0 2.3.3 3.2.8"/><path d="M14.5 17l2 2 4-4.5"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5S9.7 5.9 12 3.5z"/>',
+  passport: '<rect x="5.5" y="3.5" width="13" height="17" rx="2"/><circle cx="12" cy="10.5" r="3"/><path d="M9.5 16.5h5"/>',
+  house: '<path d="M4 11l8-6.5 8 6.5M6 9.5v10h12v-10M10 19.5v-5h4v5"/>',
+  gauge: '<path d="M4.6 17.5a8.5 8.5 0 1 1 14.8 0"/><path d="M12 13.3l3.5-4"/><circle cx="12" cy="13.5" r="1.2"/>',
+  wheel: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M3.5 12H10M14 12h6.5M12 14v6.5"/>',
+  crash: '<path d="M4 12.5l1.5-4.1A2 2 0 0 1 7.4 7h5.1M4 12.5h11v4.5H4zM6.5 17v2M12.5 17v2"/><path d="M19 3.5l-1.6 3.2h3.2L19 10"/>',
+  pill: '<path d="M9.62 18.62A3 3 0 0 1 5.38 14.38L14.38 5.38A3 3 0 0 1 18.62 9.62Z"/><path d="M9.88 9.88l4.24 4.24"/>',
+  heart: '<path d="M12 19.5s-7-4.2-7-9.6A4 4 0 0 1 12 7.6a4 4 0 0 1 7 2.3c0 5.4-7 9.6-7 9.6z"/><path d="M7.5 12.5h2.5l1.2-2.2 2 4 1.1-1.8h2.2"/>',
+  alert: '<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10.5v4M12 17v.2"/>',
+  book: '<path d="M5 5.5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2zM5 19.5a2 2 0 0 0 2 2h12v-4"/>',
+  flag: '<path d="M6 21V4M6 4.5h11l-2 4 2 4H6"/>',
+  cap: '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c1.4 1.4 3.3 2.2 5.5 2.2s4.1-.8 5.5-2.2v-4.2M21.5 9.5v5"/>',
+  tune: '<path d="M4.5 7h8M17 7h2.5M4.5 17h2M11 17h8.5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  history: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4.5v3.8h3.8"/><path d="M12 8v4.5l3 1.8"/>',
 };
 
 /** Jeden ukryty zestaw symboli, wstawiany raz w powłoce. */

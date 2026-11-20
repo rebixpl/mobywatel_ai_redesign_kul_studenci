@@ -46,7 +46,7 @@ export const ewa: Persona = {
       id: 'ewa-badanie',
       section: 'upcoming',
       icon: 'car',
-      tint: 'violet',
+      tint: 'amber',
       title: 'Badanie techniczne Fiata Pandy',
       subtitle: 'LU 5521P',
       dueInDays: 21,
@@ -56,7 +56,7 @@ export const ewa: Persona = {
     {
       id: 'ewa-recepty',
       section: 'background',
-      icon: 'doc',
+      icon: 'pill',
       tint: 'green',
       title: 'Upoważnienie do recept mamy',
       subtitle: 'Aktywne w Internetowym Koncie Pacjenta',

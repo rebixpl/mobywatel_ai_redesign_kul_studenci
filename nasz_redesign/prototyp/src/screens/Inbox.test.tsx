@@ -46,3 +46,12 @@ test('„O prototypie” mówi wprost, czym prototyp nie jest', async () => {
   expect(screen.getByText(/To nie jest aplikacja mObywatel ani usługa administracji publicznej/)).toBeInTheDocument();
   expect(screen.getByText(/Nic nie jest wysyłane do urzędów/)).toBeInTheDocument();
 });
+
+test('stare pismo pokazuje datę zamiast „200 dni temu”', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: /Skrzynka/ }));
+  const old = screen.getByRole('button', { name: /Decyzja podatkowa 2026/ });
+  expect(old).toHaveTextContent('01.05.2026');
+  expect(old).not.toHaveTextContent('dni temu');
+  expect(screen.getByRole('button', { name: /Wezwanie do przedłożenia/ })).toHaveTextContent('wczoraj');
+});

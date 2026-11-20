@@ -28,7 +28,7 @@ export const kacper: Persona = {
         { label: 'Numer albumu', value: '198442' },
         { label: 'Ważna do', value: '31.03.2027' },
       ],
-      shortcuts: [{ icon: 'shield', label: 'Zastrzeż dokument', serviceId: 'zastrzez-dokument' }],
+      shortcuts: [{ icon: 'lock', label: 'Zastrzeż dokument', serviceId: 'zastrzez-dokument' }],
       relatedCaseIds: [],
     },
     mDowod({
@@ -61,8 +61,8 @@ export const kacper: Persona = {
     {
       id: 'kacper-punkty',
       section: 'upcoming',
-      icon: 'car',
-      tint: 'violet',
+      icon: 'gauge',
+      tint: 'amber',
       title: 'Punkty karne: 3 z 20',
       subtitle: 'Okres próbny',
       detail: 'W okresie próbnym limit to 20 punktów.',

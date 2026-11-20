@@ -87,11 +87,15 @@
 .n-ic.blue{background:var(--tint-blue-bg);color:var(--tint-blue-fg)}
 .n-ic.green{background:var(--tint-green-bg);color:var(--tint-green-fg)}
 .n-ic.red{background:var(--tint-red-bg);color:var(--tint-red-fg)}
+.n-ic.amber{background:var(--tint-amber-bg);color:var(--tint-amber-fg)}
+.n-ic.teal{background:var(--tint-teal-bg);color:var(--tint-teal-fg)}
 .n-pill{flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:var(--fs-11);font-weight:600;color:var(--n-pri);background:var(--n-tint);border-radius:var(--r-pill);padding:0 14px;min-height:36px;position:relative}
 button.n-pill{min-height:var(--btn-h-s);padding:0 16px}
 button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-kv .tx small:first-child{font-size:var(--fs-11)}
 .n-kv .tx b{font-size:var(--fs-13);margin-top:2px;overflow-wrap:anywhere}
+/* Dłuższa odpowiedź (zdanie, wyjaśnienie) zwykłą grubością: pogrubiony akapit czyta się gorzej. */
+.n-kv .tx b.long{font-weight:400;line-height:1.42}
 
 /* ---------- pasek zakładek ---------- */
 .n-tabs{position:absolute;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px}
@@ -119,10 +123,10 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-cap.dragging .n-cap-lens i{transform:scale(1.08)}
 .n-fab{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:32px;color:var(--n-pri)}
 @media (max-width:359px){ .n-tabs{left:8px;right:8px;gap:6px} .n-fab{width:54px;height:54px} }
-/* Spoczynek asystenta: kreski fali w dymku powoli „oddychają” po kolei, jak spokojny głos. */
-.fab-ic .w{transform-box:fill-box;transform-origin:center;animation:fab-wave 1.6s var(--ease-in-out) infinite}
+/* Spoczynek asystenta: kreski fali w dymku „oddychają” po kolei trzy razy po wejściu, potem stoją (ruch bez końca rozprasza). */
+.fab-ic .w{transform-box:fill-box;transform-origin:center;animation:fab-wave 1.6s var(--ease-in-out) 3}
 .fab-ic .w:nth-of-type(3){animation-delay:.16s} .fab-ic .w:nth-of-type(4){animation-delay:.32s} .fab-ic .w:nth-of-type(5){animation-delay:.48s}
-@keyframes fab-wave{0%,100%{transform:scaleY(.6)}50%{transform:scaleY(1.25)}}
+@keyframes fab-wave{0%,100%{transform:none}33%{transform:scaleY(.6)}67%{transform:scaleY(1.25)}}
 @media (min-width:900px) and (min-height:620px){ .n-tabs{bottom:22px} }
 
 /* ---------- ramki ---------- */

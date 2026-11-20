@@ -55,7 +55,7 @@ export function ProfileSheet() {
       </Group>
       <Group>
         <div className="only-phone">
-          <Row icon={{ name: 'grid', tint: 'violet' }} title={t('Panel demonstracji')} subtitle={t('Zmiana osoby i sterowanie pokazem')} chevron
+          <Row icon={{ name: 'tune', tint: 'violet' }} title={t('Panel demonstracji')} subtitle={t('Zmiana osoby i sterowanie pokazem')} chevron
             onClick={() => go({ name: 'demo' })} />
         </div>
         <Row icon={{ name: 'info', tint: 'blue' }} title={t('O prototypie')} chevron onClick={() => go({ name: 'about' })} />

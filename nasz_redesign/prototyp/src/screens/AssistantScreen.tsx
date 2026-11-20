@@ -12,12 +12,17 @@ import { makeId, useOpenService } from '../state/effects';
 import type { AssistantContext, ChatMessage } from '../state/types';
 import { Icon } from '../ui/Icon';
 import { NavBar } from '../ui/NavBar';
+import { EXIT_MS, animates } from '../ui/Sheet';
 import { useNav } from './useNav';
 
 /** Jak długo widać „Piszę…" przed odpowiedzią. */
 export const TYPING_MS = 500;
 const MAX_LENGTH = 500;
 const provider: AssistantProvider = scriptedProvider;
+/** Tyle widać „Rozmowa wyczyszczona.” z przyciskiem „Cofnij”. */
+const UNDO_MS = 5000;
+/** Przy sprawie: pytania, na które odpowiada każda sprawa (reguły case-what, case-how, case-ignore). */
+const CASE_SUGGESTIONS = ['O co chodzi w tej sprawie?', 'Co mam zrobić?', 'Co będzie, jeśli tego nie zrobię?'];
 
 function contextTitle(context: AssistantContext | undefined, persona: Persona, now: Date, t: T): string | null {
   if (context?.caseId) {
@@ -45,9 +50,12 @@ function Message({ m, onAction }: { m: ChatMessage; onAction: (a: AssistantActio
         <span className="chat-text">{m.text}</span>
       </p>
       {m.sources?.length ? (
-        <ul className="chat-src" aria-label={t('Źródła')}>
-          {m.sources.map((s) => <li key={s.label}>{s.label}</li>)}
-        </ul>
+        <div className="chat-src">
+          <small id={`src-${m.id}`}>{t('Na podstawie')}</small>
+          <ul aria-labelledby={`src-${m.id}`}>
+            {m.sources.map((s) => <li key={s.label}><Icon name="doc" /><span>{s.label}</span></li>)}
+          </ul>
+        </div>
       ) : null}
       {m.actions?.length ? (
         <div className="chat-acts">
@@ -70,19 +78,71 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
   const endRef = useRef<HTMLDivElement>(null);
   const asked = useRef(false);
   const t = useT();
+  const [closing, setClosing] = useState(false);
+  const [undo, setUndo] = useState<ChatMessage[] | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  // Zapamiętany przy pierwszym renderze: chwilę później `inert` pod arkuszem zdejmuje z niego fokus.
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
 
   const chat = personaState.chat;
   const last = chat[chat.length - 1];
   // Ostatnie pytanie bez odpowiedzi: pokazujemy „Piszę…" i przygotowujemy odpowiedź.
   const waiting = last?.role === 'user';
   const title = contextTitle(context, persona, now, t);
+  const suggestions = context?.caseId ? CASE_SUGGESTIONS : persona.assistantSuggestions;
+  const askedTexts = new Set(chat.filter((m) => m.role === 'user').map((m) => m.text));
+  const followUps = last?.role === 'assistant' ? suggestions.filter((s) => !askedTexts.has(t(s))).slice(0, 2) : [];
 
   const send = (raw: string) => {
     const text = raw.trim().slice(0, MAX_LENGTH);
     if (!text || waiting) return;
     dispatch({ type: 'chatAppend', message: { id: makeId(Math.random), role: 'user', text, at: now.toISOString() } });
     setDraft('');
+    setUndo(null);
   };
+
+  // Arkusz: zjazd w dół, potem zdjęcie ze stosu (bez ruchu od razu).
+  // Ref, nie stan: Escape trzyma pierwszą wersję `close`, a drugie naciśnięcie nie może zdjąć ekranu pod spodem.
+  const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const close = () => {
+    if (exitTimer.current) return;
+    if (!animates()) return nav.pop();
+    setClosing(true);
+    exitTimer.current = setTimeout(nav.pop, EXIT_MS);
+  };
+
+  const clear = () => {
+    setUndo(chat);
+    dispatch({ type: 'chatClear' });
+    focusField();
+  };
+
+  // Przywrócenie dokłada wiadomości po kolei; odpowiedź przyjdzie tylko na pytanie, które jej nie miało.
+  const restore = () => {
+    undo?.forEach((message) => dispatch({ type: 'chatAppend', message }));
+    setUndo(null);
+  };
+
+  useEffect(() => {
+    if (!undo) return;
+    const id = setTimeout(() => setUndo(null), UNDO_MS);
+    return () => clearTimeout(id);
+  }, [undo]);
+
+  // Jak arkusz: fokus na tytule, Escape zamyka, po zamknięciu fokus wraca do przycisku, który otworzył asystenta.
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (exitTimer.current) clearTimeout(exitTimer.current);
+      if (opener?.isConnected && !opener.closest('[inert]')) opener.focus({ preventScroll: true });
+    };
+    // Celowo tylko przy wejściu na ekran.
+  }, []);
 
   // Odpowiedź jako efekt ostatniej wiadomości: wyjście z ekranu albo wyczyszczenie rozmowy ją anuluje,
   // a pytanie, które zostało bez odpowiedzi, dostaje ją po powrocie.
@@ -155,14 +215,15 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
   };
 
   return (
+    <div className={`assistant-layer${closing ? ' closing' : ''}`}>
     <div className="screen assistant">
-      <h1 className="sr-only" tabIndex={-1}>{t('Asystent')}</h1>
+      <h1 className="sr-only" tabIndex={-1} ref={headingRef}>{t('Asystent')}</h1>
       <NavBar
         title={t('Asystent')}
-        onClose={nav.pop}
+        onClose={close}
         trailing={
           <button type="button" className="chat-clear" aria-label={t('Wyczyść rozmowę')} disabled={chat.length === 0}
-            onClick={() => { dispatch({ type: 'chatClear' }); focusField(); }}>
+            onClick={clear}>
             {t('Wyczyść')}
           </button>
         }
@@ -184,9 +245,10 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
         <div className="chat-empty">
           <p>{t('Jestem asystentem opartym na sztucznej inteligencji, nie człowiekiem. Pomagam znaleźć i zrozumieć Twoje sprawy. Niczego nie wysyłam bez Ciebie.')}</p>
           <div className="chat-sugg" role="group" aria-label={t('Przykładowe pytania')}>
-            {persona.assistantSuggestions.map((s) => (
+            {suggestions.map((s) => (
               // Podpowiedź wysyła tekst w języku interfejsu; dostawca dopasuje go do polskiej reguły.
-              <button key={s} type="button" onClick={() => { send(t(s)); focusField(); }}>{t(s)}</button>
+              // Bez fokusu na polu: na telefonie wysunęłaby się klawiatura, której nikt nie chciał.
+              <button key={s} type="button" onClick={() => send(t(s))}>{t(s)}</button>
             ))}
           </div>
         </div>
@@ -194,11 +256,27 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
 
       <div className="chat-log" role="log" aria-live="polite" aria-label={t('Rozmowa z asystentem')}>
         {chat.map((m) => <Message key={m.id} m={m} onAction={act} />)}
-        {waiting ? <p className="chat-typing">{t('Piszę…')}</p> : null}
+        {waiting ? (
+          <div className="chat-msg bot chat-typing">
+            <span className="sr-only">{t('Piszę…')}</span>
+            <span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>
+          </div>
+        ) : null}
         <div ref={endRef} />
       </div>
+      {followUps.length ? (
+        <div className="chat-sugg chat-more" role="group" aria-label={t('Możesz też zapytać')}>
+          {followUps.map((s) => <button key={s} type="button" onClick={() => send(t(s))}>{t(s)}</button>)}
+        </div>
+      ) : null}
 
       <form className="chat-compose" onSubmit={onSubmit}>
+        {undo ? (
+          <div className="chat-undo" role="status">
+            <span>{t('Rozmowa wyczyszczona.')}</span>
+            <button type="button" onClick={restore}>{t('Cofnij')}</button>
+          </div>
+        ) : null}
         <div className="chat-field">
           <label className="sr-only" htmlFor="chat-input">{t('Twoje pytanie')}</label>
           <textarea
@@ -217,6 +295,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
         </div>
         <p className="chat-foot">{t('Odpowiedzi sztucznej inteligencji mogą zawierać błędy. Dane w prototypie są fikcyjne.')}</p>
       </form>
+    </div>
     </div>
   );
 }

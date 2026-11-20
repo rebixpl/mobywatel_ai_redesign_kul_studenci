@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { TabBar } from './TabBar';
 
@@ -49,4 +50,9 @@ test('krótkie stuknięcie nadal działa jak zwykły przycisk', () => {
   fireEvent.pointerUp(b, { pointerId: 1, clientX: 252 });
   fireEvent.click(b);
   expect(onTab).toHaveBeenCalledWith('services');
+});
+
+test('powrót na zakładkę nie odtwarza skoku kropli (także w StrictMode)', () => {
+  render(<StrictMode><TabBar tab="today" onTab={() => {}} onAssistant={() => {}} /></StrictMode>);
+  expect(screen.getByRole('navigation').querySelector('.n-cap')).not.toHaveClass('moved');
 });

@@ -5,9 +5,9 @@ import { Icon } from './Icon';
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select, [tabindex]:not([tabindex="-1"])';
 /** Tyle trwa zjazd arkusza (.sheet-layer.closing w components.css). */
-const EXIT_MS = 200;
+export const EXIT_MS = 200;
 // Bez matchMedia (testy) albo przy ograniczonym ruchu arkusz znika od razu.
-const animates = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+export const animates = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
 /** Arkusz od dołu: dialog modalny z pułapką fokusu i powrotem fokusu po zamknięciu. */
 export function Sheet(p: { title: string; onClose: () => void; children: ReactNode; titleLang?: string }) {

@@ -3,20 +3,20 @@ import type { DocShortcut, DocumentDef, Field, Tone } from '../types';
 /** Wspólne skróty i budowanie dokumentów, żeby cztery osoby miały ten sam układ danych. */
 
 export const ID_SHORTCUTS: DocShortcut[] = [
-  { icon: 'shield', label: 'Zastrzeż dokument', serviceId: 'zastrzez-dokument' },
+  { icon: 'lock', label: 'Zastrzeż dokument', serviceId: 'zastrzez-dokument' },
   { icon: 'id', label: 'Nowy dowód', serviceId: 'dowod-osobisty' },
-  { icon: 'scan', label: 'Sprawdź PESEL', serviceId: 'sprawdz-pesel' },
+  { icon: 'usercheck', label: 'Sprawdź PESEL', serviceId: 'sprawdz-pesel' },
 ];
 
 export const DRIVER_SHORTCUTS: DocShortcut[] = [
-  { icon: 'car', label: 'Punkty karne', serviceId: 'punkty-karne' },
+  { icon: 'gauge', label: 'Punkty karne', serviceId: 'punkty-karne' },
   { icon: 'coin', label: 'Mandaty', serviceId: 'mandaty' },
-  { icon: 'doc', label: 'mStłuczka', serviceId: 'mstluczka' },
+  { icon: 'crash', label: 'mStłuczka', serviceId: 'mstluczka' },
 ];
 
 export const VEHICLE_SHORTCUTS: DocShortcut[] = [
   { icon: 'shield', label: 'Sprawdź OC', serviceId: 'sprawdz-oc' },
-  { icon: 'doc', label: 'mStłuczka', serviceId: 'mstluczka' },
+  { icon: 'crash', label: 'mStłuczka', serviceId: 'mstluczka' },
 ];
 
 export const FAMILY_SHORTCUTS: DocShortcut[] = [

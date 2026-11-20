@@ -64,19 +64,23 @@ export function Shell({ children }: { children?: ReactNode }) {
   const dark = !contrast && (theme === 'dark' || (theme === 'auto' && systemDark));
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const { tab, stack, sheet } = state.nav;
-  const top = stack[stack.length - 1];
+  // Asystent to arkusz nad ekranem: ten pod nim zostaje (bez przewinięcia na górę) i tylko jest wyłączony.
+  const overlay = stack[stack.length - 1]?.name === 'assistant' ? stack[stack.length - 1] : undefined;
+  const base = overlay ? stack.slice(0, -1) : stack;
+  const top = base[base.length - 1];
   const showTabs = !children && !top;
-  const key = viewKey(tab, stack);
+  const key = viewKey(tab, base);
+  const inert = overlay && !children ? { inert: '' } : {};
 
   // Liczone w renderze (wzorzec „stan z poprzedniego renderu”), żeby atrybut był już przy montowaniu nowego ekranu.
   const [view, setView] = useState<{ key: string; depth: number; sheet: typeof sheet; nav: NavChange }>(
-    { key, depth: stack.length, sheet, nav: 'none' });
+    { key, depth: base.length, sheet, nav: 'none' });
   if (view.key !== key || view.sheet !== sheet) {
     const nav: NavChange = view.key === key ? 'none'
-      : stack.length > view.depth ? 'push'
-      : stack.length < view.depth ? 'pop'
-      : stack.length === 0 ? 'tab' : 'push';
-    setView({ key, depth: stack.length, sheet, nav });
+      : base.length > view.depth ? 'push'
+      : base.length < view.depth ? 'pop'
+      : base.length === 0 ? 'tab' : 'push';
+    setView({ key, depth: base.length, sheet, nav });
   }
 
   // Po zmianie ekranu: przewinięcie do góry i fokus na tytuł (nie przy pierwszym renderze).
@@ -108,16 +112,19 @@ export function Shell({ children }: { children?: ReactNode }) {
           <StatusBar now={now} />
           {/* Poza paskiem stanu, bo ten widać tylko w ramce na komputerze. */}
           {simulateOffline ? <p className="offline-ind">{translate(lang, 'Symulacja: brak połączenia')}</p> : null}
-          <main className="app-body" tabIndex={-1} ref={mainRef} key={children ? undefined : key}>
+          <main className="app-body" tabIndex={-1} ref={mainRef} key={children ? undefined : key} {...inert}>
             {children ?? (top ? renderScreen(top) : renderTab(tab))}
           </main>
           {showTabs ? (
-            <TabBar
-              tab={tab}
-              onTab={(t) => dispatch({ type: 'selectTab', tab: t })}
-              onAssistant={() => dispatch({ type: 'push', screen: { name: 'assistant' } })}
-            />
+            <div className="tabs-slot" {...inert}>
+              <TabBar
+                tab={tab}
+                onTab={(t) => dispatch({ type: 'selectTab', tab: t })}
+                onAssistant={() => dispatch({ type: 'push', screen: { name: 'assistant' } })}
+              />
+            </div>
           ) : null}
+          {overlay && !children ? renderScreen(overlay) : null}
           {children ? null : renderSheet(sheet)}
           <div className="toast" role="status" aria-live="polite">
             {message ? <span key={message.id} className={message.srOnly ? 'sr-only' : undefined}>{message.text}</span> : null}

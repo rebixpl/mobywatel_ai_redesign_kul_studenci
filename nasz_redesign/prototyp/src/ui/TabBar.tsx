@@ -18,7 +18,7 @@ export function TabBar(p: { tab: Tab; onTab: (t: Tab) => void; onAssistant: () =
   const capRef = useRef<HTMLDivElement>(null);
   const [lens, setLens] = useState<{ x: number; w: number } | null>(null);
   const [moved, setMoved] = useState(false);
-  const first = useRef(true);
+  const shownTab = useRef(p.tab);
   useLayoutEffect(() => {
     const cap = capRef.current;
     if (!cap) return;
@@ -27,8 +27,10 @@ export function TabBar(p: { tab: Tab; onTab: (t: Tab) => void; onAssistant: () =
       if (b) setLens({ x: b.offsetLeft, w: b.offsetWidth });
     };
     measure();
-    if (first.current) first.current = false;
-    else setMoved(true);
+    if (shownTab.current !== p.tab) {
+      shownTab.current = p.tab;
+      setMoved(true);
+    }
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
     ro?.observe(cap);
     return () => ro?.disconnect();
