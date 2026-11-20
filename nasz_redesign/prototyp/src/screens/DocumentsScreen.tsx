@@ -1,19 +1,16 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useT } from '../i18n/useT';
-import type { DocKind, DocumentDef, IconName } from '../domain/types';
+import type { DocumentDef } from '../domain/types';
 import { useApp } from '../state/AppProvider';
 import { Avatar } from '../ui/Avatar';
-import { DocCard } from '../ui/DocCard';
+import { DOC_ICON, DocCard } from '../ui/DocCard';
+import { Plate, isPlate } from '../ui/Plate';
 import { Group } from '../ui/Group';
 import { Row } from '../ui/Row';
 import { Shortcuts, cardIdentity, statusText } from './docParts';
 import { TopBar } from './TopBar';
 import { useNav } from './useNav';
-
-export const DOC_ICON: Record<DocKind, IconName> = {
-  mdowod: 'id', 'prawo-jazdy': 'wheel', kdr: 'fam', pojazd: 'car', legitymacja: 'cap',
-};
 
 export function DocumentsScreen() {
   const { persona, now } = useApp();
@@ -21,6 +18,7 @@ export function DocumentsScreen() {
   const t = useT();
   const docs = persona.documents;
   const [frontId, setFrontId] = useState(docs[0]?.id);
+  const [shownId, setShownId] = useState<string | null>(null);
   const front = docs.find((d) => d.id === frontId) ?? docs[0];
   if (!front) return null;
   const back = docs.filter((d) => d.id !== front.id);
@@ -34,18 +32,26 @@ export function DocumentsScreen() {
       <div className="n-stack" style={{ '--n': back.length } as CSSProperties}>
         {docs.map((d) => {
           const who = cardIdentity(d, persona, t);
+          const secret = d.fields.filter((f) => f.sensitive);
+          const shown = shownId === d.id;
           return (
             <DocCard key={d.id} doc={d} front={d.id === front.id} slot={slotOf(d)} statusText={statusText(d, now, t)}
-              onClick={() => setFrontId(d.id)}>
+              onClick={() => { setFrontId(d.id); setShownId(null); }}>
               <div className="n-cid">
-                {d.kind === 'pojazd' ? <Avatar initials={t(d.title).slice(0, 1)} /> : <Avatar initials={persona.initials} photo={persona.photo} />}
-                <span><b>{who.name}</b><small>{who.sub}</small></span>
+                {d.kind === 'pojazd' ? <Avatar initials={t(d.title).slice(0, 1)} photo={d.photo} car /> : <Avatar initials={persona.initials} photo={persona.photo} />}
+                <span>
+                  <b>{who.name}</b>
+                  {/* „Pokaż dane” odsłania ukryte pola tu, na karcie; pełny dokument jest pod „Szczegóły”. */}
+                  {shown ? secret.map((f) => <small key={f.label}>{t(f.label)}: <span lang="pl">{f.value}</span></small>) : who.sub ? (isPlate(who.sub) ? <Plate value={who.sub} /> : <small>{who.sub}</small>) : null}
+                </span>
               </div>
-              <div className="n-cacts">
-                <button type="button" className="fill" onClick={() => nav.push({ name: 'document', documentId: d.id, reveal: true })}>
-                  {t('Pokaż dane')}
-                </button>
-                <button type="button" onClick={() => nav.push({ name: 'document', documentId: d.id })}>{t('Szczegóły')}</button>
+              <div className={`n-cacts${secret.length ? '' : ' one'}`}>
+                {secret.length ? (
+                  <button type="button" className="fill" aria-pressed={shown} onClick={() => setShownId(shown ? null : d.id)}>
+                    {shown ? t('Ukryj dane') : t('Pokaż dane')}
+                  </button>
+                ) : null}
+                <button type="button" className={secret.length ? undefined : 'fill'} onClick={() => nav.push({ name: 'document', documentId: d.id })}>{t('Szczegóły')}</button>
               </div>
             </DocCard>
           );

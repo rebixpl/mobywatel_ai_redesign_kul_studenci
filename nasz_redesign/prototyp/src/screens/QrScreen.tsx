@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { useT } from '../i18n/useT';
 import { useApp } from '../state/AppProvider';
 import { Button } from '../ui/Button';
@@ -71,7 +72,10 @@ function ShowCode() {
       <SampleCode seed={seed} />
       <p className="qr-digits" aria-label={t('Kod: {digits}', { digits: digits.split('').join(' ') })}>{digits.slice(0, 3)} {digits.slice(3)}</p>
       {left > 0 ? (
-        <p className="qr-timer">{t('Kod ważny jeszcze')} <span role="timer" aria-live="off">{mm}:{ss}</span></p>
+        <>
+          <p className="qr-timer">{t('Kod ważny jeszcze')} <span role="timer" aria-live="off">{mm}:{ss}</span></p>
+          <i className="qr-bar" aria-hidden="true" style={{ '--p': left / VALID_S } as CSSProperties} />
+        </>
       ) : (
         <Button onClick={() => { setSeed((s) => s + 1); setLeft(VALID_S); }}>{t('Odśwież kod')}</Button>
       )}
@@ -100,7 +104,7 @@ export function QrScreen() {
       </div>
       <div className="n-pad">
         {mode === 'show' ? <ShowCode /> : null}
-        {mode === 'scan' ? <Callout kind="info"><p>{t('Prototyp nie używa kamery.')}</p></Callout> : null}
+        {mode === 'scan' ? <Callout kind="info"><p>{t('Skanowanie nie działa w prototypie, bo prototyp nie używa kamery.')}</p></Callout> : null}
       </div>
     </div>
   );

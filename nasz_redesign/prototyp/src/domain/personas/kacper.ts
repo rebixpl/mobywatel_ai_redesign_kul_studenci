@@ -1,4 +1,5 @@
 import type { Persona } from '../types';
+import carPhoto from '../../assets/pojazdy/kacper.webp';
 import photo from '../../assets/osoby/kacper.jpg';
 import { VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
 
@@ -44,6 +45,7 @@ export const kacper: Persona = {
     {
       id: 'pojazd',
       kind: 'pojazd',
+      photo: carPhoto,
       title: 'Pojazd',
       holder,
       status: { tone: 'ok', text: 'OC do 01.02.2027' },
@@ -66,7 +68,7 @@ export const kacper: Persona = {
       title: 'Punkty karne: 3 z 20',
       subtitle: 'Okres próbny',
       detail: 'W okresie próbnym limit to 20 punktów.',
-      sources: [{ label: 'Ewidencja kierowców' }, { label: 'Twoje mPrawo jazdy' }],
+      sources: [{ label: 'Ewidencja kierowców', icon: 'db' }, { label: 'Twoje mPrawo jazdy', icon: 'cards', link: { document: 'prawo-jazdy' } }],
       documentId: 'prawo-jazdy',
     },
     {
@@ -77,7 +79,7 @@ export const kacper: Persona = {
       title: 'Stypendium rektora',
       subtitle: 'Przyznane, 1 100 zł miesięcznie',
       agoDays: 9,
-      sources: [{ label: 'Decyzja Politechniki Gdańskiej z {D-9} w Skrzynce' }],
+      sources: [{ label: 'Decyzja Politechniki Gdańskiej z {D-9} w Skrzynce', icon: 'mail', link: { letter: 'kacper-stypendium-decyzja' } }],
     },
   ],
   inbox: [

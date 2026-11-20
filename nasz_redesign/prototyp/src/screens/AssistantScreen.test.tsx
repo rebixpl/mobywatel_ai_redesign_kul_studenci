@@ -105,3 +105,32 @@ test('asystent otwiera się nad ekranem, który pod nim zostaje', async () => {
   expect(document.querySelector('main.app-body')).not.toHaveAttribute('inert');
   expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Marto' })).toBeInTheDocument();
 });
+
+test('ostrzeżenie o błędach AI jest raz, na początku rozmowy, a nie przy polu pisania', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  const note = screen.getByText(/Odpowiedzi sztucznej inteligencji mogą zawierać błędy/);
+  expect(note.closest('form')).toBeNull();
+  expect(note.compareDocumentPosition(screen.getByRole('log')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+test('odpowiedź pisze się na żywo (czytnik dostaje całość od razu), a przyciski i dopytania wchodzą po niej', async () => {
+  const mm = vi.spyOn(window, 'matchMedia').mockImplementation((q: string) => ({ matches: q.includes('no-preference'), media: q, onchange: null,
+    addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false }) as MediaQueryList);
+  try {
+    const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+    await user.click(screen.getByRole('button', { name: 'Asystent' }));
+    await user.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
+    const log = screen.getByRole('log');
+    // Pełny tekst jest od razu dla czytnika; widoczny dymek dopiero się zapełnia.
+    const full = await within(log).findByText(/faktury za docieplenie domu/);
+    const visible = log.querySelector<HTMLElement>('.chat-msg.bot .chat-text[aria-hidden="true"]')!;
+    expect(visible.textContent!.length).toBeLessThan(full.textContent!.length);
+    expect(within(log).queryByRole('button', { name: 'Otwórz sprawę' })).toBeNull();
+    // Po chwili dymek ma całą odpowiedź, a pod nią przycisk.
+    expect(await within(log).findByRole('button', { name: 'Otwórz sprawę' }, { timeout: 4000 })).toBeInTheDocument();
+    expect(visible.textContent).toBe(full.textContent);
+  } finally {
+    mm.mockRestore();
+  }
+});

@@ -36,7 +36,7 @@
 .n-ltw.flip .n-lt{align-self:center;padding-top:0;font-size:var(--fs-12);font-weight:500;letter-spacing:0;line-height:1.3;color:var(--n-mut)}
 .n-ltw.flip .n-ls{margin-top:6px;font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.2;color:var(--n-ink)}
 /* Najbliższy termin: jedyna duża karta na Dziś, gdy nic nie czeka na decyzję. */
-.n-next{position:relative;display:flex;flex-direction:column;gap:2px;width:calc(100% - 32px);margin:4px 16px 0;padding:16px 44px 18px 18px;
+.n-next{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:2px;width:calc(100% - 32px);margin:4px 16px 0;padding:16px 44px 18px 18px;
   border-radius:var(--r-hero);background:var(--n-sf);box-shadow:var(--sh-card),0 10px 30px -18px rgba(21,23,60,.35);text-align:left;color:var(--n-ink)}
 .n-next small{font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
 .n-next b{margin:2px 0 4px;font-size:var(--fs-28);font-weight:var(--fw-title);letter-spacing:-.03em;line-height:1.1;color:var(--n-pri)}
@@ -45,7 +45,9 @@
 .n-next-t{font-size:var(--fs-15);font-weight:600;line-height:1.3}
 .n-next-s{font-size:var(--fs-11);color:var(--n-mut)}
 .n-next .n-chev{position:absolute;right:16px;top:50%;transform:translateY(-50%)}
-/* Drugi plan („W toku, bez Ciebie”): kropka zamiast kolorowej ikony i lżejszy tytuł. */
+/* ten sam wzór warstwic co karty, w kolorze akcentu, pod treścią */
+.n-next::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--n-pri);-webkit-mask:var(--tx-contour) center/cover no-repeat;mask:var(--tx-contour) center/cover no-repeat;pointer-events:none}
+/* Drugi plan („Nie musisz nic robić”): kropka zamiast kolorowej ikony i lżejszy tytuł. */
 .n-qdot{flex:none;width:8px;height:8px;margin:0 6px;border-radius:50%;background:var(--n-mut);opacity:.5}
 .n-grp.quiet .n-r .tx b{font-weight:500}
 .n-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:6px 16px 10px;min-height:56px}
@@ -57,9 +59,12 @@
 
 /* ---------- kafel sprawy ---------- */
 .n-hero{position:relative;overflow:hidden;margin:0 16px;border-radius:var(--r-hero);background:var(--h-bg);color:var(--h-fg);box-shadow:var(--h-sh);display:flex;flex-direction:column}
-.n-hero::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 118% -34%,transparent 0 9px,var(--h-gl) 9px 10px);pointer-events:none}
+.n-hero::before{content:"";position:absolute;inset:0;background:var(--tx-contour) center/cover no-repeat;pointer-events:none}
 .n-hero>*{position:relative}
 .n-htop{display:flex;flex-direction:column;gap:10px;padding:18px 18px 16px}
+/* znaczek w prawym górnym rogu; nadawca i tytuł zostawiają mu miejsce */
+.n-htop>.n-badge{position:absolute;top:14px;right:14px}
+.n-htop>:is(.n-hfrom,.n-ht){padding-right:48px}
 .n-hfoot{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;background:var(--n-sf);color:var(--n-ink)}
 .n-hdue{flex:1;min-width:0}
 .n-hdue small{display:block;font-size:var(--fs-11);color:var(--n-mut)}
@@ -82,7 +87,9 @@
 /* ---------- listy ---------- */
 .n-grp{margin:0 16px;background:var(--n-sf);border-radius:var(--r-card);box-shadow:var(--sh-card);overflow:hidden}
 .n-pad .n-grp,.n-pad .n-grp-wrap .n-grp{margin:0}
-.n-pad .n-sec{padding:4px 6px 0}
+.n-pad .n-sec{padding:4px 4px 0}
+.n-pad .n-grp-wrap .n-sec{padding-bottom:10px} /* nagłówek nad kartą: 12 px jak w całej aplikacji */
+.n-pad :is(.n-h2,.n-sub),.n-qn{padding-inline:4px}
 .n-r{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:11px 14px;text-align:left;color:inherit}
 .n-r+.n-r::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--n-line)}
 .n-r-btn:active{background:var(--n-press)}
@@ -227,12 +234,21 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
   box-shadow:0 -12px 40px -12px rgba(8,16,36,.4);animation:sheet-up var(--dur-sheet-in) var(--ease-std);padding-bottom:env(safe-area-inset-bottom,0px)}
 .sheet-grip{display:block;width:40px;height:5px;border-radius:3px;background:var(--n-off);margin:8px auto 0}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px 10px 22px}
-.sheet-head h2{font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.2;outline:none}
-.sheet-body{overflow-y:auto;padding:4px 16px 24px;display:flex;flex-direction:column;gap:14px}
+/* Przycisk zamknięcia nie wyznacza wysokości nagłówka: tytuł w jednej i w dwóch liniach ma ten sam odstęp do treści (~16 px). */
+.sheet-head:not(.paged) .n-circ{margin-block:-6px}
+.sheet-head.paged{flex-wrap:wrap;padding-left:16px;row-gap:6px}
+/* Strona w arkuszu: ‹ i × w jednym rzędzie, tytuł pod nimi na całą szerokość. */
+.sheet-head.paged h2{order:3;flex-basis:100%;padding:0 6px}
+.sheet-head h2{flex:1;min-width:0;font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.2;outline:none}
+.sheet-body{overflow-y:auto;padding:4px 16px 24px;display:flex;flex-direction:column;gap:16px}
 .sheet-body .n-grp{margin:0}
 /* Zamknięcie z arkusza (X, tło, Escape): Sheet.tsx czeka 200 ms z onClose. */
 .sheet-layer.closing .sheet{animation:sheet-down var(--dur-sheet-out) var(--ease-in) forwards}
 .sheet-layer.closing .sheet-scrim{animation:fade-out var(--dur-sheet-out) var(--ease-in) forwards}
+/* Kolejna strona tego samego arkusza (motion #46): arkusz i tło stoją, nowa treść wjeżdża z prawej, powrót z lewej. */
+.sheet-layer:is(.step-push,.step-pop) :is(.sheet,.sheet-scrim){animation:none}
+.sheet-layer.step-push :is(.sheet-head,.sheet-body){animation:screen-push var(--dur-in) var(--ease-std)}
+.sheet-layer.step-pop :is(.sheet-head,.sheet-body){animation:screen-pop var(--dur-out) var(--ease-std)}
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes sheet-down{from{transform:none}to{transform:translateY(100%)}}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
@@ -241,36 +257,74 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* ---------- dokumenty ---------- */
 /* Stos jak portfel: każda karta ma zawsze pełną wysokość i treść, z tyłu wystaje jej pasek (--strip).
    Zmiana karty to tylko przesunięcie (transform), więc nic nie zmienia rozmiaru ani nie pojawia się od nowa. */
-.n-stack{--strip:54px;margin:0 16px;display:grid;padding-top:calc(var(--n)*var(--strip))}
-.app[data-large="on"] .n-stack{--strip:64px}
+.n-stack{--strip:62px;margin:0 16px;display:grid;padding-top:calc(var(--n)*var(--strip))}
+.app[data-large="on"] .n-stack{--strip:72px}
 .n-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;width:100%;border-radius:var(--r-doc);color:#fff;padding:16px 18px;text-align:left;
   box-shadow:0 -1px 0 rgba(255,255,255,.35) inset,0 -8px 18px -10px rgba(21,23,60,.5);background:var(--doc-mdowod);
   grid-area:1/1;transform:translateY(calc((var(--i) - var(--n))*var(--strip)));transition:transform var(--dur-stack) var(--ease-stack)}
-.n-card::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at -10% 130%,transparent 0 9px,rgba(255,255,255,.085) 9px 10px);pointer-events:none}
+.n-card::before{content:"";position:absolute;inset:0;background:var(--tx,var(--tx-contour)) center/cover no-repeat;pointer-events:none}
 .n-card>*{position:relative}
-.n-card[data-kind="mdowod"]{background:var(--doc-mdowod)}
-.n-card[data-kind="prawo-jazdy"]{background:var(--doc-prawo-jazdy)}
-.n-card[data-kind="kdr"]{background:var(--doc-kdr)}
-.n-card[data-kind="pojazd"]{background:var(--doc-pojazd)}
-.n-card[data-kind="legitymacja"]{background:var(--doc-legitymacja)}
+.n-card[data-kind="mdowod"]{background:var(--doc-mdowod);--tx:var(--tx-contour)}
+.n-card[data-kind="prawo-jazdy"]{background:var(--doc-prawo-jazdy);--tx:var(--tx-hatch)}
+.n-card[data-kind="kdr"]{background:var(--doc-kdr);--tx:var(--tx-rosette)}
+.n-card[data-kind="pojazd"]{background:var(--doc-pojazd);--tx:var(--tx-vertical)}
+.n-card[data-kind="legitymacja"]{background:var(--doc-legitymacja);--tx:var(--tx-rosette)}
+/* Jasna karta na ekranie dokumentu: pastel, wzór w odcieniu rodzaju (maska z tego samego SVG), ciemny tekst. */
+.n-card.face{color:var(--face-ink);box-shadow:var(--sh-card),0 10px 28px -18px rgba(21,23,60,.35)}
+.n-card.face[data-kind="mdowod"]{background:var(--face-mdowod);--fl:#2A36E4}
+.n-card.face[data-kind="prawo-jazdy"]{background:var(--face-prawo-jazdy);--fl:#7A35D6}
+.n-card.face[data-kind="kdr"]{background:var(--face-kdr);--fl:#5B2FD6}
+.n-card.face[data-kind="pojazd"]{background:var(--face-pojazd);--fl:#B8500F}
+.n-card.face[data-kind="legitymacja"]{background:var(--face-legitymacja);--fl:#0E816E}
+.n-card.face::before{background:var(--face-lines,var(--fl));-webkit-mask:var(--tx) center/cover no-repeat;mask:var(--tx) center/cover no-repeat}
+.n-card.face .n-badge{background:var(--face-badge,rgba(255,255,255,.65));color:var(--face-badge-fg,var(--fl));box-shadow:inset 0 0 0 1px rgba(21,23,60,.06)}
+.n-face{display:flex;gap:16px;align-items:flex-start}
+.n-face-id{flex:none;display:flex;flex-direction:column;gap:12px}
+.n-card.face .n-av{width:96px;height:120px;border-radius:14px;background:var(--face-badge,rgba(255,255,255,.55));color:var(--face-badge-fg,var(--fl));font-size:var(--fs-19)}
+.n-card.face .n-face-ic{font-size:44px}
+/* zdjęcie auta jest poziome (4:3) i w kolorze */
+.n-card.face .n-av.photo img{filter:grayscale(1)}
+/* auto to wycięta ilustracja: stoi wprost na karcie, bez ramki i w kolorze */
+.n-card .n-av.car{width:96px;height:72px;background:none;border-radius:0}
+.n-card.face .n-av.car{width:120px;height:90px}
+.n-card .n-av.car img{object-fit:contain;object-position:center;filter:none}
+/* flaga pod zdjęciem jak na dokumencie (bez godła) */
+.n-flag{display:block;width:52px;height:32px;border-radius:6px;background:linear-gradient(#FFFFFF 50%,#DC143C 50%);box-shadow:0 0 0 1px rgba(21,23,60,.14)}
+.n-face-data{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;margin:0}
+.n-face-data div{display:flex;flex-direction:column-reverse;gap:1px}
+.n-face-data dd{margin:0;font-size:var(--fs-15);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.n-face-data dd.up{text-transform:uppercase;letter-spacing:.01em}
+.n-face-data dt{font-size:var(--fs-11);color:var(--face-mut)}
 /* Z tyłu pasek z nazwą jest przyciskiem na całą szerokość karty, wysoki na pasek stosu. */
-.n-card.back .n-ctop{margin:-16px -18px 0;padding:0 18px;height:var(--strip);width:calc(100% + 36px);text-align:left;color:inherit}
+.n-card .n-ctop{margin:-16px -18px 0;padding:0 18px;min-height:var(--strip);width:calc(100% + 36px);text-align:left;color:inherit}
+.n-card.back .n-ctop{height:var(--strip)}
 .n-cbody{display:flex;flex-direction:column;gap:14px}
-.n-ctop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:var(--fs-15);font-weight:700}
-.n-ctitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.n-chip{flex:none;font-size:var(--fs-10);font-weight:600;padding:4px 10px;border-radius:var(--r-pill);background:rgba(10,14,40,.18);border:1px solid rgba(255,255,255,.5)}
+.n-ctop{display:flex;align-items:center;gap:10px;font-size:var(--fs-17);font-weight:600;letter-spacing:-.005em}
+/* długa nazwa na wąskim ekranie przechodzi do drugiej linii (pasek 62 px mieści dwie), ze statusem pod spodem ma jedną */
+.n-ctitle{max-width:100%;overflow:hidden;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.n-cname:has(.n-chip) .n-ctitle{-webkit-line-clamp:1}
+/* nazwa, a pod nią status wymagający uwagi (obok nazwy ucinał ją); znaczek przy prawej krawędzi */
+.n-cname{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.n-cname .n-chip{max-width:100%;padding:2px 9px}
+/* znaczek rodzaju: półprzezroczysty biały kwadrat z ikoną, jak znaczek wydawcy w mObywatelu */
+.n-badge{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#fff;font-size:24px}
+.n-cvalid{display:flex;font-size:var(--fs-11);font-weight:600;color:rgba(255,255,255,.92);margin:-8px 0 -6px}
+.n-chip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-10);font-weight:600;padding:4px 10px;border-radius:var(--r-pill);background:rgba(255,255,255,.2)}
 .n-chip.warn{background:#FFE08A;color:#4A3600;border-color:#FFE08A}
 .n-chip.alert{background:#fff;color:#C21E3A;border-color:#fff}
-.n-chip.icon{display:grid;place-items:center;width:30px;height:27px;padding:0;font-size:15px}
-.n-chip.icon .ic{stroke-width:2.6}
 .n-cid{display:flex;gap:14px;align-items:center}
-.n-photo,.n-card .n-av{flex:none;width:62px;height:78px;border-radius:12px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);display:grid;place-items:center;font-weight:700;font-size:var(--fs-15);color:#fff}
+.n-photo,.n-card .n-av{flex:none;width:62px;height:78px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:700;font-size:var(--fs-15);color:#fff}
 .n-cid b{display:block;font-size:var(--fs-17);font-weight:700;letter-spacing:0}
-.n-cid small{font-size:var(--fs-11)}
+.n-cid small{display:block;font-size:var(--fs-11)}
+.n-plate{display:inline-flex;align-items:stretch;margin-top:6px;border-radius:6px;overflow:hidden;background:#fff;color:#15172B;box-shadow:inset 0 0 0 1.5px #15172B,0 4px 10px -4px rgba(21,23,60,.35)}
+.n-plate i{display:flex;align-items:flex-end;justify-content:center;width:16px;padding-bottom:3px;background:#1B3FB0;color:#fff;font-style:normal;font-size:9px;font-weight:700;letter-spacing:0}
+.n-plate b{padding:4px 9px 3px 8px;font-size:var(--fs-15);line-height:1.2;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.n-face-data .n-plate{margin-top:3px}
 .n-cacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.n-cacts button{text-align:center;font-size:var(--fs-12);font-weight:600;min-height:44px;padding:6px 6px;border-radius:var(--r-pill);background:rgba(10,14,40,.18);border:1px solid rgba(255,255,255,.5);color:#fff}
+.n-cacts.one{grid-template-columns:1fr}
+.n-cacts button{text-align:center;font-size:var(--fs-12);font-weight:600;min-height:44px;padding:6px 6px;border-radius:var(--r-pill);background:rgba(255,255,255,.18);color:#fff}
 .n-cacts .fill{background:#fff;color:var(--h-btnfg);border-color:#fff}
-.n-short{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:16px 16px 12px;text-align:center;font-size:var(--fs-10);line-height:1.25}
+.n-short{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:16px 16px 0;text-align:center;font-size:var(--fs-10);line-height:1.25}
 .n-short button,.n-short span.off{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:44px;color:var(--n-ink)}
 /* skróty: szklane kółka (klasa .glass), większe ikony */
 .n-short i{width:58px;height:58px;border-radius:50%;color:var(--n-pri);display:grid;place-items:center;font-size:27px;font-style:normal}
@@ -292,15 +346,13 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* Pasek zakładek, jak w iOS, nie rośnie z tekstem (stałe 12 px wyżej). Na kaflu widać nazwę
    tylko bieżącego etapu; pozostałe zostają dla czytników ekranu. */
 .app[data-large="on"] .n-nav-title{white-space:normal;line-height:1.2}
-.app[data-large="on"] .n-ctop{flex-wrap:wrap}
-.app[data-large="on"] .n-ctitle{white-space:normal}
 
 /* ---------- fokus na kolorowym tle ---------- */
 .n-hero :focus-visible,.n-card :focus-visible,.chat-msg.me :focus-visible{outline-color:#fff}
 
 /* ---------- wysoki kontrast ---------- */
 .app[data-contrast="on"] .glass{-webkit-backdrop-filter:none;backdrop-filter:none;border-width:2px}
-.app[data-contrast="on"] .n-hero::before,.app[data-contrast="on"] .n-card::before{display:none}
+.app[data-contrast="on"] :is(.n-hero,.n-card,.n-next)::before{display:none}
 .app[data-contrast="on"] :is(.n-hero,.n-grp,.profile-card,.letter,.draft,.chat-msg.bot,.chat-empty>p,.chat-field,.demo-person,.sheet){border:2px solid var(--n-line)}
 .app[data-contrast="on"] :is(.n-pill,.n-short i,.n-av){box-shadow:inset 0 0 0 2px var(--n-line)}
 .app[data-contrast="on"] :is(.n-info,.n-warn){border-width:2px}
@@ -314,9 +366,9 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .app[data-contrast="on"] .n-switch[aria-checked="true"] .knob{background:#fff}
 .app[data-contrast="on"] ::placeholder{color:#2B2B2B}
 .app[data-contrast="on"] .search input{background:#fff;box-shadow:inset 0 0 0 2px #000}
-.app[data-contrast="on"] :is(.n-chip:not(.warn):not(.alert),.n-cacts button:not(.fill)){background:transparent;border:2px solid #fff}
+.app[data-contrast="on"] :is(.n-chip:not(.warn):not(.alert),.n-cacts button:not(.fill),.n-badge){background:transparent;border:2px solid #fff;box-shadow:none}
 .app[data-contrast="on"] .n-chip.warn{background:#FFE600;border-color:#FFE600;color:#000}
-.app[data-contrast="on"] .n-photo,.app[data-contrast="on"] .n-card .n-av{background:transparent;border:2px solid #fff;box-shadow:none}
+.app[data-contrast="on"] .n-photo,.app[data-contrast="on"] .n-card .n-av:not(.car){background:transparent;border:2px solid #fff;box-shadow:none}
 /* wysoki kontrast: obwódka na kropli, nie na całej kolumnie */
 .app[data-contrast="on"] .n-cap .on{box-shadow:none}
 .app[data-contrast="on"] .n-cap-lens i{background:#fff;box-shadow:inset 0 0 0 2px var(--n-pri)}

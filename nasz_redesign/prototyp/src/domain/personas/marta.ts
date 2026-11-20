@@ -1,4 +1,5 @@
 import type { Persona } from '../types';
+import carPhoto from '../../assets/pojazdy/marta.webp';
 import photo from '../../assets/osoby/marta.jpg';
 import { FAMILY_SHORTCUTS, VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
 
@@ -38,6 +39,7 @@ export const marta: Persona = {
     {
       id: 'pojazd',
       kind: 'pojazd',
+      photo: carPhoto,
       title: 'Pojazd',
       holder,
       status: { tone: 'warn', text: 'OC do {D+12}' },
@@ -62,7 +64,7 @@ export const marta: Persona = {
       subtitle: 'Polisa w Warcie',
       dueInDays: 12,
       detail: 'Polisa w Warcie. Zwykle przedłuża się sama, jeśli jej nie wypowiesz.',
-      sources: [{ label: 'Rejestr pojazdów (UFG)' }, { label: 'Dokument „Pojazd"' }],
+      sources: [{ label: 'Rejestr pojazdów (UFG)', icon: 'db' }, { label: 'Dokument „Pojazd”', icon: 'cards', link: { document: 'pojazd' } }],
       documentId: 'pojazd',
     },
     {
@@ -74,7 +76,7 @@ export const marta: Persona = {
       subtitle: 'Urząd m.st. Warszawy',
       dueInDays: 20,
       amount: 210,
-      sources: [{ label: 'Decyzja Urzędu m.st. Warszawy w Skrzynce' }],
+      sources: [{ label: 'Decyzja Urzędu m.st. Warszawy w Skrzynce', icon: 'mail', link: { letter: 'marta-decyzja-podatkowa' } }],
     },
     {
       id: 'marta-800',
@@ -84,7 +86,22 @@ export const marta: Persona = {
       title: '800+ dla Heleny',
       subtitle: 'ZUS rozpatruje',
       agoDays: 7,
-      sources: [{ label: 'Wniosek wysłany {D-7}' }],
+      sources: [{ label: 'Wniosek wysłany {D-7}', icon: 'send', link: { sent: 'marta-800-wniosek' } }],
+    },
+  ],
+  sent: [
+    {
+      id: 'marta-800-wniosek',
+      title: 'Wniosek o świadczenie wychowawcze 800+',
+      to: 'Zakład Ubezpieczeń Społecznych',
+      sentDaysAgo: 7,
+      reference: 'ZUS/800/2026/48213',
+      status: 'ZUS rozpatruje',
+      fields: [
+        { label: 'Dziecko', value: 'Helena Kowalska' },
+        { label: 'Okres', value: 'czerwiec 2026 – maj 2027' },
+        { label: 'Konto do wypłaty', value: '•••• 4410' },
+      ],
     },
   ],
   inbox: [

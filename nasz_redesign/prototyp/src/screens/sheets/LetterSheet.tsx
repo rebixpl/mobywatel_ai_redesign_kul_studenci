@@ -2,12 +2,14 @@ import { useEffect } from 'react';
 import { useT } from '../../i18n/useT';
 import { addDays, formatNumeric, formatShort } from '../../lib/dates';
 import { fillTemplate } from '../../lib/template';
+import { keepHyphen } from '../../lib/text';
 import { useApp } from '../../state/AppProvider';
+import type { SheetState } from '../../state/types';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
 import { useNav } from '../useNav';
 
-export function LetterSheet({ letterId }: { letterId: string }) {
+export function LetterSheet({ letterId, back }: { letterId: string; back?: Exclude<SheetState, null> }) {
   const { persona, now, state, dispatch } = useApp();
   const nav = useNav();
   const t = useT();
@@ -22,7 +24,7 @@ export function LetterSheet({ letterId }: { letterId: string }) {
   const onThisCase = top?.name === 'case' && top.caseId === letter.caseId;
 
   return (
-    <Sheet title={letter.subject} titleLang="pl" onClose={nav.closeSheet}>
+    <Sheet title={letter.subject} titleLang="pl" onClose={nav.closeSheet} onBack={back ? () => nav.sheetBack(back) : undefined}>
       <div className="letter">
         <p className="letter-from" lang="pl">{letter.from}</p>
         <p className="letter-meta">
@@ -33,7 +35,7 @@ export function LetterSheet({ letterId }: { letterId: string }) {
         </p>
         {t.lang !== 'pl' ? <p className="letter-note">{t('Treść po polsku, tak jak w urzędzie')}</p> : null}
         <div className="letter-body" lang="pl">
-          {letter.body.map((para, i) => <p key={i}>{fillTemplate(para, now)}</p>)}
+          {letter.body.map((para, i) => <p key={i}>{keepHyphen(fillTemplate(para, now))}</p>)}
         </div>
         <p className="letter-note">{t('Pismo przykładowe')}</p>
       </div>

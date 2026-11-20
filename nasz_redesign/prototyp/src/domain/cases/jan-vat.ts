@@ -36,7 +36,7 @@ export const janVat: CaseDef = {
   letterId: 'jan-vat-wezwanie',
   deadlineInDays: 5,
   sources: [
-    { label: 'Pismo z e-Doręczeń, odebrane {D-2}' },
+    { label: 'Pismo z e-Doręczeń, odebrane {D-2}', icon: 'mail', link: { letter: 'jan-vat-wezwanie' } },
     { label: 'Plik JPK_V7M za {M-3}' },
     { label: 'Faktura FV 114/08 w Twoich plikach' },
   ],
@@ -102,9 +102,9 @@ export const janVat: CaseDef = {
   sentTitle: 'Wysłane',
   refLabel: 'Numer nadania',
   refPrefix: 'ED',
-  afterNote: 'Teraz nie musisz nic robić. Dam znać, gdy urząd potwierdzi odbiór.',
+  afterNote: 'Teraz nie musisz nic robić. Powiadomimy Cię, gdy urząd potwierdzi odbiór.',
   deliveredLabel: 'Urząd potwierdził odbiór',
-  deliveredNote: 'Dam znać, gdy urząd odpowie.',
+  deliveredNote: 'Powiadomimy Cię, gdy urząd odpowie.',
   userActsAfterSend: false,
   serviceId: 'odpowiedz-na-pismo',
 };

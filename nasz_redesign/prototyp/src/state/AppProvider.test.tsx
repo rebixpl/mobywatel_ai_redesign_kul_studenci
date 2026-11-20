@@ -105,6 +105,26 @@ test('Wstecz w aplikacji zdejmuje też wpis historii, bez pustych naciśnięć',
   expect(window.history.state?.test).toBe('start');
 });
 
+test('po odświeżeniu w głębi aplikacji start niczego nie cofa, a Wstecz przeskakuje wpisy starej sesji', async () => {
+  // Poprzednia sesja (inny sid) zostawiła wpis startowy i dwa wpisy ekranów, a strona odświeżyła się na ostatnim.
+  window.history.replaceState({ sdz: 0, sid: 'stara' }, '');
+  window.history.pushState({ sdz: 1, sid: 'stara' }, '');
+  window.history.pushState({ sdz: 2, sid: 'stara' }, '');
+  const before = window.history.length;
+  render(<AppProvider storage={null} now={fixedNow}><NavProbe /></AppProvider>);
+  await settle();
+  // Start nie rusza historii (nie może wyjść poza aplikację).
+  expect(window.history.length).toBe(before);
+  expect(window.history.state?.sid).not.toBe('stara');
+  // Wstecz z nowo otwartego ekranu zamyka ekran.
+  click('ekran');
+  act(() => window.history.back());
+  await waitFor(() => expect(screen.getByTestId('nav')).toHaveTextContent(/^0$/));
+  // Kolejne Wstecz nie zatrzymuje się na pustych wpisach starej sesji.
+  act(() => window.history.back());
+  await waitFor(() => expect(window.history.state?.sid).not.toBe('stara'));
+});
+
 test('Dalej w przeglądarce nie zamyka ekranu', async () => {
   render(<AppProvider storage={null} now={fixedNow}><NavProbe /></AppProvider>);
   click('ekran');

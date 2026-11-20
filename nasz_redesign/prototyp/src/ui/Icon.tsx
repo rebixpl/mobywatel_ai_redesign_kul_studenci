@@ -14,7 +14,7 @@ const PATHS: Record<IconName, string> = {
   // asystent: dymek rozmowy z falą głosu (mówi i słucha), zamiast ogólnych gwiazdek „AI”
   assistant: '<path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-4.5 3.5V18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><path d="M8.5 10v2M10.8 8.5v5M13.2 9.3v3.4M15.5 10.3v1.4"/>',
   car: '<path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11M4 11h16v5H4zM7 16v2M17 16v2"/>',
-  fam: '<circle cx="8" cy="8" r="2.5"/><circle cx="16.5" cy="9.5" r="2"/><path d="M3.5 19c.4-3.4 2-5 4.5-5s4.1 1.6 4.5 5M14 19c.2-2.4 1.1-3.8 2.8-3.8 1.8 0 2.9 1.4 3.2 3.8"/>',
+  fam: '<circle cx="8" cy="7.5" r="3"/><circle cx="16.5" cy="10" r="2.3"/><path d="M3 20c.4-3.8 2.3-5.8 5-5.8s4.6 2 5 5.8M13.6 20c.3-2.7 1.4-4.2 2.9-4.2 1.9 0 3.2 1.5 3.5 4.2"/>',
   shield: '<path d="M12 3.5l7 2.5v5.5c0 4.3-2.9 7.3-7 9-4.1-1.7-7-4.7-7-9V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/>',
   scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8.5 12.5l2.3 2.3 4.7-5"/>',
   dots: '<circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>',
@@ -41,6 +41,7 @@ const PATHS: Record<IconName, string> = {
   flag: '<path d="M6 21V4M6 4.5h11l-2 4 2 4H6"/>',
   cap: '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c1.4 1.4 3.3 2.2 5.5 2.2s4.1-.8 5.5-2.2v-4.2M21.5 9.5v5"/>',
   tune: '<path d="M4.5 7h8M17 7h2.5M4.5 17h2M11 17h8.5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
   history: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4.5v3.8h3.8"/><path d="M12 8v4.5l3 1.8"/>',
 };
 

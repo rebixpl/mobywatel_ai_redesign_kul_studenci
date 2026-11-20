@@ -9,7 +9,7 @@
   --n-infobg:#F1F2FE; --n-infoline:#C3C8F9;
   --h-bg:linear-gradient(135deg,#2A36E4 0%,#3449EC 55%,#2656E6 100%); --h-fg:#FFFFFF; --h-sub:rgba(255,255,255,.9);
   --h-note:#FFE08A; --h-step:#9BF0C0; --h-rest:rgba(255,255,255,.3); --h-btn:#FFFFFF; --h-btnfg:#2F3CED;
-  --h-gl:rgba(255,255,255,.085); --h-sh:0 0 0 1px rgba(21,23,60,.06),0 12px 28px -14px rgba(36,48,200,.45);
+  --h-sh:0 0 0 1px rgba(21,23,60,.06),0 12px 28px -14px rgba(36,48,200,.45);
   /* karty: cienka obwódka zamiast cienia (kierunek „Urzędowe szkło”) */
   --sh-card:0 0 0 1px rgba(21,23,60,.07);
   --doc-mdowod:linear-gradient(135deg,#2A36E4,#3868F3 60%,#0C71DA);
@@ -17,6 +17,13 @@
   --doc-kdr:linear-gradient(130deg,#5B2FD6,#7C4DE8 55%,#3868F3);
   --doc-pojazd:linear-gradient(130deg,#CA4616,#C1500F 60%,#B55A0A);
   --doc-legitymacja:linear-gradient(130deg,#0E816E,#18826C 55%,#2C8067);
+  /* jasna karta na ekranie dokumentu (jak w mObywatelu): pastel w odcieniu rodzaju, ciemny tekst */
+  --face-mdowod:linear-gradient(155deg,#DCE5FC,#E8EDFD 55%,#F2E9F4);
+  --face-prawo-jazdy:linear-gradient(155deg,#E3DBF8,#ECE3F7 55%,#F7E5EC);
+  --face-kdr:linear-gradient(155deg,#E1DBF9,#E8E5FB 55%,#E2EBFC);
+  --face-pojazd:linear-gradient(155deg,#FBE3D5,#FAEBE0 55%,#F8EFE4);
+  --face-legitymacja:linear-gradient(155deg,#D6EEE7,#E3F2EC 55%,#EEF3E8);
+  --face-ink:#15172B; --face-mut:#4D5170;
   --tint-violet-bg:#EFE7FD; --tint-violet-fg:#7A3FE0;
   --tint-blue-bg:#E3ECFE; --tint-blue-fg:#2F5BEA;
   --tint-green-bg:#E2F5EA; --tint-green-fg:#1F7A45;
@@ -80,6 +87,10 @@
   --n-off:#3A3D55; --n-off-fg:#7D8199; --n-off-on:#8C90AA; --n-chev:#6E7290; --n-rest:#2E3148; --n-dot:#4A4D66;
   --n-ring:#1C1E30; --n-toast:#F2F3FA; --n-toast-fg:#15172B;
   --n-tab-ink:#E4E6F2; --n-tab-glow:rgba(0,0,0,.55); --n-lens-hi:rgba(255,255,255,.18);
+  /* w ciemnym i kontrastowym jasna karta dokumentu wraca do koloru rodzaju z białym tekstem */
+  --face-mdowod:var(--doc-mdowod); --face-prawo-jazdy:var(--doc-prawo-jazdy); --face-kdr:var(--doc-kdr);
+  --face-pojazd:var(--doc-pojazd); --face-legitymacja:var(--doc-legitymacja);
+  --face-ink:#FFFFFF; --face-mut:rgba(255,255,255,.88); --face-lines:#FFFFFF; --face-badge:rgba(255,255,255,.2); --face-badge-fg:#FFFFFF;
 }
 
 /* Wysoki kontrast (Zadanie 17): tekst co najmniej 7:1, bez szkła i gilosza. */
@@ -87,9 +98,13 @@
   --n-bg:#FFFFFF; --n-sf:#FFFFFF; --n-ink:#000000; --n-mut:#2B2B2B; --n-line:#000000;
   --n-pri:#0A1AB8; --n-tint:#FFFFFF; --n-ok:#005A2B; --n-alert:#A30018;
   --n-warnbg:#FFE600; --n-warnline:#000000; --n-warnfg:#000000; --n-infobg:#FFFFFF; --n-infoline:#000000;
-  --h-bg:#0A1AB8; --h-sub:#FFFFFF; --h-note:#FFE600; --h-step:#FFFFFF; --h-rest:rgba(255,255,255,.45); --h-gl:transparent; --h-sh:none;
+  --h-bg:#0A1AB8; --h-sub:#FFFFFF; --h-note:#FFE600; --h-step:#FFFFFF; --h-rest:rgba(255,255,255,.45); --h-sh:none;
   --h-btnfg:#0A1AB8;
   --doc-mdowod:#0A1AB8; --doc-prawo-jazdy:#5B1FA8; --doc-kdr:#3A1E9E; --doc-pojazd:#7A3A00; --doc-legitymacja:#00574B;
+  /* w ciemnym i kontrastowym jasna karta dokumentu wraca do koloru rodzaju z białym tekstem */
+  --face-mdowod:var(--doc-mdowod); --face-prawo-jazdy:var(--doc-prawo-jazdy); --face-kdr:var(--doc-kdr);
+  --face-pojazd:var(--doc-pojazd); --face-legitymacja:var(--doc-legitymacja);
+  --face-ink:#FFFFFF; --face-mut:#FFFFFF; --face-lines:#FFFFFF; --face-badge:rgba(255,255,255,.2); --face-badge-fg:#FFFFFF;
   --tint-violet-bg:#FFFFFF; --tint-violet-fg:#4A0FB0; --tint-blue-bg:#FFFFFF; --tint-blue-fg:#0A1AB8;
   --tint-green-bg:#FFFFFF; --tint-green-fg:#005A2B; --tint-red-bg:#FFFFFF; --tint-red-fg:#A30018;
   --tint-amber-bg:#FFFFFF; --tint-amber-fg:#6B3D00; --tint-teal-bg:#FFFFFF; --tint-teal-fg:#00544C;

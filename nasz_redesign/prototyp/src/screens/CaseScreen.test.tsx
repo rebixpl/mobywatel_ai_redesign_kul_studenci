@@ -21,7 +21,7 @@ test('po wysłaniu jest status z numerem i etap doręczenia w toku, bez terminu'
   expect(screen.getByText(/Numer nadania ED-2026-\d{4}/)).toBeInTheDocument();
   expect(screen.getByText(/Doręczenie: czekamy, zwykle do 2 dni/)).toBeInTheDocument();
   expect(screen.queryByText('Termin')).not.toBeInTheDocument();
-  expect(screen.getByText('Teraz nie musisz nic robić. Dam znać, gdy urząd potwierdzi odbiór.')).toBeInTheDocument();
+  expect(screen.getByText('Teraz nie musisz nic robić. Powiadomimy Cię, gdy urząd potwierdzi odbiór.')).toBeInTheDocument();
 });
 
 test('pismo otwiera się i znika z nieprzeczytanych', async () => {
@@ -68,7 +68,7 @@ test('po wysłaniu jedna karta stanu mówi, co teraz, a akcje są listą bez „
   const { container } = renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
   const st = screen.getByRole('region', { name: 'Stan sprawy' });
   expect(within(st).getByText('Wysłane')).toBeInTheDocument();
-  expect(within(st).getByText('Teraz nie musisz nic robić. Dam znać, gdy urząd potwierdzi odbiór.')).toBeInTheDocument();
+  expect(within(st).getByText('Teraz nie musisz nic robić. Powiadomimy Cię, gdy urząd potwierdzi odbiór.')).toBeInTheDocument();
   expect(within(st).getByText('Symulacja. Nic nie zostało wysłane do urzędu.')).toBeInTheDocument();
   expect([...container.querySelectorAll('.case-acts button')].map((b) => b.querySelector('b')?.textContent))
     .toEqual(['Pokaż pismo', 'Pokaż, co wysłałam', 'Historia działań', 'Zapytaj o tę sprawę']);

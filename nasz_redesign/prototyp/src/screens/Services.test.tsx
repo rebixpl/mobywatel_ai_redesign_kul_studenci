@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { ServicesScreen } from './ServicesScreen';
 import { QrScreen } from './QrScreen';
 import { Shell } from '../shell/Shell';
@@ -25,9 +25,10 @@ test('usługa bez sprawy otwiera ekran poza zakresem, ze sprawą – sprawę', a
   const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
   await user.click(screen.getByRole('button', { name: 'Usługi' }));
   await user.click(screen.getByRole('button', { name: /Zastrzeż PESEL/ }));
-  expect(screen.getByRole('heading', { level: 1, name: 'Poza zakresem prototypu' })).toBeInTheDocument();
-  expect(screen.getByText(/Ten prototyp pokazuje jedną sprawę dla każdej osoby\. Blokuje użycie Twojego numeru PESEL/)).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Wróć' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Zastrzeż PESEL' })).toBeInTheDocument();
+  expect(screen.getByText('Blokuje użycie Twojego numeru PESEL, na przykład przy zaciąganiu kredytu.')).toBeInTheDocument();
+  expect(screen.getByText(/Ta usługa nie działa w prototypie\./)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Wróć do usług' }));
   await user.click(within(screen.getByRole('group', { name: 'Dla Ciebie' })).getByRole('button', { name: /Mandaty/ }));
   expect(screen.getByRole('heading', { level: 1, name: 'Mandat 200 zł do zapłaty' })).toBeInTheDocument();
 });
@@ -35,8 +36,17 @@ test('usługa bez sprawy otwiera ekran poza zakresem, ze sprawą – sprawę', a
 test('brak wyników proponuje asystenta', async () => {
   const { user } = renderWithApp(<ServicesScreen />, { persona: 'marta', now });
   await user.type(screen.getByRole('searchbox'), 'xyzxyz');
-  expect(screen.getByText('Nie znalazłem takiej usługi.')).toBeInTheDocument();
+  expect(screen.getByText('Nie ma usługi o takiej nazwie.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Zapytaj asystenta' })).toBeInTheDocument();
+});
+
+test('brak wyników podsuwa gotowe hasła, które od razu szukają', async () => {
+  const { user } = renderWithApp(<ServicesScreen />, { persona: 'marta', now });
+  await user.type(screen.getByRole('searchbox'), 'xyzxyz');
+  await user.click(screen.getByRole('button', { name: 'Dowód osobisty' }));
+  expect(screen.getByRole('searchbox')).toHaveValue('Dowód osobisty');
+  expect(screen.queryByText('Nie ma usługi o takiej nazwie.')).not.toBeInTheDocument();
+  expect(screen.getByRole('status')).toHaveTextContent('1 wynik');
 });
 
 describe('Kod QR', () => {
@@ -58,7 +68,7 @@ describe('Kod QR', () => {
   test('skanowanie mówi wprost, że kamera nie jest używana', () => {
     renderWithApp(<QrScreen />, { persona: 'marta', now });
     fireEvent.click(screen.getByRole('button', { name: /Zeskanuj kod/ }));
-    expect(screen.getByText('Prototyp nie używa kamery.')).toBeInTheDocument();
+    expect(screen.getByText('Skanowanie nie działa w prototypie, bo prototyp nie używa kamery.')).toBeInTheDocument();
   });
 });
 
@@ -67,4 +77,14 @@ test('usługi, które działają w prototypie, są oznaczone', () => {
   const working = screen.getAllByRole('button', { name: /Odpowiedz na pismo/ });
   working.forEach((b) => expect(b).toHaveTextContent('Działa w prototypie'));
   expect(screen.getByRole('button', { name: /Zastrzeż PESEL/ })).not.toHaveTextContent('Działa w prototypie');
+});
+
+test('przy pisaniu wiersze, które odpadają, chwilę się zwijają i nie da się ich kliknąć', async () => {
+  const { user } = renderWithApp(<ServicesScreen />, { persona: 'marta', now });
+  await user.type(screen.getByRole('searchbox'), 'pesel');
+  const gone = screen.getByText('Recepty', { ignore: '.sr-only' }).closest('.n-r')!;
+  expect(gone).toHaveClass('out');
+  expect(gone).toHaveAttribute('inert');
+  expect(await screen.findByRole('status')).toHaveTextContent('2 wyniki');
+  await waitFor(() => expect(screen.queryByText('Recepty')).not.toBeInTheDocument());
 });

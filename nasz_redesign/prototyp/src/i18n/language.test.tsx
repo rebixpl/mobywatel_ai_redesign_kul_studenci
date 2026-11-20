@@ -47,3 +47,10 @@ test('pasek u góry to tytuł ekranu, Skrzynka i profil, bez flagi języka', () 
     'Skrzynka, 1 nieprzeczytana', 'Profil: Marta Kowalska',
   ]);
 });
+
+test('„Wstecz” w wyborze języka wraca do profilu, z którego go otwarto', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await openLanguage(user);
+  await user.click(within(screen.getByRole('dialog', { name: 'Język' })).getByRole('button', { name: 'Wstecz' }));
+  expect(await screen.findByRole('dialog', { name: 'Twój profil' })).toBeInTheDocument();
+});

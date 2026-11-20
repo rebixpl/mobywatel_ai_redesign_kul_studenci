@@ -1,4 +1,5 @@
 import type { Persona } from '../types';
+import carPhoto from '../../assets/pojazdy/ewa.webp';
 import photo from '../../assets/osoby/ewa.jpg';
 import { VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
 
@@ -27,6 +28,7 @@ export const ewa: Persona = {
     {
       id: 'pojazd',
       kind: 'pojazd',
+      photo: carPhoto,
       title: 'Pojazd',
       holder,
       status: { tone: 'warn', text: 'Badanie do {D+21}' },
@@ -50,7 +52,7 @@ export const ewa: Persona = {
       title: 'Badanie techniczne Fiata Pandy',
       subtitle: 'LU 5521P',
       dueInDays: 21,
-      sources: [{ label: 'Rejestr pojazdów' }, { label: 'Dokument „Pojazd"' }],
+      sources: [{ label: 'Rejestr pojazdów', icon: 'db' }, { label: 'Dokument „Pojazd”', icon: 'cards', link: { document: 'pojazd' } }],
       documentId: 'pojazd',
     },
     {
@@ -61,7 +63,7 @@ export const ewa: Persona = {
       title: 'Upoważnienie do recept mamy',
       subtitle: 'Aktywne w Internetowym Koncie Pacjenta',
       agoDays: 40,
-      sources: [{ label: 'Internetowe Konto Pacjenta, upoważnienie z {D-40}' }],
+      sources: [{ label: 'Internetowe Konto Pacjenta, upoważnienie z {D-40}', icon: 'db' }],
     },
   ],
   inbox: [

@@ -5,8 +5,8 @@ import { Sheet } from './Sheet';
 
 test('arkusz jest dialogiem z tytułem i zamyka się klawiszem Escape', async () => {
   const onClose = vi.fn();
-  render(<Sheet title="Skąd to wiem?" onClose={onClose}><p>treść</p></Sheet>);
-  expect(screen.getByRole('dialog', { name: 'Skąd to wiem?' })).toBeInTheDocument();
+  render(<Sheet title="Skąd te informacje?" onClose={onClose}><p>treść</p></Sheet>);
+  expect(screen.getByRole('dialog', { name: 'Skąd te informacje?' })).toBeInTheDocument();
   await userEvent.keyboard('{Escape}');
   expect(onClose).toHaveBeenCalledTimes(1);
 });

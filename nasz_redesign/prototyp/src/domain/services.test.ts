@@ -1,4 +1,4 @@
-import { DOC_ICON } from '../screens/DocumentsScreen';
+import { DOC_ICON } from '../ui/DocCard';
 import { PERSONAS } from './personas';
 import { SERVICES } from './services';
 

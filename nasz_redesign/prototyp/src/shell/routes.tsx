@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import type { Screen, SheetState, Tab } from '../state/types';
 import { TodayScreen } from '../screens/TodayScreen';
+import { SentSheet } from '../screens/sheets/SentSheet';
+import { SheetVia } from '../ui/Sheet';
 import { SourcesSheet } from '../screens/sheets/SourcesSheet';
 import { CaseScreen } from '../screens/CaseScreen';
 import { LetterSheet } from '../screens/sheets/LetterSheet';
@@ -73,19 +75,25 @@ export function renderScreen(screen: Screen): ReactNode {
 
 export function renderSheet(sheet: SheetState): ReactNode {
   if (!sheet) return null;
+  return <SheetVia.Provider value={sheet.via}>{sheetBody(sheet)}</SheetVia.Provider>;
+}
+
+function sheetBody(sheet: Exclude<SheetState, null>): ReactNode {
   switch (sheet.name) {
     case 'sources':
       return <SourcesSheet itemId={sheet.itemId} />;
     case 'caseSources':
       return <SourcesSheet caseId={sheet.caseId} />;
     case 'letter':
-      return <LetterSheet letterId={sheet.letterId} />;
+      return <LetterSheet letterId={sheet.letterId} back={sheet.back} />;
+    case 'sent':
+      return <SentSheet sentId={sheet.sentId} back={sheet.back} />;
     case 'history':
       return <HistorySheet caseId={sheet.caseId} />;
     case 'profile':
       return <ProfileSheet />;
     case 'language':
-      return <LanguageSheet />;
+      return <LanguageSheet fromProfile={sheet.fromProfile} />;
     case 'why':
       return <WhySheet caseId={sheet.caseId} stepId={sheet.stepId} />;
     default:

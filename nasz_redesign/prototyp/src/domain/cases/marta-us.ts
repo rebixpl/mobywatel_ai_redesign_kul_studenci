@@ -31,7 +31,7 @@ export const martaUs: CaseDef = {
   deadlineInDays: 6,
   reference: 'DKP.4120.118.{rok}',
   sources: [
-    { label: 'Pismo z e-Doręczeń, odebrane {D-1}' },
+    { label: 'Pismo z e-Doręczeń, odebrane {D-1}', icon: 'mail', link: { letter: 'marta-us-wezwanie' } },
     { label: 'Zeznanie PIT-37 za 2025 rok' },
     { label: '3 faktury w Twoich plikach' },
   ],
@@ -92,9 +92,9 @@ export const martaUs: CaseDef = {
   sentTitle: 'Wysłane',
   refLabel: 'Numer nadania',
   refPrefix: 'ED',
-  afterNote: 'Teraz nie musisz nic robić. Dam znać, gdy urząd potwierdzi odbiór.',
+  afterNote: 'Teraz nie musisz nic robić. Powiadomimy Cię, gdy urząd potwierdzi odbiór.',
   deliveredLabel: 'Urząd potwierdził odbiór',
-  deliveredNote: 'Dam znać, gdy urząd wyda decyzję.',
+  deliveredNote: 'Powiadomimy Cię, gdy urząd wyda decyzję.',
   userActsAfterSend: false,
   serviceId: 'odpowiedz-na-pismo',
 };

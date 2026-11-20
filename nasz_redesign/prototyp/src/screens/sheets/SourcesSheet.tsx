@@ -1,65 +1,70 @@
 import { CASES } from '../../domain/cases';
-import type { Source } from '../../domain/types';
 import { useT } from '../../i18n/useT';
+import { addDays, countdown, formatLong, relativeAgo } from '../../lib/dates';
 import { fillTemplate } from '../../lib/template';
+import { formatPLN } from '../../lib/text';
 import { useApp } from '../../state/AppProvider';
 import { Button } from '../../ui/Button';
-import { Group } from '../../ui/Group';
-import { Row } from '../../ui/Row';
 import { Sheet } from '../../ui/Sheet';
+import { SourceNote } from '../../ui/SourceNote';
 import { useNav } from '../useNav';
 
-function SourceList({ sources }: { sources: Source[] }) {
-  const { now } = useApp();
-  const t = useT();
-  return (
-    <Group label={t('Źródła')}>
-      {sources.map((s, i) => (
-        <Row key={i} icon={{ name: 'doc', tint: 'blue' }} title={fillTemplate(t(s.label), now, t.lang)}
-          subtitle={s.detail ? fillTemplate(t(s.detail), now, t.lang) : undefined} />
-      ))}
-    </Group>
-  );
-}
+const WHY = 'Widzisz to, bo dotyczy Twoich dokumentów lub pism.';
 
-const WHY = 'Aplikacja pokazuje to, bo dotyczy Twoich dokumentów i pism.';
-
-/** „Skąd to wiem?" dla pozycji z Dziś albo dla sprawy. */
+/** Szczegóły pozycji z Dziś (najpierw fakty i opis, źródła cicho na dole) albo „Skąd te informacje?” dla sprawy. */
 export function SourcesSheet(p: { itemId?: string; caseId?: string }) {
   const { persona, now, dispatch } = useApp();
   const nav = useNav();
   const t = useT();
+  const fill = (s: string) => fillTemplate(t(s), now, t.lang);
 
   if (p.caseId) {
     const def = CASES[p.caseId];
     if (!def) return null;
     return (
-      <Sheet title={t('Skąd to wiem?')} onClose={nav.closeSheet}>
-        <p className="sheet-lead">{fillTemplate(t(def.title), now, t.lang)}</p>
-        <SourceList sources={def.sources} />
-        <p className="n-note">{t(WHY)}</p>
+      <Sheet title={t('Skąd te informacje?')} onClose={nav.closeSheet}>
+        <p className="sheet-lead">{fill(def.title)}</p>
+        <p className="sheet-text">{t(WHY)}</p>
+        <SourceNote sources={def.sources} label={(s) => fill(s.label)}
+          onOpen={(l) => nav.openSource(l, { name: 'caseSources', caseId: p.caseId! })} />
       </Sheet>
     );
   }
 
   const item = persona.today.find((i) => i.id === p.itemId);
   if (!item) return null;
+  const facts: [string, string][] = [];
+  if (item.dueInDays !== undefined) {
+    facts.push(['Termin', `${formatLong(addDays(now, item.dueInDays), t.lang)}, ${countdown(item.dueInDays, t.lang)}`]);
+  }
+  if (item.amount !== undefined) facts.push(['Kwota', formatPLN(item.amount)]);
+  if (item.agoDays !== undefined) facts.push(['Ostatnia zmiana', relativeAgo(item.agoDays, t.lang)]);
   return (
-    <Sheet title={t('Skąd to wiem?')} onClose={nav.closeSheet}>
-      <p className="sheet-lead">{fillTemplate(t(item.title), now, t.lang)}</p>
-      {item.detail ? <p className="sheet-text">{fillTemplate(t(item.detail), now, t.lang)}</p> : null}
-      <SourceList sources={item.sources} />
-      <p className="n-note">{t(WHY)}</p>
-      <div className="sheet-actions">
-        {item.documentId ? (
-          <Button variant="tint" onClick={() => nav.push({ name: 'document', documentId: item.documentId! })}>{t('Pokaż dokument')}</Button>
-        ) : null}
-        {item.section === 'upcoming' ? (
-          <Button variant="secondary" onClick={() => { dispatch({ type: 'hideItem', itemId: item.id }); nav.closeSheet(); }}>
-            {t('Nie pokazuj tej podpowiedzi')}
-          </Button>
-        ) : null}
-      </div>
+    <Sheet title={fill(item.title)} onClose={nav.closeSheet}>
+      {/* Bez podtytułu, gdy opis zaczyna się od tego samego („Polisa w Warcie. Zwykle…”). */}
+      {item.detail?.startsWith(item.subtitle) ? null : <p className="sheet-sub">{fill(item.subtitle)}</p>}
+      {facts.length ? (
+        <div className="n-grp facts">
+          {facts.map(([label, value]) => (
+            <div className="n-r n-kv" key={label}><span className="tx"><small>{t(label)}</small><b>{value}</b></span></div>
+          ))}
+        </div>
+      ) : null}
+      {item.detail ? <p className="sheet-text">{fill(item.detail)}</p> : null}
+      {item.documentId || item.section === 'upcoming' ? (
+        <div className="sheet-actions">
+          {item.documentId ? (
+            <Button variant="tint" onClick={() => nav.push({ name: 'document', documentId: item.documentId! })}>{t('Pokaż dokument')}</Button>
+          ) : null}
+          {item.section === 'upcoming' ? (
+            <button type="button" className="n-link save-exit" onClick={() => { dispatch({ type: 'hideItem', itemId: item.id }); nav.closeSheet(); }}>
+              {t('Nie przypominaj o tym')}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      <SourceNote sources={item.sources} label={(s) => fill(s.label)}
+        onOpen={(l) => nav.openSource(l, { name: 'sources', itemId: item.id })} />
     </Sheet>
   );
 }

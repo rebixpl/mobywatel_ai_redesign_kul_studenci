@@ -17,6 +17,9 @@ export function Row(p: {
   tone?: Tone;
   onClick?: () => void;
   chevron?: boolean;
+  /** Wiersz właśnie odpada z listy (wyszukiwanie): zwija się i nie da się go wybrać. `entering`: rozwija się. */
+  leaving?: boolean;
+  entering?: boolean;
 }) {
   const toneCls = toneClass(p.tone);
   const body = (
@@ -42,7 +45,8 @@ export function Row(p: {
   );
   if (p.onClick) {
     return (
-      <button type="button" className="n-r n-r-btn" onClick={p.onClick}>
+      <button type="button" className={`n-r n-r-btn${p.leaving ? ' out' : p.entering ? ' in' : ''}`} onClick={p.onClick}
+        {...(p.leaving ? { inert: '', 'aria-hidden': true } : {})}>
         {body}
       </button>
     );

@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { scriptedProvider } from '../assistant/scripted';
 import type { AssistantAction, AssistantProvider } from '../assistant/types';
 import { CASES } from '../domain/cases';
-import type { Persona } from '../domain/types';
+import type { Persona, SourceLink } from '../domain/types';
 import { fillTemplate } from '../lib/template';
 import { useT } from '../i18n/useT';
 import type { T } from '../i18n/useT';
@@ -11,6 +11,7 @@ import { useApp } from '../state/AppProvider';
 import { makeId, useOpenService } from '../state/effects';
 import type { AssistantContext, ChatMessage } from '../state/types';
 import { Icon } from '../ui/Icon';
+import { SourceNote } from '../ui/SourceNote';
 import { NavBar } from '../ui/NavBar';
 import { EXIT_MS, animates } from '../ui/Sheet';
 import { useNav } from './useNav';
@@ -33,8 +34,32 @@ function contextTitle(context: AssistantContext | undefined, persona: Persona, n
   return null;
 }
 
-function Message({ m, onAction }: { m: ChatMessage; onAction: (a: AssistantAction) => void }) {
+/** Co ile ms dochodzą kolejne słowa odpowiedzi; długie odpowiedzi idą po kilka słów, żeby całość trwała do ~1,5 s. */
+const STREAM_TICK_MS = 30;
+
+/** Tekst odsłaniany słowo po słowie (jak pisanie na żywo); `done` po ostatnim słowie. */
+function useStream(text: string, on: boolean, onTick: () => void): { shown: string; done: boolean } {
+  const words = useMemo(() => text.split(/(?<=\s)(?=\S)/), [text]);
+  const step = Math.max(1, Math.ceil(words.length / 50));
+  const [n, setN] = useState(on ? 0 : words.length);
+  const done = n >= words.length;
+  useEffect(() => {
+    if (done) return;
+    const id = setTimeout(() => setN((k) => k + step), STREAM_TICK_MS);
+    return () => clearTimeout(id);
+  }, [n, done, step]);
+  useEffect(onTick, [n]);
+  return { shown: done ? text : words.slice(0, n).join(''), done };
+}
+
+function Message({ m, stream = false, onAction, onSource, onGrow, onDone }: {
+  m: ChatMessage; stream?: boolean; onAction: (a: AssistantAction) => void; onSource: (l: SourceLink) => void; onGrow?: () => void; onDone?: () => void;
+}) {
   const t = useT();
+  // Raz ustalone: dymek, który się pisał, zostaje w tej samej budowie (czytnik nie słyszy go drugi raz).
+  const [streamed] = useState(stream);
+  const { shown, done } = useStream(m.text, streamed, () => onGrow?.());
+  useEffect(() => { if (streamed && done) onDone?.(); }, [done]);
   if (m.role === 'user') {
     return (
       <p className="chat-msg me">
@@ -47,17 +72,15 @@ function Message({ m, onAction }: { m: ChatMessage; onAction: (a: AssistantActio
     <div className="chat-msg bot">
       <p>
         <span className="sr-only">{t('Asystent:')} </span>
-        <span className="chat-text">{m.text}</span>
+        {streamed ? (
+          // Czytnik dostaje od razu całą odpowiedź; na ekranie dopisuje się słowo po słowie.
+          <><span className="sr-only">{m.text}</span><span className={`chat-text${done ? '' : ' live'}`} aria-hidden="true">{shown}</span></>
+        ) : <span className="chat-text">{m.text}</span>}
       </p>
-      {m.sources?.length ? (
-        <div className="chat-src">
-          <small id={`src-${m.id}`}>{t('Na podstawie')}</small>
-          <ul aria-labelledby={`src-${m.id}`}>
-            {m.sources.map((s) => <li key={s.label}><Icon name="doc" /><span>{s.label}</span></li>)}
-          </ul>
-        </div>
+      {!done ? null : m.sources?.length ? (
+        <SourceNote sources={m.sources} label={(s) => s.label} onOpen={onSource} />
       ) : null}
-      {m.actions?.length ? (
+      {done && m.actions?.length ? (
         <div className="chat-acts">
           {m.actions.map((a) => (
             <button key={a.label} type="button" className="n-btn tint" onClick={() => onAction(a)}>{a.label}</button>
@@ -81,6 +104,8 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
   const [closing, setClosing] = useState(false);
   const [undo, setUndo] = useState<ChatMessage[] | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Odpowiedź, która właśnie przyszła i dopisuje się na ekranie (po powrocie do rozmowy stare stoją od razu w całości).
+  const [fresh, setFresh] = useState<string | null>(null);
   // Zapamiętany przy pierwszym renderze: chwilę później `inert` pod arkuszem zdejmuje z niego fokus.
   const [opener] = useState(() => document.activeElement as HTMLElement | null);
 
@@ -91,7 +116,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
   const title = contextTitle(context, persona, now, t);
   const suggestions = context?.caseId ? CASE_SUGGESTIONS : persona.assistantSuggestions;
   const askedTexts = new Set(chat.filter((m) => m.role === 'user').map((m) => m.text));
-  const followUps = last?.role === 'assistant' ? suggestions.filter((s) => !askedTexts.has(t(s))).slice(0, 2) : [];
+  const followUps = last?.role === 'assistant' && last.id !== fresh ? suggestions.filter((s) => !askedTexts.has(t(s))).slice(0, 2) : [];
 
   const send = (raw: string) => {
     const text = raw.trim().slice(0, MAX_LENGTH);
@@ -153,9 +178,11 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
     const timer = setTimeout(() => {
       void provider.reply(input, ctrl.signal).then((r) => {
         if (ctrl.signal.aborted) return;
+        const id = makeId(Math.random);
+        if (animates()) setFresh(id);
         dispatch({
           type: 'chatAppend',
-          message: { id: makeId(Math.random), role: 'assistant', text: r.text, at: now.toISOString(), sources: r.sources, actions: r.actions, mode: r.mode },
+          message: { id, role: 'assistant', text: r.text, at: now.toISOString(), sources: r.sources, actions: r.actions, mode: r.mode },
         });
       });
     }, TYPING_MS);
@@ -175,12 +202,19 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
     // Celowo tylko przy wejściu na ekran.
   }, []);
 
+  // Do samego dołu warstwy: pole pisania stoi wtedy na swoim miejscu i nie zasłania ostatniej wiadomości ani dopytań.
+  const toEnd = (onlyNear = false) => {
+    const layer = endRef.current?.closest('.assistant-layer');
+    if (!layer || (onlyNear && layer.scrollHeight - layer.scrollTop - layer.clientHeight > 160)) return;
+    layer.scrollTop = layer.scrollHeight;
+  };
+
   useEffect(() => {
     if (chat.length === 0) return;
     // Po ramce, żeby powłoka zdążyła ustawić przewinięcie nowego ekranu.
-    const id = requestAnimationFrame(() => endRef.current?.scrollIntoView?.({ block: 'end' }));
+    const id = requestAnimationFrame(() => toEnd());
     return () => cancelAnimationFrame(id);
-  }, [chat.length]);
+  }, [chat.length, fresh === null]);
 
   const focusField = () => fieldRef.current?.focus({ preventScroll: true });
 
@@ -232,10 +266,12 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
         <Icon name="assistant" />
         <span>{t('Tryb:')}</span> <b>{t(provider.label)}</b>
       </p>
+      {/* Raz, na początku rozmowy (przewija się razem z nią), a nie na stałe pod polem pisania. */}
+      <p className="chat-foot">{t('Odpowiedzi sztucznej inteligencji mogą zawierać błędy. Dane w prototypie są fikcyjne.')}</p>
       {title ? (
         <div className="chat-ctx">
           <span>{t('Pytasz o: {title}', { title })}</span>
-          <button type="button" aria-label={t('Pytaj ogólnie')} onClick={() => { setContext(undefined); focusField(); }}>
+          <button type="button" aria-label={t('Zapytaj o coś innego')} onClick={() => { setContext(undefined); focusField(); }}>
             <Icon name="close" />
           </button>
         </div>
@@ -255,7 +291,10 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
       ) : null}
 
       <div className="chat-log" role="log" aria-live="polite" aria-label={t('Rozmowa z asystentem')}>
-        {chat.map((m) => <Message key={m.id} m={m} onAction={act} />)}
+        {chat.map((m) => (
+          <Message key={m.id} m={m} stream={m.id === fresh} onAction={act} onSource={(l) => { nav.pop(); nav.openSource(l); }}
+            onGrow={() => toEnd(true)} onDone={() => setFresh(null)} />
+        ))}
         {waiting ? (
           <div className="chat-msg bot chat-typing">
             <span className="sr-only">{t('Piszę…')}</span>
@@ -293,7 +332,6 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
             <Icon name="send" />
           </button>
         </div>
-        <p className="chat-foot">{t('Odpowiedzi sztucznej inteligencji mogą zawierać błędy. Dane w prototypie są fikcyjne.')}</p>
       </form>
     </div>
     </div>

@@ -13,7 +13,7 @@ const TEXT: Record<LogEntry['type'], string> = {
   exited: 'Przerwano na pytaniu potwierdzającym',
   sendFailed: 'Próba wysyłki bez połączenia',
   checkedOffline: 'Sprawdzenie statusu bez połączenia',
-  checkedNotSent: 'Sprawdzono: urząd tego nie ma',
+  checkedNotSent: 'Sprawdzono: wysyłka nie dotarła',
   sent: 'Wysłano',
   delivered: 'Urząd potwierdził odbiór',
 };

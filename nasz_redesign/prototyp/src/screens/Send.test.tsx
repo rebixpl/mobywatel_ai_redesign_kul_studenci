@@ -36,9 +36,9 @@ test('wysyłka kończy się statusem z numerem, a dwa przytrzymania dają jedną
   const { storage } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 3) });
   fireEvent.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
   hold(/Podpisz i wyślij do urzędu/);
-  expect(document.querySelector('.sending')).toHaveTextContent('Wysyłam…');
+  expect(document.querySelector('.sending')).toHaveTextContent('Wysyłanie…');
   // Czytnik słyszy to z jedynego obszaru komunikatów, który istnieje, zanim tekst się pojawi.
-  expect(screen.getByRole('status')).toHaveTextContent('Wysyłam…');
+  expect(screen.getByRole('status')).toHaveTextContent('Wysyłanie…');
   expect(screen.getByText('Symulacja. Nic nie wychodzi poza tę przeglądarkę.')).toBeInTheDocument();
   act(() => vi.advanceTimersByTime(900));
   expect(await screen.findByText('Wysłane')).toBeInTheDocument();
@@ -59,7 +59,7 @@ test('brak połączenia: nie wiemy, sprawdzenie, ponowienie, jedna wysyłka', as
   expect(await screen.findByText('Nadal brak połączenia. Spróbuj za chwilę.')).toBeInTheDocument();
   act(() => setSettingForTest('simulateOffline', false));
   fireEvent.click(screen.getByRole('button', { name: 'Sprawdź status' })); act(() => vi.advanceTimersByTime(900));
-  expect(await screen.findByText('Urząd tego nie ma. Możesz wysłać ponownie.')).toBeInTheDocument();
+  expect(await screen.findByText('Wysyłka nie dotarła do urzędu. Możesz wysłać ponownie.')).toBeInTheDocument();
   hold(/Wyślij ponownie/); act(() => vi.advanceTimersByTime(900));
   expect(await screen.findByText('Wysłane')).toBeInTheDocument();
   const c = loadState(storage)!.byPersona.marta.cases['marta-us']!;

@@ -43,41 +43,108 @@ test('ważny dokument ma status „Dokument ważny”, a pojazd Marty jest w „
   expect(within(attention).getByRole('button', { name: /Pojazd/ })).toHaveTextContent('OC do niedz. 29.11');
 });
 
-test('„Pokaż dane” na karcie otwiera dokument z odsłoniętymi danymi, a skrót prowadzi do sprawy', async () => {
+test('„Pokaż dane” odsłania dane na karcie, a „Szczegóły” otwiera dokument; skrót prowadzi do sprawy', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'ewa', now });
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  expect(screen.queryByText('69020312845')).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Pokaż dane' }));
-  expect(screen.getByText('69020312845')).toBeInTheDocument();
+  expect(screen.getByText(/69020312845/)).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Dokumenty' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Ukryj dane' }));
+  expect(screen.queryByText(/69020312845/)).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Szczegóły' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'mDowód' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Nowy dowód' }));
   expect(screen.getByRole('heading', { level: 1, name: /Twój dowód traci ważność/ })).toBeInTheDocument();
 });
 
-test('karta osoby ma jej zdjęcie, a karta pojazdu literę zamiast zdjęcia', async () => {
+test('karta bez ukrytych danych nie obiecuje ich ukrycia i ma jeden przycisk', async () => {
   const { user, container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
-  expect(container.querySelector('.n-card.front .n-cid img')?.getAttribute('src')).toMatch(/marta\.jpg$/);
-  await user.click(container.querySelector<HTMLElement>('.n-card.back[data-kind="pojazd"] button')!);
-  expect(container.querySelector('.n-card.front .n-cid img')).toBeNull();
+  await user.click(screen.getByRole('button', { name: /mPrawo jazdy/ }));
+  const front = container.querySelector<HTMLElement>('.n-card.front')!;
+  expect(front).not.toHaveTextContent('Dane ukryte');
+  expect(within(front).queryByRole('button', { name: 'Pokaż dane' })).toBeNull();
+  expect(within(front).getByRole('button', { name: 'Szczegóły' })).toBeInTheDocument();
 });
 
-test('ważny dokument z tyłu stosu ma znak ✓ zamiast długiej daty, nazwa się mieści', () => {
+test('karta osoby ma jej zdjęcie, a karta pojazdu zdjęcie auta (każda osoba z autem)', async () => {
+  const { user, container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
+  expect(container.querySelector('.n-card.front .n-cid img')?.getAttribute('src')).toMatch(/osoby\/marta\.jpg$/);
+  await user.click(container.querySelector<HTMLElement>('.n-card.back[data-kind="pojazd"] button')!);
+  expect(container.querySelector('.n-card.front .n-cid .n-av.car img')?.getAttribute('src')).toMatch(/pojazdy\/marta\.webp$/);
+  for (const persona of ['jan', 'ewa', 'kacper'] as const) {
+    const r = renderWithApp(<DocumentScreen documentId="pojazd" />, { persona, now });
+    expect(r.container.querySelector('.n-face .n-av.car img')?.getAttribute('src')).toMatch(new RegExp(`pojazdy/${persona}\\.webp$`));
+    r.unmount();
+  }
+});
+
+test('numer rejestracyjny wygląda jak tablica: na karcie w stosie i na ekranie pojazdu (też u Jana z dwoma autami)', async () => {
+  const { user, container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
+  await user.click(container.querySelector<HTMLElement>('.n-card.back[data-kind="pojazd"] button')!);
+  expect(container.querySelector('.n-card.front .n-cid .n-plate')).toHaveTextContent('WX 4521K');
+  for (const [persona, reg] of [['ewa', 'LU 5521P'], ['jan', 'KR 7G210']] as const) {
+    const r = renderWithApp(<DocumentScreen documentId="pojazd" />, { persona, now });
+    expect(r.container.querySelector('.n-face-data .n-plate')).toHaveTextContent(reg);
+    r.unmount();
+  }
+});
+
+test('na pasku karty jest nazwa i znaczek rodzaju; status widać tylko, gdy coś wymaga uwagi', () => {
   const { container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
   const kdr = screen.getByRole('button', { name: /Karta Dużej Rodziny/ });
   expect(kdr).toHaveAccessibleName(/Ważna bezterminowo/);
-  expect(kdr.querySelector('.n-chip svg')).not.toBeNull();
-  expect(kdr.querySelector('.n-chip .sr-only')).toHaveTextContent('Ważna bezterminowo');
+  expect(kdr.querySelector('.n-chip')).toBeNull();
+  expect(kdr.querySelector('.n-badge svg')).not.toBeNull();
   expect(container.querySelector('.n-card.back[data-kind="pojazd"] .n-chip')).toHaveTextContent(/OC do/);
+  // Ważny dokument na wierzchu: data ważności w treści karty, nie obok nazwy (ucinała ją).
+  const front = container.querySelector('.n-card.front')!;
+  expect(front.querySelector('.n-ctop .n-chip')).toBeNull();
+  expect(front.querySelector('.n-cvalid')).toHaveTextContent(/Ważny do/);
+});
+
+test('na wierzchu status wymagający uwagi też schodzi do treści karty, nazwa zostaje sama ze znaczkiem', async () => {
+  const { user, container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
+  await user.click(container.querySelector<HTMLElement>('.n-card.back[data-kind="pojazd"] button')!);
+  const front = container.querySelector('.n-card.front')!;
+  expect(front.querySelector('.n-ctop .n-chip')).toBeNull();
+  expect(front.querySelector('.n-cvalid .n-chip.warn')).toHaveTextContent(/OC do/);
+});
+
+test('ekran dokumentu: jasna karta z danymi i flagą, ważność tylko raz, reszta danych pod kartą', () => {
+  const { container } = renderWithApp(<DocumentScreen documentId="mdowod" />, { persona: 'marta', now });
+  const face = container.querySelector('.n-card.face')!;
+  expect(face.querySelector('.n-flag')).not.toBeNull();
+  const data = within(face.querySelector<HTMLElement>('.n-face-data')!);
+  expect(data.getByText('Imię')).toBeInTheDocument();
+  expect(data.getByText('Data urodzenia')).toBeInTheDocument();
+  expect(face.querySelector('.n-cvalid')).toBeNull();
+  expect(screen.getAllByText(/Ważny do/)).toHaveLength(1);
+  // Na liście pod kartą nie ma tego, co już jest na karcie.
+  const list = within(screen.getByRole('group', { name: 'Dane dokumentu' }));
+  expect(list.queryByText('Imię')).toBeNull();
+  expect(list.getByText('PESEL')).toBeInTheDocument();
+});
+
+test('ekran prawa jazdy ma na karcie imię i nazwisko, a pojazd nie ma flagi', () => {
+  const p = renderWithApp(<DocumentScreen documentId="prawo-jazdy" />, { persona: 'marta', now });
+  expect(within(p.container.querySelector<HTMLElement>('.n-face-data')!).getByText('Imię i nazwisko')).toBeInTheDocument();
+  p.unmount();
+  const v = renderWithApp(<DocumentScreen documentId="pojazd" />, { persona: 'marta', now });
+  expect(v.container.querySelector('.n-flag')).toBeNull();
+  expect(within(v.container.querySelector<HTMLElement>('.n-face-data')!).getByText('Numer rejestracyjny')).toBeInTheDocument();
 });
 
 test('zmiana karty tylko ją przesuwa: kolejność w drzewie i wysokości zostają, treść z tyłu jest wyłączona', async () => {
   const { user, container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
   const order = () => [...container.querySelectorAll('.n-card')].map((c) => c.getAttribute('data-doc'));
   const before = order();
-  expect(screen.getAllByRole('button', { name: 'Pokaż dane' })).toHaveLength(1);
+  expect(screen.getAllByRole('button', { name: 'Szczegóły' })).toHaveLength(1);
   await user.click(screen.getByRole('button', { name: /mPrawo jazdy/ }));
   expect(order()).toEqual(before);
   const front = container.querySelector<HTMLElement>('.n-card.front')!;
   expect(front).toHaveTextContent('mPrawo jazdy');
   expect(front.style.getPropertyValue('--i')).toBe(String(before.length - 1));
   expect(container.querySelector('.n-card.back .n-cacts')!.closest('[inert]')).not.toBeNull();
-  expect(screen.getAllByRole('button', { name: 'Pokaż dane' })).toHaveLength(1);
+  expect(screen.getAllByRole('button', { name: 'Szczegóły' })).toHaveLength(1);
 });

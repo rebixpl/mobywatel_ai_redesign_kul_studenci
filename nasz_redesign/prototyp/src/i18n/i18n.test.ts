@@ -5,9 +5,9 @@ import { fillTemplate } from '../lib/template';
 const now = new Date(2026, 10, 17, 9, 41); // wt. 17.11.2026
 
 test('translate: polski zwraca klucz, inne języki słownik, brak tłumaczenia wraca do polskiego', () => {
-  expect(translate('pl', 'Nadchodzi')).toBe('Nadchodzi');
-  expect(translate('en', 'Nadchodzi')).toBe('Coming up');
-  expect(translate('uk', 'Nadchodzi')).toBe('Незабаром');
+  expect(translate('pl', 'Wkrótce')).toBe('Wkrótce');
+  expect(translate('en', 'Wkrótce')).toBe('Coming up');
+  expect(translate('uk', 'Wkrótce')).toBe('Незабаром');
   expect(translate('en', 'Tego klucza nie ma')).toBe('Tego klucza nie ma');
   expect(translate('en', 'Krok {n} z {total}: {stage}', { n: 2, total: 5, stage: 'Reply' })).toBe('Step 2 of 5: Reply');
   expect(translate('pl', 'Krok {n} z {total}: {stage}', { n: 2, total: 5, stage: 'Odpowiedź' })).toBe('Krok 2 z 5: Odpowiedź');

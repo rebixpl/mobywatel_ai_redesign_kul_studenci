@@ -1,4 +1,5 @@
 import type { Persona } from '../types';
+import carPhoto from '../../assets/pojazdy/jan.webp';
 import photo from '../../assets/osoby/jan.jpg';
 import { FAMILY_SHORTCUTS, VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
 
@@ -25,6 +26,7 @@ export const jan: Persona = {
     {
       id: 'pojazd',
       kind: 'pojazd',
+      photo: carPhoto,
       title: 'Pojazdy',
       holder,
       status: { tone: 'warn', text: 'OC Transportera do {D+16}' },
@@ -58,7 +60,7 @@ export const jan: Persona = {
       subtitle: 'Jan Wiśniewski Usługi Transportowe',
       dueInDays: 3,
       amount: 1926.76,
-      sources: [{ label: 'Rozliczenie składek w ZUS' }],
+      sources: [{ label: 'Rozliczenie składek w ZUS', icon: 'db' }],
     },
     {
       id: 'jan-oc',
@@ -69,7 +71,7 @@ export const jan: Persona = {
       subtitle: 'Polisa w Allianz',
       dueInDays: 16,
       detail: 'Auto jest w leasingu. Ubezpieczenie uzgodnij z leasingodawcą.',
-      sources: [{ label: 'Rejestr pojazdów (UFG)' }, { label: 'Dokument „Pojazdy"' }],
+      sources: [{ label: 'Rejestr pojazdów (UFG)', icon: 'db' }, { label: 'Dokument „Pojazdy”', icon: 'cards', link: { document: 'pojazd' } }],
       documentId: 'pojazd',
     },
     {
@@ -80,7 +82,21 @@ export const jan: Persona = {
       title: 'Paszport dla Igora',
       subtitle: 'Urząd przygotowuje dokument',
       agoDays: 12,
-      sources: [{ label: 'Wniosek złożony {D-12}' }],
+      sources: [{ label: 'Wniosek złożony {D-12}', icon: 'send', link: { sent: 'jan-paszport-wniosek' } }],
+    },
+  ],
+  sent: [
+    {
+      id: 'jan-paszport-wniosek',
+      title: 'Wniosek o paszport dla dziecka',
+      to: 'Punkt paszportowy w Krakowie',
+      sentDaysAgo: 12,
+      reference: 'PASZ/KR/2026/07731',
+      status: 'Urząd przygotowuje dokument',
+      fields: [
+        { label: 'Dziecko', value: 'Igor Wiśniewski' },
+        { label: 'Odbiór', value: 'w tym samym punkcie' },
+      ],
     },
   ],
   inbox: [

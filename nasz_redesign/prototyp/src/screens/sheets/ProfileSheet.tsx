@@ -51,7 +51,7 @@ export function ProfileSheet() {
         <Switch label={t('Wysoki kontrast')} checked={state.settings.contrast} onChange={set('contrast')} />
         <Switch label={t('Większy tekst')} checked={state.settings.largeText} onChange={set('largeText')} />
         <Row lead={<span className="lang-flag"><Flag lang={t.lang} /></span>} title={t('Język')}
-          trailing={LANGS.find((l) => l.id === t.lang)!.native} chevron onClick={() => nav.sheet({ name: 'language' })} />
+          trailing={LANGS.find((l) => l.id === t.lang)!.native} chevron onClick={() => nav.sheet({ name: 'language', fromProfile: true, via: 'push' })} />
       </Group>
       <Group>
         <div className="only-phone">

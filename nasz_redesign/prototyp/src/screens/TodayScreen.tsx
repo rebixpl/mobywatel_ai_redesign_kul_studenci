@@ -1,6 +1,6 @@
 import { CASES } from '../domain/cases';
 import { currentStage, dueTone, heroAction, needsDecision, stageLabel, stageStates } from '../domain/caseSelectors';
-import type { CaseDef, CaseState, TodayItem } from '../domain/types';
+import type { CaseDef, CaseState, IconName, TodayItem } from '../domain/types';
 import { addDays, countdown, formatLong, formatShort, greeting, monthShort, relativeAgo, relativeDue } from '../lib/dates';
 import { formatPLN } from '../lib/text';
 import { fillTemplate } from '../lib/template';
@@ -14,6 +14,8 @@ import { StageBar } from '../ui/StageBar';
 import { TopBar } from './TopBar';
 import { useNav } from './useNav';
 
+/** Znaczek w rogu karty sprawy, jak przy kartach dokumentów: odpowiedź na pismo, wniosek albo płatność. */
+const HERO_BADGE = { reply: 'mail', application: 'doc', payment: 'coin' } as const satisfies Record<CaseDef['kind'], IconName>;
 const ACTION_LABEL = { start: 'Zacznij', resume: 'Dokończ sprawę', check: 'Sprawdź status', details: 'Zobacz szczegóły' } as const;
 
 function statusLine(s: CaseState, t: T): string | null {
@@ -60,6 +62,7 @@ function HeroTile({ caseId }: { caseId: string }) {
         <button type="button" className="n-ht" onClick={() => nav.push({ name: 'case', caseId })}>{t(def.title)}</button>
         {status ? <p className="n-hdraft">{status}</p> : null}
         <StageBar stages={stages} detail={draftDetail(def, state, tr)} />
+        <span className="n-badge" aria-hidden="true"><Icon name={HERO_BADGE[def.kind]} /></span>
       </div>
       <div className="n-hfoot">
         <p className="n-hdue">
@@ -131,7 +134,7 @@ export function TodayScreen() {
       {nextDue ? <NextDue item={nextDue} onOpen={() => nav.sheet({ name: 'sources', itemId: nextDue.id })} /> : null}
 
       {later.length > 0 ? (
-        <Group label={t(nextDue ? 'Potem' : 'Nadchodzi')}>
+        <Group label={t(nextDue ? 'Później' : 'Wkrótce')}>
           {later.map((item) => (
             <Row
               key={item.id}
@@ -147,7 +150,7 @@ export function TodayScreen() {
       ) : null}
 
       {showCaseInBackground || background.length > 0 ? (
-        <Group label={t('W toku, bez Ciebie')} quiet>
+        <Group label={t('Nie musisz nic robić')} quiet>
           {showCaseInBackground ? (() => {
             const stage = def.stages[currentStage(def, caseState)]!;
             return (

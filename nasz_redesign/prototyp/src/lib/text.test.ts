@@ -1,4 +1,4 @@
-import { normalize, byGender, formatPLN, maskSensitive } from './text';
+import { normalize, byGender, formatPLN, maskSensitive, keepHyphen } from './text';
 
 const plain = (s: string) => s.replace(/ /g, ' ');
 
@@ -18,3 +18,9 @@ test('formatPLN', () => {
 });
 
 test('maskSensitive', () => expect(maskSensitive('91071427765')).toBe('••••••• 7765'));
+
+test('keepHyphen nie łamie „JPK-7” ani „e-Doręczeń”, zwykłe złożenia tak', () => {
+  expect(keepHyphen('JPK-7')).toBe('JPK‑7');
+  expect(keepHyphen('przez e-Doręczenia.')).toBe('przez e‑Doręczenia.');
+  expect(keepHyphen('Warszawa-Mokotów')).toBe('Warszawa-Mokotów');
+});

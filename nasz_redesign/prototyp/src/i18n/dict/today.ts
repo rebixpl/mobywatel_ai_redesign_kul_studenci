@@ -2,9 +2,9 @@
 const uk: Record<string, string> = {
   'Jedna sprawa czeka na Ciebie.': 'Одна справа чекає на вас.',
   'Nic nie wymaga dziś Twojej decyzji.': 'Сьогодні ніщо не потребує вашого рішення.',
-  'W toku, bez Ciebie': 'Триває без вас',
+  'Nie musisz nic robić': 'Нічого не треба робити',
   'Najbliższy termin': 'Найближчий термін',
-  'Potem': 'Далі',
+  'Później': 'Пізніше',
   'Sprawa do załatwienia': 'Справа, яку треба вирішити',
   'Termin {date}': 'Термін {date}',
   'do {date}': 'до {date}',
@@ -79,16 +79,16 @@ const uk: Record<string, string> = {
   'Księgowanie': 'Зарахування',
   'zwykle do 3 dni roboczych': 'зазвичай до 3 робочих днів',
   'Zamknięty': 'Закрито',
-  'Nadchodzi': 'Незабаром',
+  'Wkrótce': 'Незабаром',
   'Krok {n} z {total}: {stage}': 'Крок {n} з {total}: {stage}',
 };
 
 const en: Record<string, string> = {
   'Jedna sprawa czeka na Ciebie.': 'One case is waiting for you.',
   'Nic nie wymaga dziś Twojej decyzji.': 'Nothing needs your decision today.',
-  'W toku, bez Ciebie': 'Under way without you',
+  'Nie musisz nic robić': 'Nothing for you to do',
   'Najbliższy termin': 'Next deadline',
-  'Potem': 'Later',
+  'Później': 'Later',
   'Sprawa do załatwienia': 'Case to handle',
   'Termin {date}': 'Due {date}',
   'do {date}': 'by {date}',
@@ -163,7 +163,7 @@ const en: Record<string, string> = {
   'Księgowanie': 'Booking',
   'zwykle do 3 dni roboczych': 'usually up to 3 working days',
   'Zamknięty': 'Closed',
-  'Nadchodzi': 'Coming up',
+  'Wkrótce': 'Coming up',
   'Krok {n} z {total}: {stage}': 'Step {n} of {total}: {stage}',
 };
 

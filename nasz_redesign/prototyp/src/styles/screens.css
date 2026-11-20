@@ -1,8 +1,7 @@
 /* Układ ekranów. Kolory i rozmiary tylko przez tokeny. */
 .screen{display:flex;flex-direction:column;min-height:100%}
 .screen .n-grp-wrap{margin-top:6px}
-.screen>.n-grp-wrap+.n-grp-wrap{margin-top:2px}
-.today .n-hero{margin-top:2px;margin-bottom:8px}
+.today .n-hero{margin-top:2px}
 
 /* Wejście zakładki: bloki pod dużym tytułem wchodzą falą, 30 ms na blok, najwyżej 8 kroków.
    Tylko przy zmianie zakładki; data-nav zmienia się wtedy razem z nowym .app-body, więc nic nie startuje drugi raz. */
@@ -13,8 +12,10 @@
 
 /* arkusze */
 .sheet-lead{font-size:var(--fs-15);font-weight:650;line-height:1.3;padding:0 6px}
+.sheet-sub{margin-top:-10px;padding:0 6px;font-size:var(--fs-12);color:var(--n-mut)}
 .sheet-text{font-size:var(--fs-13);line-height:1.45;padding:0 6px}
-.sheet-body .n-grp-wrap .n-sec{padding:0 6px 8px}
+/* W arkuszu nagłówek grupy to etykieta, nie drugi tytuł: treść (sheet-lead) ma być pierwsza. */
+.sheet-body .n-grp-wrap .n-sec{padding:4px 6px 10px;font-size:var(--fs-12);font-weight:600;letter-spacing:0;color:var(--n-mut)}
 .sheet-body .n-note{padding:0 6px}
 .sheet-actions{display:flex;flex-direction:column;gap:12px;margin-top:4px}
 
@@ -24,9 +25,16 @@
 .n-casest{--h-rest:var(--n-line);--h-step:var(--n-ok);--h-fg:var(--n-pri);--h-sub:var(--n-mut);
   padding:4px 16px 16px;border-radius:var(--r-hero);background:var(--n-sf);box-shadow:var(--sh-card),0 10px 30px -18px rgba(21,23,60,.35)}
 .n-casest .n-status{padding:12px 0 0}
+.n-casest .n-steps-cap{text-wrap:pretty}
 .n-casest .n-status b{font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title)}
 .n-casest-now{margin:10px 0 16px;font-size:var(--fs-13);line-height:1.42}
 .n-casest-now.act{font-weight:600}
+.sent-state{margin:0}
+.sent-state .n-status{padding:2px 0 0}
+.sent-meta{display:grid;gap:10px;margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--n-line)}
+.sent-meta div{display:flex;flex-direction:column;gap:2px}
+.sent-meta dt{font-size:var(--fs-11);color:var(--n-mut)}
+.sent-meta dd{margin:0;font-size:var(--fs-13)}
 .n-casest-meta{margin-top:14px;padding-top:12px;border-top:1px solid var(--n-line);font-size:var(--fs-11);line-height:1.4;color:var(--n-mut)}
 .case-about .n-sec{padding:0 4px 6px}
 .case-about p{padding:0 4px;font-size:var(--fs-13);line-height:1.45}
@@ -92,6 +100,7 @@
 
 /* wysyłka */
 .sending{flex:1;align-items:center;justify-content:center;gap:16px;min-height:60vh;font-size:var(--fs-15);font-weight:600}
+.sending .n-note{text-align:center}
 .spinner{width:44px;height:44px;border-radius:50%;border:4px solid var(--n-tint);border-top-color:var(--n-pri);animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){ .spinner{animation:spin 2.4s steps(8) infinite!important} }
@@ -99,8 +108,8 @@
 /* dokumenty */
 .documents .n-stack{margin-top:4px}
 .document .n-pad{padding-bottom:4px}
-.sec-head{display:flex;align-items:center;justify-content:space-between;padding-right:16px}
-.sec-head .n-sec{flex:1}
+.sec-head{display:flex;align-items:center;justify-content:space-between;padding:26px 16px 10px 0}
+.sec-head .n-sec{flex:1;padding-top:0;padding-bottom:0}
 .doc-ask{padding-top:6px}
 
 /* usługi */
@@ -110,7 +119,20 @@
 .search input::placeholder{color:var(--n-ph)}
 .search input:focus-visible{outline:3px solid var(--n-pri);outline-offset:1px;background:var(--n-field)}
 .empty{padding-top:24px;align-items:flex-start}
-.empty-title{font-size:var(--fs-17)}
+.empty-title{font-size:var(--fs-17);font-weight:650;padding:0 4px}
+.empty .chat-sugg{margin-bottom:4px}
+.svc-lead{font-size:var(--fs-13);line-height:1.45}
+/* Wyniki wyszukiwania (Snap): przy pisaniu odpadające wiersze zwijają się w 180 ms, a reszta podjeżdża;
+   przy kasowaniu wracające wiersze rozwijają się. Zostające wiersze się nie ruszają. */
+.svc-results .n-r.in,.svc-results .n-grp-wrap.in .n-sec{animation:svc-grow var(--dur-in) var(--ease-out) backwards}
+.svc-results .n-r.out,.svc-results .n-grp-wrap.out .n-sec{animation:svc-out 180ms var(--ease-in) forwards;pointer-events:none;overflow:hidden}
+.svc-results .empty>*{animation:svc-in var(--dur-in) var(--ease-out) backwards}
+.svc-results .empty>:nth-child(2){animation-delay:25ms}
+.svc-results .empty>:nth-child(3){animation-delay:50ms}
+.svc-results .empty>:nth-child(n+4){animation-delay:75ms}
+@keyframes svc-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes svc-grow{from{max-height:0;min-height:0;padding-top:0;padding-bottom:0;opacity:0}to{max-height:76px}}
+@keyframes svc-out{from{max-height:76px}to{max-height:0;min-height:0;padding-top:0;padding-bottom:0;opacity:0}}
 
 /* kod QR */
 .qr-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 16px 16px}
@@ -122,6 +144,9 @@
 .qr-code{width:min(220px,70%);height:auto;border-radius:10px}
 .qr-digits{font-size:var(--fs-22);font-weight:800;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .qr-timer{font-size:var(--fs-12);color:var(--n-mut)}
+.qr-bar{display:block;width:160px;height:4px;border-radius:2px;background:var(--n-line);overflow:hidden;margin-top:-6px}
+/* Pasek ważności kodu kurczy się co sekundę razem z licznikiem. */
+.qr-bar::before{content:"";display:block;height:100%;background:var(--n-pri);transform:scaleX(var(--p));transform-origin:left;transition:transform 1s linear}
 .qr-timer span{font-weight:700;color:var(--n-ink);font-variant-numeric:tabular-nums}
 
 /* skrzynka */
@@ -137,7 +162,7 @@
 .seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:12px;background:var(--n-bg)}
 .seg-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:9px;background:var(--n-sf);
   box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06);transform:translateX(calc(var(--i,0)*100%));transition:transform var(--dur-in) var(--ease-in-out)}
-.seg button{position:relative;z-index:1;min-height:38px;padding:0 4px;text-align:center;font-size:var(--fs-11);font-weight:600;line-height:1.2;color:var(--n-mut);transition:color var(--dur-fast) var(--ease-out)}
+.seg button{position:relative;z-index:1;min-height:44px;padding:0 4px;text-align:center;font-size:var(--fs-11);font-weight:600;line-height:1.2;color:var(--n-mut);transition:color var(--dur-fast) var(--ease-out)}
 .seg button[aria-checked="true"]{color:var(--n-ink)}
 .profile-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r-card);background:var(--n-sf);box-shadow:var(--sh-card)}
 .profile-card .n-av{flex:none;font-size:var(--fs-15);background:var(--n-pri);color:var(--n-on-pri)}
@@ -166,7 +191,7 @@
 .assistant .n-nav{grid-template-columns:88px 1fr 88px}
 .chat-clear{min-height:44px;padding:0 2px;font-size:var(--fs-12);font-weight:600;color:var(--n-pri)}
 .chat-clear:disabled{color:var(--n-off-fg)}
-.chat-mode{display:flex;align-items:center;justify-content:center;gap:5px;margin:-8px 16px 10px;font-size:var(--fs-11);color:var(--n-mut)}
+.chat-mode{display:flex;align-items:center;justify-content:center;gap:5px;margin:-8px 16px 4px;font-size:var(--fs-11);color:var(--n-mut)}
 .chat-mode .ic{color:var(--n-pri)}
 .chat-mode b{font-weight:600;color:var(--n-ink)}
 .chat-ctx{display:flex;align-items:center;gap:2px;align-self:flex-start;max-width:calc(100% - 32px);margin:0 16px 6px;padding:0 2px 0 14px;min-height:40px;
@@ -184,12 +209,22 @@
 .chat-msg.me{align-self:flex-end;background:var(--n-pri);color:var(--n-on-pri);border-radius:20px 20px 6px 20px;padding:10px 14px;white-space:pre-wrap}
 .chat-msg.bot{align-self:flex-start;display:flex;flex-direction:column;gap:10px;background:var(--n-sf);border-radius:20px 20px 20px 6px;padding:12px 14px}
 .chat-text{white-space:pre-line}
+/* Kursor przy dopisującej się odpowiedzi. */
+.chat-text.live::after{content:"";display:inline-block;width:7px;height:7px;margin-left:4px;border-radius:50%;background:var(--n-pri);vertical-align:middle;animation:chat-dot 1s var(--ease-in-out) infinite}
 /* Źródła: zwykła lista pod kreską, bez pigułek, żeby nie udawały przycisków. */
-.chat-src{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--n-line);padding-top:10px}
-.chat-src small{font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
-.chat-src ul{display:flex;flex-direction:column;gap:4px}
-.chat-src li{display:flex;align-items:flex-start;gap:6px;font-size:var(--fs-12);line-height:1.35;color:var(--n-mut)}
-.chat-src li .ic{margin-top:1px;color:var(--n-pri)}
+.src-note{display:flex;flex-direction:column;gap:6px}
+.chat-msg .src-note{border-top:1px solid var(--n-line);padding-top:10px}
+.sheet-body .src-note{padding:6px 6px 0}
+.src-note small{font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
+.src-note ul{display:flex;flex-direction:column;gap:4px}
+.src-note li{display:flex;align-items:flex-start;gap:6px;font-size:var(--fs-12);line-height:1.35;color:var(--n-mut)}
+.src-note li .ic{margin-top:1px;color:var(--n-mut)}
+/* Źródło, które da się otworzyć: ten sam cichy wiersz, ale w kolorze akcji, z ostrzem i celem 44 px. */
+.src-note li:has(.src-link){margin:-8px 0}
+.src-link{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;text-align:left;color:var(--n-pri);font:inherit;font-weight:500}
+.src-link .ic{margin-top:0}
+.src-note li .src-link .ic{color:var(--n-pri)}
+.src-link .n-chev{margin-left:auto;font-size:14px;color:var(--n-chev)}
 .chat-acts{display:flex;flex-direction:column;gap:8px}
 .chat-acts .n-btn{min-height:var(--btn-h-s);font-size:var(--fs-13)}
 .chat-typing{padding:15px 16px}
@@ -203,13 +238,15 @@
 .chat-undo button{min-height:44px;padding:0 12px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
 /* Asystent: pełny arkusz od dołu nad ekranem, który pod nim zostaje (250 ms wjazd, 200 ms zjazd). */
 .assistant-layer{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;
-  background:var(--n-bg);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  background:var(--n-bg);padding-top:env(safe-area-inset-top,0px);
   box-shadow:0 -12px 40px -12px rgba(8,16,36,.4);animation:sheet-up var(--dur-sheet-in) var(--ease-std)}
 .assistant-layer.closing{animation:sheet-down var(--dur-sheet-out) var(--ease-in) forwards}
 .assistant-layer>.screen{flex:1 0 auto}
-@media (min-width:900px) and (min-height:620px){ .assistant-layer{top:50px;padding-bottom:16px;border-radius:24px 24px 0 0} }
-.chat-compose{position:sticky;bottom:0;margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:10px 16px 6px;
-  background:linear-gradient(to bottom,transparent,var(--n-bg) 12px)}
+@media (min-width:900px) and (min-height:620px){ .assistant-layer{top:50px;border-radius:24px 24px 0 0} }
+/* Pole przykleja się do samego dołu warstwy i zasłania tłem to, co przewija się pod nim (bez szczeliny pod napisem). */
+.chat-compose{position:sticky;bottom:0;margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:28px 16px calc(12px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(to bottom,color-mix(in srgb,var(--n-bg) 0%,transparent),color-mix(in srgb,var(--n-bg) 85%,transparent) 14px,var(--n-bg) 28px)}
+@media (min-width:900px) and (min-height:620px){ .chat-compose{padding-bottom:22px} }
 .chat-field{display:flex;align-items:flex-end;gap:8px;background:var(--n-sf);border-radius:24px;padding:4px 4px 4px 16px;box-shadow:0 0 0 1px var(--n-line)}
 .chat-field:focus-within{box-shadow:0 0 0 2px var(--n-pri)}
 .chat-field textarea{flex:1;min-width:0;min-height:44px;max-height:132px;resize:none;border:0;background:transparent;color:var(--n-ink);
@@ -218,13 +255,17 @@
 .chat-field textarea::placeholder{color:var(--n-ph)}
 .chat-send{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--n-pri);color:var(--n-on-pri);font-size:20px}
 .chat-send:disabled{background:var(--n-off)}
-.chat-foot{font-size:var(--fs-10);line-height:1.3;color:var(--n-mut);text-align:center}
+.chat-foot{margin:0 32px 12px;font-size:var(--fs-10);line-height:1.3;color:var(--n-mut);text-align:center;text-wrap:balance}
 
 /* panel demonstracji: obok ramki (side-panel) albo jako ekran na telefonie (demo-screen) */
 .side-panel{--ts:1;font-family:var(--font);color:var(--n-ink);font-size:var(--fs-13);line-height:1.38;background:var(--n-sf);
   border-radius:28px;box-shadow:0 0 0 1px rgba(21,23,60,.05),0 30px 60px -40px rgba(8,16,36,.45)}
 .demo-body{display:flex;flex-direction:column;gap:calc(16px*var(--s,1));padding:22px 22px 12px}
-.demo-screen .demo-body{padding:2px 16px 24px}
+.demo-screen .demo-body{padding:2px 16px 24px;gap:28px}
+/* na telefonie jak reszta aplikacji: tekst 20 px od krawędzi, karty 16 px; nagłówek nad treścią 12 px */
+.demo-screen :is(.demo-intro,.demo-body h3,.demo-foot){margin-inline:4px}
+.demo-screen .demo-hints{margin-left:4px}
+.demo-screen .demo-body h3{margin-bottom:10px}
 .demo-intro{display:flex;flex-direction:column;gap:8px}
 .demo-tag{align-self:flex-start;padding:4px 11px;border-radius:var(--r-pill);background:var(--n-tint);color:var(--n-pri);font-size:var(--fs-10);font-weight:650}
 .demo-intro h2{font-size:var(--fs-19);font-weight:700;line-height:1.2;text-wrap:balance}
@@ -253,4 +294,4 @@
 .demo-act:disabled .demo-go{background:transparent;color:var(--n-mut);box-shadow:inset 0 0 0 1px var(--n-line)}
 .demo-foot{display:flex;flex-direction:column;gap:2px;padding-top:6px;border-top:1px solid var(--n-line);font-size:var(--fs-10);line-height:1.35;color:var(--n-mut)}
 .demo-links{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:16px}
-.demo-links .n-link{min-height:40px;font-size:var(--fs-12)}
+.demo-links .n-link{min-height:44px;font-size:var(--fs-12)}

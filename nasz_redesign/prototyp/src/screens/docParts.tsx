@@ -13,7 +13,10 @@ export function cardIdentity(doc: DocumentDef, persona: Persona, t: T): { name: 
     if (model && reg) return { name: model, sub: reg };
     return { name: doc.fields[0]?.label ?? doc.holder, sub: doc.fields[0]?.value ?? '' };
   }
-  return { name: `${persona.firstName} ${persona.lastName}`, sub: t('Dane ukryte, dopóki ich nie pokażesz') };
+  // „Dane ukryte” tylko tam, gdzie coś jest ukryte; inne karty pokazują pierwsze pole, które nie powtarza ważności.
+  if (doc.fields.some((f) => f.sensitive)) return { name: `${persona.firstName} ${persona.lastName}`, sub: t('Dane ukryte, dopóki ich nie pokażesz') };
+  const info = doc.fields.find((f) => !/^Ważn/.test(f.label));
+  return { name: `${persona.firstName} ${persona.lastName}`, sub: info ? `${t(info.label)}: ${info.value}` : '' };
 }
 
 /** Status dokumentu w języku interfejsu. Stała data (dd.mm.rrrr) idzie do klucza jako {date}. */

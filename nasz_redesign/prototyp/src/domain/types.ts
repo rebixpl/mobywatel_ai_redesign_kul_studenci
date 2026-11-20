@@ -3,11 +3,16 @@ export type Tone = 'ok' | 'warn' | 'alert';
 export type IconName = 'back' | 'chev' | 'check' | 'vol' | 'mail' | 'info' | 'cal' | 'cards' | 'grid'
   | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send'
   | 'lock' | 'userlock' | 'usercheck' | 'globe' | 'passport' | 'house' | 'gauge' | 'wheel' | 'crash' | 'pill' | 'heart'
-  | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history';
+  | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history' | 'db';
 export type Tint = 'violet' | 'blue' | 'green' | 'red' | 'amber' | 'teal';
 
 /** Teksty mogą zawierać znaczniki szablonu ({D+6}, {M-3}, {rok}). */
-export interface Source { label: string; detail?: string }
+/** `icon`: rodzaj źródła (rejestr `db`, dokument `cards`, pismo `mail`, wysłany wniosek `send`); domyślnie plik `doc`. */
+/** Dokąd prowadzi kliknięcie źródła: dokument z portfela, pismo ze Skrzynki albo wysłany wniosek. */
+export type SourceLink = { document: string } | { letter: string } | { sent: string };
+export interface Source { label: string; detail?: string; icon?: IconName; link?: SourceLink }
+/** Wniosek wysłany wcześniej (przykładowy): pokazuje, co poszło i dokąd. */
+export interface SentDoc { id: string; title: string; to: string; sentDaysAgo: number; reference: string; status: string; fields: Field[] }
 export interface Field { label: string; value: string; sensitive?: boolean }
 export type DocKind = 'mdowod' | 'prawo-jazdy' | 'kdr' | 'pojazd' | 'legitymacja';
 export interface DocShortcut { icon: IconName; label: string; serviceId?: string }
@@ -16,6 +21,8 @@ export interface DocumentDef {
   status: { tone: Tone; text: string };
   fields: Field[]; shortcuts: DocShortcut[];
   relatedCaseIds: string[];
+  /** zdjęcie auta na karcie pojazdu (wygenerowane, bez marek i tablic) */
+  photo?: string;
 }
 export interface TodayItem {
   id: string; section: 'upcoming' | 'background'; icon: IconName; tint: Tint;
@@ -31,7 +38,7 @@ export interface Persona {
   city: string; age: number; blurb: string; initials: string; address: string;
   /** Wygenerowany portret fikcyjnej osoby (nie zdjęcie z pierwowzoru). */
   photo: string;
-  documents: DocumentDef[]; today: TodayItem[]; inbox: Letter[];
+  documents: DocumentDef[]; today: TodayItem[]; inbox: Letter[]; sent?: SentDoc[];
   heroCaseId: string; hints: [string, string, string]; assistantSuggestions: string[];
 }
 export interface ServiceDef {

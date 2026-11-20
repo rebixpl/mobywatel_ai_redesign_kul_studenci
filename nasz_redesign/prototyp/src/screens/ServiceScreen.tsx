@@ -14,16 +14,17 @@ export function ServiceScreen({ serviceId }: { serviceId: string }) {
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return (
     <div className="screen">
-      <NavBar title={t(service?.title ?? 'Usługa')} onBack={nav.pop} />
+      <NavBar title={t('Usługi')} onBack={nav.pop} />
       <div className="n-pad">
-        <h1 className="n-h2" ref={ref} tabIndex={-1}>{t('Poza zakresem prototypu')}</h1>
+        <h1 className="n-h2" ref={ref} tabIndex={-1}>{t(service?.title ?? 'Usługa')}</h1>
+        {service ? <p className="svc-lead">{t(service.description)}</p> : null}
         <Callout kind="info">
-          <p>{t('Ten prototyp pokazuje jedną sprawę dla każdej osoby.')} {service ? t(service.description) : ''}</p>
+          <p>{t('Ta usługa nie działa w prototypie.')} {t('Ten prototyp pokazuje jedną sprawę dla każdej osoby.')}</p>
         </Callout>
       </div>
       <div className="grow" />
       <div className="n-end">
-        <Button onClick={nav.pop}>{t('Wróć')}</Button>
+        <Button variant="tint" onClick={nav.pop}>{t('Wróć do usług')}</Button>
       </div>
     </div>
   );

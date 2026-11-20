@@ -99,9 +99,13 @@ export function AppProvider(props: {
     pos.current = 0;
     const onPop = (e: PopStateEvent) => {
       const s = (typeof e.state === 'object' && e.state !== null ? e.state : {}) as { sdz?: unknown; sid?: unknown };
-      // shortcut: wpisy sprzed odświeżenia strony (inny sid) są pomijane, więc po odświeżeniu w głębi
-      // ekranu Wstecz bywa puste; wystarczy, dopóki nie trzeba odtwarzać nawigacji po przeładowaniu.
-      if (s.sid !== undefined && s.sid !== sid) return;
+      // Wpis sprzed odświeżenia (inna sesja; nawigacja się nie zapisuje, więc jego ekranu już nie ma):
+      // przechodzimy o jeden wpis dalej, aż do zwykłej strony. Wstecz nie trafia więc w puste wpisy,
+      // a z ekranu głównego wychodzi z aplikacji. Nigdy nie skaczemy o kilka wpisów w ciemno.
+      if (typeof s.sid === 'string' && s.sid !== sid) {
+        try { window.history.back(); } catch { /* bez historii */ }
+        return;
+      }
       const target = typeof s.sdz === 'number' ? s.sdz : 0;
       if (target < pos.current) {
         const steps = pos.current - target;

@@ -7,7 +7,7 @@ import { useT } from '../i18n/useT';
 
 export function SendingView({ label: given }: { label?: string }) {
   const t = useT();
-  const label = given ?? t('Wysyłam…');
+  const label = given ?? t('Wysyłanie…');
   const announce = useAnnounce();
   // Nowy obszar aria-live z gotowym tekstem bywa pomijany; globalny obszar istnieje wcześniej.
   useEffect(() => announce(label, { srOnly: true }), [announce, label]);
@@ -36,10 +36,10 @@ export function UnknownView(p: { state: CaseState; checking: boolean; onCheck: (
       <div className="n-pad">
         <h1 className="n-h2" ref={ref} tabIndex={-1}>{t('Nie wiemy, czy dotarło')}</h1>
         <Callout kind="warn">
-          <p>{t('Połączenie zostało przerwane w trakcie wysyłania. Zanim spróbujesz ponownie, sprawdzę, czy urząd już to ma.')}</p>
+          <p>{t('Połączenie zostało przerwane w trakcie wysyłania. Zanim spróbujesz ponownie, sprawdzimy, czy wysyłka dotarła do urzędu.')}</p>
         </Callout>
         <p className="n-note" aria-live="polite">
-          {p.checking ? t('Sprawdzam…') : stillOffline ? t('Nadal brak połączenia. Spróbuj za chwilę.') : ''}
+          {p.checking ? t('Sprawdzanie…') : stillOffline ? t('Nadal brak połączenia. Spróbuj za chwilę.') : ''}
         </p>
       </div>
       <div className="grow" />

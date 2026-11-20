@@ -22,14 +22,14 @@ test('Kacper: po zaksięgowaniu status mówi o zaksięgowaniu, nie o obietnicy',
   const main = screen.getByRole('main');
   expect(within(main).getByText(/Numer płatności MP-2026-4471\. Płatność zaksięgowana\./)).toBeInTheDocument();
   expect(within(main).getByText('Sprawa jest zamknięta. Nie musisz nic robić.')).toBeInTheDocument();
-  expect(within(main).queryByText(/Dam znać, gdy płatność zostanie zaksięgowana/)).not.toBeInTheDocument();
+  expect(within(main).queryByText(/Powiadomimy Cię, gdy płatność zostanie zaksięgowana/)).not.toBeInTheDocument();
 });
 
 test('Marta: po potwierdzeniu odbioru nie czeka już na potwierdzenie', async () => {
   await deliver('marta', 'marta-us', 'Urząd potwierdził odbiór');
   const main = screen.getByRole('main');
   expect(within(main).getByText(/Urząd potwierdził odbiór\./)).toBeInTheDocument();
-  expect(within(main).getByText('Dam znać, gdy urząd wyda decyzję.')).toBeInTheDocument();
+  expect(within(main).getByText('Powiadomimy Cię, gdy urząd wyda decyzję.')).toBeInTheDocument();
   expect(within(main).queryByText(/gdy urząd potwierdzi odbiór/)).not.toBeInTheDocument();
 });
 

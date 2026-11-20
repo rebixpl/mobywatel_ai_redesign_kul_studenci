@@ -9,10 +9,13 @@ export type Screen =
   | { name: 'document'; documentId: string; reveal?: boolean } | { name: 'service'; serviceId: string }
   | { name: 'inbox' } | { name: 'assistant'; context?: AssistantContext; ask?: string } | { name: 'about' }
   | { name: 'demo' };
-export type SheetState =
+/** `via`: arkusz otwarty jako kolejna strona tego samego arkusza (push) albo powrót do poprzedniej (pop). */
+export type SheetState = ((
   | { name: 'sources'; itemId: string } | { name: 'caseSources'; caseId: string }
-  | { name: 'letter'; letterId: string } | { name: 'profile' } | { name: 'language' }
-  | { name: 'why'; caseId: string; stepId: string } | { name: 'history'; caseId: string } | null;
+  | { name: 'letter'; letterId: string; back?: Exclude<SheetState, null> }
+  | { name: 'sent'; sentId: string; back?: Exclude<SheetState, null> } | { name: 'profile' } | { name: 'language'; fromProfile?: boolean }
+  | { name: 'why'; caseId: string; stepId: string } | { name: 'history'; caseId: string }
+) & { via?: 'push' | 'pop' }) | null;
 export interface ChatMessage {
   id: string; role: 'user' | 'assistant'; text: string; at: string;
   sources?: Source[]; actions?: AssistantAction[]; mode?: 'scripted' | 'model'; error?: boolean;

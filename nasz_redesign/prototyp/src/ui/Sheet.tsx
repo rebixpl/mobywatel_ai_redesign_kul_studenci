@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { useT } from '../i18n/useT';
 import { Icon } from './Icon';
@@ -9,9 +9,16 @@ export const EXIT_MS = 200;
 // Bez matchMedia (testy) albo przy ograniczonym ruchu arkusz znika od razu.
 export const animates = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
-/** Arkusz od dołu: dialog modalny z pułapką fokusu i powrotem fokusu po zamknięciu. */
-export function Sheet(p: { title: string; onClose: () => void; children: ReactNode; titleLang?: string }) {
+/** Arkusz otwarty jako kolejna strona (push) albo powrót (pop): bez wjazdu od dołu, treść wchodzi z boku. */
+export const SheetVia = createContext<'push' | 'pop' | undefined>(undefined);
+
+/**
+ * Arkusz od dołu: dialog modalny z pułapką fokusu i powrotem fokusu po zamknięciu.
+ * `onBack`: strona otwarta z innego arkusza; po lewej ‹ wraca, × zamyka wszystko.
+ */
+export function Sheet(p: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode; titleLang?: string }) {
   const t = useT();
+  const via = useContext(SheetVia);
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -70,7 +77,7 @@ export function Sheet(p: { title: string; onClose: () => void; children: ReactNo
   };
 
   return (
-    <div className={`sheet-layer${closing ? ' closing' : ''}`}>
+    <div className={`sheet-layer${closing ? ' closing' : via ? ` step-${via}` : ''}`}>
       <div className="sheet-scrim" onClick={close} aria-hidden="true" />
       <div
         ref={dialogRef}
@@ -81,7 +88,12 @@ export function Sheet(p: { title: string; onClose: () => void; children: ReactNo
         onKeyDown={trap}
       >
         <span className="sheet-grip" aria-hidden="true" />
-        <div className="sheet-head">
+        <div className={p.onBack ? 'sheet-head paged' : 'sheet-head'}>
+          {p.onBack ? (
+            <button type="button" className="n-circ glass" aria-label={t('Wstecz')} onClick={p.onBack}>
+              <Icon name="back" />
+            </button>
+          ) : null}
           <h2 id={titleId} ref={headingRef} tabIndex={-1} lang={p.titleLang}>{p.title}</h2>
           <button type="button" className="n-circ glass" aria-label={t('Zamknij')} onClick={close}>
             <Icon name="close" />

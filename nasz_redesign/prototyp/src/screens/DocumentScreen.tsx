@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { Field } from '../domain/types';
 import { CASES } from '../domain/cases';
 import { useT } from '../i18n/useT';
 import { fillTemplate } from '../lib/template';
@@ -7,12 +8,17 @@ import { useApp } from '../state/AppProvider';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { DocCard } from '../ui/DocCard';
+import { Plate, isPlate } from '../ui/Plate';
 import { Group } from '../ui/Group';
+import { Icon } from '../ui/Icon';
 import { NavBar } from '../ui/NavBar';
 import { Row } from '../ui/Row';
 import { StatusRow } from '../ui/StatusRow';
-import { Shortcuts, cardIdentity, statusText } from './docParts';
+import { Shortcuts, statusText } from './docParts';
 import { useNav } from './useNav';
+
+/** Imię i nazwisko wielkimi literami, jak na dowodzie; inne wartości („PZU, do …”) zwykłe. */
+const NAME_LABELS = ['Imię', 'Nazwisko', 'Imię i nazwisko'];
 
 export function DocumentScreen({ documentId, reveal }: { documentId: string; reveal?: boolean }) {
   const { persona, now } = useApp();
@@ -28,20 +34,34 @@ export function DocumentScreen({ documentId, reveal }: { documentId: string; rev
       </div>
     );
   }
-  const who = cardIdentity(doc, persona, t);
   const status = statusText(doc, now, t);
   const related = doc.relatedCaseIds.map((id) => CASES[id]).filter((c) => c && c.personaId === persona.id);
-  const hasSensitive = doc.fields.some((f) => f.sensitive);
+  // Na karcie, jak w mObywatelu: osoba (gdy dokument nie ma pól z imieniem) i pierwsze jawne pola; reszta na liście pod kartą.
+  const open = doc.fields.filter((f) => !f.sensitive);
+  const person = doc.kind !== 'pojazd';
+  const face: Field[] = doc.fields.some((f) => f.label === 'Imię') ? open.slice(0, 3)
+    : person ? [{ label: 'Imię i nazwisko', value: `${persona.firstName} ${persona.lastName}` }, ...open.slice(0, 2)]
+    : open.slice(0, 2);
+  const rest = doc.fields.filter((f) => !face.includes(f));
+  const hasSensitive = rest.some((f) => f.sensitive);
 
   return (
     <div className="screen document">
       <NavBar title={t(doc.title)} onBack={nav.pop} />
       <div className="n-pad">
         <h1 className="sr-only" tabIndex={-1}>{t(doc.title)}</h1>
-        <DocCard doc={doc} front statusText={status}>
-          <div className="n-cid">
-            {doc.kind === 'pojazd' ? <Avatar initials={t(doc.title).slice(0, 1)} /> : <Avatar initials={persona.initials} photo={persona.photo} />}
-            <span><b>{who.name}</b><small lang="pl">{doc.kind === 'pojazd' ? who.sub : persona.address}</small></span>
+        <DocCard doc={doc} front face statusText={status}>
+          <div className="n-face">
+            <div className="n-face-id">
+              {person ? <Avatar initials={persona.initials} photo={persona.photo} /> : doc.photo ? <Avatar initials="" photo={doc.photo} car />
+                : <span className="n-av n-face-ic" aria-hidden="true"><Icon name="car" /></span>}
+              {person ? <span className="n-flag" aria-hidden="true" /> : null}
+            </div>
+            <dl className="n-face-data">
+              {face.map((f) => (
+                <div key={f.label}><dt>{t(f.label)}</dt><dd lang="pl" className={NAME_LABELS.includes(f.label) ? 'up' : undefined}>{isPlate(f.value) ? <Plate value={f.value} /> : fillTemplate(f.value, now)}</dd></div>
+              ))}
+            </dl>
           </div>
         </DocCard>
         <Group>
@@ -50,7 +70,7 @@ export function DocumentScreen({ documentId, reveal }: { documentId: string; rev
         </Group>
       </div>
       <Shortcuts doc={doc} />
-      <section className="n-grp-wrap">
+      {rest.length > 0 ? <section className="n-grp-wrap">
         <div className="sec-head">
           <h2 className="n-sec" id="doc-data">{t('Dane dokumentu')}</h2>
           {hasSensitive ? (
@@ -60,7 +80,7 @@ export function DocumentScreen({ documentId, reveal }: { documentId: string; rev
           ) : null}
         </div>
         <div className="n-grp" role="group" aria-labelledby="doc-data">
-          {doc.fields.map((f) => (
+          {rest.map((f) => (
             <div className="n-r n-kv" key={f.label}>
               <span className="tx">
                 <small>{t(f.label)}</small>
@@ -69,7 +89,7 @@ export function DocumentScreen({ documentId, reveal }: { documentId: string; rev
             </div>
           ))}
         </div>
-      </section>
+      </section> : null}
       {related.length > 0 ? (
         <Group label={t('Sprawy związane z tym dokumentem')}>
           {related.map((c) => (

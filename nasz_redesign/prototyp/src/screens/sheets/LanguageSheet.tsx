@@ -6,7 +6,8 @@ import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
 import { useNav } from '../useNav';
 
-export function LanguageSheet() {
+/** Otwarty z profilu jest jego kolejną stroną (‹ wraca); wybór języka zamyka arkusz, żeby było widać zmianę. */
+export function LanguageSheet(p: { fromProfile?: boolean }) {
   const { dispatch } = useApp();
   const nav = useNav();
   const t = useT();
@@ -15,7 +16,7 @@ export function LanguageSheet() {
     nav.closeSheet();
   };
   return (
-    <Sheet title={t('Język')} onClose={nav.closeSheet}>
+    <Sheet title={t('Język')} onClose={nav.closeSheet} onBack={p.fromProfile ? () => nav.sheetBack({ name: 'profile' }) : undefined}>
       <div className="n-grp" role="radiogroup" aria-label={t('Język')}>
         {LANGS.map((l) => (
           <button key={l.id} type="button" role="radio" aria-checked={l.id === t.lang} lang={l.id}

@@ -26,7 +26,7 @@ export const kacperMandat: CaseDef = {
   sourceLinkLabel: 'Pokaż mandat',
   deadlineInDays: 5,
   reference: 'CD 1184220',
-  sources: [{ label: 'Mandat z {D-2} w ewidencji kierowców' }, { label: 'Twoje mPrawo jazdy' }],
+  sources: [{ label: 'Mandat z {D-2} w ewidencji kierowców', icon: 'db' }, { label: 'Twoje mPrawo jazdy', icon: 'cards', link: { document: 'prawo-jazdy' } }],
   stages: [
     { id: 'wystawiony', label: 'Mandat wystawiony', short: 'Mandat' },
     { id: 'zaplacony', label: 'Zapłacony', doing: 'Zapłać mandat', short: 'Zapłata' },
@@ -70,7 +70,7 @@ export const kacperMandat: CaseDef = {
   sentTitle: 'Zapłacone',
   refLabel: 'Numer płatności',
   refPrefix: 'MP',
-  afterNote: 'Teraz nie musisz nic robić. Dam znać, gdy płatność zostanie zaksięgowana.',
+  afterNote: 'Teraz nie musisz nic robić. Powiadomimy Cię, gdy płatność zostanie zaksięgowana.',
   deliveredLabel: 'Płatność zaksięgowana',
   deliveredNote: 'Sprawa jest zamknięta. Nie musisz nic robić.',
   userActsAfterSend: false,

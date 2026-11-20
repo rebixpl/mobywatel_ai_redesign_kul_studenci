@@ -41,7 +41,7 @@ export function plural(n: number, one: string, few: string, many: string): strin
   return d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many;
 }
 
-/** Łącznik między literą a cyfrą jako nierozdzielny („PIT‑37”), żeby wiersz nie urywał się na „PIT-”. */
+/** Nierozdzielny łącznik po literze przed cyfrą („PIT‑37”) i po jednoliterowym przedrostku („e‑Doręczenia”). */
 export function keepHyphen(s: string): string {
-  return s.replace(/(\p{L})-(\d)/gu, '$1\u2011$2');
+  return s.replace(/(\p{L})-(\d)/gu, '$1\u2011$2').replace(/(^|[^\p{L}])(\p{L})-(\p{L})/gu, '$1$2\u2011$3');
 }
