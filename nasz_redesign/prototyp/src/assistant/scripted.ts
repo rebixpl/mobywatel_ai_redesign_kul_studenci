@@ -66,11 +66,15 @@ function deadline(def: CaseDef, now: Date, lang: Lang): string {
   return `${day(now, def.deadlineInDays, lang)}, ${relativeDue(def.deadlineInDays, lang)}`;
 }
 
+function formatSources(sources: Source[], fill: (text: string) => string): Source[] {
+  return sources.map((s) => ({ ...s, label: fill(s.label), detail: s.detail && fill(s.detail) }));
+}
+
 function caseReply(rule: 'case-what' | 'case-ignore' | 'case-how', input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const def = caseFor(input);
   const fill = (s: string) => fillTemplate(tr(s), input.now, lang);
   const open: AssistantAction[] = [{ kind: 'openCase', caseId: def.id, label: tr('Otwórz sprawę') }];
-  const sources = def.sources.map((s) => ({ ...s, label: fill(s.label) }));
+  const sources = formatSources(def.sources, fill);
   const done = afterSend(def, input, tr);
   if (rule === 'case-what') {
     const status = done ?? tr('Termin: {date}.', { date: deadline(def, input.now, lang) });
@@ -158,7 +162,7 @@ function zusReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const fill = (s: string) => fillTemplate(tr(s), input.now, lang);
   return {
     text: `${fill(item.title)}: ${formatPLN(item.amount ?? 0)}. ${tr('Termin: {date}.', { date: when })}`,
-    sources: item.sources.map((s) => ({ ...s, label: fill(s.label) })),
+    sources: formatSources(item.sources, fill),
     actions: [],
   };
 }

@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { Shell } from '../shell/Shell';
 import { renderWithApp, storageWithChat } from '../test/render';
 
@@ -33,7 +33,7 @@ test('pytanie wpisane ręcznie, kontekst sprawy i czyszczenie rozmowy', async ()
   const log = screen.getByRole('log');
   expect(within(log).getByText('o co chodzi?')).toBeInTheDocument();
   expect(await within(log).findByText(/przekroczenie prędkości o 18 km\/h/)).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Wyczyść rozmowę' }));
+  await user.click(screen.getByRole('button', { name: 'Nowa rozmowa' }));
   expect(within(screen.getByRole('log')).queryByText('o co chodzi?')).not.toBeInTheDocument();
   expect(screen.getByText(/Odpowiedzi sztucznej inteligencji mogą zawierać błędy/)).toBeInTheDocument();
 });
@@ -71,12 +71,14 @@ test('źródła są listą „Na podstawie”, a pod odpowiedzią są dwa dopyta
   expect(within(log).getByText(asks[0]!)).toBeInTheDocument();
 });
 
-test('wyczyszczoną rozmowę można przywrócić', async () => {
+test('przycisk „Nowa” zaczyna rozmowę od nowa i pozwala cofnąć zmianę', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
   await user.click(screen.getByRole('button', { name: 'Kiedy kończy się OC?' }));
   await within(screen.getByRole('log')).findByRole('list', { name: 'Na podstawie' });
-  await user.click(screen.getByRole('button', { name: 'Wyczyść rozmowę' }));
+  const newChat = screen.getByRole('button', { name: 'Nowa rozmowa' });
+  expect(newChat).toHaveTextContent(/^Nowa$/);
+  await user.click(newChat);
   expect(within(screen.getByRole('log')).queryByText('Kiedy kończy się OC?')).not.toBeInTheDocument();
   expect(screen.getByText('Rozmowa wyczyszczona.')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Cofnij' }));
@@ -98,6 +100,8 @@ test('przy sprawie podpowiedzi dotyczą tej sprawy', async () => {
 test('asystent otwiera się nad ekranem, który pod nim zostaje', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Asystent AI' })).toBeInTheDocument();
+  expect(screen.getByText('Asystent AI', { selector: '.n-nav-title' })).toBeVisible();
   expect(screen.getByRole('log').closest('.assistant-layer')).not.toBeNull();
   expect(document.querySelector('main.app-body')).toHaveAttribute('inert');
   await user.click(screen.getByRole('button', { name: 'Zamknij' }));
@@ -114,23 +118,59 @@ test('ostrzeżenie o błędach AI jest raz, na początku rozmowy, a nie przy pol
   expect(note.compareDocumentPosition(screen.getByRole('log')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
-test('odpowiedź pisze się na żywo (czytnik dostaje całość od razu), a przyciski i dopytania wchodzą po niej', async () => {
+test('dymek rośnie z tekstem, a źródła, akcje i dopytania pojawiają się po odpowiedzi', async () => {
+  vi.useFakeTimers();
   const mm = vi.spyOn(window, 'matchMedia').mockImplementation((q: string) => ({ matches: q.includes('no-preference'), media: q, onchange: null,
     addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false }) as MediaQueryList);
   try {
-    const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
-    await user.click(screen.getByRole('button', { name: 'Asystent' }));
-    await user.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
+    renderWithApp(<Shell />, { persona: 'marta', now });
+    fireEvent.click(screen.getByRole('button', { name: 'Asystent' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
     const log = screen.getByRole('log');
-    // Pełny tekst jest od razu dla czytnika; widoczny dymek dopiero się zapełnia.
-    const full = await within(log).findByText(/faktury za docieplenie domu/);
-    const visible = log.querySelector<HTMLElement>('.chat-msg.bot .chat-text[aria-hidden="true"]')!;
-    expect(visible.textContent!.length).toBeLessThan(full.textContent!.length);
-    expect(within(log).queryByRole('button', { name: 'Otwórz sprawę' })).toBeNull();
-    // Po chwili dymek ma całą odpowiedź, a pod nią przycisk.
-    expect(await within(log).findByRole('button', { name: 'Otwórz sprawę' }, { timeout: 4000 })).toBeInTheDocument();
+    await act(async () => { await vi.advanceTimersByTimeAsync(150); });
+    const full = within(log).getByText(/faktury za docieplenie domu/, { selector: '.sr-only' });
+    const visible = log.querySelector<HTMLElement>('.chat-stream-part')!;
+    expect(visible.textContent).toBe('Urz');
+    expect(visible.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(visible.parentElement?.textContent).toBe('Urz');
+    expect(within(log).queryByRole('list', { name: 'Na podstawie' })).not.toBeInTheDocument();
+    expect(within(log).queryByRole('button', { name: 'Otwórz sprawę' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Możesz też zapytać' })).not.toBeInTheDocument();
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
     expect(visible.textContent).toBe(full.textContent);
+    expect(within(log).getByRole('list', { name: 'Na podstawie' })).toBeInTheDocument();
+    expect(within(log).getByRole('button', { name: 'Otwórz sprawę' })).toBeEnabled();
+    expect(screen.getByRole('group', { name: 'Możesz też zapytać' })).toBeInTheDocument();
   } finally {
     mm.mockRestore();
+    vi.useRealTimers();
+  }
+});
+
+test('odpowiedź nie przewija czatu, gdy użytkownik czyta starsze wiadomości', async () => {
+  vi.useFakeTimers();
+  try {
+    renderWithApp(<Shell />, { persona: 'marta', now });
+    fireEvent.click(screen.getByRole('button', { name: 'Asystent' }));
+    const log = screen.getByRole('log');
+    const scroll = log.closest<HTMLElement>('.assistant-scroll, .assistant-layer')!;
+    Object.defineProperties(scroll, { scrollHeight: { value: 1200 }, clientHeight: { value: 400 } });
+    fireEvent.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(20); });
+    expect(scroll.scrollTop).toBeGreaterThan(0);
+
+    scroll.scrollTop = 100;
+    fireEvent.scroll(scroll);
+    await act(async () => { await vi.advanceTimersByTimeAsync(600); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(20); });
+    expect(within(log).getByRole('button', { name: 'Otwórz sprawę' })).toBeInTheDocument();
+    expect(scroll.scrollTop).toBe(100);
+
+    const followUp = screen.getByRole('group', { name: 'Możesz też zapytać' });
+    fireEvent.click(within(followUp).getAllByRole('button')[0]!);
+    await act(async () => { await vi.advanceTimersByTimeAsync(20); });
+    expect(scroll.scrollTop).toBe(800);
+  } finally {
+    vi.useRealTimers();
   }
 });

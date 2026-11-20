@@ -25,7 +25,7 @@ export function SourcesSheet(p: { itemId?: string; caseId?: string }) {
       <Sheet title={t('Skąd te informacje?')} onClose={nav.closeSheet}>
         <p className="sheet-lead">{fill(def.title)}</p>
         <p className="sheet-text">{t(WHY)}</p>
-        <SourceNote sources={def.sources} label={(s) => fill(s.label)}
+        <SourceNote sources={def.sources} format={fill}
           onOpen={(l) => nav.openSource(l, { name: 'caseSources', caseId: p.caseId! })} />
       </Sheet>
     );
@@ -63,7 +63,7 @@ export function SourcesSheet(p: { itemId?: string; caseId?: string }) {
           ) : null}
         </div>
       ) : null}
-      <SourceNote sources={item.sources} label={(s) => fill(s.label)}
+      <SourceNote sources={item.sources} format={fill}
         onOpen={(l) => nav.openSource(l, { name: 'sources', itemId: item.id })} />
     </Sheet>
   );

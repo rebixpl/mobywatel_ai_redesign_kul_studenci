@@ -56,7 +56,12 @@ test('skrót sprawy zawiera termin i źródła', async () => {
   const r = await scriptedProvider.reply(base('marta', 'Co to za pismo z Urzędu Skarbowego?'));
   expect(r.text).toMatch(/faktury za docieplenie domu/);
   expect(r.text).toMatch(/Termin: pon\.\u00a023\.11, zostało 6 dni\./);
-  expect(r.sources.map((s) => s.label)).toContain('Pismo z e-Doręczeń, odebrane pon. 16.11');
+  expect(r.sources).toContainEqual({
+    label: 'Pismo z e‑Doręczeń',
+    detail: 'Odebrano pon. 16.11',
+    icon: 'mail',
+    link: { letter: 'marta-us-wezwanie' },
+  });
   expect(r.actions).toEqual([{ kind: 'openCase', caseId: 'marta-us', label: 'Otwórz sprawę' }]);
 });
 

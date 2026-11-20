@@ -7,7 +7,7 @@ import { Icon } from './Icon';
  * Ciche „Na podstawie” pod treścią: skąd aplikacja to wie (arkusz pozycji, odpowiedź asystenta).
  * Źródło z `link` (dokument, pismo, wysłany wniosek) jest przyciskiem, który do niego prowadzi.
  */
-export function SourceNote(p: { sources: Source[]; label: (s: Source) => string; onOpen?: (link: SourceLink) => void }) {
+export function SourceNote(p: { sources: Source[]; format?: (text: string) => string; onOpen?: (link: SourceLink) => void }) {
   const t = useT();
   const id = useId();
   return (
@@ -15,14 +15,29 @@ export function SourceNote(p: { sources: Source[]; label: (s: Source) => string;
       <small id={id}>{t('Na podstawie')}</small>
       <ul aria-labelledby={id}>
         {p.sources.map((s) => {
-          const body = <><Icon name={s.icon ?? 'doc'} /><span>{p.label(s)}</span></>;
+          const { link } = s;
+          const label = p.format?.(s.label) ?? s.label;
+          const detail = typeof s.detail === 'string' ? p.format?.(s.detail) ?? s.detail : undefined;
+          // Zapisane wcześniej odpowiedzi mają nazwę pisma i datę w jednym tekście.
+          const legacyLetter = !detail && link && typeof link === 'object' && 'letter' in link;
+          const [title, received] = legacyLetter ? label.split(/, (?=(?:odebrane|received|отримано) )/) : [label];
+          const meta = detail || received;
+          const body = (
+            <>
+              <Icon name={s.icon ?? 'doc'} />
+              <span className="src-copy">
+                <span>{title}</span>
+                {meta ? <span className="src-detail">{meta}</span> : null}
+              </span>
+            </>
+          );
           return (
             <li key={s.label}>
-              {s.link && p.onOpen ? (
-                <button type="button" className="src-link" onClick={() => p.onOpen!(s.link!)}>
-                  {body}<span className="n-chev"><Icon name="chev" /></span>
+              {link && p.onOpen ? (
+                <button type="button" className="src-row src-link" onClick={() => p.onOpen?.(link)}>
+                  {body}<span className="n-chev" aria-hidden="true"><Icon name="chev" /></span>
                 </button>
-              ) : body}
+              ) : <div className="src-row">{body}</div>}
             </li>
           );
         })}

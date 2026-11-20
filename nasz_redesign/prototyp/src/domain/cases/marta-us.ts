@@ -31,7 +31,7 @@ export const martaUs: CaseDef = {
   deadlineInDays: 6,
   reference: 'DKP.4120.118.{rok}',
   sources: [
-    { label: 'Pismo z e-Doręczeń, odebrane {D-1}', icon: 'mail', link: { letter: 'marta-us-wezwanie' } },
+    { label: 'Pismo z e‑Doręczeń', detail: 'Odebrano {D-1}', icon: 'mail', link: { letter: 'marta-us-wezwanie' } },
     { label: 'Zeznanie PIT-37 za 2025 rok' },
     { label: '3 faktury w Twoich plikach' },
   ],

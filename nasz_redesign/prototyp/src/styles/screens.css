@@ -188,10 +188,17 @@
 .about-sec ul{list-style:disc;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-13);line-height:1.45}
 
 /* asystent */
-.assistant .n-nav{grid-template-columns:88px 1fr 88px}
-.chat-clear{min-height:44px;padding:0 2px;font-size:var(--fs-12);font-weight:600;color:var(--n-pri)}
+.assistant .n-nav{position:relative;z-index:1;flex:none;display:flex;flex-wrap:wrap;row-gap:4px;padding-bottom:6px}
+.assistant .n-nav::after{content:"";position:absolute;inset:100% 0 auto;height:24px;pointer-events:none;
+  background:linear-gradient(var(--n-bg),transparent)}
+.assistant .n-nav>.n-circ{width:36px;height:36px;margin:4px;font-size:19px}
+/* Cel ma co najmniej 44 px także z obwódką 2 px w wysokim kontraście. */
+.assistant .n-nav>.n-circ::after{content:"";position:absolute;inset:-6px}
+.assistant .n-nav-title{flex:1 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.assistant .n-nav-trail{margin-inline-start:auto;max-width:100%;white-space:normal}
+.chat-clear{min-width:44px;min-height:44px;padding:0 2px;font-size:var(--fs-12);font-weight:600;color:var(--n-pri);overflow-wrap:anywhere}
 .chat-clear:disabled{color:var(--n-off-fg)}
-.chat-mode{display:flex;align-items:center;justify-content:center;gap:5px;margin:-8px 16px 4px;font-size:var(--fs-11);color:var(--n-mut)}
+.chat-mode{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 16px 4px;font-size:var(--fs-11);color:var(--n-mut)}
 .chat-mode .ic{color:var(--n-pri)}
 .chat-mode b{font-weight:600;color:var(--n-ink)}
 .chat-ctx{display:flex;align-items:center;gap:2px;align-self:flex-start;max-width:calc(100% - 32px);margin:0 16px 6px;padding:0 2px 0 14px;min-height:40px;
@@ -208,23 +215,28 @@
 .chat-msg{max-width:88%;font-size:var(--fs-13);line-height:1.42;overflow-wrap:anywhere;animation:rise var(--dur-in) var(--ease-out)}
 .chat-msg.me{align-self:flex-end;background:var(--n-pri);color:var(--n-on-pri);border-radius:20px 20px 6px 20px;padding:10px 14px;white-space:pre-wrap}
 .chat-msg.bot{align-self:flex-start;display:flex;flex-direction:column;gap:10px;background:var(--n-sf);border-radius:20px 20px 20px 6px;padding:12px 14px}
+.chat-msg.bot:not(.chat-typing){width:88%}
+.chat-msg.bot:has(.chat-stream-part){animation:none}
 .chat-text{white-space:pre-line}
 /* Kursor przy dopisującej się odpowiedzi. */
-.chat-text.live::after{content:"";display:inline-block;width:7px;height:7px;margin-left:4px;border-radius:50%;background:var(--n-pri);vertical-align:middle;animation:chat-dot 1s var(--ease-in-out) infinite}
+.chat-stream-cursor{position:relative}
+.chat-stream-cursor::after{content:"";position:absolute;top:50%;left:calc(100% + 3px);width:6px;height:6px;border-radius:50%;
+  background:var(--n-pri);transform:translateY(-50%)}
 /* Źródła: zwykła lista pod kreską, bez pigułek, żeby nie udawały przycisków. */
 .src-note{display:flex;flex-direction:column;gap:6px}
 .chat-msg .src-note{border-top:1px solid var(--n-line);padding-top:10px}
 .sheet-body .src-note{padding:6px 6px 0}
 .src-note small{font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
-.src-note ul{display:flex;flex-direction:column;gap:4px}
-.src-note li{display:flex;align-items:flex-start;gap:6px;font-size:var(--fs-12);line-height:1.35;color:var(--n-mut)}
-.src-note li .ic{margin-top:1px;color:var(--n-mut)}
-/* Źródło, które da się otworzyć: ten sam cichy wiersz, ale w kolorze akcji, z ostrzem i celem 44 px. */
-.src-note li:has(.src-link){margin:-8px 0}
-.src-link{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;text-align:left;color:var(--n-pri);font:inherit;font-weight:500}
-.src-link .ic{margin-top:0}
-.src-note li .src-link .ic{color:var(--n-pri)}
-.src-link .n-chev{margin-left:auto;font-size:14px;color:var(--n-chev)}
+.src-note ul{display:flex;flex-direction:column;gap:2px}
+.src-row{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:start;gap:8px;
+  padding:4px 0;font-size:var(--fs-12);line-height:1.35;color:var(--n-mut)}
+.src-row>.ic{margin-top:2px}
+.src-copy{display:grid;min-width:0;gap:2px;overflow-wrap:anywhere}
+.src-detail{font-size:var(--fs-11);font-weight:400;color:var(--n-mut)}
+.src-link{grid-template-columns:16px minmax(0,1fr) 14px;width:100%;min-height:44px;
+  align-content:center;padding-block:6px;text-align:left;color:var(--n-pri);font-weight:500}
+.src-link:active{background:var(--n-press)}
+.src-link .n-chev{align-self:center;font-size:14px;color:inherit}
 .chat-acts{display:flex;flex-direction:column;gap:8px}
 .chat-acts .n-btn{min-height:var(--btn-h-s);font-size:var(--fs-13)}
 .chat-typing{padding:15px 16px}
@@ -237,17 +249,25 @@
   background:var(--n-toast);color:var(--n-toast-fg);font-size:var(--fs-12);font-weight:600;animation:toast-in var(--dur-in) var(--ease-out)}
 .chat-undo button{min-height:44px;padding:0 12px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
 /* Asystent: pełny arkusz od dołu nad ekranem, który pod nim zostaje (250 ms wjazd, 200 ms zjazd). */
-.assistant-layer{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;
+.assistant-layer{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;
   background:var(--n-bg);padding-top:env(safe-area-inset-top,0px);
   box-shadow:0 -12px 40px -12px rgba(8,16,36,.4);animation:sheet-up var(--dur-sheet-in) var(--ease-std)}
 .assistant-layer.closing{animation:sheet-down var(--dur-sheet-out) var(--ease-in) forwards}
-.assistant-layer>.screen{flex:1 0 auto}
-@media (min-width:900px) and (min-height:620px){ .assistant-layer{top:50px;border-radius:24px 24px 0 0} }
-/* Pole przykleja się do samego dołu warstwy i zasłania tłem to, co przewija się pod nim (bez szczeliny pod napisem). */
-.chat-compose{position:sticky;bottom:0;margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:28px 16px calc(12px + env(safe-area-inset-bottom,0px));
-  background:linear-gradient(to bottom,color-mix(in srgb,var(--n-bg) 0%,transparent),color-mix(in srgb,var(--n-bg) 85%,transparent) 14px,var(--n-bg) 28px)}
+.assistant-layer>.screen{flex:1;min-height:0}
+.assistant-scroll{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;
+  padding-block:24px 28px;scroll-padding-block:24px 28px}
+.assistant-scroll>*{flex:none}
+@media (min-width:900px) and (min-height:620px){
+  .assistant-layer{top:50px;padding-top:12px;box-shadow:none}
+  .assistant-layer>.screen{overflow:hidden;border-radius:24px 24px 0 0;background:var(--n-bg);
+    box-shadow:0 -6px 20px -8px rgba(8,16,36,.24)}
+}
+/* Przejście nachodzi tylko na obszar rozmowy i przepuszcza dotyk. */
+.chat-compose{position:relative;flex:none;display:flex;flex-direction:column;gap:6px;padding:0 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--n-bg)}
+.chat-compose::before{content:"";position:absolute;inset:auto 0 100%;height:28px;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--n-bg) 85%,transparent) 14px,var(--n-bg))}
 @media (min-width:900px) and (min-height:620px){ .chat-compose{padding-bottom:22px} }
-.chat-field{display:flex;align-items:flex-end;gap:8px;background:var(--n-sf);border-radius:24px;padding:4px 4px 4px 16px;box-shadow:0 0 0 1px var(--n-line)}
+.chat-field{position:relative;display:flex;align-items:flex-end;gap:8px;background:var(--n-sf);border-radius:24px;padding:4px 4px 4px 16px;box-shadow:0 0 0 1px var(--n-line)}
 .chat-field:focus-within{box-shadow:0 0 0 2px var(--n-pri)}
 .chat-field textarea{flex:1;min-width:0;min-height:44px;max-height:132px;resize:none;border:0;background:transparent;color:var(--n-ink);
   font:inherit;font-size:var(--fs-13);line-height:1.35;padding:11px 0;field-sizing:content}

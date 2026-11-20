@@ -36,7 +36,7 @@ export const janVat: CaseDef = {
   letterId: 'jan-vat-wezwanie',
   deadlineInDays: 5,
   sources: [
-    { label: 'Pismo z e-Doręczeń, odebrane {D-2}', icon: 'mail', link: { letter: 'jan-vat-wezwanie' } },
+    { label: 'Pismo z e‑Doręczeń', detail: 'Odebrano {D-2}', icon: 'mail', link: { letter: 'jan-vat-wezwanie' } },
     { label: 'Plik JPK_V7M za {M-3}' },
     { label: 'Faktura FV 114/08 w Twoich plikach' },
   ],

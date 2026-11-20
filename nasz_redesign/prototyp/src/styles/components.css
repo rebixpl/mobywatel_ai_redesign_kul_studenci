@@ -62,9 +62,9 @@
 .n-hero::before{content:"";position:absolute;inset:0;background:var(--tx-contour) center/cover no-repeat;pointer-events:none}
 .n-hero>*{position:relative}
 .n-htop{display:flex;flex-direction:column;gap:10px;padding:18px 18px 16px}
-/* znaczek w prawym górnym rogu; nadawca i tytuł zostawiają mu miejsce */
+/* Nadawca zostawia miejsce na znaczek, a tytuł ma całą szerokość poniżej. */
 .n-htop>.n-badge{position:absolute;top:14px;right:14px}
-.n-htop>:is(.n-hfrom,.n-ht){padding-right:48px}
+.n-htop>.n-hfrom{padding-right:48px;min-height:26px}
 .n-hfoot{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;background:var(--n-sf);color:var(--n-ink)}
 .n-hdue{flex:1;min-width:0}
 .n-hdue small{display:block;font-size:var(--fs-11);color:var(--n-mut)}
