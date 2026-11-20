@@ -9,7 +9,7 @@ const now = new Date(2026, 10, 17, 9, 41);
 test('Marta przechodzi trzy pytania i trafia na sprawdzenie', async () => {
   const { user } = renderWithApp(<FlowScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 0) });
   expect(screen.getByRole('heading', { level: 1, name: 'Czy to pismo dotyczy Ciebie i tej ulgi?' })).toBeInTheDocument();
-  expect(screen.getByText('1 z 4')).toBeInTheDocument();
+  expect(screen.getByText('Pytanie 1 z 4')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Tak, to moja sprawa' }));
   expect(screen.getByRole('heading', { level: 1, name: /Jedna faktura jest na Jana Kowalskiego/ })).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 1, name: /Jedna faktura/ })).toHaveFocus();
@@ -114,4 +114,12 @@ test('szkic zostawiony bez zmian liczy datę od dnia wznowienia', async () => {
   renderWithApp(<FlowScreen caseId="marta-us" />, { persona: 'marta', now: new Date(2026, 10, 20, 9, 41), storage: first.storage });
   expect(screen.getByText(/z dnia 15\.11\.2026/)).toBeInTheDocument();
   expect(screen.queryByText(/12\.11\.2026/)).not.toBeInTheDocument();
+});
+
+test('krok: numer pytania nad pytaniem, wartości bez łamania „PIT‑37”, „Nie” tonowane, cichy link „Dlaczego”', () => {
+  renderWithApp(<FlowScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 0) });
+  expect(screen.getByText('Pytanie 1 z 4')).toHaveClass('n-qn');
+  expect(screen.getByText('ulga termomodernizacyjna, PIT\u201137 za 2025')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Nie, to pomyłka' })).toHaveClass('tint');
+  expect(screen.getByRole('button', { name: 'Dlaczego o to pytam?' })).toHaveClass('n-quiet');
 });

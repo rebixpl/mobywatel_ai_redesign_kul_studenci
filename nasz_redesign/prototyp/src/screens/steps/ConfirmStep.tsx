@@ -1,5 +1,6 @@
 import type { ConfirmStep as Def } from '../../domain/types';
 import { fillTemplate } from '../../lib/template';
+import { keepHyphen } from '../../lib/text';
 import { useApp } from '../../state/AppProvider';
 import { useT } from '../../i18n/useT';
 import { Button } from '../../ui/Button';
@@ -12,17 +13,17 @@ export function ConfirmStep({ def, onAnswer }: StepProps<Def>) {
   return (
     <>
       <StepBody>
-        <div className="n-grp" lang="pl">
+        <div className="n-grp facts" lang="pl">
           {def.facts.map((f) => (
             <div className="n-r n-kv" key={f.label}>
-              <span className="tx"><small>{f.label}</small><b>{fillTemplate(f.value, now)}</b></span>
+              <span className="tx"><small>{f.label}</small><b>{keepHyphen(fillTemplate(f.value, now))}</b></span>
             </div>
           ))}
         </div>
       </StepBody>
       <StepFooter>
         <Button onClick={() => onAnswer({ kind: 'confirm', value: true })}>{t(def.yes)}</Button>
-        <Button variant="secondary" onClick={() => onAnswer({ kind: 'confirm', value: false })}>{t(def.no)}</Button>
+        <Button variant="tint" onClick={() => onAnswer({ kind: 'confirm', value: false })}>{t(def.no)}</Button>
       </StepFooter>
     </>
   );

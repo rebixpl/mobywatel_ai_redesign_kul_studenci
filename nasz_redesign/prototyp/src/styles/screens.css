@@ -19,9 +19,17 @@
 .sheet-actions{display:flex;flex-direction:column;gap:12px;margin-top:4px}
 
 /* sprawa */
-.case .n-pad{padding-bottom:8px}
-.case-links{display:flex;flex-wrap:wrap;gap:0 22px;padding:0 4px}
-.case .n-end{padding-top:6px}
+/* Sprawa: grupy 24 px od siebie (wcześniej sześć bloków po 14 px bez podziału). */
+.case .n-pad{gap:24px;padding-bottom:8px}
+.n-casest{--h-rest:var(--n-line);--h-step:var(--n-ok);--h-fg:var(--n-pri);--h-sub:var(--n-mut);
+  padding:4px 16px 16px;border-radius:var(--r-hero);background:var(--n-sf);box-shadow:var(--sh-card),0 10px 30px -18px rgba(21,23,60,.35)}
+.n-casest .n-status{padding:12px 0 0}
+.n-casest .n-status b{font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title)}
+.n-casest-now{margin:10px 0 16px;font-size:var(--fs-13);line-height:1.42}
+.n-casest-now.act{font-weight:600}
+.n-casest-meta{margin-top:14px;padding-top:12px;border-top:1px solid var(--n-line);font-size:var(--fs-11);line-height:1.4;color:var(--n-mut)}
+.case-about .n-sec{padding:0 4px 6px}
+.case-about p{padding:0 4px;font-size:var(--fs-13);line-height:1.45}
 
 /* pismo */
 .letter{background:var(--n-sf);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px}
@@ -40,8 +48,15 @@
 .flow>.n-prog~.n-pad{animation:rise var(--dur-in) var(--ease-out)}
 .flow>.n-prog~.n-end{animation:rise var(--dur-in) var(--ease-out) 40ms backwards}
 .step-desc{font-size:var(--fs-13);line-height:1.45;color:var(--n-ink)}
-.step-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 18px;padding:0 4px;font-size:var(--fs-12)}
-.save-exit{align-self:center;font-size:var(--fs-12)}
+.step-links{display:flex;flex-wrap:wrap;gap:0 18px;padding:0 2px;font-size:var(--fs-12)}
+/* Cichy przycisk pomocy: akcent i ikona, bez podkreślenia (podkreślone linki obok siebie ważyły tyle samo co odpowiedzi). */
+.n-quiet{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--n-pri);font-weight:600;font-size:inherit}
+.n-quiet .ic{font-size:1.15em}
+.n-qn{margin-bottom:4px;font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
+.n-read{color:var(--n-pri)}
+/* Krok wniosku: fakty w karcie zwykłą grubością; pytanie nad nimi jest bohaterem. */
+.facts .n-kv .tx b{font-weight:400}
+.save-exit{align-self:center;font-size:var(--fs-12);color:var(--n-mut);text-decoration:none}
 .n-box{flex:none;width:26px;height:26px;border-radius:8px;background:var(--n-pri);color:var(--n-on-pri);display:grid;place-items:center;
   transition:background-color var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out)}
 .n-box .ic{font-size:16px;stroke-width:3}

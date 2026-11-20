@@ -10,7 +10,7 @@ test('po angielsku ekran sprawy ma przetłumaczony tytuł, skrót i przyciski', 
   renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now });
   act(() => setLangForTest('en'));
   expect(screen.getByRole('heading', { level: 1, name: 'The tax office asks for 3 invoices for the PIT-37 relief' })).toBeInTheDocument();
-  expect(screen.getByText('In short:')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 2, name: 'What it is about' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Ask about this case' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
 });
@@ -21,7 +21,7 @@ test('po angielsku pytania zostają po polsku z notą, a przyciski interfejsu s�
   expect(screen.getByText('Questions in this case are in Polish, as they are at the office.')).toBeInTheDocument();
   const question = screen.getByRole('heading', { level: 1, name: 'Dodaj zdjęcie do dowodu' });
   expect(question).toHaveAttribute('lang', 'pl');
-  expect(screen.getByText('2 of 4')).toBeInTheDocument();
+  expect(screen.getByText('Question 2 of 4')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Add photo' }));
   expect(screen.getByText('Sample file. Simulation.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();

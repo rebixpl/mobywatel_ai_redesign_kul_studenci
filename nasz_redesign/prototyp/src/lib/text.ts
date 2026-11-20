@@ -40,3 +40,8 @@ export function plural(n: number, one: string, few: string, many: string): strin
   const t = n % 100;
   return d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many;
 }
+
+/** Łącznik między literą a cyfrą jako nierozdzielny („PIT‑37”), żeby wiersz nie urywał się na „PIT-”. */
+export function keepHyphen(s: string): string {
+  return s.replace(/(\p{L})-(\d)/gu, '$1\u2011$2');
+}

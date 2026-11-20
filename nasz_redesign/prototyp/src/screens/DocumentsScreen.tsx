@@ -1,12 +1,12 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import { useT } from '../i18n/useT';
-import type { DocKind, IconName } from '../domain/types';
+import type { DocKind, DocumentDef, IconName } from '../domain/types';
 import { useApp } from '../state/AppProvider';
 import { Avatar } from '../ui/Avatar';
 import { DocCard } from '../ui/DocCard';
 import { Group } from '../ui/Group';
 import { Row } from '../ui/Row';
-import { captureStack, playStack, type StackSnapshot } from '../ui/stackFlip';
 import { Shortcuts, cardIdentity, statusText } from './docParts';
 import { TopBar } from './TopBar';
 import { useNav } from './useNav';
@@ -21,43 +21,38 @@ export function DocumentsScreen() {
   const t = useT();
   const docs = persona.documents;
   const [frontId, setFrontId] = useState(docs[0]?.id);
-  const stackRef = useRef<HTMLDivElement>(null);
-  const before = useRef<StackSnapshot | null>(null);
-  useLayoutEffect(() => {
-    if (before.current && stackRef.current) playStack(stackRef.current, before.current);
-    before.current = null;
-  }, [frontId]);
   const front = docs.find((d) => d.id === frontId) ?? docs[0];
   if (!front) return null;
   const back = docs.filter((d) => d.id !== front.id);
-  const pick = (id: string) => {
-    before.current = stackRef.current && captureStack(stackRef.current);
-    setFrontId(id);
-  };
-  const who = cardIdentity(front, persona, t);
+  // Kolejność w drzewie się nie zmienia; karta dostaje tylko nowe miejsce w stosie (CSS przesuwa ją do niego).
+  const slotOf = (d: DocumentDef) => (d.id === front.id ? back.length : back.indexOf(d));
   const attention = docs.filter((d) => d.status.tone !== 'ok');
 
   return (
     <div className="screen documents">
       <TopBar title={t('Dokumenty')} />
-      <div className="n-stack" ref={stackRef}>
-        {back.map((d) => (
-          <DocCard key={d.id} doc={d} front={false} statusText={statusText(d, now, t)} onClick={() => pick(d.id)} />
-        ))}
-        <DocCard key={front.id} doc={front} front statusText={statusText(front, now, t)}>
-          <div className="n-cid">
-            {front.kind === 'pojazd' ? <Avatar initials={t(front.title).slice(0, 1)} /> : <Avatar initials={persona.initials} photo={persona.photo} />}
-            <span><b>{who.name}</b><small>{who.sub}</small></span>
-          </div>
-          <div className="n-cacts">
-            <button type="button" className="fill" onClick={() => nav.push({ name: 'document', documentId: front.id, reveal: true })}>
-              {t('Pokaż dane')}
-            </button>
-            <button type="button" onClick={() => nav.push({ name: 'document', documentId: front.id })}>{t('Szczegóły')}</button>
-          </div>
-        </DocCard>
+      <div className="n-stack" style={{ '--n': back.length } as CSSProperties}>
+        {docs.map((d) => {
+          const who = cardIdentity(d, persona, t);
+          return (
+            <DocCard key={d.id} doc={d} front={d.id === front.id} slot={slotOf(d)} statusText={statusText(d, now, t)}
+              onClick={() => setFrontId(d.id)}>
+              <div className="n-cid">
+                {d.kind === 'pojazd' ? <Avatar initials={t(d.title).slice(0, 1)} /> : <Avatar initials={persona.initials} photo={persona.photo} />}
+                <span><b>{who.name}</b><small>{who.sub}</small></span>
+              </div>
+              <div className="n-cacts">
+                <button type="button" className="fill" onClick={() => nav.push({ name: 'document', documentId: d.id, reveal: true })}>
+                  {t('Pokaż dane')}
+                </button>
+                <button type="button" onClick={() => nav.push({ name: 'document', documentId: d.id })}>{t('Szczegóły')}</button>
+              </div>
+            </DocCard>
+          );
+        })}
       </div>
-      <Shortcuts doc={front} />
+      {/* Nowy klucz: skróty wymienionej karty pojawiają się łagodnie zamiast podmieniać się w miejscu. */}
+      <Shortcuts key={front.id} doc={front} />
       {attention.length > 0 ? (
         <Group label={t('Wymaga uwagi')}>
           {attention.map((d) => (

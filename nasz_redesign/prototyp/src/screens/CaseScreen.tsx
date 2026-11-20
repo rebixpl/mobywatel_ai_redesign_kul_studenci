@@ -1,23 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { dueTone, heroAction, reviewRows, stageLabel, stageStates } from '../domain/caseSelectors';
+import { currentStage, dueTone, heroAction, reviewRows, stageLabel, stageStates } from '../domain/caseSelectors';
 import { addDays, formatShort, relativeDue } from '../lib/dates';
 import { byGender } from '../lib/text';
 import { fillTemplate } from '../lib/template';
 import { useT } from '../i18n/useT';
 import { useApp, useCase } from '../state/AppProvider';
 import { Button } from '../ui/Button';
-import { Callout } from '../ui/Callout';
 import { Group } from '../ui/Group';
 import { NavBar } from '../ui/NavBar';
+import { Row, toneClass } from '../ui/Row';
+import { StageBar } from '../ui/StageBar';
 import { StatusRow } from '../ui/StatusRow';
-import { toneClass } from '../ui/Row';
 import { Timeline } from '../ui/Timeline';
 import { useNav } from './useNav';
 
 const STAGE_ACTION = { start: 'Zacznij', resume: 'Dokończ', check: 'Sprawdź status' } as const;
 
 export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatus?: boolean }) {
-  const { persona, now, dispatch } = useApp();
+  const { persona, now } = useApp();
   const { def, state, send } = useCase(caseId);
   const nav = useNav();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -67,40 +67,37 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
         </div>
 
         {isSent ? (
-          <Group>
-            <StatusRow tone="ok" title={tr(def.sentTitle)} titleRef={statusRef}
-              subtitle={`${tr(def.refLabel)} ${state.reference ?? ''}${state.status === 'delivered' ? `. ${tr(def.deliveredLabel)}.` : ''}`} />
-          </Group>
-        ) : null}
-        {isSent ? (
-          <p className="n-note sim-note">
-            {tr(def.kind === 'payment' ? 'Symulacja. Żadne pieniądze nie zostały pobrane.' : 'Symulacja. Nic nie zostało wysłane do urzędu.')}
-          </p>
-        ) : null}
+          // Po wysłaniu jedna karta mówi wszystko: stan, co teraz, gdzie jest sprawa i że to symulacja.
+          <section className="n-casest" aria-label={tr('Stan sprawy')}>
+            <StatusRow tone="ok" title={tr(def.sentTitle)} titleRef={statusRef} />
+            <p className={def.userActsAfterSend && state.status === 'sent' ? 'n-casest-now act' : 'n-casest-now'}>
+              {t(state.status === 'delivered' ? def.deliveredNote : def.afterNote)}
+            </p>
+            <StageBar stages={def.stages.map((s, i) => ({ short: s.short, state: states[i]! }))}
+              detail={def.stages[currentStage(def, state)]?.note ? tr(def.stages[currentStage(def, state)]!.note!) : undefined} />
+            <div className="n-casest-meta">
+              <p>{`${tr(def.refLabel)} ${state.reference ?? ''}${state.status === 'delivered' ? `. ${tr(def.deliveredLabel)}.` : ''}`}</p>
+              <p className="sim-note">
+                {tr(def.kind === 'payment' ? 'Symulacja. Żadne pieniądze nie zostały pobrane.' : 'Symulacja. Nic nie zostało wysłane do urzędu.')}
+              </p>
+            </div>
+          </section>
+        ) : (
+          <>
+            <Group>
+              <Timeline stages={stages} />
+            </Group>
+            <div className="n-due">
+              <span>{tr('Termin')}</span>
+              <b className={toneClass(dueTone(def.deadlineInDays))}>{formatShort(addDays(now, def.deadlineInDays), tr.lang)}, {relativeDue(def.deadlineInDays, tr.lang)}</b>
+            </div>
+          </>
+        )}
 
-        <Callout kind="info">
-          <p>
-            <b>{tr('W skrócie:')}</b> {t(def.summary)}{' '}
-            <button type="button" className="n-link" onClick={openSource}>{tr(def.sourceLinkLabel)}</button>
-          </p>
-        </Callout>
-
-        <Group>
-          <Timeline stages={stages} />
-        </Group>
-
-        {isSent && def.userActsAfterSend && state.status === 'sent' ? (
-          <Callout kind="info"><p>{t(def.afterNote)}</p></Callout>
-        ) : isSent ? (
-          <p className="n-note">{t(state.status === 'delivered' ? def.deliveredNote : def.afterNote)}</p>
-        ) : null}
-
-        {!isSent ? (
-          <div className="n-due">
-            <span>{tr('Termin')}</span>
-            <b className={toneClass(dueTone(def.deadlineInDays))}>{formatShort(addDays(now, def.deadlineInDays), tr.lang)}, {relativeDue(def.deadlineInDays, tr.lang)}</b>
-          </div>
-        ) : null}
+        <section className="case-about">
+          <h2 className="n-sec">{tr('O co chodzi')}</h2>
+          <p>{t(def.summary)}</p>
+        </section>
 
         {isSent && showSent ? (
           <Group label={tr(byGender(persona.gender, 'Co wysłałaś', 'Co wysłałeś'))}>
@@ -112,20 +109,15 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
           </Group>
         ) : null}
 
-        <div className="case-links">
-          <Button variant="link" icon="assistant" onClick={() => nav.push({ name: 'assistant', context: { caseId } })}>
-            {tr('Zapytaj o tę sprawę')}
-          </Button>
-          <Button variant="link" icon="history" onClick={() => nav.sheet({ name: 'history', caseId })}>{tr('Historia działań')}</Button>
+        {/* Akcje jako jedna lista zamiast linków i przycisków; „Wróć do Dziś” robi strzałka wstecz. */}
+        <div className="n-grp case-acts">
+          <Row icon={{ name: 'doc', tint: 'blue' }} title={tr(def.sourceLinkLabel)} chevron onClick={openSource} />
+          {isSent && !showSent ? <Row icon={{ name: 'send', tint: 'blue' }} title={sentLabel} chevron onClick={() => setShowSent(true)} /> : null}
+          <Row icon={{ name: 'history', tint: 'blue' }} title={tr('Historia działań')} chevron onClick={() => nav.sheet({ name: 'history', caseId })} />
+          <Row icon={{ name: 'assistant', tint: 'violet' }} title={tr('Zapytaj o tę sprawę')} chevron
+            onClick={() => nav.push({ name: 'assistant', context: { caseId } })} />
         </div>
       </div>
-
-      {isSent ? (
-        <div className="n-end">
-          <Button onClick={() => dispatch({ type: 'selectTab', tab: 'today' })}>{tr('Wróć do Dziś')}</Button>
-          {!showSent ? <Button variant="secondary" onClick={() => setShowSent(true)}>{sentLabel}</Button> : null}
-        </div>
-      ) : null}
     </div>
   );
 }

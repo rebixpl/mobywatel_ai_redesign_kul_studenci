@@ -2,7 +2,9 @@
 const uk: Record<string, string> = {
   'Jedna sprawa czeka na Ciebie.': 'Одна справа чекає на вас.',
   'Nic nie wymaga dziś Twojej decyzji.': 'Сьогодні ніщо не потребує вашого рішення.',
-  'Toczy się bez Twojego udziału': 'Триває без вашої участі',
+  'W toku, bez Ciebie': 'Триває без вас',
+  'Najbliższy termin': 'Найближчий термін',
+  'Potem': 'Далі',
   'Sprawa do załatwienia': 'Справа, яку треба вирішити',
   'Termin {date}': 'Термін {date}',
   'do {date}': 'до {date}',
@@ -84,7 +86,9 @@ const uk: Record<string, string> = {
 const en: Record<string, string> = {
   'Jedna sprawa czeka na Ciebie.': 'One case is waiting for you.',
   'Nic nie wymaga dziś Twojej decyzji.': 'Nothing needs your decision today.',
-  'Toczy się bez Twojego udziału': 'Under way without you',
+  'W toku, bez Ciebie': 'Under way without you',
+  'Najbliższy termin': 'Next deadline',
+  'Potem': 'Later',
   'Sprawa do załatwienia': 'Case to handle',
   'Termin {date}': 'Due {date}',
   'do {date}': 'by {date}',

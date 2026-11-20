@@ -85,3 +85,18 @@ test('wpis w Nadchodzi ma kartkę z datą i krótki opis z odliczaniem', () => {
   const oc = within(upcoming).getByRole('button', { name: /Kończy się OC/ });
   expect(within(oc).getByText('Polisa w Warcie, za 12 dni')).toBeInTheDocument();
 });
+
+test('bez sprawy do decyzji najbliższy termin jest jedną dużą kartą, reszta w „Potem”', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
+  expect(document.querySelector('.n-ltw')).toHaveClass('flip');
+  const next = screen.getByRole('button', { name: /Najbliższy termin/ });
+  expect(next).toHaveTextContent('za 12 dni');
+  expect(next).toHaveTextContent('Kończy się OC Toyoty Corolli');
+  const later = screen.getByRole('group', { name: 'Potem' });
+  expect(within(later).queryByText(/OC Toyoty/)).not.toBeInTheDocument();
+  expect(within(later).getByText(/Podatek od nieruchomości/)).toBeInTheDocument();
+  const quiet = screen.getByRole('group', { name: 'W toku, bez Ciebie' });
+  expect(quiet.querySelector('.n-ic')).toBeNull();
+  await user.click(next);
+  expect(screen.getByRole('dialog', { name: 'Skąd to wiem?' })).toBeInTheDocument();
+});

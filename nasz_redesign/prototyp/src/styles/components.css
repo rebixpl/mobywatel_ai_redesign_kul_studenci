@@ -30,7 +30,24 @@
 .n-ltw{padding:10px 20px 14px}
 .n-lt{font-size:var(--fs-28);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.15;outline:none}
 .n-ls{margin-top:4px;color:var(--n-mut);font-size:var(--fs-13)}
-.n-sec{padding:18px 22px 8px;font-size:var(--fs-13);font-weight:650}
+/* Nagłówek sekcji wyraźnie większy od tytułu wiersza (20 px wobec 16,5), inaczej oko nie widzi poziomów. */
+.n-sec{padding:26px 20px 10px;font-size:var(--fs-17);font-weight:650;letter-spacing:-.01em}
+/* Dziś: powitanie małe i szare, stan dnia jako duże zdanie. */
+.n-ltw.flip .n-lt{align-self:center;padding-top:0;font-size:var(--fs-12);font-weight:500;letter-spacing:0;line-height:1.3;color:var(--n-mut)}
+.n-ltw.flip .n-ls{margin-top:6px;font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.2;color:var(--n-ink)}
+/* Najbliższy termin: jedyna duża karta na Dziś, gdy nic nie czeka na decyzję. */
+.n-next{position:relative;display:flex;flex-direction:column;gap:2px;width:calc(100% - 32px);margin:4px 16px 0;padding:16px 44px 18px 18px;
+  border-radius:var(--r-hero);background:var(--n-sf);box-shadow:var(--sh-card),0 10px 30px -18px rgba(21,23,60,.35);text-align:left;color:var(--n-ink)}
+.n-next small{font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
+.n-next b{margin:2px 0 4px;font-size:var(--fs-28);font-weight:var(--fw-title);letter-spacing:-.03em;line-height:1.1;color:var(--n-pri)}
+.n-next b.hot{color:var(--n-alert)}
+.n-next b.warm{color:var(--n-warnfg)}
+.n-next-t{font-size:var(--fs-15);font-weight:600;line-height:1.3}
+.n-next-s{font-size:var(--fs-11);color:var(--n-mut)}
+.n-next .n-chev{position:absolute;right:16px;top:50%;transform:translateY(-50%)}
+/* Drugi plan („W toku, bez Ciebie”): kropka zamiast kolorowej ikony i lżejszy tytuł. */
+.n-qdot{flex:none;width:8px;height:8px;margin:0 6px;border-radius:50%;background:var(--n-mut);opacity:.5}
+.n-grp.quiet .n-r .tx b{font-weight:500}
 .n-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:6px 16px 10px;min-height:56px}
 .n-nav-title{text-align:center;font-size:var(--fs-13);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n-nav-trail{min-width:44px;text-align:right;font-size:var(--fs-11);color:var(--n-mut);white-space:nowrap}
@@ -222,9 +239,13 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 @keyframes fade-out{from{opacity:1}to{opacity:0}}
 
 /* ---------- dokumenty ---------- */
-.n-stack{margin:0 16px;display:flex;flex-direction:column}
-.n-card{position:relative;overflow:hidden;display:block;width:100%;border-radius:var(--r-doc);color:#fff;padding:16px 18px;text-align:left;
-  box-shadow:0 -1px 0 rgba(255,255,255,.35) inset;background:var(--doc-mdowod)}
+/* Stos jak portfel: każda karta ma zawsze pełną wysokość i treść, z tyłu wystaje jej pasek (--strip).
+   Zmiana karty to tylko przesunięcie (transform), więc nic nie zmienia rozmiaru ani nie pojawia się od nowa. */
+.n-stack{--strip:54px;margin:0 16px;display:grid;padding-top:calc(var(--n)*var(--strip))}
+.app[data-large="on"] .n-stack{--strip:64px}
+.n-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;width:100%;border-radius:var(--r-doc);color:#fff;padding:16px 18px;text-align:left;
+  box-shadow:0 -1px 0 rgba(255,255,255,.35) inset,0 -8px 18px -10px rgba(21,23,60,.5);background:var(--doc-mdowod);
+  grid-area:1/1;transform:translateY(calc((var(--i) - var(--n))*var(--strip)));transition:transform var(--dur-stack) var(--ease-stack)}
 .n-card::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at -10% 130%,transparent 0 9px,rgba(255,255,255,.085) 9px 10px);pointer-events:none}
 .n-card>*{position:relative}
 .n-card[data-kind="mdowod"]{background:var(--doc-mdowod)}
@@ -232,12 +253,9 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card[data-kind="kdr"]{background:var(--doc-kdr)}
 .n-card[data-kind="pojazd"]{background:var(--doc-pojazd)}
 .n-card[data-kind="legitymacja"]{background:var(--doc-legitymacja)}
-.n-card.back{height:96px;display:flex;flex-direction:column;justify-content:flex-start;padding-top:15px}
-.n-card.back+.n-card{margin-top:-42px}
-.n-card.front{display:flex;flex-direction:column;gap:14px;box-shadow:0 -8px 18px -10px rgba(21,23,60,.5)}
-/* po zmianie karty (karta z przodu montuje się od nowa) treść dochodzi chwilę po ruchu karty */
-.n-card.front>.n-cid,.n-card.front>.n-cacts{animation:rise .3s var(--ease-out) .16s backwards}
-.n-card.front>.n-cacts{animation-delay:.22s}
+/* Z tyłu pasek z nazwą jest przyciskiem na całą szerokość karty, wysoki na pasek stosu. */
+.n-card.back .n-ctop{margin:-16px -18px 0;padding:0 18px;height:var(--strip);width:calc(100% + 36px);text-align:left;color:inherit}
+.n-cbody{display:flex;flex-direction:column;gap:14px}
 .n-ctop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:var(--fs-15);font-weight:700}
 .n-ctitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n-chip{flex:none;font-size:var(--fs-10);font-weight:600;padding:4px 10px;border-radius:var(--r-pill);background:rgba(10,14,40,.18);border:1px solid rgba(255,255,255,.5)}
@@ -265,9 +283,9 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 
 /* ---------- naciśnięcie ---------- */
 /* Wszystko, co się naciska, odpowiada od razu lekkim zmniejszeniem. */
-:is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-card.back,.n-cacts button,.n-cap button,.n-fab,button.n-circ,
+:is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-next,.n-cacts button,.n-cap button,.n-fab,button.n-circ,
   button.n-pill,.n-short button,.qr-tile,.chat-sugg button,.chat-send,.demo-person){transition:transform var(--dur-press) var(--ease-out)}
-:is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-card.back,.n-cacts button,.n-cap button,.n-fab,button.n-circ,
+:is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-next,.n-cacts button,.n-cap button,.n-fab,button.n-circ,
   button.n-pill,.n-short button,.qr-tile,.chat-sugg button,.chat-send,.demo-person):active:not(:disabled){transform:scale(.97)}
 
 /* ---------- większy tekst ---------- */
@@ -276,7 +294,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .app[data-large="on"] .n-nav-title{white-space:normal;line-height:1.2}
 .app[data-large="on"] .n-ctop{flex-wrap:wrap}
 .app[data-large="on"] .n-ctitle{white-space:normal}
-.app[data-large="on"] .n-card.back{height:auto;min-height:96px;padding-bottom:54px}
 
 /* ---------- fokus na kolorowym tle ---------- */
 .n-hero :focus-visible,.n-card :focus-visible,.chat-msg.me :focus-visible{outline-color:#fff}

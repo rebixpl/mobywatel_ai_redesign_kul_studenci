@@ -8,7 +8,7 @@ const now = new Date(2026, 10, 17, 9, 41);
 test('sprawa pokazuje czyja jest, skrót, oś i termin', () => {
   renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now });
   expect(screen.getByText('Sprawa: Marta Kowalska, Urząd Skarbowy Warszawa-Mokotów')).toBeInTheDocument();
-  expect(screen.getByText(/W skrócie/)).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 2, name: 'O co chodzi' })).toBeInTheDocument();
   expect(screen.getByText('Pismo odebrane').closest('li')).toHaveTextContent('zakończone');
   expect(screen.getByText('Przygotuj odpowiedź').closest('li')).toHaveTextContent('w toku');
   expect(screen.getByText(/pon\. 23\.11, zostało 6 dni/)).toHaveClass('warm');
@@ -19,7 +19,7 @@ test('po wysłaniu jest status z numerem i etap doręczenia w toku, bez terminu'
   renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
   expect(screen.getByText('Wysłane')).toBeInTheDocument();
   expect(screen.getByText(/Numer nadania ED-2026-\d{4}/)).toBeInTheDocument();
-  expect(screen.getByText('Doręczenie').closest('li')).toHaveTextContent('w toku');
+  expect(screen.getByText(/Doręczenie: czekamy, zwykle do 2 dni/)).toBeInTheDocument();
   expect(screen.queryByText('Termin')).not.toBeInTheDocument();
   expect(screen.getByText('Teraz nie musisz nic robić. Dam znać, gdy urząd potwierdzi odbiór.')).toBeInTheDocument();
 });
@@ -49,7 +49,7 @@ test('historia działań: pusta, potem z wpisami od najnowszego', async () => {
 test('u Ewy po wysłaniu jest ramka z jej następnym krokiem', () => {
   renderWithApp(<CaseScreen caseId="ewa-dowod" />, { persona: 'ewa', now, storage: storageWithSentCase('ewa', 'ewa-dowod') });
   expect(screen.getByText('Wniosek wysłany')).toBeInTheDocument();
-  expect(screen.getByText('Wizyta w urzędzie').closest('li')).toHaveTextContent('w toku');
+  expect(screen.getByText(/Wizyta: do 30 dni od wysłania/)).toBeInTheDocument();
   expect(screen.getByText(/Teraz Twoja kolej/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Pokaż, co wysłałam' })).toBeInTheDocument();
 });
@@ -62,4 +62,16 @@ test('status po wysłaniu pisma mówi, że to symulacja', () => {
 test('status po płatności mówi, że pieniądze nie zostały pobrane', () => {
   renderWithApp(<CaseScreen caseId="kacper-mandat" />, { persona: 'kacper', now, storage: storageWithSentCase('kacper', 'kacper-mandat') });
   expect(screen.getByText('Symulacja. Żadne pieniądze nie zostały pobrane.')).toBeInTheDocument();
+});
+
+test('po wysłaniu jedna karta stanu mówi, co teraz, a akcje są listą bez „Wróć do Dziś”', () => {
+  const { container } = renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
+  const st = screen.getByRole('region', { name: 'Stan sprawy' });
+  expect(within(st).getByText('Wysłane')).toBeInTheDocument();
+  expect(within(st).getByText('Teraz nie musisz nic robić. Dam znać, gdy urząd potwierdzi odbiór.')).toBeInTheDocument();
+  expect(within(st).getByText('Symulacja. Nic nie zostało wysłane do urzędu.')).toBeInTheDocument();
+  expect([...container.querySelectorAll('.case-acts button')].map((b) => b.querySelector('b')?.textContent))
+    .toEqual(['Pokaż pismo', 'Pokaż, co wysłałam', 'Historia działań', 'Zapytaj o tę sprawę']);
+  expect(screen.queryByRole('button', { name: 'Wróć do Dziś' })).not.toBeInTheDocument();
+  expect(screen.queryByText('Pismo odebrane')).not.toBeInTheDocument();
 });

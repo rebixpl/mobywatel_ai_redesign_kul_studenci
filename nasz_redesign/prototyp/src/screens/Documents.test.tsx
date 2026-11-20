@@ -55,7 +55,7 @@ test('„Pokaż dane” na karcie otwiera dokument z odsłoniętymi danymi, a sk
 test('karta osoby ma jej zdjęcie, a karta pojazdu literę zamiast zdjęcia', async () => {
   const { user, container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
   expect(container.querySelector('.n-card.front .n-cid img')?.getAttribute('src')).toMatch(/marta\.jpg$/);
-  await user.click(container.querySelector<HTMLElement>('.n-card.back[data-kind="pojazd"]')!);
+  await user.click(container.querySelector<HTMLElement>('.n-card.back[data-kind="pojazd"] button')!);
   expect(container.querySelector('.n-card.front .n-cid img')).toBeNull();
 });
 
@@ -66,4 +66,18 @@ test('ważny dokument z tyłu stosu ma znak ✓ zamiast długiej daty, nazwa si�
   expect(kdr.querySelector('.n-chip svg')).not.toBeNull();
   expect(kdr.querySelector('.n-chip .sr-only')).toHaveTextContent('Ważna bezterminowo');
   expect(container.querySelector('.n-card.back[data-kind="pojazd"] .n-chip')).toHaveTextContent(/OC do/);
+});
+
+test('zmiana karty tylko ją przesuwa: kolejność w drzewie i wysokości zostają, treść z tyłu jest wyłączona', async () => {
+  const { user, container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
+  const order = () => [...container.querySelectorAll('.n-card')].map((c) => c.getAttribute('data-doc'));
+  const before = order();
+  expect(screen.getAllByRole('button', { name: 'Pokaż dane' })).toHaveLength(1);
+  await user.click(screen.getByRole('button', { name: /mPrawo jazdy/ }));
+  expect(order()).toEqual(before);
+  const front = container.querySelector<HTMLElement>('.n-card.front')!;
+  expect(front).toHaveTextContent('mPrawo jazdy');
+  expect(front.style.getPropertyValue('--i')).toBe(String(before.length - 1));
+  expect(container.querySelector('.n-card.back .n-cacts')!.closest('[inert]')).not.toBeNull();
+  expect(screen.getAllByRole('button', { name: 'Pokaż dane' })).toHaveLength(1);
 });

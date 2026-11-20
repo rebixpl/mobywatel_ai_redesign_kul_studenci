@@ -133,7 +133,7 @@ export function FlowScreen({ caseId }: { caseId: string }) {
   if (!step) {
     return (
       <div className="screen flow">
-        <NavBar title={kindTitle} onBack={onBack} trailing={t('{n} z {total}', { n: total, total })} />
+        <NavBar title={kindTitle} onBack={onBack} />
         <ProgressBar current={total} total={total} />
         <ReviewStep caseId={caseId} onSubmit={sender.submit}
           onSaveLater={() => saveAndExit('Szkic zapisany. Wrócisz do tego samego pytania.')} />
@@ -145,25 +145,29 @@ export function FlowScreen({ caseId }: { caseId: string }) {
   const head = (
     <>
       {t.lang !== 'pl' ? <p className="n-note">{t('Pytania w tej sprawie są po polsku, tak jak w urzędzie.')}</p> : null}
-      <h1 className="n-h2" ref={headingRef} tabIndex={-1} lang="pl">{question}</h1>
+      <div>
+        {/* Licznik nad pytaniem zamiast w pasku: tam jest teraz „Przeczytaj”. */}
+        <p className="n-qn">{t('Pytanie {n} z {total}', { n: index + 1, total })}</p>
+        <h1 className="n-h2" ref={headingRef} tabIndex={-1} lang="pl">{question}</h1>
+      </div>
     </>
   );
   const links = (
     <div className="step-links">
-      <button type="button" className="n-link" onClick={() => nav.sheet({ name: 'why', caseId, stepId: step.id })}>
-        {t('Dlaczego o to pytam?')}
+      <button type="button" className="n-quiet" onClick={() => nav.sheet({ name: 'why', caseId, stepId: step.id })}>
+        <Icon name="info" />{t('Dlaczego o to pytam?')}
       </button>
-      {speech.available ? (
-        <button type="button" className="n-link" onClick={() => speech.speak(question)}>
-          <Icon name="vol" />{t('Przeczytaj')}
-        </button>
-      ) : null}
     </div>
   );
+  const readAloud = speech.available ? (
+    <button type="button" className="n-circ glass n-read" aria-label={t('Przeczytaj')} onClick={() => speech.speak(question)}>
+      <Icon name="vol" />
+    </button>
+  ) : null;
 
   return (
     <div className="screen flow">
-      <NavBar title={kindTitle} onBack={onBack} trailing={t('{n} z {total}', { n: index + 1, total })} />
+      <NavBar title={kindTitle} onBack={onBack} trailing={readAloud} />
       <ProgressBar current={index + 1} total={total} />
       <StepFrameContext.Provider value={{ head, links, foot: saveLink, setPending: (answer) => {
         pendingRef.current = answer ? { stepId: step.id, answer } : null;

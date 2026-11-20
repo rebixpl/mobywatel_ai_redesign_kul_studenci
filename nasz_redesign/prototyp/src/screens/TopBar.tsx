@@ -11,8 +11,11 @@ const UNREAD = {
   en: ['unread', 'unread', 'unread'],
 } as const;
 
-/** Nagłówek zakładek: duży tytuł ekranu w jednym rzędzie ze Skrzynką i profilem. Język zmienia się w profilu. */
-export function TopBar(p: { title: ReactNode; subtitle?: string }) {
+/**
+ * Nagłówek zakładek: duży tytuł ekranu w jednym rzędzie ze Skrzynką i profilem. Język zmienia się w profilu.
+ * `flip`: tytuł (np. powitanie) mały i szary, a podtytuł (stan dnia) duży, bo to on jest wiadomością.
+ */
+export function TopBar(p: { title: ReactNode; subtitle?: string; flip?: boolean }) {
   const { persona, personaState } = useApp();
   const nav = useNav();
   const t = useT();
@@ -21,7 +24,7 @@ export function TopBar(p: { title: ReactNode; subtitle?: string }) {
     ? t('Skrzynka, brak nieprzeczytanych')
     : t('Skrzynka, {n} {word}', { n: unread, word: plural(t.lang, unread, UNREAD[t.lang]) });
   return (
-    <div className="n-ltw n-ltw-bar">
+    <div className={`n-ltw n-ltw-bar${p.flip ? ' flip' : ''}`}>
       <div className="n-top">
         <h1 className="n-lt" tabIndex={-1}>{p.title}</h1>
         <span className="n-tools">

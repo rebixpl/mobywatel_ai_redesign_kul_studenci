@@ -8,6 +8,7 @@ import type { T } from '../i18n/useT';
 import { useT } from '../i18n/useT';
 import { useApp, useCase } from '../state/AppProvider';
 import { Group } from '../ui/Group';
+import { Icon } from '../ui/Icon';
 import { Row, toneClass } from '../ui/Row';
 import { StageBar } from '../ui/StageBar';
 import { TopBar } from './TopBar';
@@ -76,6 +77,23 @@ function itemSubtitle(item: TodayItem, now: Date, t: T): string {
   return item.dueInDays !== undefined ? `${lead}, ${countdown(item.dueInDays, t.lang)}` : lead;
 }
 
+/** Najbliższy termin, gdy nic nie czeka na decyzję: jedna duża karta, na którą pada wzrok. */
+function NextDue({ item, onOpen }: { item: TodayItem; onOpen: () => void }) {
+  const { now } = useApp();
+  const t = useT();
+  const days = item.dueInDays!;
+  const lead = item.amount !== undefined ? formatPLN(item.amount) : fillTemplate(t(item.subtitle), now, t.lang);
+  return (
+    <button type="button" className="n-next" onClick={onOpen}>
+      <small>{t('Najbliższy termin')}</small>
+      <b className={toneClass(dueTone(days))}>{countdown(days, t.lang)}</b>
+      <span className="n-next-t">{fillTemplate(t(item.title), now, t.lang)}</span>
+      <span className="n-next-s">{lead}, {formatLong(addDays(now, days), t.lang)}</span>
+      <span className="n-chev"><Icon name="chev" /></span>
+    </button>
+  );
+}
+
 function itemCal(item: TodayItem, now: Date, t: T) {
   if (item.dueInDays === undefined) return undefined;
   const d = addDays(now, item.dueInDays);
@@ -95,6 +113,10 @@ export function TodayScreen() {
     .filter((i) => i.section === 'upcoming')
     .sort((a, b) => (a.dueInDays ?? Infinity) - (b.dueInDays ?? Infinity));
   const background = visible.filter((i) => i.section === 'background');
+  // Bez sprawy do decyzji najbliższy termin wychodzi przed listę; przy sprawie bohaterem jest kafel sprawy.
+  const nextDue = !decide && upcoming[0]?.dueInDays !== undefined ? upcoming[0] : undefined;
+  const later = nextDue ? upcoming.slice(1) : upcoming;
+  const quietDot = <span className="n-qdot" aria-hidden="true" />;
   const showCaseInBackground = !decide && caseState;
 
   return (
@@ -103,12 +125,14 @@ export function TodayScreen() {
         // obok przycisków mieści się mniej: łam po przecinku, a nie w środku powitania
         title={<><span className="keep">{greeting(now, t.lang)},</span> {t(persona.vocative)}</>}
         subtitle={t(decide ? 'Jedna sprawa czeka na Ciebie.' : 'Nic nie wymaga dziś Twojej decyzji.')}
+        flip
       />
       {decide ? <HeroTile caseId={def.id} /> : null}
+      {nextDue ? <NextDue item={nextDue} onOpen={() => nav.sheet({ name: 'sources', itemId: nextDue.id })} /> : null}
 
-      {upcoming.length > 0 ? (
-        <Group label={t('Nadchodzi')}>
-          {upcoming.map((item) => (
+      {later.length > 0 ? (
+        <Group label={t(nextDue ? 'Potem' : 'Nadchodzi')}>
+          {later.map((item) => (
             <Row
               key={item.id}
               icon={{ name: item.icon, tint: item.tint }}
@@ -123,12 +147,12 @@ export function TodayScreen() {
       ) : null}
 
       {showCaseInBackground || background.length > 0 ? (
-        <Group label={t('Toczy się bez Twojego udziału')}>
+        <Group label={t('W toku, bez Ciebie')} quiet>
           {showCaseInBackground ? (() => {
             const stage = def.stages[currentStage(def, caseState)]!;
             return (
               <Row
-                icon={{ name: def.kind === 'payment' ? 'coin' : def.kind === 'application' ? 'id' : 'mail', tint: 'blue' }}
+                lead={quietDot}
                 title={tt(def.title)}
                 subtitle={stage.note ? `${t(stageLabel(stage, 'now'))}, ${t(stage.note)}` : t(stageLabel(stage, 'now'))}
                 chevron
@@ -139,7 +163,7 @@ export function TodayScreen() {
           {background.map((item) => (
             <Row
               key={item.id}
-              icon={{ name: item.icon, tint: item.tint }}
+              lead={quietDot}
               title={tt(item.title)}
               subtitle={tt(item.subtitle)}
               trailing={item.agoDays !== undefined ? relativeAgo(item.agoDays, t.lang) : undefined}

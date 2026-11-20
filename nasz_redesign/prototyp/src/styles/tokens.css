@@ -51,6 +51,8 @@
   --ease-out:cubic-bezier(.2,.8,.2,1); --ease-in-out:cubic-bezier(.45,0,.25,1); --ease-in:cubic-bezier(.4,0,1,1);
   --ease-std:cubic-bezier(.2,0,0,1);
   --dur-press:100ms; --dur-fast:150ms; --dur-in:200ms; --dur-out:160ms; --dur-tab:100ms; --dur-sheet-in:250ms; --dur-sheet-out:200ms;
+  /* Stos kart: sprężyna bez odbicia (jak w iOS); bez linear() zwykła krzywa. */
+  --dur-stack:560ms; --ease-stack:cubic-bezier(.2,.8,.2,1);
 }
 .app[data-large="on"]{ --ts:1.25 }
 
@@ -94,3 +96,6 @@
   --glass-bg:#FFFFFF; --glass-line:#000000; --glass-sh:none; --scrim:rgba(0,0,0,.6); --sh-card:none;
   --n-ctl:#000000;
 }
+
+/* Sprężyna stosu kart w 64 punktach (co ~9 ms, gęściej niż klatka przy 120 Hz); 24 punkty dawały „schodki” prędkości. */
+@supports (transition-timing-function: linear(0,1)){ .app,.side-panel{--ease-stack:linear(0,0.01,0.037,0.076,0.123,0.175,0.229,0.285,0.34,0.393,0.445,0.494,0.54,0.583,0.623,0.66,0.694,0.725,0.754,0.78,0.803,0.824,0.844,0.861,0.876,0.89,0.902,0.914,0.923,0.932,0.94,0.947,0.953,0.959,0.964,0.968,0.972,0.975,0.978,0.981,0.983,0.985,0.987,0.989,0.99,0.991,0.992,0.993,0.994,0.995,0.995,0.996,0.997,0.997,0.997,0.998,0.998,0.998,0.998,0.999,0.999,0.999,0.999,1)} }
