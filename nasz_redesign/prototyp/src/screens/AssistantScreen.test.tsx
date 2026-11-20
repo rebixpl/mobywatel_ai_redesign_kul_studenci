@@ -48,12 +48,36 @@ test('„Zapytaj asystenta” z Usług wysyła wpisany tekst', async () => {
   expect(await within(log).findByText(/zastrzec dokument i PESEL/)).toBeInTheDocument();
 });
 
-test('podpowiedź nie otwiera klawiatury, a „Piszę…” to dymek asystenta', async () => {
+test('podpowiedź nie otwiera klawiatury, a asystent pokazuje „Myślę…”', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
   await user.click(screen.getByRole('button', { name: 'Kiedy kończy się OC?' }));
   expect(screen.getByRole('textbox', { name: 'Twoje pytanie' })).not.toHaveFocus();
-  expect(within(screen.getByRole('log')).getByText('Piszę…').closest('.chat-msg.bot')).not.toBeNull();
+  expect(within(screen.getByRole('log')).getByText('Myślę…')).toBeVisible();
+});
+
+test('sprawdzenie terminu OC trwa krócej niż pytanie o skutki w sprawie', async () => {
+  vi.useFakeTimers();
+  try {
+    renderWithApp(<Shell />, { persona: 'marta', now });
+    fireEvent.click(screen.getByRole('button', { name: 'Asystent' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kiedy kończy się OC?' }));
+    const log = within(screen.getByRole('log'));
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(550); });
+    expect(log.getByText(/^OC pojazdu Toyota Corolla/)).toBeInTheDocument();
+
+    const field = screen.getByRole('textbox', { name: 'Twoje pytanie' });
+    fireEvent.change(field, { target: { value: 'Co będzie, jeśli nie odpowiem w terminie?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Wyślij' }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(550); });
+    expect(log.getByText('Myślę…')).toBeVisible();
+    expect(log.queryByText(/^Termin mija/)).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(450); });
+    expect(log.getByText(/^Termin mija/)).toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('źródła są listą „Na podstawie”, a pod odpowiedzią są dwa dopytania', async () => {
@@ -127,17 +151,25 @@ test('dymek rośnie z tekstem, a źródła, akcje i dopytania pojawiają się po
     fireEvent.click(screen.getByRole('button', { name: 'Asystent' }));
     fireEvent.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
     const log = screen.getByRole('log');
-    await act(async () => { await vi.advanceTimersByTimeAsync(150); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    expect(within(log).getByText('Myślę…')).toBeVisible();
+    expect(log.querySelector('.chat-stream-part')).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(340); });
+    expect(within(log).queryByText('Myślę…')).toBeNull();
     const full = within(log).getByText(/faktury za docieplenie domu/, { selector: '.sr-only' });
     const visible = log.querySelector<HTMLElement>('.chat-stream-part')!;
     expect(visible.textContent).toBe('Urz');
+    expect(visible.querySelector('.chat-stream-cursor')).toHaveTextContent('z');
     expect(visible.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(visible.parentElement?.textContent).toBe('Urz');
     expect(within(log).queryByRole('list', { name: 'Na podstawie' })).not.toBeInTheDocument();
     expect(within(log).queryByRole('button', { name: 'Otwórz sprawę' })).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Możesz też zapytać' })).not.toBeInTheDocument();
-    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(850); });
+    expect(visible).toHaveClass('live');
+    await act(async () => { await vi.advanceTimersByTimeAsync(350); });
     expect(visible.textContent).toBe(full.textContent);
+    expect(visible.querySelector('.chat-stream-cursor')).toBeNull();
     expect(within(log).getByRole('list', { name: 'Na podstawie' })).toBeInTheDocument();
     expect(within(log).getByRole('button', { name: 'Otwórz sprawę' })).toBeEnabled();
     expect(screen.getByRole('group', { name: 'Możesz też zapytać' })).toBeInTheDocument();
@@ -161,7 +193,7 @@ test('odpowiedź nie przewija czatu, gdy użytkownik czyta starsze wiadomości',
 
     scroll.scrollTop = 100;
     fireEvent.scroll(scroll);
-    await act(async () => { await vi.advanceTimersByTimeAsync(600); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(850); });
     await act(async () => { await vi.advanceTimersByTimeAsync(20); });
     expect(within(log).getByRole('button', { name: 'Otwórz sprawę' })).toBeInTheDocument();
     expect(scroll.scrollTop).toBe(100);

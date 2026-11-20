@@ -10,7 +10,7 @@ import type { AssistantAction, AssistantInput, AssistantProvider, AssistantReply
 
 export { matchRule };
 
-type Draft = Omit<AssistantReply, 'mode'>;
+type Draft = Omit<AssistantReply, 'mode' | 'simulatedThinkingMs'>;
 /** Tłumaczy szablon odpowiedzi na język rozmowy. */
 type Tr = (key: string, vars?: Vars) => string;
 
@@ -208,12 +208,20 @@ function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
   }
 }
 
+const THINKING_MS: Partial<Record<RuleId, number>> = {
+  hello: 300,
+  fallback: 300,
+  'case-what': 800,
+  'case-how': 900,
+  'case-ignore': 950,
+};
+
 export const scriptedProvider: AssistantProvider = {
   id: 'scripted',
   label: 'Przygotowane odpowiedzi',
   reply(input) {
     const lang = input.lang ?? 'pl';
     const rule = matchRule({ ...input, text: polishText(lang, input.text) });
-    return Promise.resolve({ ...build(rule, input, lang), mode: 'scripted' });
+    return Promise.resolve({ ...build(rule, input, lang), mode: 'scripted', simulatedThinkingMs: THINKING_MS[rule] ?? 500 });
   },
 };

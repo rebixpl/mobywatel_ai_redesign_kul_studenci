@@ -16,7 +16,6 @@ import { NavBar } from '../ui/NavBar';
 import { EXIT_MS, animates } from '../ui/Sheet';
 import { useNav } from './useNav';
 
-const TYPING_MS = 100;
 const FOLLOW_DISTANCE = 24;
 const MAX_LENGTH = 500;
 const provider: AssistantProvider = scriptedProvider;
@@ -35,8 +34,8 @@ function contextTitle(context: AssistantContext | undefined, persona: Persona, n
 }
 
 const STREAM_FIRST = 3;
-const STREAM_INTERVAL_MS = 24;
-const STREAM_MAX_MS = 480;
+const STREAM_INTERVAL_MS = 40;
+const STREAM_MAX_MS = 1120;
 
 function StreamedText({ id, text, active, onGrow, onDone }: {
   id: string; text: string; active: boolean; onGrow: () => void; onDone: (id: string) => void;
@@ -65,14 +64,16 @@ function StreamedText({ id, text, active, onGrow, onDone }: {
   useLayoutEffect(onGrow, [n, onGrow]);
 
   const live = active && n < chars.length;
-  const lastChar = live ? chars[n - 1] : undefined;
+  const shown = live ? chars.slice(0, n).join('') : text;
+  const caret = live ? /(\S)(\s*)$/u.exec(shown) : null;
   return (
     <>
       <span className="sr-only">{text}</span>
       <span className="chat-text" aria-hidden="true">
         <span className={`chat-stream-part${live ? ' live' : ''}`}>
-          {live ? chars.slice(0, n - 1).join('') : text}
-          {lastChar ? <span className="chat-stream-cursor">{lastChar}</span> : null}
+          {caret ? (
+            <>{shown.slice(0, caret.index)}<span className="chat-stream-cursor">{caret[1]}</span>{caret[2]}</>
+          ) : shown}
         </span>
       </span>
     </>
@@ -135,7 +136,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
 
   const chat = personaState.chat;
   const last = chat[chat.length - 1];
-  // Ostatnie pytanie bez odpowiedzi: pokazujemy „Piszę…" i przygotowujemy odpowiedź.
+  // Ostatnie pytanie bez odpowiedzi: pokazujemy „Myślę…” i przygotowujemy odpowiedź.
   const waiting = last?.role === 'user';
   const title = contextTitle(context, persona, now, t);
   const suggestions = context?.caseId ? CASE_SUGGESTIONS : persona.assistantSuggestions;
@@ -203,17 +204,20 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
     if (!last || last.role !== 'user') return;
     const ctrl = new AbortController();
     const input = { persona, caseStates: personaState.cases, context, history: chat.slice(0, -1), text: last.text, now, lang: t.lang };
-    const timer = setTimeout(() => {
-      void provider.reply(input, ctrl.signal).then((r) => {
-        if (ctrl.signal.aborted) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    void provider.reply(input, ctrl.signal).then((r) => {
+      if (ctrl.signal.aborted) return;
+      const publish = () => {
         const id = makeId(Math.random);
         if (animates()) setFresh(id);
         dispatch({
           type: 'chatAppend',
           message: { id, role: 'assistant', text: r.text, at: now.toISOString(), sources: r.sources, actions: r.actions, mode: r.mode },
         });
-      });
-    }, TYPING_MS);
+      };
+      if (r.simulatedThinkingMs) timer = setTimeout(publish, r.simulatedThinkingMs);
+      else publish();
+    });
     return () => {
       clearTimeout(timer);
       ctrl.abort();
@@ -320,12 +324,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
             <Message key={m.id} m={m} stream={m.id === fresh} onGrow={scrollToEnd} onDone={finishStream}
               onAction={act} onSource={(l) => { nav.pop(); nav.openSource(l); }} />
           ))}
-          {waiting ? (
-            <div className="chat-msg bot chat-typing">
-              <span className="sr-only">{t('Piszę…')}</span>
-              <span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>
-            </div>
-          ) : null}
+          {waiting ? <p className="chat-msg bot chat-thinking">{t('Myślę…')}</p> : null}
         </div>
         {followUps.length ? (
           <div className="chat-sugg chat-more" role="group" aria-label={t('Możesz też zapytać')}>

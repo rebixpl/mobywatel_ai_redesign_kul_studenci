@@ -14,7 +14,10 @@ export interface AssistantInput {
   /** Język odpowiedzi; bez niego polski. */
   lang?: Lang;
 }
-export interface AssistantReply { text: string; sources: Source[]; actions: AssistantAction[]; mode: 'scripted' | 'model' }
+export interface AssistantReply {
+  text: string; sources: Source[]; actions: AssistantAction[]; mode: 'scripted' | 'model';
+  simulatedThinkingMs?: number;
+}
 export interface AssistantProvider {
   id: 'scripted' | 'openai-compatible'; label: string;
   reply(input: AssistantInput, signal?: AbortSignal): Promise<AssistantReply>;
