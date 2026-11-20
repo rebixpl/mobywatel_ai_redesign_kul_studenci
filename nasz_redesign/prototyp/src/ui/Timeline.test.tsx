@@ -15,6 +15,8 @@ test('pasek etapów i postęp mają opis dla czytników', () => {
   render(<StageBar stages={[{ short: 'Pismo', state: 'done' }, { short: 'Odpowiedź', state: 'now' }, { short: 'Wysyłka', state: 'todo' }]} />);
   expect(screen.getByText('Odpowiedź, w toku')).toHaveClass('sr-only');
   expect(screen.getByText('Krok 2 z 3: Odpowiedź, potem wysyłka')).toBeInTheDocument();
+  render(<StageBar detail="pytanie 2 z 5" stages={[{ short: 'Pismo', state: 'done' }, { short: 'Odpowiedź', state: 'now' }, { short: 'Wysyłka', state: 'todo' }]} />);
+  expect(screen.getByText('Odpowiedź: pytanie 2 z 5, potem wysyłka')).toBeInTheDocument();
   render(<ProgressBar current={2} total={4} />);
   expect(screen.getByRole('progressbar', { name: 'Pytanie 2 z 4' })).toBeInTheDocument();
 });

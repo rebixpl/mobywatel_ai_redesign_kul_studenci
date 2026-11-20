@@ -30,7 +30,8 @@ export function ServicesScreen() {
   const empty = forYou.length === 0 && groups.length === 0;
 
   const row = (s: ServiceDef) => (
-    <Row key={s.id} icon={{ name: s.icon, tint: s.tint }} title={t(s.title)} chevron onClick={() => open(s.id)} />
+    <Row key={s.id} icon={{ name: s.icon, tint: s.tint }} title={t(s.title)} chevron onClick={() => open(s.id)}
+      subtitle={s.caseIds.includes(persona.heroCaseId) ? t('Działa w prototypie') : undefined} />
   );
 
   return (

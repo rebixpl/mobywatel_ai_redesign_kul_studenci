@@ -58,3 +58,12 @@ test('karta osoby ma jej zdjęcie, a karta pojazdu literę zamiast zdjęcia', as
   await user.click(container.querySelector<HTMLElement>('.n-card.back[data-kind="pojazd"]')!);
   expect(container.querySelector('.n-card.front .n-cid img')).toBeNull();
 });
+
+test('ważny dokument z tyłu stosu ma znak ✓ zamiast długiej daty, nazwa się mieści', () => {
+  const { container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
+  const kdr = screen.getByRole('button', { name: /Karta Dużej Rodziny/ });
+  expect(kdr).toHaveAccessibleName(/Ważna bezterminowo/);
+  expect(kdr.querySelector('.n-chip svg')).not.toBeNull();
+  expect(kdr.querySelector('.n-chip .sr-only')).toHaveTextContent('Ważna bezterminowo');
+  expect(container.querySelector('.n-card.back[data-kind="pojazd"] .n-chip')).toHaveTextContent(/OC do/);
+});

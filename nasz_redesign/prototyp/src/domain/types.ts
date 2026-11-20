@@ -68,7 +68,8 @@ export interface TextStep extends StepBase {
 export interface UploadStep extends StepBase { kind: 'upload'; description: string; sampleFileName: string }
 export type StepDef = ConfirmStep | AttachmentsStep | ChoiceStep | TextStep | UploadStep;
 
-export interface StageDef { id: string; label: string; short: string; note?: string }
+/** `doing`: nazwa etapu, gdy jest w toku (polecenie zamiast stanu, np. „Przygotuj odpowiedź”). */
+export interface StageDef { id: string; label: string; short: string; note?: string; doing?: string }
 export interface ReviewRowDef {
   label: string; source: (a: Answers) => string;
   value: (a: Answers, p: Persona) => string; editStepId?: string;

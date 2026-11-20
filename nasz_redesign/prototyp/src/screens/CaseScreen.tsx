@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { heroAction, reviewRows, stageStates } from '../domain/caseSelectors';
+import { dueTone, heroAction, reviewRows, stageLabel, stageStates } from '../domain/caseSelectors';
 import { addDays, formatShort, relativeDue } from '../lib/dates';
 import { byGender } from '../lib/text';
 import { fillTemplate } from '../lib/template';
@@ -10,6 +10,7 @@ import { Callout } from '../ui/Callout';
 import { Group } from '../ui/Group';
 import { NavBar } from '../ui/NavBar';
 import { StatusRow } from '../ui/StatusRow';
+import { toneClass } from '../ui/Row';
 import { Timeline } from '../ui/Timeline';
 import { useNav } from './useNav';
 
@@ -41,7 +42,7 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
   };
 
   const stages = def.stages.map((s, i) => ({
-    label: tr(s.label),
+    label: tr(stageLabel(s, states[i]!)),
     note: s.note ? tr(s.note) : undefined,
     state: states[i]!,
     action: states[i] === 'now' && action && action !== 'details'
@@ -97,7 +98,7 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
         {!isSent ? (
           <div className="n-due">
             <span>{tr('Termin')}</span>
-            <b>{formatShort(addDays(now, def.deadlineInDays), tr.lang)}, {relativeDue(def.deadlineInDays, tr.lang)}</b>
+            <b className={toneClass(dueTone(def.deadlineInDays))}>{formatShort(addDays(now, def.deadlineInDays), tr.lang)}, {relativeDue(def.deadlineInDays, tr.lang)}</b>
           </div>
         ) : null}
 

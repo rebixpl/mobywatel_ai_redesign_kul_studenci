@@ -1,6 +1,6 @@
 import { CASES } from './cases';
 import { caseReducer as r, initialCaseState } from './caseEngine';
-import { heroAction, needsDecision, stageStates, currentStage } from './caseSelectors';
+import { heroAction, needsDecision, stageStates, currentStage, dueTone, stageLabel } from './caseSelectors';
 import type { CaseState } from './types';
 
 const at = '2026-11-17T09:41:00.000Z';
@@ -33,4 +33,16 @@ test('etapy osi: zrobione, teraz, do zrobienia', () => {
   const s = r(def, initialCaseState(def), { type: 'start', at });
   expect(stageStates(def, s)).toEqual(['done', 'now', 'todo', 'todo']);
   expect(stageStates(def, { ...s, status: 'sent' })).toEqual(['done', 'done', 'now', 'todo']);
+});
+
+test('termin: czerwony od 2 dni, bursztynowy do tygodnia, dalej bez koloru', () => {
+  expect([0, 1, 2, 3, 7, 8, 30].map(dueTone)).toEqual(['alert', 'alert', 'alert', 'warn', 'warn', undefined, undefined]);
+});
+
+test('etap w toku mówi, co zrobić, a zakończony, co się stało', () => {
+  const stage = CASES['marta-us']!.stages[1]!;
+  expect(stageLabel(stage, 'now')).toBe('Przygotuj odpowiedź');
+  expect(stageLabel(stage, 'done')).toBe('Odpowiedź przygotowana');
+  expect(stageLabel(stage, 'todo')).toBe('Odpowiedź przygotowana');
+  expect(stageLabel(CASES['marta-us']!.stages[3]!, 'now')).toBe('Doręczenie');
 });

@@ -42,8 +42,8 @@ export const janVat: CaseDef = {
   ],
   stages: [
     { id: 'odebrane', label: 'Pismo odebrane', short: 'Pismo' },
-    { id: 'przygotowane', label: 'Wyjaśnienie przygotowane', short: 'Wyjaśnienie' },
-    { id: 'wyslane', label: 'Podpisane i wysłane', short: 'Wysyłka' },
+    { id: 'przygotowane', label: 'Wyjaśnienie przygotowane', doing: 'Przygotuj wyjaśnienie', short: 'Wyjaśnienie' },
+    { id: 'wyslane', label: 'Podpisane i wysłane', doing: 'Podpisz i wyślij', short: 'Wysyłka' },
     { id: 'doreczenie', label: 'Doręczenie', short: 'Doręczenie', note: 'czekamy, zwykle do 2 dni' },
     { id: 'odpowiedz', label: 'Odpowiedź urzędu', short: 'Odpowiedź' },
   ],

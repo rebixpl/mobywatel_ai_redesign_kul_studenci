@@ -26,10 +26,10 @@ export const ewaDowod: CaseDef = {
   deadlineInDays: 18,
   sources: [{ label: 'Data ważności w Twoim dowodzie' }, { label: 'Rejestr Dowodów Osobistych' }],
   stages: [
-    { id: 'przygotowany', label: 'Wniosek przygotowany', short: 'Wniosek' },
-    { id: 'wyslany', label: 'Podpisany i wysłany', short: 'Wysyłka' },
+    { id: 'przygotowany', label: 'Wniosek przygotowany', doing: 'Przygotuj wniosek', short: 'Wniosek' },
+    { id: 'wyslany', label: 'Podpisany i wysłany', doing: 'Podpisz i wyślij', short: 'Wysyłka' },
     { id: 'wizyta', label: 'Wizyta w urzędzie', short: 'Wizyta', note: 'do 30 dni od wysłania' },
-    { id: 'gotowy', label: 'Dowód gotowy', short: 'Gotowy' },
+    { id: 'gotowy', label: 'Dowód gotowy', doing: 'Dowód w przygotowaniu', short: 'Gotowy' },
     { id: 'odbior', label: 'Odbiór', short: 'Odbiór' },
   ],
   stageAt: { before: 0, sent: 2, delivered: 3 },

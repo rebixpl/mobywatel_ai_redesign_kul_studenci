@@ -1,5 +1,5 @@
 import { CASES } from '../domain/cases';
-import { currentStage, heroAction, needsDecision, stageStates } from '../domain/caseSelectors';
+import { currentStage, dueTone, heroAction, needsDecision, stageLabel, stageStates } from '../domain/caseSelectors';
 import type { CaseDef, CaseState, TodayItem } from '../domain/types';
 import { addDays, countdown, formatLong, formatShort, greeting, monthShort, relativeAgo, relativeDue } from '../lib/dates';
 import { formatPLN } from '../lib/text';
@@ -8,19 +8,24 @@ import type { T } from '../i18n/useT';
 import { useT } from '../i18n/useT';
 import { useApp, useCase } from '../state/AppProvider';
 import { Group } from '../ui/Group';
-import { Row } from '../ui/Row';
+import { Row, toneClass } from '../ui/Row';
 import { StageBar } from '../ui/StageBar';
 import { TopBar } from './TopBar';
 import { useNav } from './useNav';
 
 const ACTION_LABEL = { start: 'Zacznij', resume: 'Dokończ sprawę', check: 'Sprawdź status', details: 'Zobacz szczegóły' } as const;
 
-function draftLine(def: CaseDef, s: CaseState, t: T): string | null {
+function statusLine(s: CaseState, t: T): string | null {
   if (s.status === 'notSent') return t('Nie wysłano. Możesz wysłać ponownie.');
   if (s.status === 'unknown') return t('Nie wiemy, czy dotarło.');
-  if (s.status !== 'draft') return null;
-  if (s.stepIndex >= def.steps.length) return t('Szkic, zostało sprawdzenie');
-  return t('Szkic, pytanie {n} z {total}', { n: s.stepIndex + 1, total: def.steps.length + 1 });
+  return null;
+}
+
+/** Gdzie jesteś w bieżącym etapie (trafia do podpisu pod paskiem, zamiast drugiego licznika). */
+function draftDetail(def: CaseDef, s: CaseState, t: T): string | undefined {
+  if (s.status !== 'draft') return undefined;
+  if (s.stepIndex >= def.steps.length) return t('zostało sprawdzenie');
+  return t('pytanie {n} z {total}', { n: s.stepIndex + 1, total: def.steps.length + 1 });
 }
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -37,10 +42,10 @@ function HeroTile({ caseId }: { caseId: string }) {
   const stages = stageStates(def, state).map((st, i) => ({ short: def.stages[i]!.short, state: st }));
   const sentDate = state.sentAt ? new Date(state.sentAt) : now;
   const details = action === 'details';
-  const dueLabel = details ? tr(def.stages[currentStage(def, state)]!.label) : tr('Termin {date}', { date: formatShort(addDays(now, def.deadlineInDays), tr.lang) });
+  const dueLabel = details ? tr(stageLabel(def.stages[currentStage(def, state)]!, 'now')) : tr('Termin {date}', { date: formatShort(addDays(now, def.deadlineInDays), tr.lang) });
   const dueMain = details ? tr('do {date}', { date: formatShort(addDays(sentDate, 30), tr.lang) }) : capitalize(relativeDue(def.deadlineInDays, tr.lang));
-  const urgent = !details && def.deadlineInDays <= 7;
-  const draft = draftLine(def, state, tr);
+  const tone = details ? undefined : dueTone(def.deadlineInDays);
+  const status = statusLine(state, tr);
 
   const onAction = () => {
     if (action === 'start') send({ type: 'start', at: now.toISOString() });
@@ -52,13 +57,13 @@ function HeroTile({ caseId }: { caseId: string }) {
       <div className="n-htop">
         <p className="n-hfrom">{def.authority}</p>
         <button type="button" className="n-ht" onClick={() => nav.push({ name: 'case', caseId })}>{t(def.title)}</button>
-        {draft ? <p className="n-hdraft">{draft}</p> : null}
-        <StageBar stages={stages} />
+        {status ? <p className="n-hdraft">{status}</p> : null}
+        <StageBar stages={stages} detail={draftDetail(def, state, tr)} />
       </div>
       <div className="n-hfoot">
         <p className="n-hdue">
           <small>{dueLabel}</small>
-          <b className={urgent ? 'hot' : undefined}>{dueMain}</b>
+          <b className={toneClass(tone)}>{dueMain}</b>
         </p>
         <button type="button" className="n-hbtn" onClick={onAction}>{tr(ACTION_LABEL[action])}</button>
       </div>
@@ -110,7 +115,7 @@ export function TodayScreen() {
               title={tt(item.title)}
               subtitle={itemSubtitle(item, now, t)}
               cal={itemCal(item, now, t)}
-              tone={item.dueInDays !== undefined && item.dueInDays <= 7 ? 'alert' : undefined}
+              tone={item.dueInDays !== undefined ? dueTone(item.dueInDays) : undefined}
               onClick={() => nav.sheet({ name: 'sources', itemId: item.id })}
             />
           ))}
@@ -125,7 +130,7 @@ export function TodayScreen() {
               <Row
                 icon={{ name: def.kind === 'payment' ? 'coin' : def.kind === 'application' ? 'id' : 'mail', tint: 'blue' }}
                 title={tt(def.title)}
-                subtitle={stage.note ? `${t(stage.label)}, ${t(stage.note)}` : t(stage.label)}
+                subtitle={stage.note ? `${t(stageLabel(stage, 'now'))}, ${t(stage.note)}` : t(stageLabel(stage, 'now'))}
                 chevron
                 onClick={() => nav.push({ name: 'case', caseId: def.id })}
               />

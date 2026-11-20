@@ -61,3 +61,10 @@ describe('Kod QR', () => {
     expect(screen.getByText('Prototyp nie używa kamery.')).toBeInTheDocument();
   });
 });
+
+test('usługi, które działają w prototypie, są oznaczone', () => {
+  renderWithApp(<ServicesScreen />, { persona: 'marta', now });
+  const working = screen.getAllByRole('button', { name: /Odpowiedz na pismo/ });
+  working.forEach((b) => expect(b).toHaveTextContent('Działa w prototypie'));
+  expect(screen.getByRole('button', { name: /Zastrzeż PESEL/ })).not.toHaveTextContent('Działa w prototypie');
+});

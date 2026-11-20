@@ -29,7 +29,7 @@ export const kacperMandat: CaseDef = {
   sources: [{ label: 'Mandat z {D-2} w ewidencji kierowców' }, { label: 'Twoje mPrawo jazdy' }],
   stages: [
     { id: 'wystawiony', label: 'Mandat wystawiony', short: 'Mandat' },
-    { id: 'zaplacony', label: 'Zapłacony', short: 'Zapłata' },
+    { id: 'zaplacony', label: 'Zapłacony', doing: 'Zapłać mandat', short: 'Zapłata' },
     { id: 'ksiegowanie', label: 'Zaksięgowanie', short: 'Księgowanie', note: 'zwykle do 3 dni roboczych' },
     { id: 'zamkniety', label: 'Zamknięty', short: 'Zamknięty' },
   ],

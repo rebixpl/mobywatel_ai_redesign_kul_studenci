@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import type { IconName, Tint, Tone } from '../domain/types';
 import { Icon } from './Icon';
 
+/** Klasa koloru dla tonu: czerwony (hot) albo ostrzeżenie (warm). */
+export const toneClass = (tone?: Tone) => (tone === 'alert' ? 'hot' : tone === 'warn' ? 'warm' : undefined);
+
 export function Row(p: {
   icon?: { name: IconName; tint: Tint };
   /** Własny element na początku wiersza (np. flaga) zamiast ikony. */
@@ -15,7 +18,7 @@ export function Row(p: {
   onClick?: () => void;
   chevron?: boolean;
 }) {
-  const toneCls = p.tone === 'alert' ? 'hot' : p.tone === 'warn' ? 'warm' : undefined;
+  const toneCls = toneClass(p.tone);
   const body = (
     <>
       {p.cal ? (

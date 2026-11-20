@@ -10,9 +10,9 @@ test('sprawa pokazuje czyja jest, skrót, oś i termin', () => {
   expect(screen.getByText('Sprawa: Marta Kowalska, Urząd Skarbowy Warszawa-Mokotów')).toBeInTheDocument();
   expect(screen.getByText(/W skrócie/)).toBeInTheDocument();
   expect(screen.getByText('Pismo odebrane').closest('li')).toHaveTextContent('zakończone');
-  expect(screen.getByText('Odpowiedź przygotowana').closest('li')).toHaveTextContent('w toku');
-  expect(screen.getByText(/pon\. 23\.11, zostało 6 dni/)).toBeInTheDocument();
-  expect(within(screen.getByText('Odpowiedź przygotowana').closest('li')!).getByRole('button', { name: 'Zacznij' })).toBeInTheDocument();
+  expect(screen.getByText('Przygotuj odpowiedź').closest('li')).toHaveTextContent('w toku');
+  expect(screen.getByText(/pon\. 23\.11, zostało 6 dni/)).toHaveClass('warm');
+  expect(within(screen.getByText('Przygotuj odpowiedź').closest('li')!).getByRole('button', { name: 'Zacznij' })).toBeInTheDocument();
 });
 
 test('po wysłaniu jest status z numerem i etap doręczenia w toku, bez terminu', () => {

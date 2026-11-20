@@ -1,6 +1,16 @@
 import { fillTemplate } from '../lib/template';
 import { translate, type Lang } from '../i18n';
-import type { CaseDef, CaseState, Persona } from './types';
+import type { CaseDef, CaseState, Persona, StageDef, Tone } from './types';
+
+/** Kolor terminu: czerwony tylko, gdy naprawdę pilne (2 dni i mniej), do tygodnia ostrzeżenie. */
+export function dueTone(days: number): Tone | undefined {
+  return days <= 2 ? 'alert' : days <= 7 ? 'warn' : undefined;
+}
+
+/** Etap w toku mówi, co zrobić; zakończony i przyszły – co się stanie. */
+export function stageLabel(stage: StageDef, state: 'done' | 'now' | 'todo'): string {
+  return state === 'now' && stage.doing ? stage.doing : stage.label;
+}
 
 /** Ekran sprawdzenia: indeks za ostatnim pytaniem. */
 export function isReview(def: CaseDef, s: CaseState): boolean {

@@ -1,11 +1,15 @@
 import { useT } from '../i18n/useT';
 import { STAGE_TEXT } from './stageText';
 
-export function StageBar(p: { stages: { short: string; state: 'done' | 'now' | 'todo' }[] }) {
+/** `detail` (np. „pytanie 2 z 5”) zastępuje „Krok n z m”, żeby kafel miał jeden licznik, nie dwa. */
+export function StageBar(p: { stages: { short: string; state: 'done' | 'now' | 'todo' }[]; detail?: string }) {
   const t = useT();
   const i = p.stages.findIndex((s) => s.state === 'now');
   const next = p.stages[i + 1];
-  const step = i < 0 ? null : t('Krok {n} z {total}: {stage}', { n: i + 1, total: p.stages.length, stage: t(p.stages[i]!.short) });
+  const stage = i < 0 ? '' : t(p.stages[i]!.short);
+  const step = i < 0 ? null : p.detail
+    ? t('{stage}: {detail}', { stage, detail: p.detail })
+    : t('Krok {n} z {total}: {stage}', { n: i + 1, total: p.stages.length, stage });
   const caption = step && next ? t('{step}, potem {next}', { step, next: t(next.short).toLowerCase() }) : step;
   return (
     <div className="n-stagebar">
@@ -16,7 +20,7 @@ export function StageBar(p: { stages: { short: string; state: 'done' | 'now' | '
           </li>
         ))}
       </ol>
-      {caption ? <p className="n-steps-cap" aria-hidden="true">{caption}</p> : null}
+      {caption ? <p className="n-steps-cap" aria-hidden={p.detail ? undefined : true}>{caption}</p> : null}
     </div>
   );
 }

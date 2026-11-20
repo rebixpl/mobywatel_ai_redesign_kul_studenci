@@ -23,11 +23,11 @@
 
 /* Zmiana ekranu (data-nav ustawia Shell, .app-body montuje się od nowa przy każdym widoku):
    nowy ekran wjeżdża z prawej, powrót z lewej (krócej), zakładka tylko się przenika. */
-.app[data-nav="push"]>.app-body{animation:screen-push .25s var(--ease-out)}
-.app[data-nav="pop"]>.app-body{animation:screen-pop .2s var(--ease-out)}
-.app[data-nav="tab"]>.app-body{animation:fade-in .15s var(--ease-out)}
-@keyframes screen-push{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
-@keyframes screen-pop{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.app[data-nav="push"]>.app-body{animation:screen-push var(--dur-in) var(--ease-std)}
+.app[data-nav="pop"]>.app-body{animation:screen-pop var(--dur-out) var(--ease-std)}
+.app[data-nav="tab"]>.app-body{animation:fade-in var(--dur-tab) var(--ease-out)}
+@keyframes screen-push{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes screen-pop{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
 
 /* Dymek komunikatu: jeden, globalny. Pusty zostaje w drzewie dostępności (bez display:none),
    żeby czytnik ekranu znał obszar role="status", zanim przyjdzie pierwszy komunikat. */
@@ -35,7 +35,7 @@
   display:flex;justify-content:center;pointer-events:none}
 .toast span{max-width:100%;background:var(--n-toast);color:var(--n-toast-fg);font-size:var(--fs-12);font-weight:600;line-height:1.3;
   padding:11px 16px;border-radius:16px;box-shadow:0 12px 28px -12px rgba(8,16,36,.6);
-  animation:toast-in .2s var(--ease-out)}
+  animation:toast-in var(--dur-in) var(--ease-out)}
 @keyframes toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* Komputer: ramka telefonu i panel obok. Decyduje wyłącznie CSS. */

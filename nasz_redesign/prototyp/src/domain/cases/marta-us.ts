@@ -37,8 +37,8 @@ export const martaUs: CaseDef = {
   ],
   stages: [
     { id: 'odebrane', label: 'Pismo odebrane', short: 'Pismo' },
-    { id: 'przygotowana', label: 'Odpowiedź przygotowana', short: 'Odpowiedź' },
-    { id: 'wyslane', label: 'Podpisane i wysłane', short: 'Wysyłka' },
+    { id: 'przygotowana', label: 'Odpowiedź przygotowana', doing: 'Przygotuj odpowiedź', short: 'Odpowiedź' },
+    { id: 'wyslane', label: 'Podpisane i wysłane', doing: 'Podpisz i wyślij', short: 'Wysyłka' },
     { id: 'doreczenie', label: 'Doręczenie', short: 'Doręczenie', note: 'czekamy, zwykle do 2 dni' },
     { id: 'decyzja', label: 'Decyzja urzędu', short: 'Decyzja' },
   ],

@@ -3,13 +3,15 @@
    (Zadanie 17), żeby biały tekst miał kontrast co najmniej 4,5:1 w każdym miejscu. Rozmiary tekstu są przeskalowane ×1,25
    względem makiety (makieta miała ekran 296 px, prototyp ma 390 px), nazwy zostały. */
 .app,.side-panel{
-  --n-bg:#F2F3F8; --n-sf:#FFFFFF; --n-ink:#15172B; --n-mut:#6A6E86; --n-line:#E5E6EF;
+  --n-bg:#F1F3FA; --n-sf:#FFFFFF; --n-ink:#15172B; --n-mut:#6A6E86; --n-line:#E5E6EF;
   --n-pri:#2F3CED; --n-tint:#E8EAFE; --n-ok:#1F8A4C; --n-alert:#D4213D;
   --n-warnbg:#FFF4D1; --n-warnline:#EBC04A; --n-warnfg:#5A4200;
   --n-infobg:#F1F2FE; --n-infoline:#C3C8F9;
   --h-bg:linear-gradient(135deg,#2A36E4 0%,#3449EC 55%,#2656E6 100%); --h-fg:#FFFFFF; --h-sub:rgba(255,255,255,.9);
   --h-note:#FFE08A; --h-step:#9BF0C0; --h-rest:rgba(255,255,255,.3); --h-btn:#FFFFFF; --h-btnfg:#2F3CED;
-  --h-gl:rgba(255,255,255,.085); --h-sh:0 1px 2px rgba(21,23,43,.06),0 10px 24px -10px rgba(21,23,43,.18);
+  --h-gl:rgba(255,255,255,.085); --h-sh:0 0 0 1px rgba(21,23,60,.06),0 12px 28px -14px rgba(36,48,200,.45);
+  /* karty: cienka obwódka zamiast cienia (kierunek „Urzędowe szkło”) */
+  --sh-card:0 0 0 1px rgba(21,23,60,.07);
   --doc-mdowod:linear-gradient(135deg,#2A36E4,#3868F3 60%,#0C71DA);
   --doc-prawo-jazdy:linear-gradient(120deg,#6A3FE8,#B141C4 55%,#E31430);
   --doc-kdr:linear-gradient(130deg,#5B2FD6,#7C4DE8 55%,#3868F3);
@@ -33,14 +35,21 @@
   --n-off:#C9CBDB; --n-off-fg:#9A9DB4; --n-off-on:#FFFFFF; --n-chev:#A3A6BC; --n-rest:#D9DBE8; --n-dot:#C5C8DA;
   --n-ring:#FFFFFF; --n-toast:#15172B; --n-toast-fg:#FFFFFF;
   --n-tab-ink:#2A2D4A; --n-tab-glow:rgba(255,255,255,.85); --n-lens-hi:rgba(255,255,255,.95);
-  --r-card:18px; --r-hero:24px; --r-btn:16px; --r-doc:20px; --r-pill:99px;
+  --r-card:20px; --r-hero:24px; --r-doc:20px; --r-pill:99px; --r-btn:var(--r-pill);
+  /* przyciski: jedna rodzina, pigułka 52 (pełna szerokość) i 44 (w wierszu, na kaflu, na karcie) */
+  --btn-h:52px; --btn-h-s:44px;
+  /* tytuły: półgrube i zacieśnione */
+  --fw-title:650; --ls-title:-.02em;
   --ts:1;
   --fs-10:calc(12px*var(--ts)); --fs-11:calc(13.5px*var(--ts)); --fs-12:calc(15px*var(--ts));
   --fs-13:calc(16.5px*var(--ts)); --fs-15:calc(17.5px*var(--ts)); --fs-17:calc(20px*var(--ts));
   --fs-19:calc(23px*var(--ts)); --fs-22:calc(27px*var(--ts)); --fs-28:calc(33px*var(--ts));
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
-  /* ruch: wejścia ease-out, przesunięcia ease-in-out, wyjścia ease-in (krótsze o ~20%) */
+  /* ruch „Snap”: szybko i rzeczowo. Wejścia ease-out, przesunięcia ease-in-out, wyjścia ease-in (krótsze o ~20%).
+     Nacisk 100 ms, kolor 150 ms, ekran 200 ms w / 160 ms z powrotem, arkusz 250 / 200, zakładka 100. */
   --ease-out:cubic-bezier(.2,.8,.2,1); --ease-in-out:cubic-bezier(.45,0,.25,1); --ease-in:cubic-bezier(.4,0,1,1);
+  --ease-std:cubic-bezier(.2,0,0,1);
+  --dur-press:100ms; --dur-fast:150ms; --dur-in:200ms; --dur-out:160ms; --dur-tab:100ms; --dur-sheet-in:250ms; --dur-sheet-out:200ms;
 }
 .app[data-large="on"]{ --ts:1.25 }
 
@@ -53,6 +62,7 @@
   --n-warnbg:#3A2F0E; --n-warnline:#8A6A12; --n-warnfg:#FFD873;
   --n-infobg:#1F2347; --n-infoline:#3A4290;
   --h-sh:0 1px 2px rgba(0,0,0,.3),0 12px 28px -12px rgba(0,0,0,.6);
+  --sh-card:0 0 0 1px rgba(255,255,255,.07);
   --tint-violet-bg:#2D2350; --tint-violet-fg:#C3A6FF;
   --tint-blue-bg:#1F2B55; --tint-blue-fg:#8FB0FF;
   --tint-green-bg:#173A2A; --tint-green-fg:#6FD69E;
@@ -78,6 +88,6 @@
   --doc-mdowod:#0A1AB8; --doc-prawo-jazdy:#5B1FA8; --doc-kdr:#3A1E9E; --doc-pojazd:#7A3A00; --doc-legitymacja:#00574B;
   --tint-violet-bg:#FFFFFF; --tint-violet-fg:#4A0FB0; --tint-blue-bg:#FFFFFF; --tint-blue-fg:#0A1AB8;
   --tint-green-bg:#FFFFFF; --tint-green-fg:#005A2B; --tint-red-bg:#FFFFFF; --tint-red-fg:#A30018;
-  --glass-bg:#FFFFFF; --glass-line:#000000; --glass-sh:none; --scrim:rgba(0,0,0,.6);
+  --glass-bg:#FFFFFF; --glass-line:#000000; --glass-sh:none; --scrim:rgba(0,0,0,.6); --sh-card:none;
   --n-ctl:#000000;
 }

@@ -11,7 +11,7 @@ test('Marta widzi powitanie, pilną sprawę i termin', () => {
   expect(screen.getByText('Urząd prosi o 3 faktury do ulgi w PIT-37')).toBeInTheDocument();
   const hero = screen.getByRole('region', { name: 'Sprawa do załatwienia' });
   expect(within(hero).getByText('Termin pon. 23.11')).toBeInTheDocument();
-  expect(within(hero).getByText('Zostało 6 dni')).toHaveClass('hot');
+  expect(within(hero).getByText('Zostało 6 dni')).toHaveClass('warm');
   expect(within(hero).getByRole('button', { name: 'Zacznij' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Zacznij' })).toBeInTheDocument();
 });
@@ -46,7 +46,9 @@ test('po wysłaniu kafel znika, a sprawa toczy się bez udziału', () => {
 
 test('szkic pokazuje numer pytania i przycisk „Dokończ sprawę”', () => {
   renderWithApp(<Shell />, { persona: 'jan', now, storage: storageWithDraft('jan', 'jan-vat', 1) });
-  expect(screen.getByText('Szkic, pytanie 2 z 5')).toBeInTheDocument();
+  expect(screen.getByText('Wyjaśnienie: pytanie 2 z 5, potem wysyłka')).toBeInTheDocument();
+  expect(screen.queryByText(/Szkic, pytanie/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Krok \d z/)).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Dokończ sprawę' })).toBeInTheDocument();
 });
 
