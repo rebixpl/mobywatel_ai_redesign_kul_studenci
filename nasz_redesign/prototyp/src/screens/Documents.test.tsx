@@ -124,6 +124,22 @@ test('KDR w szczegółach ma dane ze wzoru karty elektronicznej (z jawnym PESEL-
   const discounts = within(screen.getByRole('dialog', { name: 'Zniżki dla rodziny' }));
   expect(discounts.queryByText(/Symulacja|przykładow/)).toBeNull();
   expect(discounts.getByRole('link', { name: /Emp@ti/ })).toHaveAttribute('href', 'https://empatia.gov.pl/znizki-i-ulgi-partnerow-kdr');
+  // Najpierw ulgi z ustawy, potem zniżki partnerów w mieście osoby.
+  const law = within(screen.getByRole('group', { name: 'Ulgi z ustawy' }));
+  expect(law.getByText('Przejazdy koleją')).toBeVisible();
+  expect(law.getByText(/37%.*49%/)).toBeVisible();
+  expect(law.getByText(/75%/)).toBeVisible();
+  expect(law.getByText('Parki narodowe')).toBeVisible();
+  const partners = within(screen.getByRole('group', { name: 'Zniżki partnerów' }));
+  expect(partners.getAllByText(/^Warszawa, /)).toHaveLength(3);
+  // Ze zniżki korzysta się, pokazując kod, więc arkusz prowadzi prosto do niego.
+  await user.click(discounts.getByRole('button', { name: 'Pokaż Kod QR' }));
+  // Kod jest na chwilę: krzyżyk i Escape wracają do zniżek, więc osobna strzałka „Wstecz” byłaby zbędna.
+  expect(within(screen.getByRole('dialog', { name: 'Kod QR' })).queryByRole('button', { name: 'Wstecz' })).toBeNull();
+  await user.click(within(screen.getByRole('dialog', { name: 'Kod QR' })).getByRole('button', { name: 'Zamknij' }));
+  await user.click(within(await screen.findByRole('dialog', { name: 'Zniżki dla rodziny' })).getByRole('button', { name: 'Pokaż Kod QR' }));
+  await user.keyboard('{Escape}');
+  expect(await screen.findByRole('dialog', { name: 'Zniżki dla rodziny' })).toBeVisible();
   await user.keyboard('{Escape}');
   // Zamiast danych spoza wzoru karty: „Moi bliscy”, jak w mObywatelu.
   expect(screen.queryByRole('group', { name: 'Dane dokumentu' })).toBeNull();

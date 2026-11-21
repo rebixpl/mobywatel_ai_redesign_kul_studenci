@@ -15,22 +15,24 @@ export const SheetVia = createContext<'push' | 'pop' | undefined>(undefined);
 /**
  * Arkusz od dołu: dialog modalny z pułapką fokusu i powrotem fokusu po zamknięciu.
  * `onBack`: strona otwarta z innego arkusza; po lewej ‹ wraca, × zamyka wszystko.
+ * `closeGoesBack`: ×, Escape i tło wracają (bez zjazdu) i nie ma osobnego ‹, gdy ta strona jest tylko na chwilę, jak kod QR ze zniżek.
  */
-export function Sheet(p: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode; titleLang?: string }) {
+export function Sheet(p: { title: string; onClose: () => void; onBack?: () => void; closeGoesBack?: boolean; children: ReactNode; titleLang?: string }) {
   const t = useT();
   const via = useContext(SheetVia);
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const onCloseRef = useRef(p.onClose);
-  onCloseRef.current = p.onClose;
+  onCloseRef.current = p.closeGoesBack && p.onBack ? p.onBack : p.onClose;
+  const instant = Boolean(p.closeGoesBack && p.onBack);
   const [closing, setClosing] = useState(false);
   const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Zamknięcie z wnętrza arkusza (X, tło, Escape): najpierw zjazd, potem onClose.
   const close = () => {
     if (exitTimer.current) return;
-    if (!animates()) {
+    if (instant || !animates()) {
       onCloseRef.current();
       return;
     }
@@ -88,8 +90,8 @@ export function Sheet(p: { title: string; onClose: () => void; onBack?: () => vo
         onKeyDown={trap}
       >
         <span className="sheet-grip" aria-hidden="true" />
-        <div className={p.onBack ? 'sheet-head paged' : 'sheet-head'}>
-          {p.onBack ? (
+        <div className={p.onBack && !instant ? 'sheet-head paged' : 'sheet-head'}>
+          {p.onBack && !instant ? (
             <button type="button" className="n-circ glass" aria-label={t('Wstecz')} onClick={p.onBack}>
               <Icon name="back" />
             </button>

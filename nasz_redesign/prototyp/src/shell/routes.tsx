@@ -93,9 +93,9 @@ function sheetBody(sheet: Exclude<SheetState, null>): ReactNode {
     case 'history':
       return <HistorySheet caseId={sheet.caseId} />;
     case 'familyCardPresentation':
-      return <FamilyCardPresentationSheet documentId={sheet.documentId} relative={sheet.relative} />;
+      return <FamilyCardPresentationSheet documentId={sheet.documentId} relative={sheet.relative} back={sheet.back} />;
     case 'familyCardDiscounts':
-      return <FamilyCardDiscountsSheet />;
+      return <FamilyCardDiscountsSheet documentId={sheet.documentId} relative={sheet.relative} />;
     case 'profile':
       return <ProfileSheet />;
     case 'language':
