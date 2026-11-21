@@ -97,7 +97,7 @@ function pointsReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
     ? tr('Nie masz punktów karnych.')
     : tr('Masz {n} {word}.', { n, word: plural(lang, n, POINT_FORMS[lang]) });
   const probation = field(licence, 'Okres próbny do') ? ` ${tr('W okresie próbnym limit to 20 punktów.')}` : '';
-  return { text: count + probation, sources: [{ label: 'mPrawo jazdy' }], actions: [showDocument(licence.id, tr)] };
+  return { text: count + probation, sources: [{ label: 'mPrawo jazdy', icon: 'cards' }], actions: [showDocument(licence.id, tr)] };
 }
 
 /** „Toyota Corolla 1.8 Hybrid (WX 4521K)" albo pusty tekst, gdy dokument opisuje kilka pojazdów. */
@@ -129,7 +129,7 @@ function vehicleReply(rule: 'oc' | 'inspection', input: AssistantInput, tr: Tr, 
       : tr('Nie widzę daty badania technicznego w Twoich dokumentach.');
     return { text, sources: [], actions: [] };
   }
-  const source: Source = { label: tr(rule === 'oc' ? 'Rejestr pojazdów (UFG)' : 'Rejestr pojazdów') };
+  const source: Source = { label: tr(rule === 'oc' ? 'Rejestr pojazdów (UFG)' : 'Rejestr pojazdów'), icon: 'db' };
   return { text: lines.join('\n'), sources: [source], actions: [showDocument(vehicle.id, tr)] };
 }
 
@@ -139,7 +139,7 @@ function idReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   if (!id || !until) return { text: tr('Nie widzę dowodu osobistego w Twoich dokumentach.'), sources: [], actions: [] };
   return {
     text: tr('Twój dowód osobisty jest ważny do {date}.', { date: fillTemplate(until, input.now, lang) }),
-    sources: [{ label: 'mDowód' }],
+    sources: [{ label: 'mDowód', icon: 'cards' }],
     actions: [showDocument(id.id, tr)],
   };
 }
@@ -150,7 +150,7 @@ function studentReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   if (!card || !until) return { text: tr('Nie widzę legitymacji studenckiej w Twoich dokumentach.'), sources: [], actions: [] };
   return {
     text: tr('Twoja legitymacja studencka jest ważna do {date}.', { date: fillTemplate(until, input.now, lang) }),
-    sources: [{ label: 'mLegitymacja' }],
+    sources: [{ label: 'mLegitymacja', icon: 'cards' }],
     actions: [showDocument(card.id, tr)],
   };
 }
@@ -171,7 +171,7 @@ function kdrReply(rule: 'kdr-valid' | 'kdr-extend' | 'kdr-discounts', input: Ass
       ? tr('{name}: do {date}', { name: firstName(r.name), date: fillTemplate(r.validUntil, input.now, lang) })
       : tr('{name}: bezterminowo', { name: firstName(r.name) })}`);
     const text = lines.length ? [own, tr('Karty bliskich:'), ...lines].join('\n') : own;
-    return { text, sources: [{ label: 'Karta Dużej Rodziny' }], actions };
+    return { text, sources: [{ label: 'Karta Dużej Rodziny', icon: 'cards' }], actions };
   }
   if (rule === 'kdr-extend') {
     const first = relatives.filter((r) => r.validUntil).sort((a, b) => daysOf(a.validUntil!) - daysOf(b.validUntil!))[0];
@@ -179,7 +179,7 @@ function kdrReply(rule: 'kdr-valid' | 'kdr-extend' | 'kdr-discounts', input: Ass
     const soonest = first
       ? ` ${tr('Najwcześniej kończy się karta: {name}, {date}.', { name: firstName(first.name), date: fillTemplate(first.validUntil!, input.now, lang) })}`
       : '';
-    return { text: rule18 + soonest, sources: [{ label: tr('Ustawa o Karcie Dużej Rodziny') }], actions };
+    return { text: rule18 + soonest, sources: [{ label: tr('Ustawa o Karcie Dużej Rodziny'), icon: 'book' }], actions };
   }
   const text = [
     tr('Z ustawy, w całym kraju:'),
@@ -190,7 +190,7 @@ function kdrReply(rule: 'kdr-valid' | 'kdr-extend' | 'kdr-discounts', input: Ass
   ].join('\n');
   return {
     text,
-    sources: [{ label: 'gov.pl: Tańsze wakacje z Kartą Dużej Rodziny' }],
+    sources: [{ label: 'Tańsze wakacje z Kartą Dużej Rodziny', icon: 'globe' }],
     actions: [{ kind: 'openDocument', documentId: card.id, label: tr('Znajdź zniżki'), discounts: true }],
   };
 }
