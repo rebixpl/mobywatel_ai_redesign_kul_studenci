@@ -32,7 +32,7 @@ export function DocCard(p: {
         ? <span className="n-ctop">{head}</span>
         : <button type="button" className="n-ctop" aria-label={`${t(p.doc.title)}, ${status}`} onClick={p.onClick}>{head}</button>}
       <div className="n-cbody" {...(p.front ? {} : { inert: '', 'aria-hidden': true })}>
-        {p.face ? null : <p className="n-cvalid">{ok ? status : <span className={`n-chip ${p.doc.status.tone}`}>{status}</span>}</p>}
+        {p.face || p.doc.kind === 'pojazd' || p.doc.kind === 'kdr' ? null : <p className="n-cvalid">{ok ? status : <span className={`n-chip ${p.doc.status.tone}`}>{status}</span>}</p>}
         {p.children}
       </div>
     </div>

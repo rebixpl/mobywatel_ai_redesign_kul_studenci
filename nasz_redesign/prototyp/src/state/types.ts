@@ -15,6 +15,7 @@ export type SheetState = ((
   | { name: 'letter'; letterId: string; back?: Exclude<SheetState, null> }
   | { name: 'sent'; sentId: string; back?: Exclude<SheetState, null> } | { name: 'profile' } | { name: 'language'; fromProfile?: boolean }
   | { name: 'why'; caseId: string; stepId: string } | { name: 'history'; caseId: string }
+  | { name: 'familyCardPresentation'; documentId: string }
 ) & { via?: 'push' | 'pop' }) | null;
 export interface ChatMessage {
   id: string; role: 'user' | 'assistant'; text: string; at: string;

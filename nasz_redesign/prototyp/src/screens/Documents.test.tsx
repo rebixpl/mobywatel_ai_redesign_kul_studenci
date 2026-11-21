@@ -103,12 +103,52 @@ test('na pasku karty jest nazwa i znaczek rodzaju; status widać tylko, gdy coś
   expect(front.querySelector('.n-cvalid')).toHaveTextContent(/Ważny do/);
 });
 
-test('na wierzchu status wymagający uwagi też schodzi do treści karty, nazwa zostaje sama ze znaczkiem', async () => {
-  const { user, container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
+test('KDR pokazuje numer i pojedynczy status, a PESEL i liczba osób są dostępne po rozwinięciu', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: /Karta Dużej Rodziny/ }));
+  const front = container.querySelector<HTMLElement>('.n-card.front')!;
+  expect(front).not.toHaveTextContent(/Liczba osób|PESEL/);
+  expect(within(front).queryByRole('button', { name: 'Pokaż dane' })).toBeNull();
+  await user.click(within(front).getByRole('button', { name: 'Szczegóły' }));
+  expect(screen.getByText('0000000 00001 01 001')).toBeVisible();
+  expect(screen.getAllByText('Ważna bezterminowo')).toHaveLength(1);
+  expect(screen.getByRole('link', { name: 'Znajdź zniżki' })).toHaveAttribute('href', 'https://empatia.gov.pl/znizki-i-ulgi-partnerow-kdr');
+  await user.click(screen.getByRole('button', { name: 'Rodzina' }));
+  expect(screen.getByText('Liczba osób w rodzinie: 5')).toBeVisible();
+  await user.click(screen.getByText('Dane dokumentu'));
+  expect(screen.getByText('••••••• 7765')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Pokaż dane' }));
+  expect(screen.getByText('91071427765')).toBeVisible();
+  await user.click(screen.getByText('Dane dokumentu'));
+  expect(screen.queryByText('91071427765')).toBeNull();
+  const present = screen.getByRole('button', { name: 'Okaż kartę' });
+  await user.click(present);
+  const dialog = within(screen.getByRole('dialog', { name: 'Karta Dużej Rodziny' }));
+  expect(dialog.getByText('Symulacja okazania karty')).toBeVisible();
+  expect(dialog.getByText('91071427765')).toBeVisible();
+  expect(dialog.getByText('Ważna bezterminowo')).toBeVisible();
+  expect(dialog.getByText('Kod przykładowy. Niczego nie potwierdza.')).toBeVisible();
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.queryByText('91071427765')).toBeNull();
+  expect(present).toHaveFocus();
+});
+
+test('karta pojazdu ma termin OC i „Szczegóły” we wspólnej stopce', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
   await user.click(container.querySelector<HTMLElement>('.n-card.back[data-kind="pojazd"] button')!);
   const front = container.querySelector('.n-card.front')!;
   expect(front.querySelector('.n-ctop .n-chip')).toBeNull();
-  expect(front.querySelector('.n-cvalid .n-chip.warn')).toHaveTextContent(/OC do/);
+  const footer = front.querySelector<HTMLElement>('.n-cacts')!;
+  expect(footer.querySelector('.n-vehicle-status')).toHaveTextContent(/OC do/);
+  const details = within(footer).getByRole('button', { name: 'Szczegóły' });
+  expect(details).not.toHaveClass('fill');
+  expect(front.querySelector('.n-cbody .n-chip')).toBeNull();
+  details.focus();
+  await user.keyboard('{Enter}');
+  expect(screen.getByRole('heading', { level: 1, name: 'Pojazd' })).toBeInTheDocument();
 });
 
 test('ekran dokumentu: jasna karta z danymi i flagą, ważność tylko raz, reszta danych pod kartą', () => {

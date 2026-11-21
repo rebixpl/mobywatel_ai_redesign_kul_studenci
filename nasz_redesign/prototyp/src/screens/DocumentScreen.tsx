@@ -14,6 +14,7 @@ import { Icon } from '../ui/Icon';
 import { NavBar } from '../ui/NavBar';
 import { Row } from '../ui/Row';
 import { StatusRow } from '../ui/StatusRow';
+import { FamilyCardScreen } from './FamilyCardScreen';
 import { Shortcuts, statusText } from './docParts';
 import { useNav } from './useNav';
 
@@ -35,6 +36,7 @@ export function DocumentScreen({ documentId, reveal }: { documentId: string; rev
       </div>
     );
   }
+  if (doc.kind === 'kdr') return <FamilyCardScreen key={doc.holder} doc={doc} />;
   const status = statusText(doc, now, t);
   const related = doc.relatedCaseIds.map((id) => CASES[id]).filter((c) => c && c.personaId === persona.id);
   // Na karcie, jak w mObywatelu: osoba (gdy dokument nie ma pól z imieniem) i pierwsze jawne pola; reszta na liście pod kartą.

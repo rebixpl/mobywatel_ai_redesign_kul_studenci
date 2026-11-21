@@ -268,16 +268,17 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card[data-kind="prawo-jazdy"]{background:var(--doc-prawo-jazdy);--tx:var(--tx-hatch)}
 .n-card[data-kind="kdr"]{background:var(--doc-kdr);--tx:var(--tx-rosette)}
 .n-card[data-kind="pojazd"]{background:var(--doc-pojazd);--tx:var(--tx-vertical)}
+.n-stack .n-card[data-kind="pojazd"]{gap:7px;padding-block-end:8px}
 .n-card[data-kind="legitymacja"]{background:var(--doc-legitymacja);--tx:var(--tx-rosette)}
 /* Jasna karta na ekranie dokumentu: pastel, wzór w odcieniu rodzaju (maska z tego samego SVG), ciemny tekst. */
 .n-card.face{color:var(--face-ink);box-shadow:var(--sh-card),0 10px 28px -18px rgba(21,23,60,.35)}
 .n-card.face[data-kind="mdowod"]{background:var(--face-mdowod);--fl:#2A36E4}
 .n-card.face[data-kind="prawo-jazdy"]{background:var(--face-prawo-jazdy);--fl:#7A35D6}
-.n-card.face[data-kind="kdr"]{background:var(--face-kdr);--fl:#5B2FD6}
+.n-card.face[data-kind="kdr"]{background:var(--doc-kdr);color:#fff;padding-block:18px 10px}
 .n-card.face[data-kind="pojazd"]{justify-content:center;min-height:148px;padding:14px 14px 14px 10px;--face-ink:#fff;--face-mut:#fff}
 .n-card.face[data-kind="legitymacja"]{background:var(--face-legitymacja);--fl:#0E816E}
 .n-card.face:not([data-kind="pojazd"])::before{background:var(--face-lines,var(--fl));-webkit-mask:var(--tx) center/cover no-repeat;mask:var(--tx) center/cover no-repeat}
-.n-card.face .n-badge{background:var(--face-badge,rgba(255,255,255,.65));color:var(--face-badge-fg,var(--fl));box-shadow:inset 0 0 0 1px rgba(21,23,60,.06)}
+.n-card.face:not([data-kind="kdr"]) .n-badge{background:var(--face-badge,rgba(255,255,255,.65));color:var(--face-badge-fg,var(--fl));box-shadow:inset 0 0 0 1px rgba(21,23,60,.06)}
 .n-face{display:flex;gap:16px;align-items:flex-start}
 .n-face-id{flex:none;display:flex;flex-direction:column;gap:12px}
 .n-card.face .n-av{width:96px;height:120px;border-radius:14px;background:var(--face-badge,rgba(255,255,255,.55));color:var(--face-badge-fg,var(--fl));font-size:var(--fs-19)}
@@ -295,7 +296,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card.face[data-kind="pojazd"] .n-face-data dd{text-wrap:balance}
 /* Kadr skraca przezroczyste marginesy WebP, zostawiając miejsce na wyższą sylwetkę Pandy. */
 .n-card.face .n-av.car{display:block;width:min(208px,100%);height:auto}
-.n-card.face .n-av.car img{height:auto;aspect-ratio:208/116;object-fit:cover;object-position:center}
+.n-card.face .n-av.car img,.n-stack .n-card .n-av.car.photo img{height:auto;aspect-ratio:208/116;object-fit:cover;object-position:center}
 /* flaga pod zdjęciem jak na dokumencie (bez godła) */
 .n-flag{display:block;width:52px;height:32px;border-radius:6px;background:linear-gradient(#FFFFFF 50%,#DC143C 50%);box-shadow:0 0 0 1px rgba(21,23,60,.14)}
 .n-face-data{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;margin:0}
@@ -303,6 +304,19 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-face-data dd{margin:0;font-size:var(--fs-15);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
 .n-face-data dd.up{text-transform:uppercase;letter-spacing:.01em}
 .n-face-data dt{font-size:var(--fs-11);color:var(--face-mut)}
+.n-card.face[data-kind="kdr"]::before{background:var(--tx) center/cover no-repeat;-webkit-mask:none;mask:none}
+.n-card.face[data-kind="kdr"]>.n-ctop{display:none}
+.n-card.face[data-kind="kdr"] .n-face{align-items:center;gap:14px}
+.n-card.face[data-kind="kdr"] .n-face-id .n-av{width:88px;height:110px}
+.n-card.face[data-kind="kdr"] .n-face-data{gap:10px}
+.n-card.face[data-kind="kdr"] .n-face-data dd{text-wrap:balance}
+.n-card.face .n-kdr-number{flex-direction:column;gap:3px}
+.n-kdr-number dt{color:#fff;font-size:var(--fs-10)}
+.n-kdr-number dd{font-size:var(--fs-11);font-variant-numeric:tabular-nums}
+.n-kdr-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #ffffff47;padding-top:8px;font-size:var(--fs-11);font-weight:600}
+.n-kdr-footer .n-badge{width:32px;height:32px;font-size:21px;border-radius:9px}
+.n-kdr-valid{display:flex;align-items:center;gap:5px}
+.n-kdr-valid .ic{font-size:15px}
 /* Z tyłu pasek z nazwą jest przyciskiem na całą szerokość karty, wysoki na pasek stosu. */
 .n-card .n-ctop{margin:-16px -18px 0;padding:0 18px;min-height:var(--strip);width:calc(100% + 36px);text-align:left;color:inherit}
 .n-card.back .n-ctop{height:var(--strip)}
@@ -316,11 +330,19 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-cname .n-chip{max-width:100%;padding:2px 9px}
 /* znaczek rodzaju: półprzezroczysty biały kwadrat z ikoną, jak znaczek wydawcy w mObywatelu */
 .n-badge{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#fff;font-size:24px}
+.n-stack .n-badge{width:36px;height:36px;border-radius:10px}
+:is(.n-stack,.n-kdr-footer) .n-badge{background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff26;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .n-cvalid{display:flex;font-size:var(--fs-11);font-weight:600;color:rgba(255,255,255,.92);margin:-8px 0 -6px}
 .n-chip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-10);font-weight:600;padding:4px 10px;border-radius:var(--r-pill);background:rgba(255,255,255,.2)}
 .n-chip.warn{background:#FFE08A;color:#4A3600;border-color:#FFE08A}
+:where(.n-card.back[data-kind="pojazd"]) .n-ctop .n-chip.warn{padding:2px 6px;border-radius:6px;background:#4a190b66;color:#fff7e2;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
 .n-chip.alert{background:#fff;color:#C21E3A;border-color:#fff}
 .n-cid{display:flex;gap:14px;align-items:center}
+.n-stack .n-card[data-kind="pojazd"] .n-cbody{flex:1;gap:10px}
+.n-card[data-kind="pojazd"] .n-cid{flex:1;flex-wrap:wrap;gap:10px}
+.n-card[data-kind="pojazd"] .n-cid>.n-av.car.photo{display:block;flex:1 1 40%;min-width:80px;max-width:152px;height:auto}
+.n-card[data-kind="pojazd"] .n-cid>.n-av+span{flex:1 1 8.5em;min-width:min(100%,8.5em);overflow-wrap:anywhere}
+.n-card[data-kind="pojazd"] .n-cid>span>b{font-size:var(--fs-15);line-height:1.22;text-wrap:balance}
 .n-photo,.n-card .n-av{flex:none;width:62px;height:78px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:700;font-size:var(--fs-15);color:#fff}
 .n-cid b{display:block;font-size:var(--fs-17);font-weight:700;letter-spacing:0}
 .n-cid small{display:block;font-size:var(--fs-11)}
@@ -332,11 +354,31 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-cacts.one{grid-template-columns:1fr}
 .n-cacts button{text-align:center;font-size:var(--fs-12);font-weight:600;min-height:44px;padding:6px 6px;border-radius:var(--r-pill);background:rgba(255,255,255,.18);color:#fff}
 .n-cacts .fill{background:#fff;color:var(--h-btnfg);border-color:#fff}
+.n-card[data-kind="pojazd"] .n-cacts{border-top:1px solid #ffffff42}
+.n-card[data-kind="pojazd"] .n-cacts.one{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px}
+.n-vehicle-status{grid-column:1/-1;display:flex;align-items:flex-start;flex:1 1 10em;min-width:0;gap:4px;font-size:var(--fs-11);font-weight:600;line-height:1.26;overflow-wrap:anywhere}
+/* Kalendarz trzyma się pierwszej linii, także gdy termin się zawija. */
+.n-vehicle-status .ic{width:1.18em;height:1lh;stroke-width:1.9;transform:translateY(.035em)}
+.n-cacts .n-vehicle-details{display:flex;align-items:center;margin-inline-start:auto;padding-inline:0;border-radius:8px;background:transparent;text-align:left;-webkit-tap-highlight-color:transparent}
+.n-vehicle-details>span{display:flex;align-items:center;gap:4px}
+.n-vehicle-details .ic{font-size:.82em;stroke-width:2.6;transform:translateY(.08em)}
 .n-short{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:16px 16px 0;text-align:center;font-size:var(--fs-10);line-height:1.25}
 .n-short button,.n-short span.off{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:44px;color:var(--n-ink)}
 /* skróty: szklane kółka (klasa .glass), większe ikony */
 .n-short i{width:58px;height:58px;border-radius:50%;color:var(--n-pri);display:grid;place-items:center;font-size:27px;font-style:normal}
 .n-short [aria-disabled="true"]{opacity:.55}
+.n-kdr-shortcuts{grid-template-columns:repeat(3,minmax(0,80px));gap:10px}
+.n-kdr-shortcuts a{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:44px;color:var(--n-ink);text-decoration:none}
+.n-kdr-present-holder .n-av{flex:none}
+.n-kdr-presentation time{font-variant-numeric:tabular-nums}
+.n-kdr-family[hidden]{display:none}
+.n-kdr-family-count{margin-top:12px;padding:12px 14px;font-size:var(--fs-11);color:var(--n-mut)}
+.n-kdr-data{padding-top:18px}
+.n-kdr-data summary{min-height:44px;padding:8px 14px;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600}
+.n-kdr-data summary::-webkit-details-marker{display:none}
+.n-kdr-data summary .ic{color:var(--n-chev);font-size:16px}
+.n-kdr-data details[open] summary .ic{transform:rotate(90deg)}
+.n-kdr-data details[open] .n-r{border-top:1px solid var(--n-line)}
 .n-av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--n-tint);color:var(--n-pri);font-weight:700;font-size:var(--fs-12)}
 /* zdjęcie 4:5 w kółku: twarz jest w górnej części kadru */
 .n-av.photo,.n-circ.av{overflow:hidden}
@@ -345,9 +387,9 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 
 /* ---------- naciśnięcie ---------- */
 /* Wszystko, co się naciska, odpowiada od razu lekkim zmniejszeniem. */
-:is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-next,.n-cacts button,.n-cap button,.n-fab,button.n-circ,
+:is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-next,.n-cacts button:not(.n-vehicle-details),.n-cap button,.n-fab,button.n-circ,
   button.n-pill,.n-short button,.qr-tile,.chat-sugg button,.chat-send,.demo-person){transition:transform var(--dur-press) var(--ease-out)}
-:is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-next,.n-cacts button,.n-cap button,.n-fab,button.n-circ,
+:is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-next,.n-cacts button:not(.n-vehicle-details),.n-cap button,.n-fab,button.n-circ,
   button.n-pill,.n-short button,.qr-tile,.chat-sugg button,.chat-send,.demo-person):active:not(:disabled){transform:scale(.97)}
 
 /* ---------- większy tekst ---------- */

@@ -20,7 +20,6 @@
   /* jasna karta na ekranie dokumentu (jak w mObywatelu): pastel w odcieniu rodzaju, ciemny tekst */
   --face-mdowod:linear-gradient(155deg,#DCE5FC,#E8EDFD 55%,#F2E9F4);
   --face-prawo-jazdy:linear-gradient(155deg,#E3DBF8,#ECE3F7 55%,#F7E5EC);
-  --face-kdr:linear-gradient(155deg,#E1DBF9,#E8E5FB 55%,#E2EBFC);
   --face-legitymacja:linear-gradient(155deg,#D6EEE7,#E3F2EC 55%,#EEF3E8);
   --face-ink:#15172B; --face-mut:#4D5170;
   --tint-violet-bg:#EFE7FD; --tint-violet-fg:#7A3FE0;
@@ -87,7 +86,7 @@
   --n-ring:#1C1E30; --n-toast:#F2F3FA; --n-toast-fg:#15172B;
   --n-tab-ink:#E4E6F2; --n-tab-glow:rgba(0,0,0,.55); --n-lens-hi:rgba(255,255,255,.18);
   /* w ciemnym i kontrastowym jasna karta dokumentu wraca do koloru rodzaju z białym tekstem */
-  --face-mdowod:var(--doc-mdowod); --face-prawo-jazdy:var(--doc-prawo-jazdy); --face-kdr:var(--doc-kdr);
+  --face-mdowod:var(--doc-mdowod); --face-prawo-jazdy:var(--doc-prawo-jazdy);
   --face-legitymacja:var(--doc-legitymacja);
   --face-ink:#FFFFFF; --face-mut:rgba(255,255,255,.88); --face-lines:#FFFFFF; --face-badge:rgba(255,255,255,.2); --face-badge-fg:#FFFFFF;
 }
@@ -101,7 +100,7 @@
   --h-btnfg:#0A1AB8;
   --doc-mdowod:#0A1AB8; --doc-prawo-jazdy:#5B1FA8; --doc-kdr:#3A1E9E; --doc-pojazd:#7A3A00; --doc-legitymacja:#00574B;
   /* w ciemnym i kontrastowym jasna karta dokumentu wraca do koloru rodzaju z białym tekstem */
-  --face-mdowod:var(--doc-mdowod); --face-prawo-jazdy:var(--doc-prawo-jazdy); --face-kdr:var(--doc-kdr);
+  --face-mdowod:var(--doc-mdowod); --face-prawo-jazdy:var(--doc-prawo-jazdy);
   --face-legitymacja:var(--doc-legitymacja);
   --face-ink:#FFFFFF; --face-mut:#FFFFFF; --face-lines:#FFFFFF; --face-badge:rgba(255,255,255,.2); --face-badge-fg:#FFFFFF;
   --tint-violet-bg:#FFFFFF; --tint-violet-fg:#4A0FB0; --tint-blue-bg:#FFFFFF; --tint-blue-fg:#0A1AB8;

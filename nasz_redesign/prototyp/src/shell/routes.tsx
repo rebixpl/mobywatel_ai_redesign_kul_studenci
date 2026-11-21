@@ -7,6 +7,7 @@ import { SourcesSheet } from '../screens/sheets/SourcesSheet';
 import { CaseScreen } from '../screens/CaseScreen';
 import { LetterSheet } from '../screens/sheets/LetterSheet';
 import { HistorySheet } from '../screens/sheets/HistorySheet';
+import { FamilyCardPresentationSheet } from '../screens/sheets/FamilyCardPresentationSheet';
 import { FlowScreen } from '../screens/FlowScreen';
 import { DocumentsScreen } from '../screens/DocumentsScreen';
 import { DocumentScreen } from '../screens/DocumentScreen';
@@ -90,6 +91,8 @@ function sheetBody(sheet: Exclude<SheetState, null>): ReactNode {
       return <SentSheet sentId={sheet.sentId} back={sheet.back} />;
     case 'history':
       return <HistorySheet caseId={sheet.caseId} />;
+    case 'familyCardPresentation':
+      return <FamilyCardPresentationSheet documentId={sheet.documentId} />;
     case 'profile':
       return <ProfileSheet />;
     case 'language':

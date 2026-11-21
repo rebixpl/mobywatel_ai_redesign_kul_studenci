@@ -4,6 +4,7 @@ import photo from '../../assets/osoby/jan.jpg';
 import { FAMILY_SHORTCUTS, VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
 
 const holder = 'Jan Wiśniewski';
+const pesel = '83051203455';
 
 export const jan: Persona = {
   id: 'jan',
@@ -20,7 +21,7 @@ export const jan: Persona = {
   documents: [
     mDowod({
       holder, firstName: 'Jan', lastName: 'Wiśniewski', birthDate: '12.05.1983',
-      pesel: '83051203455', number: 'MCBB 20871', validUntil: '20.05.2030',
+      pesel, number: 'MCBB 20871', validUntil: '20.05.2030',
     }),
     mPrawoJazdy({ holder, categories: 'B, C', validUntil: '30.09.2033', points: 0 }),
     {
@@ -45,7 +46,10 @@ export const jan: Persona = {
       title: 'Karta Dużej Rodziny',
       holder,
       status: { tone: 'ok', text: 'Ważna bezterminowo' },
-      fields: [{ label: 'Ważna', value: 'bezterminowo' }],
+      fields: [
+        { label: 'Numer karty', value: '0000000 00002 01 001' },
+        { label: 'PESEL', value: pesel, sensitive: true },
+      ],
       shortcuts: FAMILY_SHORTCUTS,
       relatedCaseIds: [],
     },

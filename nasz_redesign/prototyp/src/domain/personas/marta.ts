@@ -4,6 +4,7 @@ import photo from '../../assets/osoby/marta.jpg';
 import { FAMILY_SHORTCUTS, VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
 
 const holder = 'Marta Kowalska';
+const pesel = '91071427765';
 
 export const marta: Persona = {
   id: 'marta',
@@ -20,7 +21,7 @@ export const marta: Persona = {
   documents: [
     mDowod({
       holder, firstName: 'Marta', lastName: 'Kowalska', birthDate: '14.07.1991',
-      pesel: '91071427765', number: 'MCAA 10432', validUntil: '20.05.2031',
+      pesel, number: 'MCAA 10432', validUntil: '20.05.2031',
     }),
     mPrawoJazdy({ holder, categories: 'B', validUntil: '30.06.2035', points: 5 }),
     {
@@ -30,7 +31,8 @@ export const marta: Persona = {
       holder,
       status: { tone: 'ok', text: 'Ważna bezterminowo' },
       fields: [
-        { label: 'Ważna', value: 'bezterminowo' },
+        { label: 'Numer karty', value: '0000000 00001 01 001' },
+        { label: 'PESEL', value: pesel, sensitive: true },
         { label: 'Liczba osób w rodzinie', value: '5' },
       ],
       shortcuts: FAMILY_SHORTCUTS,

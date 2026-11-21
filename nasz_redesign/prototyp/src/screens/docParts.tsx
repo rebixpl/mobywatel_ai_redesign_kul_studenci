@@ -7,6 +7,7 @@ import { Icon } from '../ui/Icon';
 
 /** Główna linia przedniej karty: osoba albo (dla pojazdu) model i numer rejestracyjny. */
 export function cardIdentity(doc: DocumentDef, persona: Persona, t: T): { name: string; sub: string } {
+  if (doc.kind === 'kdr') return { name: doc.holder, sub: '' };
   if (doc.kind === 'pojazd') {
     const model = doc.fields.find((f) => f.label === 'Marka i model')?.value;
     const reg = doc.fields.find((f) => f.label === 'Numer rejestracyjny')?.value;
