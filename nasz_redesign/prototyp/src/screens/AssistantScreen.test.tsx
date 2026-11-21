@@ -7,7 +7,9 @@ const now = new Date(2026, 10, 17, 9, 41);
 test('podpowiedź daje odpowiedź ze źródłem i akcją prowadzącą do sprawy', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
-  expect(screen.getByText('Przygotowane odpowiedzi')).toBeInTheDocument();
+  // Bez „Tryb: Przygotowane odpowiedzi” i dopisku o prototypie; zostaje tylko zastrzeżenie o błędach AI.
+  expect(screen.queryByText(/Przygotowane odpowiedzi|prototypie/)).toBeNull();
+  expect(screen.getByText('Odpowiedzi sztucznej inteligencji mogą zawierać błędy.')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
   const log = screen.getByRole('log');
   expect(await within(log).findByText(/faktury za docieplenie domu/)).toBeInTheDocument();

@@ -197,9 +197,6 @@
 .assistant .n-nav-trail{margin-inline-start:auto;max-width:100%;white-space:normal}
 .chat-clear{min-width:44px;min-height:44px;padding:0 2px;font-size:var(--fs-12);font-weight:600;color:var(--n-pri);overflow-wrap:anywhere}
 .chat-clear:disabled{color:var(--n-off-fg)}
-.chat-mode{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 16px 4px;font-size:var(--fs-11);color:var(--n-mut)}
-.chat-mode .ic{color:var(--n-pri)}
-.chat-mode b{font-weight:600;color:var(--n-ink)}
 .chat-ctx{display:flex;align-items:center;gap:2px;align-self:flex-start;max-width:calc(100% - 32px);margin:0 16px 6px;padding:0 2px 0 14px;min-height:40px;
   border-radius:var(--r-pill);background:var(--n-tint);color:var(--n-pri);font-size:var(--fs-11);font-weight:600}
 .chat-ctx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -323,11 +323,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
         const { scrollHeight, scrollTop, clientHeight } = currentTarget;
         followEnd.current = scrollHeight - scrollTop - clientHeight <= FOLLOW_DISTANCE;
       }}>
-        <p className="chat-mode">
-          <Icon name="assistant" />
-          <span>{t('Tryb:')}</span> <b>{t(provider.label)}</b>
-        </p>
-        <p className="chat-foot">{t('Odpowiedzi sztucznej inteligencji mogą zawierać błędy. Dane w prototypie są fikcyjne.')}</p>
+        <p className="chat-foot">{t('Odpowiedzi sztucznej inteligencji mogą zawierać błędy.')}</p>
         {title ? (
           <div className="chat-ctx">
             <span>{t('Pytasz o: {title}', { title })}</span>
