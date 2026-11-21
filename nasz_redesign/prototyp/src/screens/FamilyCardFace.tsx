@@ -9,7 +9,7 @@ import { Icon } from '../ui/Icon';
 import { statusText } from './docParts';
 
 /** Lico Karty Dużej Rodziny według wzoru karty elektronicznej; zegar w stopce pokazuje, że to żywy dokument, a nie zrzut ekranu. */
-export function FamilyCardFace({ doc, initials }: { doc: DocumentDef; initials?: string }) {
+export function FamilyCardFace({ doc, person }: { doc: DocumentDef; person?: { initials: string; photo?: string } }) {
   const { persona, now } = useApp();
   const t = useT();
   const number = doc.fields.find((field) => field.label === 'Numer karty')?.value;
@@ -25,7 +25,7 @@ export function FamilyCardFace({ doc, initials }: { doc: DocumentDef; initials?:
       {/* W prawdziwej karcie jest tu hologram z orłem; w prototypie bez godła, tylko mieniący się znak. */}
       <span className="n-holo" aria-hidden="true" />
       <div className="n-face">
-        <div className="n-face-id">{initials ? <Avatar initials={initials} /> : <Avatar initials={persona.initials} photo={persona.photo} />}</div>
+        <div className="n-face-id"><Avatar {...(person ?? { initials: persona.initials, photo: persona.photo })} /></div>
         <dl className="n-face-data">
           <div>
             <dt className="sr-only">{t('Imię i nazwisko')}</dt>

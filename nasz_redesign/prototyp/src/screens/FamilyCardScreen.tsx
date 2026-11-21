@@ -35,7 +35,7 @@ export function FamilyCardScreen({ doc: own, relative }: { doc: DocumentDef; rel
       <NavBar title={title} onBack={nav.pop} />
       <div className="n-pad">
         <h1 className="sr-only" tabIndex={-1}>{r ? `${t(doc.title)}: ${r.name}` : title}</h1>
-        <FamilyCardFace doc={doc} initials={r ? initialsOf(r.name) : undefined} />
+        <FamilyCardFace doc={doc} person={r ? { initials: initialsOf(r.name), photo: r.photo } : undefined} />
       </div>
       <div className="n-short n-kdr-shortcuts">
         <button type="button" className="n-kdr-present" onClick={() => nav.sheet({ name: 'familyCardPresentation', documentId: doc.id, relative })}>
@@ -53,7 +53,7 @@ export function FamilyCardScreen({ doc: own, relative }: { doc: DocumentDef; rel
       {doc.relatives?.length ? (
         <Group label={t('Moi bliscy')}>
           {doc.relatives.map((p, i) => (
-            <Row key={p.name} lead={<Avatar initials={initialsOf(p.name)} />} chevron
+            <Row key={p.name} lead={<Avatar initials={initialsOf(p.name)} photo={p.photo} />} chevron
               title={p.name}
               onClick={() => nav.push({ name: 'document', documentId: doc.id, relative: i })}
               subtitle={p.validUntil

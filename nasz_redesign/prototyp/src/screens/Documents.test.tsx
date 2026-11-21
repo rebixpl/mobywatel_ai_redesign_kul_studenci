@@ -207,12 +207,15 @@ test('„Moi bliscy”: wiersz otwiera kartę członka rodziny, którą można o
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
   await user.click(screen.getByRole('button', { name: /Karta Dużej Rodziny/ }));
   await user.click(within(container.querySelector<HTMLElement>('.n-card.front')!).getByRole('button', { name: 'Szczegóły' }));
+  // Każdy bliski ma swoje zdjęcie, jak na karcie.
+  expect(screen.getByRole('group', { name: 'Moi bliscy' }).querySelectorAll('.n-av.photo img')).toHaveLength(4);
   await user.click(within(screen.getByRole('group', { name: 'Moi bliscy' })).getByRole('button', { name: /Zofia Kowalska/ }));
   const card = container.querySelector<HTMLElement>('.n-card.face')!;
   expect(within(card).getByText('Zofia Kowalska')).toBeVisible();
   expect(within(card).getByText('0000000 00001 03 001')).toBeVisible();
   expect(within(card).getByText(/^Ważna do \d\d\.\d\d\.\d{4}$/)).toBeVisible();
   expect(within(card).queryByText('91071427765')).toBeNull();
+  expect(card.querySelector('.n-av.photo img')).not.toBeNull();
   // Na karcie bliskiego nie ma znowu listy bliskich.
   expect(screen.queryByRole('group', { name: 'Moi bliscy' })).toBeNull();
 });

@@ -9,7 +9,7 @@
 - **Formy gramatyczne.** Zapis `wysłałam|wysłałem` oznacza wariant żeński i męski.
 - **Źródło przy danych.** Każda wartość na ekranie sprawdzenia ma źródło z listy: „z mDowodu", „z pisma", „z mandatu", „z Twoich plików", „szkic asystenta", „Twój wybór", „z rejestru pojazdów".
 - **Do weryfikacji.** Zdania oznaczone `[W]` opisują prawdziwe procedury i trzeba je sprawdzić w gov.pl przed zgłoszeniem (patrz [../dokumentacja/09-weryfikacja-tresci-uslug.md](../dokumentacja/09-weryfikacja-tresci-uslug.md)). Do czasu weryfikacji nie zaostrzać sformułowań.
-- **Bez zdjęć.** Zamiast zdjęcia są inicjały.
+- **Zdjęcia.** Osoby i ich bliscy z KDR mają wygenerowane portrety fikcyjnych osób (`prototyp/src/assets/osoby/`); kto nie ma zdjęcia, ma inicjały.
 - **Numery.** PESEL i numery dokumentów mają fikcyjne wartości i są maskowane (`••••••• 7765`).
 
 ## Osoby

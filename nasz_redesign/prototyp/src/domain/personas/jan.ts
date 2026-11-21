@@ -1,6 +1,10 @@
 import type { Persona } from '../types';
 import carPhoto from '../../assets/pojazdy/jan.webp';
 import photo from '../../assets/osoby/jan.jpg';
+import annaPhoto from '../../assets/osoby/anna.jpg';
+import igorPhoto from '../../assets/osoby/igor.jpg';
+import majaPhoto from '../../assets/osoby/maja.jpg';
+import jakubPhoto from '../../assets/osoby/jakub.jpg';
 import { FAMILY_SHORTCUTS, VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
 
 const holder = 'Jan Wiśniewski';
@@ -51,10 +55,10 @@ export const jan: Persona = {
         { label: 'PESEL', value: pesel, sensitive: true },
       ],
       relatives: [
-        { name: 'Anna Wiśniewska', number: '0000000 00002 02 001', pesel: '85091512348', relation: 'Żona' },
-        { name: 'Igor Wiśniewski', number: '0000000 00002 03 001', pesel: '14231109876', relation: 'Syn', validUntil: '{D+2200:num}' },
-        { name: 'Maja Wiśniewska', number: '0000000 00002 04 001', pesel: '17260427651', relation: 'Córka', validUntil: '{D+3300:num}' },
-        { name: 'Jakub Wiśniewski', number: '0000000 00002 05 001', pesel: '21310215434', relation: 'Syn', validUntil: '{D+4700:num}' },
+        { name: 'Anna Wiśniewska', number: '0000000 00002 02 001', pesel: '85091512348', photo: annaPhoto, relation: 'Żona' },
+        { name: 'Igor Wiśniewski', number: '0000000 00002 03 001', pesel: '14231109876', photo: igorPhoto, relation: 'Syn', validUntil: '{D+2200:num}' },
+        { name: 'Maja Wiśniewska', number: '0000000 00002 04 001', pesel: '17260427651', photo: majaPhoto, relation: 'Córka', validUntil: '{D+3300:num}' },
+        { name: 'Jakub Wiśniewski', number: '0000000 00002 05 001', pesel: '21310215434', photo: jakubPhoto, relation: 'Syn', validUntil: '{D+4700:num}' },
       ],
       shortcuts: FAMILY_SHORTCUTS,
       relatedCaseIds: [],
