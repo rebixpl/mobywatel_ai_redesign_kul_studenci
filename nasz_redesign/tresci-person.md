@@ -21,7 +21,7 @@
 - Dokumenty (w tej kolejności, pierwszy na przodzie stosu):
   1. **mDowód** – ważny do 20.05.2031. Pola: imię, nazwisko, PESEL `91071427765` (wrażliwe), data urodzenia 14.07.1991, seria i numer `MCAA 10432` (wrażliwe).
   2. **mPrawo jazdy** – kat. B, ważne do 30.06.2035, punkty karne: 5.
-  3. **Karta Dużej Rodziny** – ważna bezterminowo, 5 osób.
+  3. **Karta Dużej Rodziny** – ważna bezterminowo, numer `0000000 00001 01 001`. „Moi bliscy” (każdy wiersz otwiera kartę tej osoby z jej numerem `0000000 00001 0X 001` i fikcyjnym PESEL-em): Tomasz Kowalski (mąż, bezterminowo), Zofia (córka, do `{D+2900:num}`), Antoni (syn, do `{D+4000:num}`), Helena (córka, do `{D+6500:num}`). Imiona poza Heleną są wymyślone na potrzeby tej listy.
   4. **Pojazd** – Toyota Corolla 1.8 Hybrid, WX 4521K, srebrna. OC: Warta, do `D+12`. Badanie do 12.04.2027. Status karty: ostrzeżenie „OC do {D+12}".
 - Główna sprawa: `marta-us` (odpowiedź na pismo).
 - Nadchodzi:
@@ -41,7 +41,7 @@
   1. **mDowód** – ważny do 20.05.2030. PESEL `83051203455`, ur. 12.05.1983, nr `MCBB 20871`.
   2. **mPrawo jazdy** – kat. B, C, ważne do 30.09.2033, punkty: 0.
   3. **Pojazdy** – Skoda Octavia Combi, KR 7G210 (OC: PZU, do 02.03.2027) oraz VW Transporter, KR 2M884, w leasingu (OC: Allianz, do `D+16`). Status: ostrzeżenie „OC Transportera do {D+16}".
-  4. **Karta Dużej Rodziny** – bezterminowo.
+  4. **Karta Dużej Rodziny** – bezterminowo, numer `0000000 00002 01 001`. „Moi bliscy” (jak u Marty, numery `0000000 00002 0X 001`): Anna Wiśniewska (żona, bezterminowo), Igor (syn, do `{D+2200:num}`), Maja (córka, do `{D+3300:num}`), Jakub (syn, do `{D+4700:num}`). Imiona poza Igorem są wymyślone na potrzeby tej listy.
 - Główna sprawa: `jan-vat` (odpowiedź na pismo).
 - Nadchodzi:
   - „Składki ZUS za {M-1}" – 1 926,76 zł, `D+3`.

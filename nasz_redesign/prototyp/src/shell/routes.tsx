@@ -65,7 +65,7 @@ export function renderScreen(screen: Screen): ReactNode {
     case 'about':
       return <AboutScreen />;
     case 'document':
-      return <DocumentScreen documentId={screen.documentId} reveal={screen.reveal} />;
+      return <DocumentScreen documentId={screen.documentId} reveal={screen.reveal} relative={screen.relative} />;
     case 'assistant':
       return <AssistantScreen context={screen.context} ask={screen.ask} />;
     case 'demo':
@@ -93,7 +93,7 @@ function sheetBody(sheet: Exclude<SheetState, null>): ReactNode {
     case 'history':
       return <HistorySheet caseId={sheet.caseId} />;
     case 'familyCardPresentation':
-      return <FamilyCardPresentationSheet documentId={sheet.documentId} />;
+      return <FamilyCardPresentationSheet documentId={sheet.documentId} relative={sheet.relative} />;
     case 'familyCardDiscounts':
       return <FamilyCardDiscountsSheet />;
     case 'profile':

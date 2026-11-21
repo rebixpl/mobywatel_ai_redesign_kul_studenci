@@ -33,7 +33,12 @@ export const marta: Persona = {
       fields: [
         { label: 'Numer karty', value: '0000000 00001 01 001' },
         { label: 'PESEL', value: pesel, sensitive: true },
-        { label: 'Liczba osób w rodzinie', value: '5' },
+      ],
+      relatives: [
+        { name: 'Tomasz Kowalski', number: '0000000 00001 02 001', pesel: '89041207359', relation: 'Mąż' },
+        { name: 'Zofia Kowalska', number: '0000000 00001 03 001', pesel: '16281504327', relation: 'Córka', validUntil: '{D+2900:num}' },
+        { name: 'Antoni Kowalski', number: '0000000 00001 04 001', pesel: '19250318716', relation: 'Syn', validUntil: '{D+4000:num}' },
+        { name: 'Helena Kowalska', number: '0000000 00001 05 001', pesel: '26290812345', relation: 'Córka', validUntil: '{D+6500:num}' },
       ],
       shortcuts: FAMILY_SHORTCUTS,
       relatedCaseIds: [],

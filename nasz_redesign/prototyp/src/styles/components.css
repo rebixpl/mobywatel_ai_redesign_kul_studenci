@@ -324,7 +324,10 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-kdr-valid{display:flex;align-items:center;gap:5px}
 .n-kdr-rp{margin:-6px 0 18px;font-size:var(--fs-10);font-weight:700;letter-spacing:.08em;opacity:.9}
 .n-card.face .n-kdr-number+.n-kdr-number{margin-top:6px}
-.n-kdr-number dd{white-space:nowrap}
+/* numer karty i PESEL zawsze w jednej linii; balance z reguły wyżej zdejmowałby nowrap */
+.n-card.face[data-kind="kdr"] .n-kdr-number dd{text-wrap:nowrap}
+/* na 320 px numer (162 px) nie mieści się obok zdjęcia 88 px, więc zdjęcie robi się węższe */
+@media (max-width:359px){ .n-card.face[data-kind="kdr"] .n-face{gap:12px} .n-card.face[data-kind="kdr"] .n-face-id .n-av{width:76px;height:95px} }
 .n-card.face .n-cbody>.n-holo{position:absolute;top:0;right:0;width:40px;height:40px}
 /* Znak zamiast hologramu z orłem: cienka rozeta jak na banknocie, po której co kilka sekund przechodzi połysk z lekką tęczą. */
 .n-holo{flex:none;width:44px;height:44px;margin-left:auto;
@@ -393,12 +396,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-kdr-shortcuts a{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:44px;color:var(--n-ink);text-decoration:none}
 .n-kdr-more{margin:0 4px}
 .n-kdr-more .n-link{display:inline-flex;align-items:center;gap:6px;min-height:44px}
-.n-kdr-data{padding-top:18px}
-.n-kdr-data summary{min-height:44px;padding:8px 14px;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600}
-.n-kdr-data summary::-webkit-details-marker{display:none}
-.n-kdr-data summary .ic{color:var(--n-chev);font-size:16px}
-.n-kdr-data details[open] summary .ic{transform:rotate(90deg)}
-.n-kdr-data details[open] summary+.n-r{border-top:1px solid var(--n-line)}
 .n-av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--n-tint);color:var(--n-pri);font-weight:700;font-size:var(--fs-12)}
 /* zdjęcie 4:5 w kółku: twarz jest w górnej części kadru */
 .n-av.photo,.n-circ.av{overflow:hidden}

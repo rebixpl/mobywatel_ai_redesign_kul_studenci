@@ -23,6 +23,8 @@ export interface DocumentDef {
   relatedCaseIds: string[];
   /** zdjęcie auta na karcie pojazdu (wygenerowane, bez marek i tablic) */
   photo?: string;
+  /** KDR: karty członków rodziny, które rodzic może okazać jak własną („Moi bliscy”); `validUntil` to szablon daty, bez niego karta jest bezterminowa. */
+  relatives?: { name: string; relation: string; number: string; pesel: string; validUntil?: string }[];
 }
 export interface TodayItem {
   id: string; section: 'upcoming' | 'background'; icon: IconName; tint: Tint;

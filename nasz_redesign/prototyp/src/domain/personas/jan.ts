@@ -50,6 +50,12 @@ export const jan: Persona = {
         { label: 'Numer karty', value: '0000000 00002 01 001' },
         { label: 'PESEL', value: pesel, sensitive: true },
       ],
+      relatives: [
+        { name: 'Anna Wiśniewska', number: '0000000 00002 02 001', pesel: '85091512348', relation: 'Żona' },
+        { name: 'Igor Wiśniewski', number: '0000000 00002 03 001', pesel: '14231109876', relation: 'Syn', validUntil: '{D+2200:num}' },
+        { name: 'Maja Wiśniewska', number: '0000000 00002 04 001', pesel: '17260427651', relation: 'Córka', validUntil: '{D+3300:num}' },
+        { name: 'Jakub Wiśniewski', number: '0000000 00002 05 001', pesel: '21310215434', relation: 'Syn', validUntil: '{D+4700:num}' },
+      ],
       shortcuts: FAMILY_SHORTCUTS,
       relatedCaseIds: [],
     },

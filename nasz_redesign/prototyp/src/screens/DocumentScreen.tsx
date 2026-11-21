@@ -22,7 +22,7 @@ import { useNav } from './useNav';
 const NAME_LABELS = ['Imię', 'Nazwisko', 'Imię i nazwisko'];
 const VEHICLE_FACE_LABELS = ['Marka i model', 'Numer rejestracyjny'];
 
-export function DocumentScreen({ documentId, reveal }: { documentId: string; reveal?: boolean }) {
+export function DocumentScreen({ documentId, reveal, relative }: { documentId: string; reveal?: boolean; relative?: number }) {
   const { persona, now } = useApp();
   const nav = useNav();
   const t = useT();
@@ -36,7 +36,7 @@ export function DocumentScreen({ documentId, reveal }: { documentId: string; rev
       </div>
     );
   }
-  if (doc.kind === 'kdr') return <FamilyCardScreen key={doc.holder} doc={doc} />;
+  if (doc.kind === 'kdr') return <FamilyCardScreen key={doc.holder} doc={doc} relative={relative} />;
   const status = statusText(doc, now, t);
   const related = doc.relatedCaseIds.map((id) => CASES[id]).filter((c) => c && c.personaId === persona.id);
   // Na karcie, jak w mObywatelu: osoba (gdy dokument nie ma pól z imieniem) i pierwsze jawne pola; reszta na liście pod kartą.

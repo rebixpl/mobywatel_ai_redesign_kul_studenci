@@ -103,7 +103,7 @@ test('na pasku karty jest nazwa i znaczek rodzaju; status widać tylko, gdy coś
   expect(front.querySelector('.n-cvalid')).toHaveTextContent(/Ważny do/);
 });
 
-test('KDR w szczegółach ma dane ze wzoru karty elektronicznej (z jawnym PESEL-em), liczba osób jest po rozwinięciu, zniżki bez dopisków o przykładzie', async () => {
+test('KDR w szczegółach ma dane ze wzoru karty elektronicznej (z jawnym PESEL-em), „Moi bliscy” zamiast danych spoza wzoru, zniżki bez dopisków o przykładzie', async () => {
   const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
   await user.click(screen.getByRole('button', { name: /Karta Dużej Rodziny/ }));
@@ -125,10 +125,13 @@ test('KDR w szczegółach ma dane ze wzoru karty elektronicznej (z jawnym PESEL-
   expect(discounts.queryByText(/Symulacja|przykładow/)).toBeNull();
   expect(discounts.getByRole('link', { name: /Emp@ti/ })).toHaveAttribute('href', 'https://empatia.gov.pl/znizki-i-ulgi-partnerow-kdr');
   await user.keyboard('{Escape}');
-  expect(screen.getByText('Liczba osób w rodzinie')).not.toBeVisible();
-  await user.click(screen.getByText('Dane dokumentu'));
-  expect(screen.getByText('Liczba osób w rodzinie')).toBeVisible();
-  expect(screen.getByText('5')).toBeVisible();
+  // Zamiast danych spoza wzoru karty: „Moi bliscy”, jak w mObywatelu.
+  expect(screen.queryByRole('group', { name: 'Dane dokumentu' })).toBeNull();
+  const close = screen.getByRole('group', { name: 'Moi bliscy' });
+  expect(within(close).getAllByText(/Kowalsk/)).toHaveLength(4);
+  expect(within(close).getByText('Helena Kowalska')).toBeVisible();
+  expect(within(close).getByText('Mąż, ważna bezterminowo')).toBeVisible();
+  expect(within(close).getAllByText(/^Córka, ważna do \d\d\.\d\d\.\d{4}$/)).toHaveLength(2);
   expect(screen.queryByText('••••••• 7765')).toBeNull();
   const present = within(container.querySelector<HTMLElement>('.n-kdr-shortcuts')!).getByRole('button', { name: 'Kod QR' });
   await user.click(present);
@@ -197,4 +200,19 @@ test('zmiana karty tylko ją przesuwa: kolejność w drzewie i wysokości zostaj
   expect(front.style.getPropertyValue('--i')).toBe(String(before.length - 1));
   expect(container.querySelector('.n-card.back .n-cacts')!.closest('[inert]')).not.toBeNull();
   expect(screen.getAllByRole('button', { name: 'Szczegóły' })).toHaveLength(1);
+});
+
+test('„Moi bliscy”: wiersz otwiera kartę członka rodziny, którą można okazać jak własną', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: /Karta Dużej Rodziny/ }));
+  await user.click(within(container.querySelector<HTMLElement>('.n-card.front')!).getByRole('button', { name: 'Szczegóły' }));
+  await user.click(within(screen.getByRole('group', { name: 'Moi bliscy' })).getByRole('button', { name: /Zofia Kowalska/ }));
+  const card = container.querySelector<HTMLElement>('.n-card.face')!;
+  expect(within(card).getByText('Zofia Kowalska')).toBeVisible();
+  expect(within(card).getByText('0000000 00001 03 001')).toBeVisible();
+  expect(within(card).getByText(/^Ważna do \d\d\.\d\d\.\d{4}$/)).toBeVisible();
+  expect(within(card).queryByText('91071427765')).toBeNull();
+  // Na karcie bliskiego nie ma znowu listy bliskich.
+  expect(screen.queryByRole('group', { name: 'Moi bliscy' })).toBeNull();
 });

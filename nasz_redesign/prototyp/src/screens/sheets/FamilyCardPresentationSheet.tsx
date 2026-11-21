@@ -7,7 +7,7 @@ import { Sheet } from '../../ui/Sheet';
 import { useNav } from '../useNav';
 
 /** Kod QR karty do weryfikacji; karta z zegarem stoi nad arkuszem, więc arkusz jej nie powtarza. */
-export function FamilyCardPresentationSheet({ documentId }: { documentId: string }) {
+export function FamilyCardPresentationSheet({ documentId, relative }: { documentId: string; relative?: number }) {
   const { persona } = useApp();
   const t = useT();
   const nav = useNav();
@@ -15,7 +15,7 @@ export function FamilyCardPresentationSheet({ documentId }: { documentId: string
   const [generated] = useState(() => new Date());
 
   if (!doc) return null;
-  const number = doc.fields.find((field) => field.label === 'Numer karty')?.value ?? '';
+  const number = (relative === undefined ? doc.fields.find((field) => field.label === 'Numer karty')?.value : doc.relatives?.[relative]?.number) ?? '';
   return (
     <Sheet title={t('Kod QR')} onClose={nav.closeSheet}>
       <div className="qr-panel">

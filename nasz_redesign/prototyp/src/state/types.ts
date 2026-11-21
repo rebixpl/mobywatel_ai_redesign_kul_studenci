@@ -6,7 +6,7 @@ export type Tab = 'today' | 'documents' | 'services' | 'qr';
 export type AssistantContext = { caseId?: string; documentId?: string };
 export type Screen =
   | { name: 'case'; caseId: string; focusStatus?: boolean } | { name: 'flow'; caseId: string }
-  | { name: 'document'; documentId: string; reveal?: boolean } | { name: 'service'; serviceId: string }
+  | { name: 'document'; documentId: string; reveal?: boolean; relative?: number } | { name: 'service'; serviceId: string }
   | { name: 'inbox' } | { name: 'assistant'; context?: AssistantContext; ask?: string } | { name: 'about' }
   | { name: 'demo' };
 /** `via`: arkusz otwarty jako kolejna strona tego samego arkusza (push) albo powrót do poprzedniej (pop). */
@@ -15,7 +15,7 @@ export type SheetState = ((
   | { name: 'letter'; letterId: string; back?: Exclude<SheetState, null> }
   | { name: 'sent'; sentId: string; back?: Exclude<SheetState, null> } | { name: 'profile' } | { name: 'language'; fromProfile?: boolean }
   | { name: 'why'; caseId: string; stepId: string } | { name: 'history'; caseId: string }
-  | { name: 'familyCardPresentation'; documentId: string }
+  | { name: 'familyCardPresentation'; documentId: string; relative?: number }
   | { name: 'familyCardDiscounts' }
 ) & { via?: 'push' | 'pop' }) | null;
 export interface ChatMessage {
