@@ -126,13 +126,15 @@ test('ekran dokumentu: jasna karta z danymi i flagą, ważność tylko raz, resz
   expect(list.getByText('PESEL')).toBeInTheDocument();
 });
 
-test('ekran prawa jazdy ma na karcie imię i nazwisko, a pojazd nie ma flagi', () => {
+test('ekran prawa jazdy ma imię i nazwisko, a model i tablica pojazdu zachowują podpisy dla czytnika', () => {
   const p = renderWithApp(<DocumentScreen documentId="prawo-jazdy" />, { persona: 'marta', now });
   expect(within(p.container.querySelector<HTMLElement>('.n-face-data')!).getByText('Imię i nazwisko')).toBeInTheDocument();
   p.unmount();
   const v = renderWithApp(<DocumentScreen documentId="pojazd" />, { persona: 'marta', now });
   expect(v.container.querySelector('.n-flag')).toBeNull();
-  expect(within(v.container.querySelector<HTMLElement>('.n-face-data')!).getByText('Numer rejestracyjny')).toBeInTheDocument();
+  const data = within(v.container.querySelector<HTMLElement>('.n-face-data')!);
+  expect(data.getByText('Numer rejestracyjny', { selector: 'dt' })).toHaveClass('sr-only');
+  expect(data.getByText('Marka i model', { selector: 'dt' })).toHaveClass('sr-only');
 });
 
 test('zmiana karty tylko ją przesuwa: kolejność w drzewie i wysokości zostają, treść z tyłu jest wyłączona', async () => {

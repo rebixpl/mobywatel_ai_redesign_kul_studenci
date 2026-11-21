@@ -274,9 +274,9 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card.face[data-kind="mdowod"]{background:var(--face-mdowod);--fl:#2A36E4}
 .n-card.face[data-kind="prawo-jazdy"]{background:var(--face-prawo-jazdy);--fl:#7A35D6}
 .n-card.face[data-kind="kdr"]{background:var(--face-kdr);--fl:#5B2FD6}
-.n-card.face[data-kind="pojazd"]{background:var(--face-pojazd);--fl:#B8500F}
+.n-card.face[data-kind="pojazd"]{justify-content:center;min-height:148px;padding:14px 14px 14px 10px;--face-ink:#fff;--face-mut:#fff}
 .n-card.face[data-kind="legitymacja"]{background:var(--face-legitymacja);--fl:#0E816E}
-.n-card.face::before{background:var(--face-lines,var(--fl));-webkit-mask:var(--tx) center/cover no-repeat;mask:var(--tx) center/cover no-repeat}
+.n-card.face:not([data-kind="pojazd"])::before{background:var(--face-lines,var(--fl));-webkit-mask:var(--tx) center/cover no-repeat;mask:var(--tx) center/cover no-repeat}
 .n-card.face .n-badge{background:var(--face-badge,rgba(255,255,255,.65));color:var(--face-badge-fg,var(--fl));box-shadow:inset 0 0 0 1px rgba(21,23,60,.06)}
 .n-face{display:flex;gap:16px;align-items:flex-start}
 .n-face-id{flex:none;display:flex;flex-direction:column;gap:12px}
@@ -286,8 +286,16 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card.face .n-av.photo img{filter:grayscale(1)}
 /* auto to wycięta ilustracja: stoi wprost na karcie, bez ramki i w kolorze */
 .n-card .n-av.car{width:96px;height:72px;background:none;border-radius:0}
-.n-card.face .n-av.car{width:120px;height:90px}
 .n-card .n-av.car img{object-fit:contain;object-position:center;filter:none}
+.n-card.face[data-kind="pojazd"]>.n-ctop{display:none}
+.n-card.face[data-kind="pojazd"] .n-face{flex-wrap:wrap;align-items:center;gap:10px}
+.n-card.face[data-kind="pojazd"] .n-face-id{flex:1 1 41%;min-width:80px;align-items:center}
+.n-card.face[data-kind="pojazd"] .n-face-data{flex:1 1 8.5em;min-width:min(100%,8.5em);gap:8px}
+.n-card.face[data-kind="pojazd"] .n-face-data>div:has(.n-plate){flex-direction:column}
+.n-card.face[data-kind="pojazd"] .n-face-data dd{text-wrap:balance}
+/* Kadr skraca przezroczyste marginesy WebP, zostawiając miejsce na wyższą sylwetkę Pandy. */
+.n-card.face .n-av.car{display:block;width:min(208px,100%);height:auto}
+.n-card.face .n-av.car img{height:auto;aspect-ratio:208/116;object-fit:cover;object-position:center}
 /* flaga pod zdjęciem jak na dokumencie (bez godła) */
 .n-flag{display:block;width:52px;height:32px;border-radius:6px;background:linear-gradient(#FFFFFF 50%,#DC143C 50%);box-shadow:0 0 0 1px rgba(21,23,60,.14)}
 .n-face-data{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;margin:0}

@@ -19,6 +19,7 @@ import { useNav } from './useNav';
 
 /** Imię i nazwisko wielkimi literami, jak na dowodzie; inne wartości („PZU, do …”) zwykłe. */
 const NAME_LABELS = ['Imię', 'Nazwisko', 'Imię i nazwisko'];
+const VEHICLE_FACE_LABELS = ['Marka i model', 'Numer rejestracyjny'];
 
 export function DocumentScreen({ documentId, reveal }: { documentId: string; reveal?: boolean }) {
   const { persona, now } = useApp();
@@ -59,7 +60,12 @@ export function DocumentScreen({ documentId, reveal }: { documentId: string; rev
             </div>
             <dl className="n-face-data">
               {face.map((f) => (
-                <div key={f.label}><dt>{t(f.label)}</dt><dd lang="pl" className={NAME_LABELS.includes(f.label) ? 'up' : undefined}>{isPlate(f.value) ? <Plate value={f.value} /> : fillTemplate(f.value, now)}</dd></div>
+                <div key={f.label}>
+                  <dt className={!person && VEHICLE_FACE_LABELS.includes(f.label) ? 'sr-only' : undefined}>{t(f.label)}</dt>
+                  <dd lang="pl" className={NAME_LABELS.includes(f.label) ? 'up' : undefined}>
+                    {isPlate(f.value) ? <Plate value={f.value} /> : fillTemplate(f.value, now)}
+                  </dd>
+                </div>
               ))}
             </dl>
           </div>
