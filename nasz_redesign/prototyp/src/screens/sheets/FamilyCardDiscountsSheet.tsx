@@ -1,6 +1,5 @@
 import type { IconName, Tint } from '../../domain/types';
 import { useT } from '../../i18n/useT';
-import { Callout } from '../../ui/Callout';
 import { Icon } from '../../ui/Icon';
 import { Row } from '../../ui/Row';
 import { Sheet } from '../../ui/Sheet';
@@ -18,7 +17,6 @@ export function FamilyCardDiscountsSheet() {
   const nav = useNav();
   return (
     <Sheet title={t('Zniżki dla rodziny')} onClose={nav.closeSheet}>
-      <Callout kind="warn"><strong>{t('Symulacja: przykładowe zniżki')}</strong></Callout>
       <div className="n-grp">
         {EXAMPLES.map((item) => (
           <Row key={item.title} icon={{ name: item.icon, tint: item.tint }} title={t(item.title)} subtitle={t(item.subtitle)} />

@@ -38,9 +38,10 @@ export function SampleCode({ seed, label }: { seed: number; label?: string }) {
     </g>
   );
   return (
-    <svg className="qr-code" viewBox={`-1 -1 ${SIZE + 2} ${SIZE + 2}`} role="img" aria-label={label ?? t('Przykładowy kod QR')}>
+    <svg className="qr-code" viewBox={`-1 -1 ${SIZE + 2} ${SIZE + 2}`} role="img" aria-label={label ?? t('Kod QR')}>
       <rect x={-1} y={-1} width={SIZE + 2} height={SIZE + 2} fill="#fff" />
-      {cells.map(([x, y]) => <rect key={`${x}.${y}`} x={x} y={y} width={1.02} height={1.02} fill="#15172B" />)}
+      {/* Jedna ścieżka zamiast osobnych kwadratów: przeglądarka nie wygładza styków, więc nie ma jasnych szczelin. */}
+      <path d={cells.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('')} fill="#15172B" />
       {finder(0, 0)}{finder(SIZE - 7, 0)}{finder(0, SIZE - 7)}
     </svg>
   );

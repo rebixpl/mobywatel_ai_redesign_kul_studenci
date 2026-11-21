@@ -57,7 +57,6 @@ const uk: Record<string, string> = {
   'Numer karty': 'Номер картки',
   'Znajdź zniżki': 'Знайти знижки',
   'Zniżki dla rodziny': 'Знижки для родини',
-  'Symulacja: przykładowe zniżki': 'Симуляція: приклади знижок',
   'Muzeum regionalne': 'Регіональний музей',
   'Bilet rodzinny 50% taniej': 'Сімейний квиток на 50% дешевше',
   'Basen miejski': 'Міський басейн',
@@ -137,7 +136,6 @@ const uk: Record<string, string> = {
   'Zeskanuj kod': 'Відсканувати код',
   'Sprawdzisz dane z kodu innej osoby': 'Ви перевірите дані з коду іншої особи',
   'Skanowanie nie działa w prototypie, bo prototyp nie używa kamery.': 'Сканування не працює в прототипі, бо прототип не використовує камеру.',
-  'Przykładowy kod QR': 'Приклад QR-коду',
   'Kod: {digits}': 'Код: {digits}',
   'Kod ważny jeszcze': 'Код чинний ще',
   'Odśwież kod': 'Оновити код',
@@ -147,7 +145,6 @@ const uk: Record<string, string> = {
   'Wszystko przeczytane.': 'Усе прочитано.',
   'nieprzeczytane': 'не прочитано',
   'Pismo z dnia {date}, odebrane {received}': 'Лист від {date}, отримано {received}',
-  'Pismo przykładowe': 'Приклад листа',
   'Przejdź do sprawy': 'Перейти до справи',
 
   // O prototypie
@@ -288,7 +285,6 @@ const en: Record<string, string> = {
   'Numer karty': 'Card number',
   'Znajdź zniżki': 'Find discounts',
   'Zniżki dla rodziny': 'Family discounts',
-  'Symulacja: przykładowe zniżki': 'Simulation: sample discounts',
   'Muzeum regionalne': 'Regional museum',
   'Bilet rodzinny 50% taniej': 'Family ticket 50% off',
   'Basen miejski': 'City swimming pool',
@@ -368,7 +364,6 @@ const en: Record<string, string> = {
   'Zeskanuj kod': 'Scan code',
   'Sprawdzisz dane z kodu innej osoby': 'Check the details in someone else\'s code',
   'Skanowanie nie działa w prototypie, bo prototyp nie używa kamery.': 'Scanning doesn\'t work in the prototype because it doesn\'t use the camera.',
-  'Przykładowy kod QR': 'Sample QR code',
   'Kod: {digits}': 'Code: {digits}',
   'Kod ważny jeszcze': 'Code valid for',
   'Odśwież kod': 'Refresh code',
@@ -378,7 +373,6 @@ const en: Record<string, string> = {
   'Wszystko przeczytane.': 'All read.',
   'nieprzeczytane': 'unread',
   'Pismo z dnia {date}, odebrane {received}': 'Letter dated {date}, received {received}',
-  'Pismo przykładowe': 'Sample letter',
   'Przejdź do sprawy': 'Go to the case',
 
   // O prototypie

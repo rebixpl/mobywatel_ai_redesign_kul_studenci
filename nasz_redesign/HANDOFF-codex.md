@@ -52,7 +52,7 @@ npm run dev -- --port 5173 --strictPort
 **Treść**
 - Żadnych bezwzględnych dat terminów: daty są szablonami `{D+12}` z `fillTemplate`.
 - Żadnych prawdziwych danych.
-- Symulowane czynności oznaczaj słowem „Symulacja”.
+- Bez dopisków „Symulacja”, „przykładowy” czy „niczego nie potwierdza” w interfejsie (decyzja użytkownika z 21.11.2026): wiadomo, że to prototyp. Zaznaczają to tylko ekran O aplikacji i Panel demonstracji.
 
 **Styl i wygląd**
 - Styl to „urzędowo-żywy”: kierunek „Urzędowe szkło” z ruchem „Snap” (szczegóły w `src/styles/tokens.css`).

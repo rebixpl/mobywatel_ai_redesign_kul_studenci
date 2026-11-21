@@ -36,7 +36,6 @@ export function SentSheet({ sentId, back }: { sentId: string; back?: Exclude<She
           ))}
         </div>
       </section>
-      <p className="n-note">{t('Dokument przykładowy')}</p>
     </Sheet>
   );
 }

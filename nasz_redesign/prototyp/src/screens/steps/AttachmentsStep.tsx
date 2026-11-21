@@ -56,7 +56,6 @@ export function AttachmentsStep({ def, answer, onAnswer }: StepProps<Def>) {
               <p><b>{flagged.title}</b></p>
               <p>{meta(flagged.meta, flagged.amount)}</p>
               {flagged.flag ? <p>Nabywca: {flagged.flag.replace(/^na /, '')}</p> : null}
-              <p className="letter-note" lang={tr.lang}>{tr('Dokument przykładowy')}</p>
             </div>
           </Sheet>
         ) : null}

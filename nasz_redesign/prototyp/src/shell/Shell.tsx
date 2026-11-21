@@ -111,7 +111,7 @@ export function Shell({ children }: { children?: ReactNode }) {
           data-contrast={contrast ? 'on' : 'off'} data-large={largeText ? 'on' : 'off'} data-theme={dark ? 'dark' : 'light'}>
           <StatusBar now={now} />
           {/* Poza paskiem stanu, bo ten widać tylko w ramce na komputerze. */}
-          {simulateOffline ? <p className="offline-ind">{translate(lang, 'Symulacja: brak połączenia')}</p> : null}
+          {simulateOffline ? <p className="offline-ind">{translate(lang, 'Brak połączenia')}</p> : null}
           <main className="app-body" tabIndex={-1} ref={mainRef} key={children ? undefined : key} {...inert}>
             {children ?? (top ? renderScreen(top) : renderTab(tab))}
           </main>

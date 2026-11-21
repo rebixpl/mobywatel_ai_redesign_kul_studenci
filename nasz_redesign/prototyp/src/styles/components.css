@@ -51,6 +51,9 @@
 .n-qdot{flex:none;width:8px;height:8px;margin:0 6px;border-radius:50%;background:var(--n-mut);opacity:.5}
 .n-grp.quiet .n-r .tx b{font-weight:500}
 .n-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:6px 16px 10px;min-height:56px}
+/* Kółka w pasku nawigacji: 36 px jak w arkuszach i asystencie, obszar dotyku 44 px. */
+.n-nav>.n-circ{width:36px;height:36px;font-size:19px}
+.n-nav>.n-circ::after{content:"";position:absolute;inset:-4px}
 .n-nav-title{text-align:center;font-size:var(--fs-13);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n-nav-trail{min-width:44px;text-align:right;font-size:var(--fs-11);color:var(--n-mut);white-space:nowrap}
 .n-pad{padding:0 16px;display:flex;flex-direction:column;gap:14px}
@@ -235,7 +238,10 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .sheet-grip{display:block;width:40px;height:5px;border-radius:3px;background:var(--n-off);margin:8px auto 0}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px 10px 22px}
 /* Przycisk zamknięcia nie wyznacza wysokości nagłówka: tytuł w jednej i w dwóch liniach ma ten sam odstęp do treści (~16 px). */
-.sheet-head:not(.paged) .n-circ{margin-block:-6px}
+/* Kółka w nagłówku arkusza: 36 px jak w asystencie, obszar dotyku dalej 44 px. */
+.sheet-head .n-circ{width:36px;height:36px;font-size:19px}
+.sheet-head .n-circ::after{content:"";position:absolute;inset:-4px}
+.sheet-head:not(.paged) .n-circ{margin-block:-1px}
 .sheet-head.paged{flex-wrap:wrap;padding-left:16px;row-gap:6px}
 /* Strona w arkuszu: ‹ i × w jednym rzędzie, tytuł pod nimi na całą szerokość. */
 .sheet-head.paged h2{order:3;flex-basis:100%;padding:0 6px}
@@ -316,10 +322,10 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-kdr-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #ffffff47;padding-top:8px;font-size:var(--fs-11);font-weight:600}
 .n-kdr-footer .n-badge{width:32px;height:32px;font-size:21px;border-radius:9px}
 .n-kdr-valid{display:flex;align-items:center;gap:5px}
-.n-kdr-rp{margin:-6px 0 10px;font-size:var(--fs-10);font-weight:700;letter-spacing:.08em;opacity:.9}
+.n-kdr-rp{margin:-6px 0 18px;font-size:var(--fs-10);font-weight:700;letter-spacing:.08em;opacity:.9}
 .n-card.face .n-kdr-number+.n-kdr-number{margin-top:6px}
 .n-kdr-number dd{white-space:nowrap}
-.n-card.face .n-cbody>.n-holo{position:absolute;top:-12px;right:0}
+.n-card.face .n-cbody>.n-holo{position:absolute;top:0;right:0;width:40px;height:40px}
 /* Znak zamiast hologramu z orłem: cienka rozeta jak na banknocie, po której co kilka sekund przechodzi połysk z lekką tęczą. */
 .n-holo{flex:none;width:44px;height:44px;margin-left:auto;
   -webkit-mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="%23000" stroke-width=".8"><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%280 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2815 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2830 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2845 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2860 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2875 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2890 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28105 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28120 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28135 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28150 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28165 24 24%29"/><circle cx="24" cy="24" r="23" stroke-width="1.2"/><circle cx="24" cy="24" r="5"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="%23000" stroke-width=".8"><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%280 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2815 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2830 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2845 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2860 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2875 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2890 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28105 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28120 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28135 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28150 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28165 24 24%29"/><circle cx="24" cy="24" r="23" stroke-width="1.2"/><circle cx="24" cy="24" r="5"/></svg>') center/contain no-repeat;

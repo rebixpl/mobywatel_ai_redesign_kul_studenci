@@ -30,7 +30,7 @@ test('pismo otwiera się i znika z nieprzeczytanych', async () => {
   await user.click(screen.getByText('Urząd prosi o 3 faktury do ulgi w PIT-37'));
   await user.click(screen.getByRole('button', { name: 'Pokaż pismo' }));
   const dialog = screen.getByRole('dialog', { name: 'Wezwanie do przedłożenia dokumentów' });
-  expect(within(dialog).getByText('Pismo przykładowe')).toBeInTheDocument();
+  expect(within(dialog).queryByText('Pismo przykładowe')).toBeNull();
   expect(within(dialog).queryByRole('button', { name: 'Przejdź do sprawy' })).not.toBeInTheDocument();
   await user.click(within(dialog).getByRole('button', { name: 'Zamknij' }));
   await user.click(screen.getByRole('button', { name: 'Wstecz' }));
@@ -54,14 +54,12 @@ test('u Ewy po wysłaniu jest ramka z jej następnym krokiem', () => {
   expect(screen.getByRole('button', { name: 'Pokaż, co wysłałam' })).toBeInTheDocument();
 });
 
-test('status po wysłaniu pisma mówi, że to symulacja', () => {
-  renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
-  expect(screen.getByText('Symulacja. Nic nie zostało wysłane do urzędu.')).toBeInTheDocument();
-});
-
-test('status po płatności mówi, że pieniądze nie zostały pobrane', () => {
+test('status po wysłaniu pisma i po płatności nie ma dopisku o symulacji', () => {
+  const m = renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
+  expect(screen.queryByText(/Symulacja/)).toBeNull();
+  m.unmount();
   renderWithApp(<CaseScreen caseId="kacper-mandat" />, { persona: 'kacper', now, storage: storageWithSentCase('kacper', 'kacper-mandat') });
-  expect(screen.getByText('Symulacja. Żadne pieniądze nie zostały pobrane.')).toBeInTheDocument();
+  expect(screen.queryByText(/Symulacja/)).toBeNull();
 });
 
 test('po wysłaniu jedna karta stanu mówi, co teraz, a akcje są listą bez „Wróć do Dziś”', () => {
@@ -69,7 +67,6 @@ test('po wysłaniu jedna karta stanu mówi, co teraz, a akcje są listą bez „
   const st = screen.getByRole('region', { name: 'Stan sprawy' });
   expect(within(st).getByText('Wysłane')).toBeInTheDocument();
   expect(within(st).getByText('Teraz nie musisz nic robić. Powiadomimy Cię, gdy urząd potwierdzi odbiór.')).toBeInTheDocument();
-  expect(within(st).getByText('Symulacja. Nic nie zostało wysłane do urzędu.')).toBeInTheDocument();
   expect([...container.querySelectorAll('.case-acts button')].map((b) => b.querySelector('b')?.textContent))
     .toEqual(['Pokaż pismo', 'Pokaż, co wysłałam', 'Historia działań', 'Zapytaj o tę sprawę']);
   expect(screen.queryByRole('button', { name: 'Wróć do Dziś' })).not.toBeInTheDocument();

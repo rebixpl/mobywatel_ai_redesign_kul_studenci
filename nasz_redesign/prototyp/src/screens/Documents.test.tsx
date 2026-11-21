@@ -103,7 +103,7 @@ test('na pasku karty jest nazwa i znaczek rodzaju; status widać tylko, gdy coś
   expect(front.querySelector('.n-cvalid')).toHaveTextContent(/Ważny do/);
 });
 
-test('KDR w szczegółach ma dane ze wzoru karty elektronicznej (z jawnym PESEL-em), liczba osób jest po rozwinięciu, zniżki to symulacja', async () => {
+test('KDR w szczegółach ma dane ze wzoru karty elektronicznej (z jawnym PESEL-em), liczba osób jest po rozwinięciu, zniżki bez dopisków o przykładzie', async () => {
   const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
   await user.click(screen.getByRole('button', { name: /Karta Dużej Rodziny/ }));
@@ -122,7 +122,7 @@ test('KDR w szczegółach ma dane ze wzoru karty elektronicznej (z jawnym PESEL-
   expect(screen.getAllByText('Ważna bezterminowo')).toHaveLength(1);
   await user.click(screen.getByRole('button', { name: 'Znajdź zniżki' }));
   const discounts = within(screen.getByRole('dialog', { name: 'Zniżki dla rodziny' }));
-  expect(discounts.getByText('Symulacja: przykładowe zniżki')).toBeVisible();
+  expect(discounts.queryByText(/Symulacja|przykładow/)).toBeNull();
   expect(discounts.getByRole('link', { name: /Emp@ti/ })).toHaveAttribute('href', 'https://empatia.gov.pl/znizki-i-ulgi-partnerow-kdr');
   await user.keyboard('{Escape}');
   expect(screen.getByText('Liczba osób w rodzinie')).not.toBeVisible();

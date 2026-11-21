@@ -15,11 +15,11 @@ const hold = (name: RegExp) => {
   fireEvent.pointerUp(b);
 };
 
-test('sprawdzenie pokazuje źródła, skutek i oznaczenie symulacji', () => {
+test('sprawdzenie pokazuje źródła i skutek, bez dopisku o symulacji', () => {
   renderWithApp(<FlowScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 3) });
   expect(screen.getByText('z mDowodu', { exact: false })).toBeInTheDocument();
   expect(screen.getByText(/Wysłanego pisma nie da się cofnąć/)).toBeInTheDocument();
-  expect(screen.getByText(/Symulacja\. Podpis nie jest prawdziwy\./)).toBeInTheDocument();
+  expect(screen.queryByText(/Symulacja/)).toBeNull();
   expect(screen.getAllByRole('button', { name: 'Zmień' })).toHaveLength(2);
 });
 
@@ -39,7 +39,6 @@ test('wysyłka kończy się statusem z numerem, a dwa przytrzymania dają jedną
   expect(document.querySelector('.sending')).toHaveTextContent('Wysyłanie…');
   // Czytnik słyszy to z jedynego obszaru komunikatów, który istnieje, zanim tekst się pojawi.
   expect(screen.getByRole('status')).toHaveTextContent('Wysyłanie…');
-  expect(screen.getByText('Symulacja. Nic nie wychodzi poza tę przeglądarkę.')).toBeInTheDocument();
   act(() => vi.advanceTimersByTime(900));
   expect(await screen.findByText('Wysłane')).toBeInTheDocument();
   expect(screen.getByText('Wysłane')).toHaveFocus();
@@ -76,8 +75,8 @@ test('wyjście z ekranu w trakcie wysyłania anuluje ją', async () => {
   expect(loadState(storage)!.byPersona.marta.cases['marta-us']!.status).toBe('draft');
 });
 
-test('Kacper płaci: inne etykiety i inna symulacja', () => {
+test('Kacper płaci: inne etykiety, bez dopisku o symulacji', () => {
   renderWithApp(<FlowScreen caseId="kacper-mandat" />, { persona: 'kacper', now, storage: storageWithDraft('kacper', 'kacper-mandat', 2) });
   expect(screen.getByRole('button', { name: /Zapłać 200,00 zł/ })).toBeInTheDocument();
-  expect(screen.getByText(/Żadne pieniądze nie zostaną pobrane/)).toBeInTheDocument();
+  expect(screen.queryByText(/Żadne pieniądze/)).toBeNull();
 });

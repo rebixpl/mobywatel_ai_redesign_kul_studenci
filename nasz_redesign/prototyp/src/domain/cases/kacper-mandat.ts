@@ -13,7 +13,6 @@ const platnosc: ChoiceStep = {
     { id: 'przelew', title: 'Przelew z banku' },
   ],
   cta: 'Wybierz',
-  note: 'Symulacja. Żadne pieniądze nie zostaną pobrane.',
 };
 
 export const kacperMandat: CaseDef = {

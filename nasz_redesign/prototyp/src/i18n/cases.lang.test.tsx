@@ -23,7 +23,6 @@ test('po angielsku pytania zostają po polsku z notą, a przyciski interfejsu s�
   expect(question).toHaveAttribute('lang', 'pl');
   expect(screen.getByText('Question 2 of 4')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Add photo' }));
-  expect(screen.getByText('Sample file. Simulation.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
 });
@@ -35,7 +34,6 @@ test('po angielsku sprawdzenie przed wysłaniem ma przetłumaczone etykiety i sk
   expect(screen.getByText('Who is sending, from mDowód')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Sign and send to the office' })).toBeInTheDocument();
   expect(screen.getByText('Hold to sign')).toBeInTheDocument();
-  expect(screen.getByText('Simulation. The signature is not real.')).toBeInTheDocument();
 });
 
 test('podpowiedź asystenta po angielsku daje tę samą regułę i angielską odpowiedź', async () => {
@@ -83,7 +81,6 @@ test('po angielsku wybór urzędu: przycisk przetłumaczony, adresy po polsku', 
   act(() => setLangForTest('en'));
   expect(screen.getByRole('button', { name: 'Choose this office' })).toBeInTheDocument();
   expect(screen.getByText('Biuro Obsługi Mieszkańców, ul. Wieniawska 14')).toHaveAttribute('lang', 'pl');
-  expect(screen.getAllByText('Sample address').length).toBe(3);
 });
 
 test('po ukraińsku krok z treścią ma przetłumaczone przyciski', () => {

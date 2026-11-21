@@ -67,7 +67,7 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
         </div>
 
         {isSent ? (
-          // Po wysłaniu jedna karta mówi wszystko: stan, co teraz, gdzie jest sprawa i że to symulacja.
+          // Po wysłaniu jedna karta mówi wszystko: stan, co teraz i gdzie jest sprawa.
           <section className="n-casest" aria-label={tr('Stan sprawy')}>
             <StatusRow tone="ok" title={tr(def.sentTitle)} titleRef={statusRef} />
             <p className={def.userActsAfterSend && state.status === 'sent' ? 'n-casest-now act' : 'n-casest-now'}>
@@ -77,9 +77,6 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
               detail={def.stages[currentStage(def, state)]?.note ? tr(def.stages[currentStage(def, state)]!.note!) : undefined} />
             <div className="n-casest-meta">
               <p>{`${tr(def.refLabel)} ${state.reference ?? ''}${state.status === 'delivered' ? `. ${tr(def.deliveredLabel)}.` : ''}`}</p>
-              <p className="sim-note">
-                {tr(def.kind === 'payment' ? 'Symulacja. Żadne pieniądze nie zostały pobrane.' : 'Symulacja. Nic nie zostało wysłane do urzędu.')}
-              </p>
             </div>
           </section>
         ) : (

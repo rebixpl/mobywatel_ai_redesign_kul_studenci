@@ -48,10 +48,9 @@ test('opcja „nie wiem” u Jana zapisuje szkic zamiast odpowiedzi', async () =
   expect(screen.getByRole('heading', { level: 1, name: /Urząd pyta o jedną fakturę/ })).toBeInTheDocument();
 });
 
-test('Ewa dodaje przykładowe zdjęcie i wybiera urząd', async () => {
+test('Ewa dodaje zdjęcie i wybiera urząd', async () => {
   const { user } = renderWithApp(<FlowScreen caseId="ewa-dowod" />, { persona: 'ewa', now, storage: storageWithDraft('ewa', 'ewa-dowod', 1) });
   await user.click(screen.getByRole('button', { name: 'Dodaj zdjęcie' }));
-  expect(screen.getByText(/Przykładowy plik\. Symulacja\./)).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Dalej' }));
   expect(screen.getByRole('button', { name: 'Wybierz ten urząd' })).toBeDisabled();
   await user.click(screen.getByRole('radio', { name: /Wieniawska 14/ }));

@@ -55,12 +55,12 @@ test('data-nav opisuje ostatnią zmianę widoku (dla animacji przejść)', async
 
 test('symulowany brak połączenia widać w telefonie na każdym ekranie', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta' });
-  expect(screen.queryByText('Symulacja: brak połączenia')).not.toBeInTheDocument();
+  expect(screen.queryByText('Brak połączenia')).not.toBeInTheDocument();
   act(() => setSettingForTest('simulateOffline', true));
   // Poza paskiem stanu, bo ten na telefonie jest ukryty.
-  expect(screen.getByText('Symulacja: brak połączenia').closest('.sb')).toBeNull();
+  expect(screen.getByText('Brak połączenia').closest('.sb')).toBeNull();
   await user.click(screen.getByRole('button', { name: /^Skrzynka/ }));
-  expect(screen.getByText('Symulacja: brak połączenia')).toBeInTheDocument();
+  expect(screen.getByText('Brak połączenia')).toBeInTheDocument();
   act(() => setSettingForTest('simulateOffline', false));
-  expect(screen.queryByText('Symulacja: brak połączenia')).not.toBeInTheDocument();
+  expect(screen.queryByText('Brak połączenia')).not.toBeInTheDocument();
 });

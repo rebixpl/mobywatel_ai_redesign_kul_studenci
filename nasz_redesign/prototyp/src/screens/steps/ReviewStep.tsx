@@ -23,10 +23,6 @@ export function ReviewStep(p: { caseId: string; onSubmit: () => void; onSaveLate
     ref.current?.focus({ preventScroll: true });
   }, []);
 
-  const sim = t(def.kind === 'payment'
-    ? 'Symulacja. Żadne pieniądze nie zostaną pobrane.'
-    : 'Symulacja. Podpis nie jest prawdziwy.');
-
   return (
     <>
       <div className="n-pad">
@@ -54,7 +50,6 @@ export function ReviewStep(p: { caseId: string; onSubmit: () => void; onSaveLate
       <div className="n-end">
         <HoldButton label={t(retry ? 'Wyślij ponownie' : def.confirmLabel)} holdLabel={t(def.holdLabel)} onConfirm={p.onSubmit} />
         <Button variant="secondary" onClick={p.onSaveLater}>{t('Zapisz i wróć później')}</Button>
-        <p className="n-sim">{sim}</p>
       </div>
     </>
   );

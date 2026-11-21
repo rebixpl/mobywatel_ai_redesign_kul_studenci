@@ -7,9 +7,9 @@ const urzad: ChoiceStep = {
   question: 'W którym urzędzie złożysz odciski palców i odbierzesz dowód?',
   why: 'W wybranym urzędzie złożysz odciski palców i odbierzesz gotowy dowód.',
   options: [
-    { id: 'wieniawska', title: 'Biuro Obsługi Mieszkańców, ul. Wieniawska 14', meta: 'adres przykładowy' },
-    { id: 'filaretow', title: 'Biuro Obsługi Mieszkańców, ul. Filaretów 44', meta: 'adres przykładowy' },
-    { id: 'kleeberga', title: 'Biuro Obsługi Mieszkańców, ul. Kleeberga 12a', meta: 'adres przykładowy' },
+    { id: 'wieniawska', title: 'Biuro Obsługi Mieszkańców, ul. Wieniawska 14' },
+    { id: 'filaretow', title: 'Biuro Obsługi Mieszkańców, ul. Filaretów 44' },
+    { id: 'kleeberga', title: 'Biuro Obsługi Mieszkańców, ul. Kleeberga 12a' },
   ],
   cta: 'Wybierz ten urząd',
 };

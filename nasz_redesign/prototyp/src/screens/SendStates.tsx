@@ -15,7 +15,6 @@ export function SendingView({ label: given }: { label?: string }) {
     <div className="n-pad sending">
       <span className="spinner" aria-hidden="true" />
       <p>{label}</p>
-      <p className="n-note">{t('Symulacja. Nic nie wychodzi poza tę przeglądarkę.')}</p>
     </div>
   );
 }

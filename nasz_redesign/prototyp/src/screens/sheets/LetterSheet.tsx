@@ -37,7 +37,6 @@ export function LetterSheet({ letterId, back }: { letterId: string; back?: Exclu
         <div className="letter-body" lang="pl">
           {letter.body.map((para, i) => <p key={i}>{keepHyphen(fillTemplate(para, now))}</p>)}
         </div>
-        <p className="letter-note">{t('Pismo przykładowe')}</p>
       </div>
       {letter.caseId && !onThisCase ? (
         <Button onClick={() => { nav.closeSheet(); nav.push({ name: 'case', caseId: letter.caseId! }); }}>{t('Przejdź do sprawy')}</Button>
