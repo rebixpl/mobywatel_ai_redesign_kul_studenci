@@ -2,6 +2,7 @@ import { PERSONAS } from '../domain/personas';
 import type { PersonaId } from '../domain/types';
 import { initialAppState } from '../state/appReducer';
 import type { AssistantContext } from '../state/types';
+import { DOC_SUGGESTIONS } from './rules';
 import { matchRule, scriptedProvider } from './scripted';
 import type { AssistantInput } from './types';
 
@@ -26,6 +27,8 @@ test.each([
   ['marta', 'Do kiedy ważny jest mój dowód?', 'id-valid'],
   ['marta', 'Dzień dobry', 'hello'],
   ['marta', 'Potrzebuję pomocy z dociepleniem', 'fallback'],
+  ['kacper', 'Co zrobić, gdy zgubię legitymację?', 'lost'],
+  ['marta', 'Do kiedy jest ważna Karta Dużej Rodziny?', 'kdr-valid'],
 ] as const)('%s: „%s” → %s', (p, text, rule) => expect(matchRule(base(p, text))).toBe(rule));
 
 test('kontekst sprawy wystarcza do pytania o sprawę', () =>
@@ -84,4 +87,26 @@ test('OC każdego pojazdu osoby', async () => {
   expect(r.text).toMatch(/OC Skody: PZU, do 02\.03\.2027/);
   expect(r.text).toMatch(/OC Transportera: Allianz, do 03\.12\.2026/);
   expect(r.actions).toEqual([{ kind: 'openDocument', documentId: 'pojazd', label: 'Pokaż dokument' }]);
+});
+
+test('podpowiedzi przy dokumencie mają przygotowaną odpowiedź u każdej osoby z tym dokumentem', () => {
+  for (const p of ['marta', 'jan', 'ewa', 'kacper'] as const) {
+    for (const d of PERSONAS[p].documents) {
+      for (const s of DOC_SUGGESTIONS[d.kind]) expect([p, s, matchRule(base(p, s, { documentId: d.id }))]).not.toContain('fallback');
+    }
+  }
+});
+
+test('KDR: ważność karty rodzica i dzieci, przedłużenie i ulgi', async () => {
+  const kdr = { documentId: 'kdr' };
+  const valid = await scriptedProvider.reply(base('marta', 'Do kiedy jest ważna karta?', kdr));
+  expect(valid.text).toMatch(/Twoja karta jest ważna bezterminowo/);
+  expect(valid.text).toMatch(/Zofia: do \d\d\.\d\d\.\d{4}/);
+  expect(valid.actions).toContainEqual({ kind: 'openDocument', documentId: 'kdr', label: 'Pokaż dokument' });
+  const extend = await scriptedProvider.reply(base('marta', 'Jak przedłużyć kartę dziecka?', kdr));
+  expect(extend.text).toMatch(/25/);
+  expect(extend.text).toMatch(/Zofia/);
+  const discounts = await scriptedProvider.reply(base('jan', 'Jakie mam zniżki z kartą?', kdr));
+  expect(discounts.text).toMatch(/37%/);
+  expect(discounts.text).toMatch(/parków narodowych/);
 });

@@ -1,10 +1,10 @@
 import { normalize } from '../lib/text';
-import type { Persona, TodayItem } from '../domain/types';
+import type { DocKind, Persona, TodayItem } from '../domain/types';
 import type { AssistantInput } from './types';
 
 export type RuleId =
   | 'case-what' | 'case-ignore' | 'case-how' | 'points' | 'oc' | 'inspection' | 'id-valid'
-  | 'student' | 'zus' | 'lost' | 'sms' | 'hello' | 'fallback';
+  | 'student' | 'kdr-valid' | 'kdr-extend' | 'kdr-discounts' | 'zus' | 'lost' | 'sms' | 'hello' | 'fallback';
 
 /**
  * Słowo kluczowe w tekście po `normalize`. Krótkie słowa („oc", „sms", „zus") tylko jako
@@ -22,6 +22,18 @@ export function zusItem(persona: Persona): TodayItem | undefined {
   return persona.today.find((i) => i.amount !== undefined && normalize(i.title).includes('skladki zus'));
 }
 
+/** Pytania podpowiadane w asystencie otwartym z dokumentu; każde ma przygotowaną odpowiedź (test w scripted.test.ts). */
+export const DOC_SUGGESTIONS: Record<DocKind, string[]> = {
+  mdowod: ['Do kiedy jest ważny mój dowód?', 'Co zrobić, gdy zgubię dowód?'],
+  'prawo-jazdy': ['Ile mam punktów karnych?', 'Co zrobić, gdy zgubię prawo jazdy?'],
+  pojazd: ['Kiedy kończy się OC?', 'Kiedy mam badanie techniczne?'],
+  legitymacja: ['Do kiedy jest ważna legitymacja?', 'Co zrobić, gdy zgubię legitymację?'],
+  kdr: ['Do kiedy jest ważna karta?', 'Jak przedłużyć kartę dziecka?', 'Jakie mam zniżki z kartą?'],
+};
+
+/** Pytanie o KDR: z ekranu karty albo z nazwą karty w treści. */
+const aboutKdr = (t: string, i: AssistantInput) => i.context?.documentId === 'kdr' || any(t, ['karta duzej', 'karty duzej', 'karte duzej', 'kdr']);
+
 interface Rule { id: RuleId; test: (text: string, input: AssistantInput) => boolean }
 
 /** Kolejność jak w tabeli w tresci-person.md: pierwsza pasująca reguła wygrywa. */
@@ -34,13 +46,17 @@ const RULES: Rule[] = [
   },
   { id: 'case-ignore', test: (t) => any(t, ['jesli nie', 'nie odpowiem', 'nie zaplace', 'co bedzie']) },
   { id: 'case-how', test: (t) => any(t, ['jak zaplacic', 'co mam zrobic', 'jak odpowiedziec', 'zlozyc wniosek']) },
+  // przed regułami dokumentów: „zgubię legitymację” to pytanie o zgubienie, nie o ważność
+  { id: 'lost', test: (t) => any(t, ['zgubi', 'portfel', 'ukradl']) },
   { id: 'points', test: (t) => any(t, ['punkt']) },
   { id: 'oc', test: (t) => any(t, ['oc', 'ubezpiecz']) },
   { id: 'inspection', test: (t) => any(t, ['badanie', 'przeglad']) },
   { id: 'id-valid', test: (t) => any(t, ['dowod']) && any(t, ['wazn', 'kiedy']) },
   { id: 'student', test: (t) => any(t, ['legitymacj']) },
+  { id: 'kdr-extend', test: (t, i) => aboutKdr(t, i) && any(t, ['przedluz']) },
+  { id: 'kdr-discounts', test: (t, i) => aboutKdr(t, i) && any(t, ['znizk', 'ulg']) },
+  { id: 'kdr-valid', test: (t, i) => aboutKdr(t, i) && any(t, ['wazn', 'kiedy']) },
   { id: 'zus', test: (t, i) => any(t, ['zus', 'skladk']) && zusItem(i.persona) !== undefined },
-  { id: 'lost', test: (t) => any(t, ['zgubil', 'portfel', 'ukradl']) },
   { id: 'sms', test: (t) => any(t, ['sms', 'oszust', 'dziwn']) },
   { id: 'hello', test: (t) => any(t, ['czesc', 'dzien dobry', 'pomoz', 'w czym']) },
 ];

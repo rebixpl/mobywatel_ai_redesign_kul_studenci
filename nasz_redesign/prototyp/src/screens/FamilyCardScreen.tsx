@@ -4,11 +4,11 @@ import { fillTemplate } from '../lib/template';
 import { useApp } from '../state/AppProvider';
 import { useOpenService } from '../state/effects';
 import { Avatar } from '../ui/Avatar';
-import { Button } from '../ui/Button';
 import { Group } from '../ui/Group';
 import { Row } from '../ui/Row';
 import { Icon } from '../ui/Icon';
 import { NavBar } from '../ui/NavBar';
+import { AskShortcut } from './docParts';
 import { FamilyCardFace } from './FamilyCardFace';
 import { useNav } from './useNav';
 
@@ -49,6 +49,7 @@ export function FamilyCardScreen({ doc: own, relative }: { doc: DocumentDef; rel
             <i className="glass"><Icon name="fam" /></i>{t('Rodzina')}
           </button>
         )}
+        <AskShortcut onClick={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })} />
       </div>
       {doc.relatives?.length ? (
         <Group label={t('Moi bliscy')}>
@@ -62,11 +63,6 @@ export function FamilyCardScreen({ doc: own, relative }: { doc: DocumentDef; rel
           ))}
         </Group>
       ) : null}
-      <div className="n-pad doc-ask">
-        <Button variant="link" icon="assistant" onClick={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}>
-          {t('Zapytaj o ten dokument')}
-        </Button>
-      </div>
     </div>
   );
 }

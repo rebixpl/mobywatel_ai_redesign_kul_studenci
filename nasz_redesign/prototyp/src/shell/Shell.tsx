@@ -129,7 +129,6 @@ export function Shell({ children }: { children?: ReactNode }) {
           <div className="toast" role="status" aria-live="polite">
             {message ? <span key={message.id} className={message.srOnly ? 'sr-only' : undefined}>{message.text}</span> : null}
           </div>
-          <span className="home-ind" aria-hidden="true" />
         </div>
       </PhoneFrame>
     </AnnounceContext.Provider>

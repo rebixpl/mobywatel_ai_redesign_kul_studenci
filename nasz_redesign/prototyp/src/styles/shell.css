@@ -56,8 +56,6 @@
   .app-body{padding-bottom:24px}
   .app.has-tabs .app-body{padding-bottom:112px}
   .toast{bottom:104px}
-  .home-ind{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;
-    background:#15172B;opacity:.28;z-index:50;pointer-events:none}
   .side-panel{display:block;flex:none;width:420px;max-height:calc(100vh - 48px);overflow:auto}
 }
 @media (min-width:900px) and (min-height:620px) and (max-height:915px){ .page{--s:.92} }
@@ -65,7 +63,6 @@
 @media (min-width:900px) and (min-height:620px) and (max-height:789px){ .page{--s:.78} }
 @media (min-width:900px) and (min-height:620px) and (max-height:729px){ .page{--s:.72} }
 @media (min-width:900px) and (min-height:620px) and (max-height:679px){ .page{--s:.65} }
-@media not ((min-width:900px) and (min-height:620px)){ .home-ind{display:none} }
 
 /* Komunikat o błędzie (poza tokenami aplikacji, bo może się pojawić zamiast niej). */
 .crash{max-width:420px;margin:15vh auto 0;padding:24px;display:flex;flex-direction:column;gap:12px;color:#15172B;font-size:17px;line-height:1.45}

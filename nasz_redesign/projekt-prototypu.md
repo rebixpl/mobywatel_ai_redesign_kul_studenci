@@ -110,7 +110,7 @@ Ten sam ekran po wysłaniu pokazuje status („Wysłane", numer) i oś z etapem 
 - Stos kart jak w obecnej aplikacji. Każda karta ma pastylkę statusu. Dotknięcie karty z tyłu przesuwa ją na przód.
 - Przednia karta: nazwa, status, imię i nazwisko, „Pokaż dane", „Szczegóły".
 - Ekran dokumentu: karta, wiersz statusu, okrągłe skróty, lista danych w układzie „etykieta nad wartością". Dane wrażliwe (PESEL, numer dokumentu) są zamaskowane do dotknięcia „Pokaż dane".
-- Sekcja „Sprawy związane z tym dokumentem" i link „Zapytaj o ten dokument".
+- Sekcja „Sprawy związane z tym dokumentem" i kółko „Zapytaj" na końcu rzędu skrótów (asystent z pytaniami o ten dokument).
 
 ### Usługi
 

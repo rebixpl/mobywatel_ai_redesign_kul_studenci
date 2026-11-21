@@ -178,13 +178,16 @@ Dopasowanie po słowach kluczowych po zamianie na małe litery i usunięciu pols
 | `case-what` | „co to za", „co jest w", „czego chce", „o co chodzi" + (kontekst sprawy albo „pism", „urzad", „mandat", „dowod traci") | Skrót sprawy głównej osoby („W skrócie") i termin | źródła sprawy | „Otwórz sprawę" |
 | `case-ignore` | „jesli nie", „nie odpowiem", „nie zaplace", „co bedzie" | „Termin mija {D+n}. Nie wiem, co urząd zrobi po terminie w Twojej sprawie, więc nie będę zgadywać. Najbezpieczniej odpowiedzieć przed terminem." | źródła sprawy | „Otwórz sprawę" |
 | `case-how` | „jak zaplacic", „co mam zrobic", „jak odpowiedziec", „zlozyc wniosek" | „Przeprowadzę Cię przez to w kilku pytaniach. Na końcu wszystko sprawdzisz przed wysłaniem." | – | „Otwórz sprawę" |
+| `lost` | „zgubi", „portfel", „ukradl" (przed regułami dokumentów, żeby „zgubię legitymację" nie dostało daty ważności) | „Najpierw warto zastrzec dokument i PESEL. W prototypie te usługi są tylko pokazane." | – | „Przejdź do usługi: Zastrzeż dokument" |
 | `points` | „punkt" | Liczba punktów z mPrawa jazdy. Dla Kacpra dodatkowo limit 20 w okresie próbnym. | mPrawo jazdy | „Pokaż dokument" |
 | `oc` | „oc", „ubezpiecz" | Data końca OC pojazdu (każdego, jeśli jest kilka) | rejestr pojazdów | „Pokaż dokument" |
 | `inspection` | „badanie", „przeglad" | Data badania technicznego | rejestr pojazdów | „Pokaż dokument" |
 | `id-valid` | „dowod" + („wazn", „kiedy") | Data ważności dowodu | mDowód | „Pokaż dokument" |
 | `student` | „legitymacj" | Tylko Kacper: ważność legitymacji. Inne osoby: „Nie widzę legitymacji studenckiej w Twoich dokumentach." | mLegitymacja | „Pokaż dokument" |
+| `kdr-extend` | (kontekst KDR albo „karta duzej", „kdr") + „przedluz" | „Karta dziecka jest ważna do 18. urodzin. Jeśli dziecko dalej się uczy, kartę można przedłużyć do 25. roku życia: w urzędzie gminy albo przez Emp@tię składasz wniosek z zaświadczeniem ze szkoły lub uczelni." i karta dziecka, która kończy się najwcześniej. `[W]` | Ustawa o Karcie Dużej Rodziny | „Pokaż dokument" |
+| `kdr-discounts` | (kontekst KDR albo nazwa karty) + „znizk", „ulg" | Ulgi z ustawy: kolej 37%/49% dla rodziców, paszport 75%/50%, bezpłatny wstęp do parków narodowych; zniżki partnerów w „Znajdź zniżki" i Emp@tii. `[W]` | gov.pl: Tańsze wakacje z Kartą Dużej Rodziny | „Pokaż dokument" |
+| `kdr-valid` | (kontekst KDR albo nazwa karty) + „wazn", „kiedy" | Ważność karty osoby i lista kart bliskich z datami | Karta Dużej Rodziny | „Pokaż dokument" |
 | `zus` | „zus", „skladk" | Tylko Jan: kwota i termin składek. Inne osoby: brak dopasowania | termin z Dziś | – |
-| `lost` | „zgubil", „portfel", „ukradl" | „Najpierw warto zastrzec dokument i PESEL. W prototypie te usługi są tylko pokazane." | – | „Przejdź do usługi: Zastrzeż dokument" |
 | `sms` | „sms", „oszust", „dziwn" | „Nie klikaj linków z wiadomości. Podejrzany SMS możesz zgłosić w usłudze Bezpiecznie w sieci." | – | „Przejdź do usługi: Bezpiecznie w sieci" |
 | `hello` | „czesc", „dzien dobry", „pomoz", „w czym" | Lista czterech podpowiedzi osoby | – | – |
 | `fallback` | (reszta) | „Na to pytanie nie mam przygotowanej odpowiedzi w tej wersji. Zobacz Usługi albo zapytaj o swoją sprawę, dokumenty lub terminy." | – | „Otwórz Usługi" |

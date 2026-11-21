@@ -155,6 +155,42 @@ function studentReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   };
 }
 
+/** Imię z „Zofia Kowalska”. */
+const firstName = (name: string) => name.split(' ')[0] ?? name;
+/** Liczba dni z szablonu „{D+2900:num}”, żeby wskazać kartę, która kończy się najwcześniej. */
+const daysOf = (template: string) => Number(/\{D\+(\d+)/.exec(template)?.[1] ?? Infinity);
+
+function kdrReply(rule: 'kdr-valid' | 'kdr-extend' | 'kdr-discounts', input: AssistantInput, tr: Tr, lang: Lang): Draft {
+  const card = doc(input.persona, 'kdr');
+  if (!card) return { text: tr('Nie widzę Karty Dużej Rodziny w Twoich dokumentach.'), sources: [], actions: [] };
+  const actions = [showDocument(card.id, tr)];
+  const relatives = card.relatives ?? [];
+  if (rule === 'kdr-valid') {
+    const own = card.status.text.includes('bezterminowo') ? tr('Twoja karta jest ważna bezterminowo.') : `${tr(card.status.text)}.`;
+    const lines = relatives.map((r) => `• ${r.validUntil
+      ? tr('{name}: do {date}', { name: firstName(r.name), date: fillTemplate(r.validUntil, input.now, lang) })
+      : tr('{name}: bezterminowo', { name: firstName(r.name) })}`);
+    const text = lines.length ? [own, tr('Karty bliskich:'), ...lines].join('\n') : own;
+    return { text, sources: [{ label: 'Karta Dużej Rodziny' }], actions };
+  }
+  if (rule === 'kdr-extend') {
+    const first = relatives.filter((r) => r.validUntil).sort((a, b) => daysOf(a.validUntil!) - daysOf(b.validUntil!))[0];
+    const rule18 = tr('Karta dziecka jest ważna do 18. urodzin. Jeśli dziecko dalej się uczy, kartę można przedłużyć do 25. roku życia: w urzędzie gminy albo przez Emp@tię składasz wniosek z zaświadczeniem ze szkoły lub uczelni.');
+    const soonest = first
+      ? ` ${tr('Najwcześniej kończy się karta: {name}, {date}.', { name: firstName(first.name), date: fillTemplate(first.validUntil!, input.now, lang) })}`
+      : '';
+    return { text: rule18 + soonest, sources: [{ label: tr('Ustawa o Karcie Dużej Rodziny') }], actions };
+  }
+  const text = [
+    tr('Z ustawy, w całym kraju:'),
+    `• ${tr('Kolej: rodzice 37% taniej na bilety jednorazowe, 49% na miesięczne')}`,
+    `• ${tr('Paszport: opłata 75% taniej dla dzieci, 50% dla rodziców')}`,
+    `• ${tr('Bezpłatny wstęp do parków narodowych')}`,
+    tr('Zniżki partnerów są w „Znajdź zniżki” na karcie i w Emp@tii.'),
+  ].join('\n');
+  return { text, sources: [{ label: 'gov.pl: Tańsze wakacje z Kartą Dużej Rodziny' }], actions };
+}
+
 function zusReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const item = zusItem(input.persona)!;
   const days = item.dueInDays ?? 0;
@@ -183,6 +219,10 @@ function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
       return idReply(input, tr, lang);
     case 'student':
       return studentReply(input, tr, lang);
+    case 'kdr-valid':
+    case 'kdr-extend':
+    case 'kdr-discounts':
+      return kdrReply(rule, input, tr, lang);
     case 'zus':
       return zusReply(input, tr, lang);
     case 'lost':

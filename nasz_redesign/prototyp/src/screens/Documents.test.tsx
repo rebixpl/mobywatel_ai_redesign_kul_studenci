@@ -235,3 +235,15 @@ test('„Moi bliscy”: wiersz otwiera kartę członka rodziny, którą można o
   // Na karcie bliskiego nie ma znowu listy bliskich.
   expect(screen.queryByRole('group', { name: 'Moi bliscy' })).toBeNull();
 });
+
+test('kółko „Zapytaj” przy dokumencie otwiera asystenta z pytaniami o ten dokument', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: /Karta Dużej Rodziny/ }));
+  await user.click(within(container.querySelector<HTMLElement>('.n-card.front')!).getByRole('button', { name: 'Szczegóły' }));
+  expect(screen.queryByRole('button', { name: 'Zapytaj o ten dokument' })).toBeNull();
+  await user.click(within(container.querySelector<HTMLElement>('.n-kdr-shortcuts')!).getByRole('button', { name: 'Zapytaj' }));
+  expect(screen.getByText('Pytasz o: Karta Dużej Rodziny')).toBeInTheDocument();
+  await user.click(within(screen.getByRole('group', { name: 'Przykładowe pytania' })).getByRole('button', { name: 'Do kiedy jest ważna karta?' }));
+  expect(await within(screen.getByRole('log')).findByText(/Twoja karta jest ważna bezterminowo/)).toBeInTheDocument();
+});

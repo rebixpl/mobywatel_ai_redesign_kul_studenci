@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
+import { DOC_SUGGESTIONS } from '../assistant/rules';
 import { scriptedProvider } from '../assistant/scripted';
 import type { AssistantAction, AssistantProvider } from '../assistant/types';
 import { CASES } from '../domain/cases';
@@ -139,7 +140,8 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
   // Ostatnie pytanie bez odpowiedzi: pokazujemy „Myślę…” i przygotowujemy odpowiedź.
   const waiting = last?.role === 'user';
   const title = contextTitle(context, persona, now, t);
-  const suggestions = context?.caseId ? CASE_SUGGESTIONS : persona.assistantSuggestions;
+  const docKind = context?.documentId ? persona.documents.find((d) => d.id === context.documentId)?.kind : undefined;
+  const suggestions = context?.caseId ? CASE_SUGGESTIONS : docKind ? DOC_SUGGESTIONS[docKind] : persona.assistantSuggestions;
   const askedTexts = new Set(chat.filter((m) => m.role === 'user').map((m) => m.text));
   const followUps = !fresh && last?.role === 'assistant' ? suggestions.filter((s) => !askedTexts.has(t(s))).slice(0, 2) : [];
 

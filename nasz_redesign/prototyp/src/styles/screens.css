@@ -110,7 +110,6 @@
 .document .n-pad{padding-bottom:4px}
 .sec-head{display:flex;align-items:center;justify-content:space-between;padding:26px 16px 10px 0}
 .sec-head .n-sec{flex:1;padding-top:0;padding-bottom:0}
-.doc-ask{padding-top:6px}
 
 /* usługi */
 .search{position:relative;margin:0 16px 4px;display:flex;align-items:center}

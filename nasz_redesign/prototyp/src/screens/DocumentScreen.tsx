@@ -6,7 +6,6 @@ import { fillTemplate } from '../lib/template';
 import { maskSensitive } from '../lib/text';
 import { useApp } from '../state/AppProvider';
 import { Avatar } from '../ui/Avatar';
-import { Button } from '../ui/Button';
 import { DocCard } from '../ui/DocCard';
 import { Plate, isPlate } from '../ui/Plate';
 import { Group } from '../ui/Group';
@@ -77,7 +76,7 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
             subtitle={doc.status.tone === 'ok' ? status : undefined} />
         </Group>
       </div>
-      <Shortcuts doc={doc} />
+      <Shortcuts doc={doc} onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })} />
       {rest.length > 0 ? <section className="n-grp-wrap">
         <div className="sec-head">
           <h2 className="n-sec" id="doc-data">{t('Dane dokumentu')}</h2>
@@ -106,11 +105,6 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
           ))}
         </Group>
       ) : null}
-      <div className="n-pad doc-ask">
-        <Button variant="link" icon="assistant" onClick={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}>
-          {t('Zapytaj o ten dokument')}
-        </Button>
-      </div>
     </div>
   );
 }

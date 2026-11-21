@@ -28,7 +28,7 @@ export function statusText(doc: DocumentDef, now: Date, t: T): string {
 }
 
 /** Okrągłe skróty dokumentu. Bez usługi skrót jest nieaktywny. */
-export function Shortcuts({ doc }: { doc: DocumentDef }) {
+export function Shortcuts({ doc, onAsk }: { doc: DocumentDef; onAsk?: () => void }) {
   const open = useOpenService();
   const t = useT();
   return (
@@ -44,6 +44,17 @@ export function Shortcuts({ doc }: { doc: DocumentDef }) {
           </span>
         ),
       )}
+      {onAsk ? <AskShortcut onClick={onAsk} /> : null}
     </div>
+  );
+}
+
+/** Kółko „Zapytaj” w rzędzie skrótów dokumentu: asystent z pytaniami o ten dokument. */
+export function AskShortcut({ onClick }: { onClick: () => void }) {
+  const t = useT();
+  return (
+    <button type="button" onClick={onClick}>
+      <i className="glass"><Icon name="assistant" /></i>{t('Zapytaj')}
+    </button>
   );
 }
