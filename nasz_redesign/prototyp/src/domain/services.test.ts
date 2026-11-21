@@ -9,7 +9,7 @@ test('każda usługa ma własny znak', () => {
 
 test('kolor ikony mówi, z której grupy jest usługa (poza alarmem)', () => {
   const GROUP_TINT: Record<string, string> = {
-    'Ochrona danych': 'violet', 'Sprawy urzędowe': 'blue', Kierowcy: 'amber', Zdrowie: 'green', Bezpieczeństwo: 'teal',
+    'Ochrona danych': 'violet', 'Sprawy urzędowe': 'blue', Rodzina: 'blue', Kierowcy: 'amber', Zdrowie: 'green', Bezpieczeństwo: 'teal',
   };
   for (const s of SERVICES) {
     expect([s.id, s.tint]).toEqual([s.id, s.id === 'zagrozenia-zdrowia-publicznego' ? 'red' : GROUP_TINT[s.group]]);

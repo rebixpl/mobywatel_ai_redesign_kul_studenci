@@ -22,7 +22,10 @@ export const SERVICES: ServiceDef[] = [
   { id: 'paszport', group: 'Sprawy urzędowe', title: 'Paszport', icon: 'passport', tint: 'blue', caseIds: [],
     description: 'Informacje o paszporcie i o stanie złożonego wniosku.' },
   { id: 'rodzina', group: 'Sprawy urzędowe', title: 'Rodzina', icon: 'fam', tint: 'blue', caseIds: [],
-    description: 'Sprawy rodzinne, na przykład wnioski o świadczenia na dzieci.' },
+    description: 'Zgłoszenie urodzenia dziecka i inne sprawy rodzinne.' },
+  // W kategorii Rodzina (Usługi → Załatw sprawę → Rodzina), nie na liście Usług.
+  { id: 'zglos-urodzenie', group: 'Rodzina', title: 'Zgłoś urodzenie dziecka', icon: 'stroller', tint: 'blue', caseIds: [],
+    description: 'Zgłoszenie urodzenia w aplikacji: dziecko dostaje PESEL i zameldowanie, a Ty bezpłatny odpis aktu urodzenia.' },
   { id: 'odpowiedz-na-pismo', group: 'Sprawy urzędowe', title: 'Odpowiedz na pismo', icon: 'mail', tint: 'blue', caseIds: ['marta-us', 'jan-vat'],
     description: 'Odpowiedź na pismo z urzędu otrzymane przez e-Doręczenia.' },
   { id: 'ksiegi-wieczyste', group: 'Sprawy urzędowe', title: 'Księgi wieczyste', icon: 'house', tint: 'blue', caseIds: [],

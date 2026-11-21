@@ -59,7 +59,7 @@ export function ServicesScreen() {
   const groups = SERVICE_GROUPS
     .map((g) => ({ name: g, items: SERVICES.filter((s) => s.group === g && shown(g)(s)) }))
     .filter((g) => g.items.length > 0);
-  const found = new Set(SERVICES.filter(match).map((s) => s.id)).size;
+  const found = new Set(SERVICES.filter((s) => SERVICE_GROUPS.includes(s.group) && match(s)).map((s) => s.id)).size;
   const empty = found === 0;
 
   const row = (g: string) => (s: ServiceDef) => (

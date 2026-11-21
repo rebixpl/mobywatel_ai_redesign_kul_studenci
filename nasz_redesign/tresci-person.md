@@ -162,7 +162,7 @@ Kolejność grup i pozycji. `→ sprawa` otwiera sprawę, gdy należy do wybrane
 
 - **Dla Ciebie** (tylko pozycje powiązane ze sprawami i terminami wybranej osoby, budowane z danych).
 - **Ochrona danych:** Zastrzeż PESEL, Zastrzeż dokument, Bezpiecznie w sieci, Sprawdź dowód, Sprawdź PESEL.
-- **Sprawy urzędowe:** Dowód osobisty (→ `ewa-dowod`), Paszport, Rodzina, Odpowiedz na pismo (→ `marta-us`, `jan-vat`), Księgi wieczyste.
+- **Sprawy urzędowe:** Dowód osobisty (→ `ewa-dowod`), Paszport, Rodzina (lista jak w mObywatelu: Zgłoś urodzenie dziecka, Paszport dla dziecka, Karta Dużej Rodziny, gdy osoba ją ma), Odpowiedz na pismo (→ `marta-us`, `jan-vat`), Księgi wieczyste.
 - **Kierowcy:** Punkty karne, Mandaty (→ `kacper-mandat`), Sprawdź OC, mStłuczka.
 - **Zdrowie:** Recepty, mojeIKP, Zagrożenia zdrowia publicznego.
 - **Bezpieczeństwo:** Poradnik bezpieczeństwa, Szkolenia obronne.

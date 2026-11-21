@@ -88,3 +88,27 @@ test('przy pisaniu wiersze, które odpadają, chwilę się zwijają i nie da si�
   expect(await screen.findByRole('status')).toHaveTextContent('2 wyniki');
   await waitFor(() => expect(screen.queryByText('Recepty')).not.toBeInTheDocument());
 });
+
+test('Rodzina to lista usług jak w aplikacji: zgłoszenie urodzenia, paszport dziecka, KDR tylko z kartą', async () => {
+  const m = renderWithApp(<Shell />, { persona: 'marta', now });
+  await m.user.click(screen.getByRole('button', { name: 'Usługi' }));
+  // Zgłoszenie urodzenia jest w kategorii Rodzina, nie na liście Usług.
+  expect(screen.queryByRole('button', { name: /Zgłoś urodzenie dziecka/ })).toBeNull();
+  await m.user.click(screen.getByRole('button', { name: /^Rodzina/ }));
+  expect(screen.getByRole('heading', { name: 'Rodzina' })).toBeInTheDocument();
+  expect(screen.queryByText(/nie działa w prototypie/)).toBeNull();
+  const list = screen.getByRole('group', { name: 'Załatw sprawę' });
+  expect(within(list).getAllByRole('button').map((b) => b.querySelector('b')?.textContent))
+    .toEqual(['Zgłoś urodzenie dziecka', 'Paszport dla dziecka', 'Karta Dużej Rodziny']);
+  await m.user.click(within(list).getByRole('button', { name: /Karta Dużej Rodziny/ }));
+  expect(await screen.findByRole('group', { name: 'Moi bliscy' })).toBeInTheDocument();
+  m.unmount();
+
+  const k = renderWithApp(<Shell />, { persona: 'kacper', now });
+  await k.user.click(screen.getByRole('button', { name: 'Usługi' }));
+  await k.user.click(screen.getByRole('button', { name: /^Rodzina/ }));
+  const kList = screen.getByRole('group', { name: 'Załatw sprawę' });
+  expect(within(kList).queryByRole('button', { name: /Karta Dużej Rodziny/ })).toBeNull();
+  await k.user.click(within(kList).getByRole('button', { name: /Zgłoś urodzenie dziecka/ }));
+  expect(screen.getByText(/nie działa w prototypie/)).toBeInTheDocument();
+});
