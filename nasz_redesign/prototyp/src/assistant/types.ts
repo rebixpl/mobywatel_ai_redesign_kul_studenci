@@ -4,7 +4,7 @@ import type { Lang } from '../i18n';
 
 export type AssistantAction =
   | { kind: 'openCase'; caseId: string; label: string }
-  | { kind: 'openDocument'; documentId: string; label: string }
+  | { kind: 'openDocument'; documentId: string; label: string; discounts?: true }
   | { kind: 'openService'; serviceId: string; label: string }
   | { kind: 'openTab'; tab: Tab; label: string };
 

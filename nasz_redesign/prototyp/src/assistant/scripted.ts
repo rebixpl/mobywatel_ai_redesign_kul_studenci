@@ -188,7 +188,11 @@ function kdrReply(rule: 'kdr-valid' | 'kdr-extend' | 'kdr-discounts', input: Ass
     `• ${tr('Bezpłatny wstęp do parków narodowych')}`,
     tr('Zniżki partnerów są w „Znajdź zniżki” na karcie i w Emp@tii.'),
   ].join('\n');
-  return { text, sources: [{ label: 'gov.pl: Tańsze wakacje z Kartą Dużej Rodziny' }], actions };
+  return {
+    text,
+    sources: [{ label: 'gov.pl: Tańsze wakacje z Kartą Dużej Rodziny' }],
+    actions: [{ kind: 'openDocument', documentId: card.id, label: tr('Znajdź zniżki'), discounts: true }],
+  };
 }
 
 function zusReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {

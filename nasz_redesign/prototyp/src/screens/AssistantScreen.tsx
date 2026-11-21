@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent, KeyboardEvent } from 'react';
+import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { DOC_SUGGESTIONS } from '../assistant/rules';
 import { scriptedProvider } from '../assistant/scripted';
 import { typingTick, unlockTypingSound } from '../lib/typingSound';
@@ -39,6 +39,39 @@ const STREAM_FIRST = 3;
 const STREAM_INTERVAL_MS = 40;
 const STREAM_MAX_MS = 1120;
 
+/** Liczby z procentem pogrubione, żeby dało się je wyłapać wzrokiem. */
+function emphasize(line: string): ReactNode[] {
+  return line.split(/(\d+(?:[.,]\d+)?\s?%)/u).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+}
+
+/** Akapity i punkty „• ” jako prawdziwa lista (druga linia punktu z wcięciem); `cursor` stoi na końcu tekstu, który się dopisuje. */
+function AnswerBody({ text, cursor }: { text: string; cursor?: boolean }) {
+  const blocks: (string | string[])[] = [];
+  for (const line of text.split('\n')) {
+    const item = /^•\s?(.*)$/u.exec(line);
+    const last = blocks[blocks.length - 1];
+    if (item) Array.isArray(last) ? last.push(item[1] ?? '') : blocks.push([item[1] ?? '']);
+    else if (line.trim()) blocks.push(line);
+  }
+  // Kursor obejmuje ostatni znak, żeby nie wisiał po spacji ani w pustej linii.
+  const line = (s: string, last: boolean) => {
+    const caret = cursor && last ? /(\S)(\s*)$/u.exec(s) : null;
+    return caret
+      ? <>{emphasize(s.slice(0, caret.index))}<span className="chat-stream-cursor">{caret[1]}</span>{caret[2]}</>
+      : emphasize(s);
+  };
+  return (
+    <>
+      {blocks.map((b, i) => {
+        const last = i === blocks.length - 1;
+        return Array.isArray(b)
+          ? <ul key={i}>{b.map((li, j) => <li key={j}><span>{line(li, last && j === b.length - 1)}</span></li>)}</ul>
+          : <p key={i}>{line(b, last)}</p>;
+      })}
+    </>
+  );
+}
+
 function StreamedText({ id, text, active, onGrow, onDone }: {
   id: string; text: string; active: boolean; onGrow: () => void; onDone: (id: string) => void;
 }) {
@@ -67,18 +100,12 @@ function StreamedText({ id, text, active, onGrow, onDone }: {
   useLayoutEffect(onGrow, [n, onGrow]);
 
   const live = active && n < chars.length;
-  const shown = live ? chars.slice(0, n).join('') : text;
-  const caret = live ? /(\S)(\s*)$/u.exec(shown) : null;
   return (
     <>
       <span className="sr-only">{text}</span>
-      <span className="chat-text" aria-hidden="true">
-        <span className={`chat-stream-part${live ? ' live' : ''}`}>
-          {caret ? (
-            <>{shown.slice(0, caret.index)}<span className="chat-stream-cursor">{caret[1]}</span>{caret[2]}</>
-          ) : shown}
-        </span>
-      </span>
+      <div className={`chat-text chat-stream-part${live ? ' live' : ''}`} aria-hidden="true">
+        <AnswerBody text={live ? chars.slice(0, n).join('') : text} cursor={live} />
+      </div>
     </>
   );
 }
@@ -100,10 +127,10 @@ function Message({ m, stream, onGrow, onDone, onAction, onSource }: {
   }
   return (
     <div className="chat-msg bot">
-      <p>
+      <div className="chat-answer">
         <span className="sr-only">{t('Asystent:')} </span>
-        {streamed ? <StreamedText id={m.id} text={m.text} active={stream} onGrow={onGrow} onDone={onDone} /> : <span className="chat-text">{m.text}</span>}
-      </p>
+        {streamed ? <StreamedText id={m.id} text={m.text} active={stream} onGrow={onGrow} onDone={onDone} /> : <div className="chat-text"><AnswerBody text={m.text} /></div>}
+      </div>
       {!stream && m.sources?.length ? (
         <SourceNote sources={m.sources} onOpen={onSource} />
       ) : null}
@@ -259,6 +286,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
         return;
       case 'openDocument':
         if (below?.name !== 'document' || below.documentId !== a.documentId) nav.push({ name: 'document', documentId: a.documentId });
+        if (a.discounts) nav.sheet({ name: 'familyCardDiscounts', documentId: a.documentId });
         return;
       case 'openService':
         openService(a.serviceId);

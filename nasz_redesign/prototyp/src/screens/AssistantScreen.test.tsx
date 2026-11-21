@@ -161,7 +161,7 @@ test('dymek rośnie z tekstem, a źródła, akcje i dopytania pojawiają się po
     expect(visible.textContent).toBe('Urz');
     expect(visible.querySelector('.chat-stream-cursor')).toHaveTextContent('z');
     expect(visible.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(visible.parentElement?.textContent).toBe('Urz');
+    expect(visible.querySelector('p')?.textContent).toBe('Urz');
     expect(within(log).queryByRole('list', { name: 'Na podstawie' })).not.toBeInTheDocument();
     expect(within(log).queryByRole('button', { name: 'Otwórz sprawę' })).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Możesz też zapytać' })).not.toBeInTheDocument();

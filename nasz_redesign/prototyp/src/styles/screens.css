@@ -217,7 +217,12 @@
 .chat-msg.bot:not(.chat-thinking){width:88%}
 .chat-msg.bot:has(.chat-stream-part){animation:none}
 .chat-msg.bot:has(.chat-stream-part)>:is(.src-note,.chat-acts){animation:fade-in var(--dur-fast) var(--ease-out)}
-.chat-text{white-space:pre-line}
+.chat-text{display:flex;flex-direction:column;gap:8px}
+.chat-text ul{display:flex;flex-direction:column;gap:6px}
+/* Kropka w swojej kolumnie: druga linia punktu zaczyna się pod tekstem, nie pod kropką. */
+.chat-text li{display:grid;grid-template-columns:14px minmax(0,1fr)}
+.chat-text li::before{content:"•";color:var(--n-mut)}
+.chat-text strong{font-weight:650}
 /* Kursor przy dopisującej się odpowiedzi. */
 .chat-stream-cursor{position:relative}
 .chat-stream-cursor::after{content:"";position:absolute;top:50%;left:calc(100% + 2px);width:2px;height:.8em;border-radius:1px;

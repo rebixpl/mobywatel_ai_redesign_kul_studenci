@@ -247,3 +247,21 @@ test('kółko „Zapytaj” przy dokumencie otwiera asystenta z pytaniami o ten 
   await user.click(within(screen.getByRole('group', { name: 'Przykładowe pytania' })).getByRole('button', { name: 'Do kiedy jest ważna karta?' }));
   expect(await within(screen.getByRole('log')).findByText(/Twoja karta jest ważna bezterminowo/)).toBeInTheDocument();
 });
+
+test('odpowiedź o zniżkach ma listę z wyróżnionymi liczbami i przycisk do arkusza zniżek', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: /Karta Dużej Rodziny/ }));
+  await user.click(within(container.querySelector<HTMLElement>('.n-card.front')!).getByRole('button', { name: 'Szczegóły' }));
+  await user.click(within(container.querySelector<HTMLElement>('.n-kdr-shortcuts')!).getByRole('button', { name: 'Zapytaj' }));
+  await user.click(within(screen.getByRole('group', { name: 'Przykładowe pytania' })).getByRole('button', { name: 'Jakie mam zniżki z kartą?' }));
+  const log = screen.getByRole('log');
+  const button = await within(log).findByRole('button', { name: 'Znajdź zniżki' });
+  // Punkty to prawdziwa lista (druga linia punktu z wcięciem), procenty wyróżnione.
+  const items = log.querySelectorAll('.chat-text li');
+  expect(items).toHaveLength(3);
+  expect(items[0]!.textContent).toBe('Kolej: rodzice 37% taniej na bilety jednorazowe, 49% na miesięczne');
+  expect([...items[0]!.querySelectorAll('strong')].map((b) => b.textContent)).toEqual(['37%', '49%']);
+  await user.click(button);
+  expect(await screen.findByRole('dialog', { name: 'Zniżki dla rodziny' })).toBeVisible();
+});
