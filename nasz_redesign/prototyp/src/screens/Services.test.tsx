@@ -53,11 +53,11 @@ describe('Kod QR', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  test('przykładowy kod odlicza 3 minuty i da się go odświeżyć', () => {
+  test('kod odlicza 3 minuty, da się go odświeżyć i nie ma dopisku o przykładzie', () => {
     renderWithApp(<QrScreen />, { persona: 'marta', now });
     fireEvent.click(screen.getByRole('button', { name: /Pokaż kod/ }));
     expect(screen.getByRole('timer')).toHaveTextContent('3:00');
-    expect(screen.getByText('Kod przykładowy. Niczego nie potwierdza.')).toBeInTheDocument();
+    expect(screen.queryByText(/przykładowy/i)).toBeNull();
     act(() => vi.advanceTimersByTime(61_000));
     expect(screen.getByRole('timer')).toHaveTextContent('1:59');
     act(() => vi.advanceTimersByTime(120_000));

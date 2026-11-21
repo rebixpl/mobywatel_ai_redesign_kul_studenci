@@ -103,7 +103,7 @@ test('na pasku karty jest nazwa i znaczek rodzaju; status widać tylko, gdy coś
   expect(front.querySelector('.n-cvalid')).toHaveTextContent(/Ważny do/);
 });
 
-test('KDR pokazuje numer i pojedynczy status, a PESEL i liczba osób są dostępne po rozwinięciu', async () => {
+test('KDR w szczegółach ma dane ze wzoru karty elektronicznej (z jawnym PESEL-em), liczba osób jest po rozwinięciu, zniżki to symulacja', async () => {
   const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
   await user.click(screen.getByRole('button', { name: /Karta Dużej Rodziny/ }));
@@ -111,27 +111,35 @@ test('KDR pokazuje numer i pojedynczy status, a PESEL i liczba osób są dostęp
   expect(front).not.toHaveTextContent(/Liczba osób|PESEL/);
   expect(within(front).queryByRole('button', { name: 'Pokaż dane' })).toBeNull();
   await user.click(within(front).getByRole('button', { name: 'Szczegóły' }));
-  expect(screen.getByText('0000000 00001 01 001')).toBeVisible();
+  const card = container.querySelector<HTMLElement>('.n-card.face')!;
+  expect(within(card).getByText('0000000 00001 01 001')).toBeVisible();
+  expect(within(card).getByText('91071427765')).toBeVisible();
+  expect(within(card).getByText('RZECZPOSPOLITA POLSKA')).toBeVisible();
+  expect(card.querySelector('.n-holo')).not.toBeNull();
+  // Karta jest żywa: w stopce tyka sam zegar, bez kropki i znaczka obok.
+  expect(card.querySelector('.n-kdr-footer time')).not.toBeNull();
+  expect(card.querySelector('.n-kdr-footer .n-badge, .n-kdr-clock i')).toBeNull();
   expect(screen.getAllByText('Ważna bezterminowo')).toHaveLength(1);
-  expect(screen.getByRole('link', { name: 'Znajdź zniżki' })).toHaveAttribute('href', 'https://empatia.gov.pl/znizki-i-ulgi-partnerow-kdr');
-  await user.click(screen.getByRole('button', { name: 'Rodzina' }));
-  expect(screen.getByText('Liczba osób w rodzinie: 5')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Znajdź zniżki' }));
+  const discounts = within(screen.getByRole('dialog', { name: 'Zniżki dla rodziny' }));
+  expect(discounts.getByText('Symulacja: przykładowe zniżki')).toBeVisible();
+  expect(discounts.getByRole('link', { name: /Emp@ti/ })).toHaveAttribute('href', 'https://empatia.gov.pl/znizki-i-ulgi-partnerow-kdr');
+  await user.keyboard('{Escape}');
+  expect(screen.getByText('Liczba osób w rodzinie')).not.toBeVisible();
   await user.click(screen.getByText('Dane dokumentu'));
-  expect(screen.getByText('••••••• 7765')).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'Pokaż dane' }));
-  expect(screen.getByText('91071427765')).toBeVisible();
-  await user.click(screen.getByText('Dane dokumentu'));
-  expect(screen.queryByText('91071427765')).toBeNull();
-  const present = screen.getByRole('button', { name: 'Okaż kartę' });
+  expect(screen.getByText('Liczba osób w rodzinie')).toBeVisible();
+  expect(screen.getByText('5')).toBeVisible();
+  expect(screen.queryByText('••••••• 7765')).toBeNull();
+  const present = within(container.querySelector<HTMLElement>('.n-kdr-shortcuts')!).getByRole('button', { name: 'Kod QR' });
   await user.click(present);
-  const dialog = within(screen.getByRole('dialog', { name: 'Karta Dużej Rodziny' }));
-  expect(dialog.getByText('Symulacja okazania karty')).toBeVisible();
-  expect(dialog.getByText('91071427765')).toBeVisible();
-  expect(dialog.getByText('Ważna bezterminowo')).toBeVisible();
-  expect(dialog.getByText('Kod przykładowy. Niczego nie potwierdza.')).toBeVisible();
+  const sheet = screen.getByRole('dialog', { name: 'Kod QR' });
+  const dialog = within(sheet);
+  // Arkusz nie powtarza karty, która stoi nad nim: ma tylko kod do weryfikacji.
+  expect(sheet.querySelector('.n-card')).toBeNull();
+  expect(dialog.getByRole('img', { name: 'Kod QR do weryfikacji' })).toBeVisible();
+  expect(dialog.queryByText(/przykładowy/i)).toBeNull();
   await user.keyboard('{Escape}');
   expect(screen.queryByRole('dialog')).toBeNull();
-  expect(screen.queryByText('91071427765')).toBeNull();
   expect(present).toHaveFocus();
 });
 

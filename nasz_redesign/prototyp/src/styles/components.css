@@ -316,7 +316,20 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-kdr-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #ffffff47;padding-top:8px;font-size:var(--fs-11);font-weight:600}
 .n-kdr-footer .n-badge{width:32px;height:32px;font-size:21px;border-radius:9px}
 .n-kdr-valid{display:flex;align-items:center;gap:5px}
-.n-kdr-valid .ic{font-size:15px}
+.n-kdr-rp{margin:-6px 0 10px;font-size:var(--fs-10);font-weight:700;letter-spacing:.08em;opacity:.9}
+.n-card.face .n-kdr-number+.n-kdr-number{margin-top:6px}
+.n-kdr-number dd{white-space:nowrap}
+.n-card.face .n-cbody>.n-holo{position:absolute;top:-12px;right:0}
+/* Znak zamiast hologramu z orłem: cienka rozeta jak na banknocie, po której co kilka sekund przechodzi połysk z lekką tęczą. */
+.n-holo{flex:none;width:44px;height:44px;margin-left:auto;
+  -webkit-mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="%23000" stroke-width=".8"><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%280 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2815 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2830 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2845 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2860 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2875 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2890 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28105 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28120 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28135 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28150 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28165 24 24%29"/><circle cx="24" cy="24" r="23" stroke-width="1.2"/><circle cx="24" cy="24" r="5"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="%23000" stroke-width=".8"><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%280 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2815 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2830 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2845 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2860 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2875 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2890 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28105 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28120 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28135 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28150 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28165 24 24%29"/><circle cx="24" cy="24" r="23" stroke-width="1.2"/><circle cx="24" cy="24" r="5"/></svg>') center/contain no-repeat;
+  background:linear-gradient(115deg,#ffffff70 0 38%,#ffd9f4 44%,#fff 49%,#cdf1ff 54%,#e9ffd9 58%,#ffffff70 64% 100%) 100% 0/300% 100% no-repeat;
+  animation:holo-sheen 5s ease-in-out infinite}
+@keyframes holo-sheen{0%,35%{background-position:100% 0}75%,100%{background-position:0 0}}
+@media (prefers-reduced-motion: reduce){.n-holo{animation:none;background-position:50% 0}}
+.n-kdr-clock{margin-left:auto;font-variant-numeric:tabular-nums}
+.n-kdr-generated{color:var(--n-mut);font-size:var(--fs-11)}
+.n-kdr-valid .ic{font-size:16px;stroke-width:2.4}
 /* Z tyłu pasek z nazwą jest przyciskiem na całą szerokość karty, wysoki na pasek stosu. */
 .n-card .n-ctop{margin:-16px -18px 0;padding:0 18px;min-height:var(--strip);width:calc(100% + 36px);text-align:left;color:inherit}
 .n-card.back .n-ctop{height:var(--strip)}
@@ -339,6 +352,9 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-chip.alert{background:#fff;color:#C21E3A;border-color:#fff}
 .n-cid{display:flex;gap:14px;align-items:center}
 .n-stack .n-card[data-kind="pojazd"] .n-cbody{flex:1;gap:10px}
+/* Karta bez wiersza ważności (np. KDR) ma tę samą wysokość: przycisk zostaje przy dole, wolne miejsce dzieli się nad i pod osobą. */
+.n-stack .n-card.front .n-cbody{flex:1}
+.n-stack .n-card.front .n-cbody>.n-cid:first-child{margin-block:auto}
 .n-card[data-kind="pojazd"] .n-cid{flex:1;flex-wrap:wrap;gap:10px}
 .n-card[data-kind="pojazd"] .n-cid>.n-av.car.photo{display:block;flex:1 1 40%;min-width:80px;max-width:152px;height:auto}
 .n-card[data-kind="pojazd"] .n-cid>.n-av+span{flex:1 1 8.5em;min-width:min(100%,8.5em);overflow-wrap:anywhere}
@@ -369,16 +385,14 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-short [aria-disabled="true"]{opacity:.55}
 .n-kdr-shortcuts{grid-template-columns:repeat(3,minmax(0,80px));gap:10px}
 .n-kdr-shortcuts a{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:44px;color:var(--n-ink);text-decoration:none}
-.n-kdr-present-holder .n-av{flex:none}
-.n-kdr-presentation time{font-variant-numeric:tabular-nums}
-.n-kdr-family[hidden]{display:none}
-.n-kdr-family-count{margin-top:12px;padding:12px 14px;font-size:var(--fs-11);color:var(--n-mut)}
+.n-kdr-more{margin:0 4px}
+.n-kdr-more .n-link{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .n-kdr-data{padding-top:18px}
 .n-kdr-data summary{min-height:44px;padding:8px 14px;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600}
 .n-kdr-data summary::-webkit-details-marker{display:none}
 .n-kdr-data summary .ic{color:var(--n-chev);font-size:16px}
 .n-kdr-data details[open] summary .ic{transform:rotate(90deg)}
-.n-kdr-data details[open] .n-r{border-top:1px solid var(--n-line)}
+.n-kdr-data details[open] summary+.n-r{border-top:1px solid var(--n-line)}
 .n-av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--n-tint);color:var(--n-pri);font-weight:700;font-size:var(--fs-12)}
 /* zdjęcie 4:5 w kółku: twarz jest w górnej części kadru */
 .n-av.photo,.n-circ.av{overflow:hidden}

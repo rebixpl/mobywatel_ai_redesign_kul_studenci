@@ -1,57 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useT } from '../i18n/useT';
 import { useApp } from '../state/AppProvider';
 import { Button } from '../ui/Button';
 import { Callout } from '../ui/Callout';
 import { Icon } from '../ui/Icon';
+import { rng, SampleCode } from '../ui/SampleCode';
 import { TopBar } from './TopBar';
 
-const SIZE = 25;
 const VALID_S = 180;
-
-/** Prosty generator liczb z ziarnem (mulberry32), żeby kod nie zmieniał się przy każdym renderze. */
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function inFinder(x: number, y: number) {
-  const corner = (cx: number, cy: number) => x >= cx && x < cx + 7 && y >= cy && y < cy + 7;
-  return corner(0, 0) || corner(SIZE - 7, 0) || corner(0, SIZE - 7);
-}
-
-function SampleCode({ seed }: { seed: number }) {
-  const t = useT();
-  const cells = useMemo(() => {
-    const r = rng(seed);
-    const out: [number, number][] = [];
-    for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
-      if (!inFinder(x, y) && r() > 0.52) out.push([x, y]);
-    }
-    return out;
-  }, [seed]);
-  const finder = (x: number, y: number) => (
-    <g key={`${x}-${y}`}>
-      <rect x={x} y={y} width={7} height={7} rx={1.4} fill="#15172B" />
-      <rect x={x + 1} y={y + 1} width={5} height={5} rx={0.9} fill="#fff" />
-      <rect x={x + 2} y={y + 2} width={3} height={3} rx={0.6} fill="#15172B" />
-    </g>
-  );
-  return (
-    <svg className="qr-code" viewBox={`-1 -1 ${SIZE + 2} ${SIZE + 2}`} role="img" aria-label={t('Przykładowy kod QR')}>
-      <rect x={-1} y={-1} width={SIZE + 2} height={SIZE + 2} fill="#fff" />
-      {cells.map(([x, y]) => <rect key={`${x}.${y}`} x={x} y={y} width={1.02} height={1.02} fill="#15172B" />)}
-      {finder(0, 0)}{finder(SIZE - 7, 0)}{finder(0, SIZE - 7)}
-    </svg>
-  );
-}
 
 function ShowCode() {
   const { now } = useApp();
@@ -79,7 +36,6 @@ function ShowCode() {
       ) : (
         <Button onClick={() => { setSeed((s) => s + 1); setLeft(VALID_S); }}>{t('Odśwież kod')}</Button>
       )}
-      <p className="n-sim">{t('Kod przykładowy. Niczego nie potwierdza.')}</p>
     </div>
   );
 }
