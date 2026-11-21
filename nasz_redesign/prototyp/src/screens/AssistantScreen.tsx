@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { FormEvent, KeyboardEvent } from 'react';
 import { DOC_SUGGESTIONS } from '../assistant/rules';
 import { scriptedProvider } from '../assistant/scripted';
+import { typingTick, unlockTypingSound } from '../lib/typingSound';
 import type { AssistantAction, AssistantProvider } from '../assistant/types';
 import { CASES } from '../domain/cases';
 import type { Persona, SourceLink } from '../domain/types';
@@ -56,6 +57,7 @@ function StreamedText({ id, text, active, onGrow, onDone }: {
     function tick(time: number) {
       const count = STREAM_FIRST + Math.max(0, Math.floor((time - started) / STREAM_INTERVAL_MS)) * step;
       setN(count);
+      typingTick(time);
       if (count < chars.length) frame = requestAnimationFrame(tick);
       else onDone(id);
     }
@@ -148,6 +150,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
   const send = (raw: string) => {
     const text = raw.trim().slice(0, MAX_LENGTH);
     if (!text || waiting) return;
+    unlockTypingSound();
     followEnd.current = true;
     setFresh(null);
     dispatch({ type: 'chatAppend', message: { id: makeId(Math.random), role: 'user', text, at: now.toISOString() } });
