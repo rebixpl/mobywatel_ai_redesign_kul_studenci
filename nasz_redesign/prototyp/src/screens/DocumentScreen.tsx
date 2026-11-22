@@ -16,6 +16,7 @@ import { StatusRow } from '../ui/StatusRow';
 import { FamilyCardScreen } from './FamilyCardScreen';
 import { CardFooter, Shortcuts, statusText } from './docParts';
 import { useNav } from './useNav';
+import { useOpenService } from '../state/effects';
 import { InfoRow } from '../ui/InfoRow';
 import { Pill } from '../ui/Pill';
 
@@ -26,6 +27,7 @@ const VEHICLE_FACE_LABELS = ['Marka i model', 'Numer rejestracyjny'];
 export function DocumentScreen({ documentId, reveal, relative }: { documentId: string; reveal?: boolean; relative?: number }) {
   const { persona, now } = useApp();
   const nav = useNav();
+  const openService = useOpenService();
   const t = useT();
   const [shown, setShown] = useState(Boolean(reveal));
   const doc = persona.documents.find((d) => d.id === documentId);
@@ -46,7 +48,12 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
   const face: Field[] = doc.fields.some((f) => f.label === 'Imię') ? open.slice(0, 3)
     : person ? [{ label: 'Imię i nazwisko', value: `${persona.firstName} ${persona.lastName}` }, ...open.slice(0, 2)]
     : open.slice(0, 2);
-  const rest = doc.fields.filter((f) => !face.includes(f));
+  // Data ważności, która stoi już w stopce karty, nie powtarza się w danych pod kartą.
+  const rest = doc.fields.filter((f) => !face.includes(f) && !(person && /ważn/i.test(f.label) && status.includes(fillTemplate(f.value, now))));
+  // W rzędzie mieszczą się 4 kółka (jak przy KDR); usługi ponad to idą jako wiersze pod danymi.
+  const room = 4 - (person ? 1 : 0) - 1;
+  const circles = doc.shortcuts.slice(0, room);
+  const more = doc.shortcuts.slice(room).filter((s) => s.serviceId);
   const hasSensitive = rest.some((f) => f.sensitive);
 
   return (
@@ -80,7 +87,7 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
             subtitle={doc.status.tone === 'ok' ? status : undefined} />
         </Group>}
       </div>
-      <Shortcuts doc={doc} onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}
+      <Shortcuts doc={doc} items={circles} onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}
         onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined} />
       {rest.length > 0 ? (
         <Group label={t('Dane dokumentu')} action={hasSensitive ? (
@@ -89,6 +96,11 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
           {rest.map((f) => (
             <InfoRow key={f.label} label={t(f.label)} lang="pl" value={f.sensitive && !shown ? maskSensitive(f.value) : fillTemplate(f.value, now)} />
           ))}
+        </Group>
+      ) : null}
+      {more.length > 0 ? (
+        <Group label={t('Usługi')}>
+          {more.map((s) => <Row key={s.label} icon={{ name: s.icon, tint: 'blue' }} title={t(s.label)} chevron onClick={() => openService(s.serviceId!)} />)}
         </Group>
       ) : null}
       {related.length > 0 ? (

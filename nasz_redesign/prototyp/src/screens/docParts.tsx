@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { DocumentDef, IconName, Persona } from '../domain/types';
+import type { DocShortcut, DocumentDef, IconName, Persona } from '../domain/types';
 import { localeOf } from '../i18n';
 import type { T } from '../i18n/useT';
 import { useT } from '../i18n/useT';
@@ -57,14 +57,16 @@ export function ShortcutButton({ icon, label, onClick }: { icon: IconName; label
 }
 
 /** Rząd skrótów dokumentu: Kod QR (gdy jest), skróty ekranu (`children`), usługi dokumentu, na końcu „Zapytaj”. */
-export function Shortcuts({ doc, onAsk, onQr, children }: { doc: DocumentDef; onAsk?: () => void; onQr?: () => void; children?: ReactNode }) {
+export function Shortcuts({ doc, items = doc.shortcuts, onAsk, onQr, children }: {
+  doc: DocumentDef; items?: DocShortcut[]; onAsk?: () => void; onQr?: () => void; children?: ReactNode;
+}) {
   const open = useOpenService();
   const t = useT();
   return (
     <div className="n-short">
       {onQr ? <ShortcutButton icon="qr" label={t('Kod QR')} onClick={onQr} /> : null}
       {children}
-      {doc.shortcuts.map((s) => (
+      {items.map((s) => (
         <ShortcutButton key={s.label} icon={s.icon} label={t(s.label)} onClick={s.serviceId ? () => open(s.serviceId!) : undefined} />
       ))}
       {onAsk ? <ShortcutButton icon="assistant" label={t('Zapytaj')} onClick={onAsk} /> : null}

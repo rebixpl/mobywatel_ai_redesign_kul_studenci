@@ -284,3 +284,15 @@ test('mDowód ma w stopce karty status z zegarem i skrót Kod QR; pojazd zostaje
   expect(v.container.querySelector('.n-kdr-footer')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Kod QR' })).toBeNull();
 });
+
+test('mDowód: data ważności tylko w stopce, 4 kółka skrótów, „Sprawdź PESEL” jako wiersz w Usługach', () => {
+  const { container, unmount } = renderWithApp(<DocumentScreen documentId="mdowod" />, { persona: 'marta', now });
+  expect(screen.queryByText('Dowód ważny do')).toBeNull();
+  expect(screen.getAllByText(/20\.05\.2031/)).toHaveLength(1);
+  expect([...container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Kod QR', 'Zastrzeż dokument', 'Nowy dowód', 'Zapytaj']);
+  expect(within(screen.getByRole('group', { name: 'Usługi' })).getByRole('button', { name: /Sprawdź PESEL/ })).toBeInTheDocument();
+  unmount();
+  // U Kacpra w stopce prawa jazdy są punkty, więc „Ważne do” zostaje w danych.
+  renderWithApp(<DocumentScreen documentId="prawo-jazdy" />, { persona: 'kacper', now });
+  expect(screen.getByText('Ważne do')).toBeInTheDocument();
+});

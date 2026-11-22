@@ -289,6 +289,10 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card .n-av.car{width:96px;height:72px;background:none;border-radius:0}
 .n-card .n-av.car img{object-fit:contain;object-position:center;filter:none}
 .n-card.face[data-kind="pojazd"]>.n-ctop{display:none}
+/* Na licu dokumentu osobistego nazwa jest już w pasku ekranu: zostaje sam znaczek w rogu, zdjęcie zaczyna się u góry. */
+.n-card.face:is([data-kind="mdowod"],[data-kind="prawo-jazdy"],[data-kind="legitymacja"])>.n-ctop{position:absolute;top:14px;right:14px;z-index:1;margin:0;padding:0;width:auto;min-height:0}
+.n-card.face:is([data-kind="mdowod"],[data-kind="prawo-jazdy"],[data-kind="legitymacja"]) .n-cname{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.n-card.face:is([data-kind="mdowod"],[data-kind="prawo-jazdy"],[data-kind="legitymacja"]) .n-face-data>div:first-child{padding-right:40px}
 .n-card.face[data-kind="pojazd"] .n-face{flex-wrap:wrap;align-items:center;gap:10px}
 .n-card.face[data-kind="pojazd"] .n-face-id{flex:1 1 41%;min-width:80px;align-items:center}
 .n-card.face[data-kind="pojazd"] .n-face-data{flex:1 1 8.5em;min-width:min(100%,8.5em);gap:8px}
