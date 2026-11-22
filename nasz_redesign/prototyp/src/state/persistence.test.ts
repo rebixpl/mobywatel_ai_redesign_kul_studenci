@@ -31,12 +31,17 @@ test('uszkodzony zapis i zła wersja dają null', () => {
   expect(loadState(st)).toBeNull();
 });
 
-test('zapis bez sprawy którejś osoby daje null', () => {
+test('zła sprawa jednej osoby zeruje tylko tę osobę; reszta postępu i ustawienia zostają', () => {
   const st = mem();
-  const s = initialAppState('marta');
+  let s = initialAppState('marta');
+  s = appReducer(s, { type: 'case', caseId: 'marta-us', action: { type: 'start', at: 'x' } });
+  s = appReducer(s, { type: 'setLang', lang: 'uk' });
   const broken = { ...s, byPersona: { ...s.byPersona, jan: { ...s.byPersona.jan, cases: {} } } };
   saveState(st, broken);
-  expect(loadState(st)).toBeNull();
+  const back = loadState(st)!;
+  expect(back.byPersona.jan).toEqual(initialAppState().byPersona.jan);
+  expect(back.byPersona.marta.cases['marta-us']!.status).toBe('draft');
+  expect(back.settings.lang).toBe('uk');
 });
 
 test('brak pamięci nie rzuca', () => {

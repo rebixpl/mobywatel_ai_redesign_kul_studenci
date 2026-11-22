@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useT } from '../i18n/useT';
 import { useApp } from '../state/AppProvider';
@@ -7,6 +7,7 @@ import { Callout } from '../ui/Callout';
 import { Icon } from '../ui/Icon';
 import { rng, SampleCode } from '../ui/SampleCode';
 import { TopBar } from './TopBar';
+import { useFocusOnChange } from '../ui/useFocusOnChange';
 
 const VALID_S = 180;
 
@@ -15,6 +16,8 @@ function ShowCode() {
   const t = useT();
   const [seed, setSeed] = useState(() => Math.floor(now.getTime() / 1000));
   const [left, setLeft] = useState(VALID_S);
+  const digitsRef = useRef<HTMLParagraphElement>(null);
+  useFocusOnChange(seed, digitsRef);
   const running = left > 0;
   useEffect(() => {
     if (!running) return;
@@ -27,7 +30,7 @@ function ShowCode() {
   return (
     <div className="qr-panel">
       <SampleCode seed={seed} />
-      <p className="qr-digits" aria-label={t('Kod: {digits}', { digits: digits.split('').join(' ') })}>{digits.slice(0, 3)} {digits.slice(3)}</p>
+      <p className="qr-digits" ref={digitsRef} tabIndex={-1} aria-label={t('Kod: {digits}', { digits: digits.split('').join(' ') })}>{digits.slice(0, 3)} {digits.slice(3)}</p>
       {left > 0 ? (
         <>
           <p className="qr-timer">{t('Kod ważny jeszcze')} <span role="timer" aria-live="off">{mm}:{ss}</span></p>

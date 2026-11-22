@@ -120,3 +120,11 @@ test('zapis szkicu nie zapisuje opcji „nie wiem” jako odpowiedzi', () => {
   expect(picked.answers.kwota).toEqual({ kind: 'choice', optionId: 'kwota-1230' });
   expect(picked.stepIndex).toBe(1);
 });
+
+test('wstecz w trakcie poprawki ze sprawdzenia wraca do sprawdzenia, nie do poprzedniego pytania', () => {
+  for (const i of [0, 1]) {
+    const s = r(def, r(def, toReview(), { type: 'edit', stepId: def.steps[i]!.id }), { type: 'back' });
+    expect(isReview(def, s)).toBe(true);
+    expect(s.returnToReview).toBe(false);
+  }
+});

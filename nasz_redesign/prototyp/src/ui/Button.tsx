@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import type { ReactNode } from 'react';
 import type { IconName } from '../domain/types';
 import { Icon } from './Icon';
@@ -10,17 +11,18 @@ const CLASS = {
   link: 'n-link',
 } as const;
 
-export function Button(p: {
+export const Button = forwardRef<HTMLButtonElement, {
   children: ReactNode;
   variant?: keyof typeof CLASS;
   onClick?: () => void;
   disabled?: boolean;
   icon?: IconName;
   full?: boolean;
-}) {
+}>(function Button(p, ref) {
   const variant = p.variant ?? 'primary';
   return (
     <button
+      ref={ref}
       type="button"
       className={`${CLASS[variant]}${p.full ? ' full' : ''}`}
       onClick={p.onClick}
@@ -30,4 +32,4 @@ export function Button(p: {
       <span>{p.children}</span>
     </button>
   );
-}
+});

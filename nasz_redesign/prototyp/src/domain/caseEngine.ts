@@ -75,8 +75,10 @@ export function caseReducer(def: CaseDef, state: CaseState, action: CaseAction):
 
     case 'back':
       if (state.status !== 'draft' && state.status !== 'notSent') return state;
-      if (state.stepIndex === 0 && !state.returnToReview) return state;
-      return { ...state, status: 'draft', stepIndex: Math.max(0, state.stepIndex - 1), returnToReview: false };
+      // Poprawka otwarta ze sprawdzenia: wstecz wraca do sprawdzenia, odpowiedzi zostają bez zmian.
+      if (state.returnToReview) return { ...state, status: 'draft', stepIndex: def.steps.length, returnToReview: false };
+      if (state.stepIndex === 0) return state;
+      return { ...state, status: 'draft', stepIndex: state.stepIndex - 1 };
 
     case 'edit': {
       if (state.status !== 'draft' && state.status !== 'notSent') return state;

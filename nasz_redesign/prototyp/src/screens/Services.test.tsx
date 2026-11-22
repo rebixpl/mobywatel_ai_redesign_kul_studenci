@@ -65,6 +65,7 @@ describe('Kod QR', () => {
     act(() => vi.advanceTimersByTime(120_000));
     fireEvent.click(screen.getByRole('button', { name: 'Odśwież kod' }));
     expect(screen.getByRole('timer')).toHaveTextContent('3:00');
+    expect(screen.getByLabelText(/^Kod: /)).toHaveFocus();
   });
 
   test('skanowanie mówi wprost, że kamera nie jest używana', () => {

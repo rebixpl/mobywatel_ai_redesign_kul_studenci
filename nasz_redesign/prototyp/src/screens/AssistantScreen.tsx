@@ -31,7 +31,10 @@ function contextTitle(context: AssistantContext | undefined, persona: Persona, n
     const def = CASES[context.caseId];
     return def ? fillTemplate(t(def.title), now, t.lang) : null;
   }
-  if (context?.documentId) return persona.documents.find((d) => d.id === context.documentId)?.title ?? null;
+  if (context?.documentId) {
+    const doc = persona.documents.find((d) => d.id === context.documentId);
+    return doc ? t(doc.title) : null;
+  }
   const service = context?.serviceId && SERVICES.find((s) => s.id === context.serviceId);
   return service ? t(service.title) : null;
 }

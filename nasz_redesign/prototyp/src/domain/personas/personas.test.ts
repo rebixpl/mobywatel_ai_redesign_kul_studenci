@@ -1,5 +1,6 @@
 import { PERSONAS, PERSONA_ORDER } from './index';
 import { SERVICES } from '../services';
+import { CASES } from '../cases';
 
 test('są cztery osoby w ustalonej kolejności', () =>
   expect(PERSONA_ORDER).toEqual(['marta', 'jan', 'ewa', 'kacper']));
@@ -37,6 +38,31 @@ test('skróty dokumentów wskazują istniejące usługi', () => {
   for (const id of PERSONA_ORDER) {
     for (const d of PERSONAS[id].documents) {
       for (const s of d.shortcuts) if (s.serviceId) expect(ids.has(s.serviceId)).toBe(true);
+    }
+  }
+});
+
+// Ten sam termin jest wpisany w kilku miejscach (tytuł, opis, karta dokumentu, pozycja w Dziś); muszą się zgadzać.
+const plusDays = (text: string) => [...text.matchAll(/\{D\+(\d+)(?::\w+)?\}/g)].map((m) => Number(m[1]));
+
+test('termin sprawy jest ten sam w tytule, opisie, skutku i liczbie dni', () => {
+  for (const def of Object.values(CASES)) {
+    if (!def) continue;
+    const text = JSON.stringify(def);
+    for (const k of plusDays(text)) expect([def.id, k]).toEqual([def.id, def.deadlineInDays]);
+    for (const m of text.matchAll(/za (\d+) dni/g)) expect([def.id, Number(m[1])]).toEqual([def.id, def.deadlineInDays]);
+  }
+});
+
+test('data na karcie dokumentu zgadza się z pozycją w Dziś i ze sprawą, do której dokument należy', () => {
+  for (const p of Object.values(PERSONAS)) {
+    for (const d of p.documents) {
+      const days = plusDays(JSON.stringify([d.status, d.fields]));
+      const expected = [
+        ...p.today.filter((i) => i.documentId === d.id && i.dueInDays !== undefined).map((i) => i.dueInDays!),
+        ...d.relatedCaseIds.map((id) => CASES[id]?.deadlineInDays).filter((n): n is number => n !== undefined),
+      ];
+      for (const k of days) for (const e of expected) expect([p.id, d.id, k]).toEqual([p.id, d.id, e]);
     }
   }
 });

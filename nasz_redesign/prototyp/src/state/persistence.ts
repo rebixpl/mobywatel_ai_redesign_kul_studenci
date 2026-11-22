@@ -3,7 +3,7 @@ import { CASES } from '../domain/cases';
 import { initialCaseState } from '../domain/caseEngine';
 import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
 import type { Answers, CaseDef, CaseState, CaseStatus, LogEntry, PersonaId, StepDef } from '../domain/types';
-import { DEFAULT_SETTINGS, defaultNav } from './appReducer';
+import { DEFAULT_SETTINGS, defaultNav, initialPersonaState } from './appReducer';
 import type { AppState, ChatMessage, PersonaState, Theme } from './types';
 
 export const STORAGE_KEY = 'sprawy-na-dzis:v1';
@@ -92,7 +92,7 @@ function readPersona(id: PersonaId, raw: unknown): PersonaState | null {
   };
 }
 
-/** null: brak zapisu, błąd JSON, zła wersja albo brak sprawy którejś osoby. */
+/** null: brak zapisu, błąd JSON albo zła wersja. Uszkodzona osoba wraca do stanu początkowego, reszta zostaje. */
 export function loadState(storage: Storage | null): AppState | null {
   if (!storage) return null;
   try {
@@ -102,9 +102,7 @@ export function loadState(storage: Storage | null): AppState | null {
     if (!isObject(data) || data.version !== 1 || !isPersonaId(data.personaId) || !isObject(data.byPersona)) return null;
     const byPersona = {} as Record<PersonaId, PersonaState>;
     for (const id of PERSONA_ORDER) {
-      const p = readPersona(id, data.byPersona[id]);
-      if (!p) return null;
-      byPersona[id] = p;
+      byPersona[id] = readPersona(id, data.byPersona[id]) ?? initialPersonaState(id);
     }
     const s = isObject(data.settings) ? data.settings : {};
     const settings = {

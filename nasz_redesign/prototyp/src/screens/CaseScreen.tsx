@@ -14,6 +14,7 @@ import { StatusRow } from '../ui/StatusRow';
 import { Timeline } from '../ui/Timeline';
 import { useNav } from './useNav';
 import { InfoRow } from '../ui/InfoRow';
+import { useFocusOnChange } from '../ui/useFocusOnChange';
 
 const STAGE_ACTION = { start: 'Zacznij', resume: 'Dokończ', check: 'Sprawdź status' } as const;
 
@@ -24,6 +25,8 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
   const headingRef = useRef<HTMLHeadingElement>(null);
   const statusRef = useRef<HTMLElement>(null);
   const [showSent, setShowSent] = useState(false);
+  const sentHeading = useRef<HTMLHeadingElement>(null);
+  useFocusOnChange(showSent, sentHeading);
   const tr = useT();
   const t = (s: string) => fillTemplate(tr(s), now, tr.lang);
 
@@ -98,7 +101,7 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
         </section>
 
         {isSent && showSent ? (
-          <Group label={tr(byGender(persona.gender, 'Co wysłałaś', 'Co wysłałeś'))}>
+          <Group label={tr(byGender(persona.gender, 'Co wysłałaś', 'Co wysłałeś'))} headingRef={sentHeading}>
             {reviewRows(def, state, persona, now, tr.lang).map((r) => (
               <InfoRow key={r.label} label={`${r.label}, ${r.source}`} value={r.value} lang="pl" />
             ))}

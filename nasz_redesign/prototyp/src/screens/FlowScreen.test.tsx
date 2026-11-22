@@ -51,6 +51,10 @@ test('opcja „nie wiem” u Jana zapisuje szkic zamiast odpowiedzi', async () =
 test('Ewa dodaje zdjęcie i wybiera urząd', async () => {
   const { user } = renderWithApp(<FlowScreen caseId="ewa-dowod" />, { persona: 'ewa', now, storage: storageWithDraft('ewa', 'ewa-dowod', 1) });
   await user.click(screen.getByRole('button', { name: 'Dodaj zdjęcie' }));
+  expect(screen.getByRole('button', { name: 'Dalej' })).toHaveFocus();
+  await user.click(screen.getByRole('button', { name: 'Usuń' }));
+  expect(screen.getByRole('button', { name: 'Dodaj zdjęcie' })).toHaveFocus();
+  await user.click(screen.getByRole('button', { name: 'Dodaj zdjęcie' }));
   await user.click(screen.getByRole('button', { name: 'Dalej' }));
   expect(screen.getByRole('button', { name: 'Wybierz ten urząd' })).toBeDisabled();
   await user.click(screen.getByRole('radio', { name: /Wieniawska 14/ }));
@@ -121,4 +125,29 @@ test('krok: numer pytania nad pytaniem, wartości bez łamania „PIT‑37”, �
   expect(screen.getByText('ulga termomodernizacyjna, PIT\u201137 za 2025')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Nie, to pomyłka' })).toHaveClass('tint');
   expect(screen.getByRole('button', { name: 'Dlaczego o to pytam?' })).toHaveClass('n-quiet');
+});
+
+test('przejście do następnego pytania przerywa czytanie poprzedniego', async () => {
+  const cancel = vi.fn();
+  const synth = { cancel, getVoices: () => [], speak: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn() };
+  Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  try {
+    const { user } = renderWithApp(<FlowScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 0) });
+    cancel.mockClear();
+    await user.click(screen.getByRole('button', { name: 'Tak, to moja sprawa' }));
+    expect(cancel).toHaveBeenCalled();
+  } finally {
+    delete (window as { speechSynthesis?: unknown }).speechSynthesis;
+  }
+});
+
+test('„Zmień” ze sprawdzenia, potem „Wstecz”: wraca do sprawdzenia, nie do poprzedniego pytania', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 3) });
+  await user.click(screen.getByRole('button', { name: /Urząd prosi o 3 faktury/ }));
+  await user.click(screen.getAllByRole('button', { name: /Wróć do sprawy|Dokończ|Kontynuuj/ })[0]!);
+  expect(screen.getByRole('heading', { level: 1, name: 'Sprawdź przed wysłaniem' })).toBeInTheDocument();
+  await user.click(screen.getAllByRole('button', { name: 'Zmień' })[0]!);
+  expect(screen.queryByRole('heading', { level: 1, name: 'Sprawdź przed wysłaniem' })).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Wstecz' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Sprawdź przed wysłaniem' })).toBeInTheDocument();
 });

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { CaseScreen } from './CaseScreen';
 import { Shell } from '../shell/Shell';
 import { renderWithApp, storageWithSentCase } from '../test/render';
@@ -51,7 +51,9 @@ test('u Ewy po wysłaniu jest ramka z jej następnym krokiem', () => {
   expect(screen.getByText('Wniosek wysłany')).toBeInTheDocument();
   expect(screen.getByText(/Wizyta: do 30 dni od wysłania/)).toBeInTheDocument();
   expect(screen.getByText(/Teraz Twoja kolej/)).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Pokaż, co wysłałam' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Pokaż, co wysłałam' }));
+  // Przycisk znika, więc fokus idzie na nagłówek nowej sekcji, a nie na początek strony.
+  expect(screen.getByRole('heading', { name: 'Co wysłałaś' })).toHaveFocus();
 });
 
 test('status po wysłaniu pisma i po płatności nie ma dopisku o symulacji', () => {

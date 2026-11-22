@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { Shell } from '../shell/Shell';
-import { renderWithApp, storageWithChat } from '../test/render';
+import { renderWithApp, setLangForTest, storageWithChat } from '../test/render';
 
 const now = new Date(2026, 10, 17, 9, 41);
 
@@ -207,4 +207,14 @@ test('odpowiedź nie przewija czatu, gdy użytkownik czyta starsze wiadomości',
   } finally {
     vi.useRealTimers();
   }
+});
+
+test('po angielsku chip „Pytasz o” pokazuje przetłumaczoną nazwę dokumentu', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  act(() => setLangForTest('en'));
+  await user.click(screen.getByRole('button', { name: 'Documents' }));
+  await user.click(screen.getByRole('button', { name: /^Large Family Card/ }));
+  await user.click(screen.getByRole('button', { name: 'Details' }));
+  await user.click(screen.getByRole('button', { name: 'Ask' }));
+  expect(screen.getByText('You are asking about: Large Family Card')).toBeInTheDocument();
 });

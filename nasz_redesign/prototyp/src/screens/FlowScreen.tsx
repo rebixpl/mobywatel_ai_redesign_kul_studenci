@@ -18,7 +18,7 @@ import { StepFrameContext } from './steps/StepFrame';
 import { TextStep } from './steps/TextStep';
 import { UploadStep } from './steps/UploadStep';
 import { useNav } from './useNav';
-import { useSpeech } from './useSpeech';
+import { stopSpeech, useSpeech } from './useSpeech';
 
 const KIND_TITLE: Record<CaseDef['kind'], string> = {
   reply: 'Odpowiedź do urzędu',
@@ -56,8 +56,9 @@ export function FlowScreen({ caseId }: { caseId: string }) {
     // tylko przy wejściu
   }, []);
 
-  // Każdy krok zaczyna się od góry, z fokusem na pytaniu.
+  // Każdy krok zaczyna się od góry, z fokusem na pytaniu; czytanie poprzedniego pytania milknie.
   useEffect(() => {
+    stopSpeech();
     const h = headingRef.current;
     const main = h?.closest('main');
     if (main) main.scrollTop = 0;
@@ -123,7 +124,7 @@ export function FlowScreen({ caseId }: { caseId: string }) {
   const total = def.steps.length + 1;
   const index = Math.min(state.stepIndex, def.steps.length);
   const step = def.steps[index];
-  const onBack = () => (index === 0 ? leaveToCase() : send({ type: 'back' }));
+  const onBack = () => (index === 0 && !state.returnToReview ? leaveToCase() : send({ type: 'back' }));
   const saveLink = (
     <button type="button" className="n-link save-exit" onClick={() => saveAndExit('Szkic zapisany. Wrócisz do tego samego pytania.')}>
       {t('Zapisz i wyjdź')}

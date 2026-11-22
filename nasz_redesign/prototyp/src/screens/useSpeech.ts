@@ -14,6 +14,11 @@ function voiceFor(lang: Lang): SpeechSynthesisVoice | null {
  * Czytanie na głos, tylko gdy przeglądarka ma głos w danym języku.
  * `forLang`: język czytanego tekstu (pytania w sprawach są po polsku); domyślnie język interfejsu.
  */
+/** Przerywa czytanie (bez syntezy mowy nic nie robi). */
+export function stopSpeech() {
+  try { window.speechSynthesis?.cancel(); } catch { /* bez syntezy mowy */ }
+}
+
 export function useSpeech(forLang?: Lang): { available: boolean; speak: (text: string) => void } {
   const current = useLang();
   const lang = forLang ?? current;
@@ -27,9 +32,7 @@ export function useSpeech(forLang?: Lang): { available: boolean; speak: (text: s
     return () => synth.removeEventListener('voiceschanged', update);
   }, [lang]);
   // Wyjście z ekranu (także przy zmianie osoby) przerywa czytanie.
-  useEffect(() => () => {
-    try { window.speechSynthesis?.cancel(); } catch { /* bez syntezy mowy */ }
-  }, []);
+  useEffect(() => stopSpeech, []);
   const speak = useCallback((text: string) => {
     if (!voice) return;
     const synth = window.speechSynthesis;
