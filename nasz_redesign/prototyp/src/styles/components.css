@@ -270,29 +270,20 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card[data-kind="pojazd"]{background:var(--doc-pojazd);--tx:var(--tx-vertical)}
 .n-stack .n-card[data-kind="pojazd"]{gap:7px;padding-block-end:8px}
 .n-card[data-kind="legitymacja"]{background:var(--doc-legitymacja);--tx:var(--tx-rosette)}
-/* Jasna karta na ekranie dokumentu: pastel, wzór w odcieniu rodzaju (maska z tego samego SVG), ciemny tekst. */
-.n-card.face{color:var(--face-ink);box-shadow:var(--sh-card),0 10px 28px -18px rgba(21,23,60,.35)}
-.n-card.face[data-kind="mdowod"]{background:var(--face-mdowod);--fl:#2A36E4}
-.n-card.face[data-kind="prawo-jazdy"]{background:var(--face-prawo-jazdy);--fl:#7A35D6}
-.n-card.face[data-kind="kdr"]{background:var(--doc-kdr);color:#fff;padding-block:18px 10px}
-.n-card.face[data-kind="pojazd"]{justify-content:center;min-height:148px;padding:14px 14px 14px 10px;--face-ink:#fff;--face-mut:#fff}
-.n-card.face[data-kind="legitymacja"]{background:var(--face-legitymacja);--fl:#0E816E}
-.n-card.face:not([data-kind="pojazd"])::before{background:var(--face-lines,var(--fl));-webkit-mask:var(--tx) center/cover no-repeat;mask:var(--tx) center/cover no-repeat}
-.n-card.face:not([data-kind="kdr"]) .n-badge{background:var(--face-badge,rgba(255,255,255,.65));color:var(--face-badge-fg,var(--fl));box-shadow:inset 0 0 0 1px rgba(21,23,60,.06)}
+.n-card.face{box-shadow:var(--sh-card),0 10px 28px -18px rgba(21,23,60,.35)}
+/* Lico dokumentu osobistego na ekranie szczegółów: kolor dokumentu jak w stosie, biały tekst (wzór karty KDR). */
+.n-card.face:not([data-kind="pojazd"]){padding-block:18px 10px}
+.n-card.face[data-kind="pojazd"]{justify-content:center;min-height:148px;padding:14px 14px 14px 10px}
 .n-face{display:flex;gap:16px;align-items:flex-start}
 .n-face-id{flex:none;display:flex;flex-direction:column;gap:12px}
-.n-card.face .n-av{width:96px;height:120px;border-radius:14px;background:var(--face-badge,rgba(255,255,255,.55));color:var(--face-badge-fg,var(--fl));font-size:var(--fs-19)}
+.n-card.face .n-av{width:96px;height:120px;border-radius:14px;background:rgba(255,255,255,.2);color:#fff;font-size:var(--fs-19)}
 .n-card.face .n-face-ic{font-size:44px}
 /* zdjęcie auta jest poziome (4:3) i w kolorze */
 .n-card.face .n-av.photo img{filter:grayscale(1)}
 /* auto to wycięta ilustracja: stoi wprost na karcie, bez ramki i w kolorze */
 .n-card .n-av.car{width:96px;height:72px;background:none;border-radius:0}
 .n-card .n-av.car img{object-fit:contain;object-position:center;filter:none}
-.n-card.face[data-kind="pojazd"]>.n-ctop{display:none}
-/* Na licu dokumentu osobistego nazwa jest już w pasku ekranu: zostaje sam znaczek w rogu, zdjęcie zaczyna się u góry. */
-.n-card.face:is([data-kind="mdowod"],[data-kind="prawo-jazdy"],[data-kind="legitymacja"])>.n-ctop{position:absolute;top:14px;right:14px;z-index:1;margin:0;padding:0;width:auto;min-height:0}
-.n-card.face:is([data-kind="mdowod"],[data-kind="prawo-jazdy"],[data-kind="legitymacja"]) .n-cname{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.n-card.face:is([data-kind="mdowod"],[data-kind="prawo-jazdy"],[data-kind="legitymacja"]) .n-face-data>div:first-child{padding-right:40px}
+.n-card.face>.n-ctop{display:none}
 .n-card.face[data-kind="pojazd"] .n-face{flex-wrap:wrap;align-items:center;gap:10px}
 .n-card.face[data-kind="pojazd"] .n-face-id{flex:1 1 41%;min-width:80px;align-items:center}
 .n-card.face[data-kind="pojazd"] .n-face-data{flex:1 1 8.5em;min-width:min(100%,8.5em);gap:8px}
@@ -301,31 +292,26 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* Kadr skraca przezroczyste marginesy WebP, zostawiając miejsce na wyższą sylwetkę Pandy. */
 .n-card.face .n-av.car{display:block;width:min(208px,100%);height:auto}
 .n-card.face .n-av.car img,.n-stack .n-card .n-av.car.photo img{height:auto;aspect-ratio:208/116;object-fit:cover;object-position:center}
-/* flaga pod zdjęciem jak na dokumencie (bez godła) */
-.n-flag{display:block;width:52px;height:32px;border-radius:6px;background:linear-gradient(#FFFFFF 50%,#DC143C 50%);box-shadow:0 0 0 1px rgba(21,23,60,.14)}
 .n-face-data{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;margin:0}
 .n-face-data div{display:flex;flex-direction:column-reverse;gap:1px}
 .n-face-data dd{margin:0;font-size:var(--fs-15);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
-.n-face-data dd.up{text-transform:uppercase;letter-spacing:.01em}
-.n-face-data dt{font-size:var(--fs-11);color:var(--face-mut)}
-.n-card.face[data-kind="kdr"]::before{background:var(--tx) center/cover no-repeat;-webkit-mask:none;mask:none}
-.n-card.face[data-kind="kdr"]>.n-ctop{display:none}
-.n-card.face[data-kind="kdr"] .n-face{align-items:center;gap:14px}
-.n-card.face[data-kind="kdr"] .n-face-id .n-av{width:88px;height:110px}
-.n-card.face[data-kind="kdr"] .n-face-data{gap:10px}
-.n-card.face[data-kind="kdr"] .n-face-data dd{text-wrap:balance}
-.n-card.face .n-kdr-number{flex-direction:column;gap:3px}
-.n-kdr-number dt{color:#fff;font-size:var(--fs-10)}
-.n-kdr-number dd{font-size:var(--fs-11);font-variant-numeric:tabular-nums}
-.n-kdr-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent);padding-top:8px;font-size:var(--fs-11);font-weight:600}
-.n-kdr-footer .n-badge{width:32px;height:32px;font-size:21px;border-radius:9px}
-.n-kdr-valid{display:flex;align-items:center;gap:5px}
-.n-kdr-rp{margin:-6px 0 18px;font-size:var(--fs-10);font-weight:700;letter-spacing:.08em;opacity:.9}
-.n-card.face .n-kdr-number+.n-kdr-number{margin-top:6px}
+.n-face-data dt{font-size:var(--fs-11);color:rgba(255,255,255,.88)}
+.n-card.face:not([data-kind="pojazd"]) .n-face{align-items:center;gap:14px}
+.n-card.face:not([data-kind="pojazd"]) .n-face-id .n-av{width:88px;height:110px}
+.n-card.face:not([data-kind="pojazd"]) .n-face-data{gap:10px}
+.n-card.face:not([data-kind="pojazd"]) .n-face-data dd{text-wrap:balance}
+.n-card.face .n-face-row{flex-direction:column;gap:3px}
+.n-face-row dt{color:#fff;font-size:var(--fs-10)}
+.n-face-row dd{font-size:var(--fs-11);font-variant-numeric:tabular-nums}
+.n-face-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent);padding-top:8px;font-size:var(--fs-11);font-weight:600}
+.n-face-foot .n-badge{width:32px;height:32px;font-size:21px;border-radius:9px}
+.n-face-valid{display:flex;align-items:center;gap:5px}
+.n-face-rp{margin:-6px 0 18px;font-size:var(--fs-10);font-weight:700;letter-spacing:.08em;opacity:.9}
+.n-card.face .n-face-row+.n-face-row{margin-top:6px}
 /* numer karty i PESEL zawsze w jednej linii; balance z reguły wyżej zdejmowałby nowrap */
-.n-card.face[data-kind="kdr"] .n-kdr-number dd{text-wrap:nowrap}
+.n-card.face:not([data-kind="pojazd"]) .n-face-row dd{text-wrap:nowrap}
 /* na 320 px numer (162 px) nie mieści się obok zdjęcia 88 px, więc zdjęcie robi się węższe */
-@media (max-width:359px){ .n-card.face[data-kind="kdr"] .n-face{gap:12px} .n-card.face[data-kind="kdr"] .n-face-id .n-av{width:76px;height:95px} }
+@media (max-width:359px){ .n-card.face:not([data-kind="pojazd"]) .n-face{gap:12px} .n-card.face:not([data-kind="pojazd"]) .n-face-id .n-av{width:76px;height:95px} }
 .n-card.face .n-cbody>.n-holo{position:absolute;top:0;right:0;width:40px;height:40px}
 /* Znak zamiast hologramu z orłem: cienka rozeta jak na banknocie, po której co kilka sekund przechodzi połysk z lekką tęczą. */
 .n-holo{flex:none;width:44px;height:44px;margin-left:auto;
@@ -334,9 +320,9 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
   animation:holo-sheen 5s ease-in-out infinite}
 @keyframes holo-sheen{0%,35%{background-position:100% 0}75%,100%{background-position:0 0}}
 @media (prefers-reduced-motion: reduce){.n-holo{animation:none;background-position:50% 0}}
-.n-kdr-clock{margin-left:auto;font-variant-numeric:tabular-nums}
-.n-kdr-generated{color:var(--n-mut);font-size:var(--fs-11)}
-.n-kdr-valid .ic{font-size:16px;stroke-width:2.4}
+.n-face-clock{margin-left:auto;font-variant-numeric:tabular-nums}
+.n-qr-generated{color:var(--n-mut);font-size:var(--fs-11)}
+.n-face-valid .ic{font-size:16px;stroke-width:2.4}
 /* Z tyłu pasek z nazwą jest przyciskiem na całą szerokość karty, wysoki na pasek stosu. */
 .n-card .n-ctop{margin:-16px -18px 0;padding:0 18px;min-height:var(--strip);width:calc(100% + 36px);text-align:left;color:inherit}
 .n-card.back .n-ctop{height:var(--strip)}
@@ -351,7 +337,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* znaczek rodzaju: półprzezroczysty biały kwadrat z ikoną, jak znaczek wydawcy w mObywatelu */
 .n-badge{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#fff;font-size:24px}
 .n-stack .n-badge{width:36px;height:36px;border-radius:10px}
-:is(.n-stack,.n-kdr-footer) .n-badge{background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff26;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+:is(.n-stack,.n-face-foot) .n-badge{background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff26;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .n-cvalid{display:flex;font-size:var(--fs-11);font-weight:600;color:rgba(255,255,255,.92);margin:-8px 0 -6px}
 .n-chip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-10);font-weight:600;padding:4px 10px;border-radius:var(--r-pill);background:rgba(255,255,255,.2)}
 .n-chip.warn{background:#FFE08A;color:#4A3600;border-color:#FFE08A}

@@ -7,7 +7,7 @@ import { Group } from '../ui/Group';
 import { Row } from '../ui/Row';
 import { NavBar } from '../ui/NavBar';
 import { ShortcutButton, Shortcuts } from './docParts';
-import { FamilyCardFace } from './FamilyCardFace';
+import { DocFace } from './DocFace';
 import { useNav } from './useNav';
 
 const initialsOf = (name: string) => name.split(' ').map((w) => w[0]).join('');
@@ -33,7 +33,7 @@ export function FamilyCardScreen({ doc: own, relative }: { doc: DocumentDef; rel
       <NavBar title={title} onBack={nav.pop} />
       <div className="n-pad">
         <h1 className="sr-only" tabIndex={-1}>{r ? `${t(doc.title)}: ${r.name}` : title}</h1>
-        <FamilyCardFace doc={doc} person={r ? { initials: initialsOf(r.name), photo: r.photo } : undefined} />
+        <DocFace doc={doc} name={doc.holder} rows={doc.fields.filter((f) => f.label === 'Numer karty' || f.label === 'PESEL')} person={r ? { initials: initialsOf(r.name), photo: r.photo } : undefined} />
       </div>
       <Shortcuts doc={doc} onQr={() => nav.sheet({ name: 'documentQr', documentId: doc.id, relative })}
         onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}>

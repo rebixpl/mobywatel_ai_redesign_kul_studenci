@@ -21,7 +21,7 @@ export function DocumentQrSheet({ documentId, relative, back }: { documentId: st
     <Sheet title={t('Kod QR')} onClose={nav.closeSheet} onBack={back ? () => nav.sheetBack(back) : undefined} closeGoesBack>
       <div className="qr-panel">
         <SampleCode seed={Number(number.replace(/\D/g, '').slice(-9)) || 1} label={t('Kod QR do weryfikacji')} />
-        <p className="n-kdr-generated">{t('Wygenerowano o')} {generated.toLocaleTimeString(localeOf(t.lang), { hour: '2-digit', minute: '2-digit' })}</p>
+        <p className="n-qr-generated">{t('Wygenerowano o')} {generated.toLocaleTimeString(localeOf(t.lang), { hour: '2-digit', minute: '2-digit' })}</p>
       </div>
     </Sheet>
   );

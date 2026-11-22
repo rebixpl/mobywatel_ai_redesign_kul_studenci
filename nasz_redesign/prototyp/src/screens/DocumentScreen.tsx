@@ -14,13 +14,14 @@ import { NavBar } from '../ui/NavBar';
 import { Row } from '../ui/Row';
 import { StatusRow } from '../ui/StatusRow';
 import { FamilyCardScreen } from './FamilyCardScreen';
-import { CardFooter, Shortcuts, statusText } from './docParts';
+import { Shortcuts, statusText } from './docParts';
+import { DocFace } from './DocFace';
 import { useNav } from './useNav';
 import { useOpenService } from '../state/effects';
 import { InfoRow } from '../ui/InfoRow';
 import { Pill } from '../ui/Pill';
 
-/** Imię i nazwisko wielkimi literami, jak na dowodzie; inne wartości („PZU, do …”) zwykłe. */
+/** Imię i nazwisko stoi na karcie w jednej linii, więc te pola nie powtarzają się niżej. */
 const NAME_LABELS = ['Imię', 'Nazwisko', 'Imię i nazwisko'];
 const VEHICLE_FACE_LABELS = ['Marka i model', 'Numer rejestracyjny'];
 
@@ -29,7 +30,7 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
   const nav = useNav();
   const openService = useOpenService();
   const t = useT();
-  const [shown, setShown] = useState(Boolean(reveal));
+  const [revealed, setRevealed] = useState(Boolean(reveal));
   const doc = persona.documents.find((d) => d.id === documentId);
   if (!doc) {
     return (
@@ -42,14 +43,12 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
   if (doc.kind === 'kdr') return <FamilyCardScreen key={doc.holder} doc={doc} relative={relative} />;
   const status = statusText(doc, now, t);
   const related = doc.relatedCaseIds.map((id) => CASES[id]).filter((c) => c && c.personaId === persona.id);
-  // Na karcie, jak w mObywatelu: osoba (gdy dokument nie ma pól z imieniem) i pierwsze jawne pola; reszta na liście pod kartą.
-  const open = doc.fields.filter((f) => !f.sensitive);
   const person = doc.kind !== 'pojazd';
-  const face: Field[] = doc.fields.some((f) => f.label === 'Imię') ? open.slice(0, 3)
-    : person ? [{ label: 'Imię i nazwisko', value: `${persona.firstName} ${persona.lastName}` }, ...open.slice(0, 2)]
-    : open.slice(0, 2);
-  // Data ważności, która stoi już w stopce karty, nie powtarza się w danych pod kartą.
-  const rest = doc.fields.filter((f) => !face.includes(f) && !(person && /ważn/i.test(f.label) && status.includes(fillTemplate(f.value, now))));
+  // Data ważności, która stoi już w stopce karty, nie powtarza się ani na karcie, ani pod nią.
+  const inFooter = (f: Field) => person && /ważn/i.test(f.label) && status.includes(fillTemplate(f.value, now));
+  // Na karcie: imię i nazwisko oraz dwa pierwsze jawne pola (pojazd: model i tablica); reszta na liście pod kartą.
+  const shown = doc.fields.filter((f) => !f.sensitive && !NAME_LABELS.includes(f.label) && !inFooter(f)).slice(0, 2);
+  const rest = doc.fields.filter((f) => !shown.includes(f) && !NAME_LABELS.includes(f.label) && !inFooter(f));
   // W rzędzie mieszczą się 4 kółka (jak przy KDR); usługi ponad to idą jako wiersze pod danymi.
   const room = 4 - (person ? 1 : 0) - 1;
   const circles = doc.shortcuts.slice(0, room);
@@ -61,26 +60,23 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
       <NavBar title={t(doc.title)} onBack={nav.pop} />
       <div className="n-pad">
         <h1 className="sr-only" tabIndex={-1}>{t(doc.title)}</h1>
-        <DocCard doc={doc} front face statusText={status}>
-          <div className="n-face">
-            <div className="n-face-id">
-              {person ? <Avatar initials={persona.initials} photo={persona.photo} /> : doc.photo ? <Avatar initials="" photo={doc.photo} car />
-                : <span className="n-av n-face-ic" aria-hidden="true"><Icon name="car" /></span>}
-              {person ? <span className="n-flag" aria-hidden="true" /> : null}
+        {person ? <DocFace doc={doc} name={`${persona.firstName} ${persona.lastName}`} rows={shown} /> : (
+          <DocCard doc={doc} front face statusText={status}>
+            <div className="n-face">
+              <div className="n-face-id">
+                {doc.photo ? <Avatar initials="" photo={doc.photo} car /> : <span className="n-av n-face-ic" aria-hidden="true"><Icon name="car" /></span>}
+              </div>
+              <dl className="n-face-data">
+                {shown.map((f) => (
+                  <div key={f.label}>
+                    <dt className={VEHICLE_FACE_LABELS.includes(f.label) ? 'sr-only' : undefined}>{t(f.label)}</dt>
+                    <dd lang="pl">{isPlate(f.value) ? <Plate value={f.value} /> : fillTemplate(f.value, now)}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <dl className="n-face-data">
-              {face.map((f) => (
-                <div key={f.label}>
-                  <dt className={!person && VEHICLE_FACE_LABELS.includes(f.label) ? 'sr-only' : undefined}>{t(f.label)}</dt>
-                  <dd lang="pl" className={NAME_LABELS.includes(f.label) ? 'up' : undefined}>
-                    {isPlate(f.value) ? <Plate value={f.value} /> : fillTemplate(f.value, now)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          {person ? <CardFooter doc={doc} now={now} /> : null}
-        </DocCard>
+          </DocCard>
+        )}
         {/* Dokument osobisty ma status w stopce karty; osobny wiersz zostaje dla pojazdu i dla ostrzeżeń. */}
         {person && doc.status.tone === 'ok' ? null : <Group>
           <StatusRow tone={doc.status.tone} title={doc.status.tone === 'ok' ? t('Dokument ważny') : status}
@@ -91,10 +87,10 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
         onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined} />
       {rest.length > 0 ? (
         <Group label={t('Dane dokumentu')} action={hasSensitive ? (
-          <Pill pressed={shown} onClick={() => setShown((v) => !v)}>{shown ? t('Ukryj dane') : t('Pokaż dane')}</Pill>
+          <Pill pressed={revealed} onClick={() => setRevealed((v) => !v)}>{revealed ? t('Ukryj dane') : t('Pokaż dane')}</Pill>
         ) : null}>
           {rest.map((f) => (
-            <InfoRow key={f.label} label={t(f.label)} lang="pl" value={f.sensitive && !shown ? maskSensitive(f.value) : fillTemplate(f.value, now)} />
+            <InfoRow key={f.label} label={t(f.label)} lang="pl" value={f.sensitive && !revealed ? maskSensitive(f.value) : fillTemplate(f.value, now)} />
           ))}
         </Group>
       ) : null}

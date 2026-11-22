@@ -1,0 +1,49 @@
+import type { DocKind, DocumentDef, Field } from '../domain/types';
+import { useT } from '../i18n/useT';
+import { fillTemplate } from '../lib/template';
+import { useApp } from '../state/AppProvider';
+import { Avatar } from '../ui/Avatar';
+import { DocCard } from '../ui/DocCard';
+import { CardFooter } from './docParts';
+
+/** Napis u góry karty, jak na dokumencie (zostaje po polsku). */
+const HEADING: Partial<Record<DocKind, string>> = {
+  mdowod: 'RZECZPOSPOLITA POLSKA',
+  'prawo-jazdy': 'RZECZPOSPOLITA POLSKA',
+  kdr: 'RZECZPOSPOLITA POLSKA',
+  legitymacja: 'LEGITYMACJA STUDENCKA',
+};
+
+/**
+ * Lico dokumentu osobistego na ekranie szczegółów (wzór karty KDR): napis dokumentu, mieniący się znak, zdjęcie,
+ * imię i nazwisko, podpisane pola i stopka z ważnością oraz zegarem, który pokazuje, że to żywy dokument, a nie zrzut ekranu.
+ */
+export function DocFace({ doc, name, rows, person }: {
+  doc: DocumentDef; name: string; rows: Field[]; person?: { initials: string; photo?: string };
+}) {
+  const { persona, now } = useApp();
+  const t = useT();
+  return (
+    <DocCard doc={doc} front face>
+      <p className="n-face-rp" lang="pl">{HEADING[doc.kind]}</p>
+      {/* W prawdziwym dokumencie jest tu hologram z orłem; w prototypie bez godła, tylko mieniący się znak. */}
+      <span className="n-holo" aria-hidden="true" />
+      <div className="n-face">
+        <div className="n-face-id"><Avatar {...(person ?? { initials: persona.initials, photo: persona.photo })} /></div>
+        <dl className="n-face-data">
+          <div>
+            <dt className="sr-only">{t('Imię i nazwisko')}</dt>
+            <dd lang="pl">{name}</dd>
+          </div>
+          {rows.map((f) => (
+            <div className="n-face-row" key={f.label}>
+              <dt>{t(f.label)}</dt>
+              <dd lang="pl">{fillTemplate(f.value, now)}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <CardFooter doc={doc} now={now} />
+    </DocCard>
+  );
+}

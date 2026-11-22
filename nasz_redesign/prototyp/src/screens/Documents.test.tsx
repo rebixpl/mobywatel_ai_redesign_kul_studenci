@@ -120,8 +120,8 @@ test('KDR w szczegółach ma dane ze wzoru karty elektronicznej (z jawnym PESEL-
   expect(within(card).getByText('RZECZPOSPOLITA POLSKA')).toBeVisible();
   expect(card.querySelector('.n-holo')).not.toBeNull();
   // Karta jest żywa: w stopce tyka sam zegar, bez kropki i znaczka obok.
-  expect(card.querySelector('.n-kdr-footer time')).not.toBeNull();
-  expect(card.querySelector('.n-kdr-footer .n-badge, .n-kdr-clock i')).toBeNull();
+  expect(card.querySelector('.n-face-foot time')).not.toBeNull();
+  expect(card.querySelector('.n-face-foot .n-badge, .n-face-clock i')).toBeNull();
   expect(screen.getAllByText('Ważna bezterminowo')).toHaveLength(1);
   await user.click(screen.getByRole('button', { name: 'Znajdź zniżki' }));
   const discounts = within(screen.getByRole('dialog', { name: 'Zniżki dla rodziny' }));
@@ -181,18 +181,20 @@ test('karta pojazdu ma termin OC i „Szczegóły” we wspólnej stopce', async
   expect(screen.getByRole('heading', { level: 1, name: 'Pojazd' })).toBeInTheDocument();
 });
 
-test('ekran dokumentu: jasna karta z danymi i flagą, ważność tylko raz, reszta danych pod kartą', () => {
+test('ekran dokumentu: karta jak KDR (napis, znak, imię i nazwisko, pola), ważność tylko w stopce, reszta danych pod kartą', () => {
   const { container } = renderWithApp(<DocumentScreen documentId="mdowod" />, { persona: 'marta', now });
-  const face = container.querySelector('.n-card.face')!;
-  expect(face.querySelector('.n-flag')).not.toBeNull();
+  const face = container.querySelector<HTMLElement>('.n-card.face')!;
+  expect(within(face).getByText('RZECZPOSPOLITA POLSKA')).toBeInTheDocument();
+  expect(face.querySelector('.n-holo')).not.toBeNull();
   const data = within(face.querySelector<HTMLElement>('.n-face-data')!);
-  expect(data.getByText('Imię')).toBeInTheDocument();
+  expect(data.getByText('Marta Kowalska')).toBeInTheDocument();
   expect(data.getByText('Data urodzenia')).toBeInTheDocument();
   expect(face.querySelector('.n-cvalid')).toBeNull();
   expect(screen.getAllByText(/Ważny do/)).toHaveLength(1);
   // Na liście pod kartą nie ma tego, co już jest na karcie.
   const list = within(screen.getByRole('group', { name: 'Dane dokumentu' }));
   expect(list.queryByText('Imię')).toBeNull();
+  expect(list.queryByText('Data urodzenia')).toBeNull();
   expect(list.getByText('PESEL')).toBeInTheDocument();
 });
 
@@ -274,14 +276,14 @@ test('mDowód ma w stopce karty status z zegarem i skrót Kod QR; pojazd zostaje
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
   await user.click(screen.getByRole('button', { name: 'Szczegóły' }));
   const card = container.querySelector<HTMLElement>('.n-card.face')!;
-  expect(card.querySelector('.n-kdr-footer time')).not.toBeNull();
+  expect(card.querySelector('.n-face-foot time')).not.toBeNull();
   expect(within(card).getByText(/Ważny do/)).toBeInTheDocument();
   expect(screen.queryByText('Dokument ważny')).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Kod QR' }));
   expect(screen.getByRole('dialog', { name: 'Kod QR' })).toBeInTheDocument();
   unmount();
   const v = renderWithApp(<DocumentScreen documentId="pojazd" />, { persona: 'marta', now });
-  expect(v.container.querySelector('.n-kdr-footer')).toBeNull();
+  expect(v.container.querySelector('.n-face-foot')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Kod QR' })).toBeNull();
 });
 

@@ -39,11 +39,11 @@ export function CardFooter({ doc, now }: { doc: DocumentDef; now: Date }) {
     return () => window.clearInterval(timer);
   }, []);
   return (
-    <div className="n-kdr-footer">
-      <span className="n-kdr-valid">
+    <div className="n-face-foot">
+      <span className="n-face-valid">
         <Icon name={doc.status.tone === 'ok' ? 'check' : 'info'} />{statusText(doc, now, t)}
       </span>
-      <time className="n-kdr-clock" dateTime={clock.toISOString()}>{clock.toLocaleTimeString(localeOf(t.lang))}</time>
+      <time className="n-face-clock" dateTime={clock.toISOString()}>{clock.toLocaleTimeString(localeOf(t.lang))}</time>
     </div>
   );
 }
