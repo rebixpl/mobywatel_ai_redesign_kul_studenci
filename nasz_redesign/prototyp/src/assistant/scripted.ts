@@ -230,6 +230,13 @@ function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
     case 'zus':
       return zusReply(input, tr, lang);
     case 'lost':
+      if (input.text.toLowerCase().includes('legitymac') || doc(input.persona, input.context?.documentId ?? '')?.kind === 'legitymacja') {
+        return {
+          text: tr('Legitymacji studenckiej nie zastrzega się w mObywatelu. Zgubioną plastikową legitymację zgłoś w dziekanacie, a mLegitymacja w telefonie działa dalej.'),
+          sources: [],
+          actions: [],
+        };
+      }
       return {
         text: tr('Najpierw warto zastrzec dokument i PESEL. W prototypie te usługi są tylko pokazane.'),
         sources: [],

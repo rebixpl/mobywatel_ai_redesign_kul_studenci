@@ -17,6 +17,14 @@ const LAW: Item[] = [
   { icon: 'tree', tint: 'green', title: 'Parki narodowe', subtitle: 'Wstęp bezpłatny' },
 ];
 
+/** Ulgi studenckie z ustaw (o ulgowych przejazdach, Prawo o szkolnictwie wyższym, o muzeach). */
+const STUDENT: Item[] = [
+  { icon: 'train', tint: 'blue', title: 'Przejazdy koleją', subtitle: 'Bilety 51% taniej, do ukończenia 26 lat' },
+  { icon: 'car', tint: 'violet', title: 'Autobusy międzymiastowe', subtitle: 'Bilet miesięczny 51% taniej, do ukończenia 26 lat' },
+  { icon: 'ticket', tint: 'teal', title: 'Komunikacja miejska', subtitle: 'Bilety 50% taniej, bez limitu wieku' },
+  { icon: 'book', tint: 'green', title: 'Muzea państwowe', subtitle: 'Bilet ulgowy' },
+];
+
 /** Zniżki partnerów do pokazu, bez prawdziwych firm; podpis zaczyna się małą literą, bo stoi po nazwie miasta. Pełna lista jest w Emp@tii. */
 const PARTNERS: Item[] = [
   { icon: 'ticket', tint: 'violet', title: 'Muzeum regionalne', subtitle: 'bilet rodzinny 50% taniej' },
@@ -24,10 +32,24 @@ const PARTNERS: Item[] = [
   { icon: 'book', tint: 'blue', title: 'Księgarnia', subtitle: '10% na podręczniki' },
 ];
 
-export function FamilyCardDiscountsSheet({ documentId, relative }: { documentId: string; relative?: number }) {
+/** Zniżki do dokumentu: dla rodziny przy KDR, ulgi studenckie przy legitymacji. Na dole Kod QR do okazania. */
+export function DiscountsSheet({ documentId, relative }: { documentId: string; relative?: number }) {
   const t = useT();
   const nav = useNav();
   const { persona } = useApp();
+  const qr = <Button icon="qr" onClick={() => nav.sheet({ name: 'documentQr', documentId, relative, back: { name: 'discounts', documentId, relative }, via: 'push' })}>{t('Pokaż Kod QR')}</Button>;
+  if (persona.documents.find((d) => d.id === documentId)?.kind === 'legitymacja') {
+    return (
+      <Sheet title={t('Ulgi studenckie')} onClose={nav.closeSheet}>
+        <Group label={t('Ulgi z ustawy')}>
+          {STUDENT.map((item) => (
+            <Row key={item.title} icon={{ name: item.icon, tint: item.tint }} title={t(item.title)} subtitle={t(item.subtitle)} />
+          ))}
+        </Group>
+        {qr}
+      </Sheet>
+    );
+  }
   return (
     <Sheet title={t('Zniżki dla rodziny')} onClose={nav.closeSheet}>
       <Group label={t('Ulgi z ustawy')}>
@@ -46,7 +68,7 @@ export function FamilyCardDiscountsSheet({ documentId, relative }: { documentId:
           <Icon name="globe" />{t('Pełna lista w Emp@tii')}
         </a>
       </p>
-      <Button icon="qr" onClick={() => nav.sheet({ name: 'documentQr', documentId, relative, back: { name: 'familyCardDiscounts', documentId, relative }, via: 'push' })}>{t('Pokaż Kod QR')}</Button>
+      {qr}
     </Sheet>
   );
 }

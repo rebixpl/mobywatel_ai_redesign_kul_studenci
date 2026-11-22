@@ -288,7 +288,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
         return;
       case 'openDocument':
         if (below?.name !== 'document' || below.documentId !== a.documentId) nav.push({ name: 'document', documentId: a.documentId });
-        if (a.discounts) nav.sheet({ name: 'familyCardDiscounts', documentId: a.documentId });
+        if (a.discounts) nav.sheet({ name: 'discounts', documentId: a.documentId });
         return;
       case 'openService':
         openService(a.serviceId);

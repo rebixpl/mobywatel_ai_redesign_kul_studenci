@@ -26,10 +26,12 @@ export const kacper: Persona = {
       status: { tone: 'ok', text: 'Ważna do 31.03.2027' },
       fields: [
         { label: 'Uczelnia', value: 'Politechnika Gdańska' },
+        { label: 'Data wydania', value: '01.10.2024' },
         { label: 'Numer albumu', value: '198442' },
         { label: 'Ważna do', value: '31.03.2027' },
       ],
-      shortcuts: [{ icon: 'lock', label: 'Zastrzeż dokument', serviceId: 'zastrzez-dokument' }],
+      // Legitymacji nie zastrzega się w mObywatelu (to tylko dowód, paszport i prawo jazdy); ulgi są skrótem ekranu.
+      shortcuts: [],
       relatedCaseIds: [],
     },
     mDowod({

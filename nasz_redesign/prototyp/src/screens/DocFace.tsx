@@ -11,7 +11,6 @@ const HEADING: Partial<Record<DocKind, string>> = {
   mdowod: 'RZECZPOSPOLITA POLSKA',
   'prawo-jazdy': 'RZECZPOSPOLITA POLSKA',
   kdr: 'RZECZPOSPOLITA POLSKA',
-  legitymacja: 'LEGITYMACJA STUDENCKA',
 };
 
 /**
@@ -25,14 +24,14 @@ export function DocFace({ doc, name, rows, person }: {
   const t = useT();
   return (
     <DocCard doc={doc} front face>
-      <p className="n-face-rp" lang="pl">{HEADING[doc.kind]}</p>
+      {HEADING[doc.kind] ? <p className="n-face-rp" lang="pl">{HEADING[doc.kind]}</p> : null}
       {/* W prawdziwym dokumencie jest tu hologram z orłem; w prototypie bez godła, tylko mieniący się znak. */}
       <span className="n-holo" aria-hidden="true" />
       <div className="n-face">
         <div className="n-face-id">
           <Avatar {...(person ?? { initials: persona.initials, photo: persona.photo })} />
           {/* flaga pod zdjęciem jak w mDowodzie (bez godła) */}
-          {doc.kind === 'mdowod' ? <span className="n-flag" aria-hidden="true" /> : null}
+          {doc.kind === 'mdowod' || doc.kind === 'legitymacja' ? <span className="n-flag" aria-hidden="true" /> : null}
           {/* pole UE z prawa jazdy: 12 gwiazd w kole i „PL” */}
           {doc.kind === 'prawo-jazdy' ? (
             <svg className="n-eu" viewBox="0 0 52 32" aria-hidden="true">

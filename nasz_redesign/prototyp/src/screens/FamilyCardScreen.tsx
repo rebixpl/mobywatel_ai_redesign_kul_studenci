@@ -37,7 +37,7 @@ export function FamilyCardScreen({ doc: own, relative }: { doc: DocumentDef; rel
       </div>
       <Shortcuts doc={doc} onQr={() => nav.sheet({ name: 'documentQr', documentId: doc.id, relative })}
         onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}>
-        <ShortcutButton icon="search" label={t('Znajdź zniżki')} onClick={() => nav.sheet({ name: 'familyCardDiscounts', documentId: doc.id, relative })} />
+        <ShortcutButton icon="search" label={t('Znajdź zniżki')} onClick={() => nav.sheet({ name: 'discounts', documentId: doc.id, relative })} />
       </Shortcuts>
       {doc.relatives?.length ? (
         <Group label={t('Moi bliscy')}>

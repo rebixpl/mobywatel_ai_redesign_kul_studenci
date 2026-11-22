@@ -314,3 +314,20 @@ test('mDowód: data ważności tylko w stopce, 4 kółka skrótów, „Sprawdź 
   renderWithApp(<DocumentScreen documentId="prawo-jazdy" />, { persona: 'kacper', now });
   expect(screen.getByText('Ważne do')).toBeInTheDocument();
 });
+
+test('mLegitymacja: pola jak we wzorze z aplikacji, flaga, numer albumu pod kartą, ulgi zamiast zastrzegania', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'kacper', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: 'Szczegóły' }));
+  const face = container.querySelector<HTMLElement>('.n-card.face[data-kind="legitymacja"]')!;
+  expect([...face.querySelectorAll('.n-face-data dt')].map((d) => d.textContent))
+    .toEqual(['Imię (imiona)', 'Nazwisko', 'Data urodzenia', 'Numer PESEL', 'Data wydania', 'Nazwa uczelni']);
+  expect(face.querySelector('.n-flag')).not.toBeNull();
+  expect(face.querySelector('.n-face-rp')).toBeNull();
+  expect([...screen.getByRole('group', { name: 'Dane dokumentu' }).querySelectorAll('small')].map((s) => s.textContent)).toEqual(['Numer albumu']);
+  expect([...container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Kod QR', 'Ulgi studenckie', 'Zapytaj']);
+  await user.click(screen.getByRole('button', { name: 'Ulgi studenckie' }));
+  const sheet = within(await screen.findByRole('dialog', { name: 'Ulgi studenckie' }));
+  expect(sheet.getByText('Przejazdy koleją')).toBeInTheDocument();
+  expect(sheet.getByText('Bilety 50% taniej, bez limitu wieku')).toBeInTheDocument();
+});

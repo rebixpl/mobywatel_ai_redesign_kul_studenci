@@ -112,3 +112,9 @@ test('KDR: ważność karty rodzica i dzieci, przedłużenie i ulgi', async () =
   expect(discounts.text).toMatch(/37%/);
   expect(discounts.text).toMatch(/parków narodowych/);
 });
+
+test('zgubiona legitymacja: zgłoszenie na uczelni, nie zastrzeganie', async () => {
+  const r = await scriptedProvider.reply(base('kacper', 'Co zrobić, gdy zgubię legitymację?'));
+  expect(r.text).toMatch(/nie zastrzega się w mObywatelu/);
+  expect(r.actions).toEqual([]);
+});

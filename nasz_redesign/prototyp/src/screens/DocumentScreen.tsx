@@ -14,7 +14,7 @@ import { NavBar } from '../ui/NavBar';
 import { Row } from '../ui/Row';
 import { StatusRow } from '../ui/StatusRow';
 import { FamilyCardScreen } from './FamilyCardScreen';
-import { Shortcuts, statusText } from './docParts';
+import { ShortcutButton, Shortcuts, statusText } from './docParts';
 import { DocFace } from './DocFace';
 import { useNav } from './useNav';
 import { useOpenService } from '../state/effects';
@@ -30,6 +30,8 @@ const NAME_LABELS = ['Imię', 'Nazwisko', 'Imię i nazwisko'];
 const FACE: Partial<Record<string, [string, string][]>> = {
   mdowod: [['Imię (imiona)', 'Imię'], ['Nazwisko', 'Nazwisko'], ['Obywatelstwo', 'Obywatelstwo'], ['Data urodzenia', 'Data urodzenia'], ['Numer PESEL', 'PESEL']],
   pojazd: [['Marka i model', 'Marka i model'], ['Rodzaj pojazdu', 'Rodzaj pojazdu'], ['Numer rejestracyjny', 'Numer rejestracyjny']],
+  legitymacja: [['Imię (imiona)', 'Imię'], ['Nazwisko', 'Nazwisko'], ['Data urodzenia', 'Data urodzenia'], ['Numer PESEL', 'PESEL'],
+    ['Data wydania', 'Data wydania'], ['Nazwa uczelni', 'Uczelnia']],
   'prawo-jazdy': [['Imię (imiona)', 'Imię'], ['Nazwisko', 'Nazwisko'], ['Data urodzenia', 'Data urodzenia'], ['Numer PESEL', 'PESEL'], ['Kategorie', 'Kategorie']],
 };
 /** Punkty karne to osobna usługa (kółko „Punkty karne”), nie dana z dokumentu; zostają w danych dla asystenta. */
@@ -131,7 +133,9 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
         ))}
       </div>
       <Shortcuts doc={doc} items={circles} onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}
-        onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined} />
+        onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined}>
+        {doc.kind === 'legitymacja' ? <ShortcutButton icon="ticket" label={t('Ulgi studenckie')} onClick={() => nav.sheet({ name: 'discounts', documentId: doc.id })} /> : null}
+      </Shortcuts>
       {groups.map((g, n) => (
         <Group key={g.label} label={t(g.label)} action={n === 0 && hasSensitive ? (
           <Pill pressed={revealed} onClick={() => setRevealed((v) => !v)}>{revealed ? t('Ukryj dane') : t('Pokaż dane')}</Pill>

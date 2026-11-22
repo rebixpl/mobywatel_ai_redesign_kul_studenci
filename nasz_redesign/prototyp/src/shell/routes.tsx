@@ -7,7 +7,7 @@ import { SourcesSheet } from '../screens/sheets/SourcesSheet';
 import { CaseScreen } from '../screens/CaseScreen';
 import { LetterSheet } from '../screens/sheets/LetterSheet';
 import { HistorySheet } from '../screens/sheets/HistorySheet';
-import { FamilyCardDiscountsSheet } from '../screens/sheets/FamilyCardDiscountsSheet';
+import { DiscountsSheet } from '../screens/sheets/DiscountsSheet';
 import { DocumentQrSheet } from '../screens/sheets/DocumentQrSheet';
 import { FlowScreen } from '../screens/FlowScreen';
 import { DocumentsScreen } from '../screens/DocumentsScreen';
@@ -76,8 +76,8 @@ function sheetBody(sheet: Exclude<SheetState, null>): ReactNode {
       return <HistorySheet caseId={sheet.caseId} />;
     case 'documentQr':
       return <DocumentQrSheet documentId={sheet.documentId} relative={sheet.relative} back={sheet.back} />;
-    case 'familyCardDiscounts':
-      return <FamilyCardDiscountsSheet documentId={sheet.documentId} relative={sheet.relative} />;
+    case 'discounts':
+      return <DiscountsSheet documentId={sheet.documentId} relative={sheet.relative} />;
     case 'profile':
       return <ProfileSheet />;
     case 'language':
