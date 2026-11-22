@@ -1,5 +1,6 @@
 import type { Persona } from '../types';
 import carPhoto from '../../assets/pojazdy/jan.webp';
+import vanPhoto from '../../assets/pojazdy/jan-transporter.webp';
 import photo from '../../assets/osoby/jan.jpg';
 import annaPhoto from '../../assets/osoby/anna.jpg';
 import igorPhoto from '../../assets/osoby/igor.jpg';
@@ -41,7 +42,7 @@ export const jan: Persona = {
       vin: 'TMBJR7NX5NY073318', year: '2022', color: 'granatowy', engine: '1498 cm³, 110 kW', fuel: 'benzyna',
     }),
     mPojazd({
-      id: 'pojazd-transporter', title: 'VW Transporter', holder, status: { tone: 'warn', text: 'OC do {D+16}' },
+      id: 'pojazd-transporter', title: 'VW Transporter', photo: vanPhoto, holder, status: { tone: 'warn', text: 'OC do {D+16}' },
       model: 'VW Transporter 2.0 TDI', plate: 'KR 2M884', type: 'Samochód ciężarowy do 3,5 t',
       insurer: 'Allianz', policy: '0712 4458 2290', ocUntil: '{D+16:num}',
       inspectionUntil: '18.03.2027', odometer: '126 540 km',
