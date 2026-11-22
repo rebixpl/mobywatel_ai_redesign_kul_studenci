@@ -14,7 +14,7 @@ import { NavBar } from '../ui/NavBar';
 import { Row } from '../ui/Row';
 import { StatusRow } from '../ui/StatusRow';
 import { FamilyCardScreen } from './FamilyCardScreen';
-import { Shortcuts, statusText } from './docParts';
+import { CardFooter, Shortcuts, statusText } from './docParts';
 import { useNav } from './useNav';
 
 /** Imię i nazwisko wielkimi literami, jak na dowodzie; inne wartości („PZU, do …”) zwykłe. */
@@ -70,13 +70,16 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
               ))}
             </dl>
           </div>
+          {person ? <CardFooter doc={doc} now={now} /> : null}
         </DocCard>
-        <Group>
+        {/* Dokument osobisty ma status w stopce karty; osobny wiersz zostaje dla pojazdu i dla ostrzeżeń. */}
+        {person && doc.status.tone === 'ok' ? null : <Group>
           <StatusRow tone={doc.status.tone} title={doc.status.tone === 'ok' ? t('Dokument ważny') : status}
             subtitle={doc.status.tone === 'ok' ? status : undefined} />
-        </Group>
+        </Group>}
       </div>
-      <Shortcuts doc={doc} onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })} />
+      <Shortcuts doc={doc} onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}
+        onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined} />
       {rest.length > 0 ? <section className="n-grp-wrap">
         <div className="sec-head">
           <h2 className="n-sec" id="doc-data">{t('Dane dokumentu')}</h2>

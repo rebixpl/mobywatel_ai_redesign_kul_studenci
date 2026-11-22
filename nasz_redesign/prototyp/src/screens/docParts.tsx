@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import type { DocumentDef, Persona } from '../domain/types';
+import { localeOf } from '../i18n';
 import type { T } from '../i18n/useT';
 import { useT } from '../i18n/useT';
 import { fillTemplate } from '../lib/template';
@@ -27,12 +29,35 @@ export function statusText(doc: DocumentDef, now: Date, t: T): string {
   return fillTemplate(text, now, t.lang);
 }
 
-/** Okrągłe skróty dokumentu. Bez usługi skrót jest nieaktywny. */
-export function Shortcuts({ doc, onAsk }: { doc: DocumentDef; onAsk?: () => void }) {
+/** Stopka lica karty: status i zegar, który pokazuje, że to żywy dokument, a nie zrzut ekranu. */
+export function CardFooter({ doc, now }: { doc: DocumentDef; now: Date }) {
+  const t = useT();
+  const [clock, setClock] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <div className="n-kdr-footer">
+      <span className="n-kdr-valid">
+        <Icon name={doc.status.tone === 'ok' ? 'check' : 'info'} />{statusText(doc, now, t)}
+      </span>
+      <time className="n-kdr-clock" dateTime={clock.toISOString()}>{clock.toLocaleTimeString(localeOf(t.lang))}</time>
+    </div>
+  );
+}
+
+/** Okrągłe skróty dokumentu: najpierw Kod QR (gdy jest), potem usługi; bez usługi skrót jest nieaktywny. */
+export function Shortcuts({ doc, onAsk, onQr }: { doc: DocumentDef; onAsk?: () => void; onQr?: () => void }) {
   const open = useOpenService();
   const t = useT();
   return (
     <div className="n-short">
+      {onQr ? (
+        <button type="button" onClick={onQr}>
+          <i className="glass"><Icon name="qr" /></i>{t('Kod QR')}
+        </button>
+      ) : null}
       {doc.shortcuts.map((s) =>
         s.serviceId ? (
           <button key={s.label} type="button" onClick={() => open(s.serviceId!)}>

@@ -268,3 +268,19 @@ test('odpowiedź o zniżkach ma listę z wyróżnionymi liczbami i przycisk do a
   await user.click(button);
   expect(await screen.findByRole('dialog', { name: 'Zniżki dla rodziny' })).toBeVisible();
 });
+
+test('mDowód ma w stopce karty status z zegarem i skrót Kod QR; pojazd zostaje bez nich', async () => {
+  const { user, container, unmount } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: 'Szczegóły' }));
+  const card = container.querySelector<HTMLElement>('.n-card.face')!;
+  expect(card.querySelector('.n-kdr-footer time')).not.toBeNull();
+  expect(within(card).getByText(/Ważny do/)).toBeInTheDocument();
+  expect(screen.queryByText('Dokument ważny')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Kod QR' }));
+  expect(screen.getByRole('dialog', { name: 'Kod QR' })).toBeInTheDocument();
+  unmount();
+  const v = renderWithApp(<DocumentScreen documentId="pojazd" />, { persona: 'marta', now });
+  expect(v.container.querySelector('.n-kdr-footer')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Kod QR' })).toBeNull();
+});

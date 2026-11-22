@@ -46,7 +46,7 @@ export function FamilyCardDiscountsSheet({ documentId, relative }: { documentId:
           <Icon name="globe" />{t('Pełna lista w Emp@tii')}
         </a>
       </p>
-      <Button icon="qr" onClick={() => nav.sheet({ name: 'familyCardPresentation', documentId, relative, back: { name: 'familyCardDiscounts', documentId, relative }, via: 'push' })}>{t('Pokaż Kod QR')}</Button>
+      <Button icon="qr" onClick={() => nav.sheet({ name: 'documentQr', documentId, relative, back: { name: 'familyCardDiscounts', documentId, relative }, via: 'push' })}>{t('Pokaż Kod QR')}</Button>
     </Sheet>
   );
 }

@@ -38,7 +38,7 @@ export function FamilyCardScreen({ doc: own, relative }: { doc: DocumentDef; rel
         <FamilyCardFace doc={doc} person={r ? { initials: initialsOf(r.name), photo: r.photo } : undefined} />
       </div>
       <div className="n-short n-kdr-shortcuts">
-        <button type="button" className="n-kdr-present" onClick={() => nav.sheet({ name: 'familyCardPresentation', documentId: doc.id, relative })}>
+        <button type="button" className="n-kdr-present" onClick={() => nav.sheet({ name: 'documentQr', documentId: doc.id, relative })}>
           <i className="glass"><Icon name="qr" /></i>{t('Kod QR')}
         </button>
         <button type="button" onClick={() => nav.sheet({ name: 'familyCardDiscounts', documentId: doc.id, relative })}>
