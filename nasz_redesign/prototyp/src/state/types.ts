@@ -7,6 +7,7 @@ export type AssistantContext = { caseId?: string; documentId?: string; serviceId
 export type Screen =
   | { name: 'case'; caseId: string; focusStatus?: boolean } | { name: 'flow'; caseId: string }
   | { name: 'document'; documentId: string; reveal?: boolean; relative?: number } | { name: 'service'; serviceId: string }
+  | { name: 'vehicleHistory'; documentId: string }
   | { name: 'inbox' } | { name: 'assistant'; context?: AssistantContext; ask?: string } | { name: 'about' }
   | { name: 'demo' };
 /** `via`: arkusz otwarty jako kolejna strona tego samego arkusza (push) albo powrót do poprzedniej (pop). */

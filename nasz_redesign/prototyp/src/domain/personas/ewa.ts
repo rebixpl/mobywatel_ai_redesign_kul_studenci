@@ -37,6 +37,15 @@ export const ewa: Persona = {
       inspectionUntil: '{D+21:num}', odometer: '112 870 km',
       regDoc: 'DR/BAL 0928114', regIssued: '03.09.2015', regAuthority: 'Prezydent Miasta Lublina',
       vin: 'ZFA31200003418829', year: '2015', color: 'czerwony', engine: '1242 cm³, 51 kW', fuel: 'benzyna',
+      owners: 2,
+      events: [
+        { date: '{D-344:num}', event: 'Okresowe badanie techniczne', detail: 'wynik pozytywny, 112 870 km' },
+        { date: '{D-709:num}', event: 'Okresowe badanie techniczne', detail: 'wynik pozytywny, 104 310 km' },
+        { date: '14.06.2019', event: 'Zmiana właściciela', detail: 'osoba fizyczna' },
+        { date: '03.09.2015', event: 'Pierwszy właściciel w Polsce', detail: 'firma' },
+        { date: '03.09.2015', event: 'Pierwsza rejestracja w Polsce' },
+        { date: '2015', event: 'Rok produkcji' },
+      ],
     }),
   ],
   today: [

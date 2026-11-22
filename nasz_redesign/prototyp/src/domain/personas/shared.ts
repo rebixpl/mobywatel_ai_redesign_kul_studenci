@@ -1,4 +1,4 @@
-import type { DocShortcut, DocumentDef, Field, Tone } from '../types';
+import type { DocShortcut, DocumentDef, Field, Tone, VehicleEvent } from '../types';
 
 /** Wspólne skróty i budowanie dokumentów, żeby cztery osoby miały ten sam układ danych. */
 
@@ -14,8 +14,8 @@ export const DRIVER_SHORTCUTS: DocShortcut[] = [
   { icon: 'crash', label: 'mStłuczka', serviceId: 'mstluczka' },
 ];
 
+/** „Historia pojazdu” jest skrótem ekranu pojazdu (otwiera historię tego auta), więc nie ma jej tu. */
 export const VEHICLE_SHORTCUTS: DocShortcut[] = [
-  { icon: 'history', label: 'Historia pojazdu', serviceId: 'historia-pojazdu' },
   { icon: 'shield', label: 'Sprawdź OC', serviceId: 'sprawdz-oc' },
   { icon: 'crash', label: 'mStłuczka', serviceId: 'mstluczka' },
 ];
@@ -32,6 +32,7 @@ interface VehicleInput {
   inspectionUntil: string; odometer: string;
   regDoc: string; regIssued: string; regAuthority: string;
   vin: string; year: string; color: string; engine: string; fuel: string;
+  owners: number; events: VehicleEvent[];
 }
 
 /** Pojazd jak w „Moich pojazdach” w aplikacji: badanie, ubezpieczenie, dowód rejestracyjny, dane z CEPiK. */
@@ -50,6 +51,7 @@ export function mPojazd(i: VehicleInput): DocumentDef {
     ],
     shortcuts: VEHICLE_SHORTCUTS,
     relatedCaseIds: [],
+    history: { owners: i.owners, events: i.events },
   };
 }
 

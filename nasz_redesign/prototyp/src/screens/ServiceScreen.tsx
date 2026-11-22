@@ -33,6 +33,22 @@ function FamilyServices() {
   );
 }
 
+/** Historia pojazdu z Usług: wybór jednego z aut osoby (sprawdzanie cudzego auta po VIN nie działa w pokazie). */
+function VehicleList() {
+  const { persona } = useApp();
+  const nav = useNav();
+  const t = useT();
+  return (
+    <Group label={t('Twoje pojazdy')}>
+      {persona.documents.filter((d) => d.history).map((d) => (
+        <Row key={d.id} icon={{ name: 'car', tint: 'amber' }} title={d.fields.find((f) => f.label === 'Marka i model')?.value ?? d.title}
+          subtitle={<span lang="pl">{d.fields.find((f) => f.label === 'Numer rejestracyjny')?.value}</span>}
+          chevron onClick={() => nav.push({ name: 'vehicleHistory', documentId: d.id })} />
+      ))}
+    </Group>
+  );
+}
+
 export function ServiceScreen({ serviceId }: { serviceId: string }) {
   const nav = useNav();
   const t = useT();
@@ -48,14 +64,14 @@ export function ServiceScreen({ serviceId }: { serviceId: string }) {
         {service ? <span className={`n-ic ${service.tint} svc-tile`}><Icon name={service.icon} /></span> : null}
         <h1 className="n-h2" ref={ref} tabIndex={-1}>{t(service?.title ?? 'Usługa')}</h1>
         {service ? <p className="svc-lead">{t(service.description)}</p> : null}
-        {serviceId === 'rodzina' ? <FamilyServices /> : (
+        {serviceId === 'rodzina' ? <FamilyServices /> : serviceId === 'historia-pojazdu' ? <VehicleList /> : (
           <p className="svc-note">
             {t('W tym pokazie tej usługi nie da się otworzyć.')}
             {hero ? ` ${t('Działa sprawa „{title}”.', { title: fillTemplate(t(hero.title), now, t.lang) })}` : null}
           </p>
         )}
       </div>
-      {serviceId === 'rodzina' ? null : (
+      {serviceId === 'rodzina' || serviceId === 'historia-pojazdu' ? null : (
         <>
           <div className="grow" />
           <div className="n-end">

@@ -134,6 +134,7 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
       </div>
       <Shortcuts doc={doc} items={circles} onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}
         onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined}>
+        {doc.kind === 'pojazd' ? <ShortcutButton icon="history" label={t('Historia pojazdu')} onClick={() => nav.push({ name: 'vehicleHistory', documentId: doc.id })} /> : null}
         {doc.kind === 'legitymacja' ? <ShortcutButton icon="ticket" label={t('Ulgi studenckie')} onClick={() => nav.sheet({ name: 'discounts', documentId: doc.id })} /> : null}
       </Shortcuts>
       {groups.map((g, n) => (

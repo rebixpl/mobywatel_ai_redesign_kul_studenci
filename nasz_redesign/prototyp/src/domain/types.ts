@@ -23,9 +23,12 @@ export interface DocumentDef {
   relatedCaseIds: string[];
   /** zdjęcie auta na karcie pojazdu (wygenerowane, bez marek i tablic) */
   photo?: string;
+  /** Pojazd: „Historia pojazdu” z CEP i UFG, od najnowszego zdarzenia; `flag` wyróżnia zdarzenie, na które warto uważać (np. szkoda istotna). */
+  history?: { owners: number; events: VehicleEvent[] };
   /** KDR: karty członków rodziny, które rodzic może okazać jak własną („Moi bliscy”); `validUntil` to szablon daty, bez niego karta jest bezterminowa. */
   relatives?: { name: string; relation: string; number: string; pesel: string; photo?: string; validUntil?: string }[];
 }
+export interface VehicleEvent { date: string; event: string; detail?: string; flag?: boolean }
 export interface TodayItem {
   id: string; section: 'upcoming' | 'background'; icon: IconName; tint: Tint;
   title: string; subtitle: string; dueInDays?: number; agoDays?: number; amount?: number;

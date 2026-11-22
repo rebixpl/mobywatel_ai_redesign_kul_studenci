@@ -331,3 +331,29 @@ test('mLegitymacja: pola jak we wzorze z aplikacji, flaga, numer albumu pod kart
   expect(sheet.getByText('Przejazdy koleją')).toBeInTheDocument();
   expect(sheet.getByText('Bilety 50% taniej, bez limitu wieku')).toBeInTheDocument();
 });
+
+test('historia pojazdu: z ekranu auta, podsumowanie i oś czasu od najnowszego, szkoda istotna wyróżniona', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'kacper', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: /^Pojazd,/ }));
+  await user.click(screen.getByRole('button', { name: 'Szczegóły' }));
+  await user.click(screen.getByRole('button', { name: 'Historia pojazdu' }));
+  expect(screen.getByRole('heading', { name: 'Volkswagen Golf IV 1.4' })).toBeInTheDocument();
+  expect(screen.getByText('Właściciele w Polsce').nextSibling).toHaveTextContent('4');
+  expect(screen.getByText('241 305 km, 20.01.2026')).toBeInTheDocument();
+  const items = [...container.querySelectorAll('.vh-tl li')];
+  expect(items.map((li) => li.querySelector('b')!.textContent)).toEqual([
+    'Okresowe badanie techniczne', 'Zmiana właściciela', 'Okresowe badanie techniczne', 'Powstanie szkody istotnej',
+    'Pierwsza rejestracja w Polsce', 'Rok produkcji']);
+  expect(items[3]).toHaveClass('flag');
+});
+
+test('historia pojazdu z Usług: lista aut osoby zamiast „usługa nie działa”', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  await user.click(screen.getByRole('button', { name: 'Usługi' }));
+  await user.click(screen.getByRole('button', { name: /Historia pojazdu/ }));
+  expect(screen.queryByText(/nie da się otworzyć/)).toBeNull();
+  const list = within(screen.getByRole('group', { name: 'Twoje pojazdy' }));
+  await user.click(list.getByRole('button', { name: /VW Transporter/ }));
+  expect(screen.getByRole('heading', { name: 'VW Transporter 2.0 TDI' })).toBeInTheDocument();
+});

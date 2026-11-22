@@ -40,6 +40,13 @@ export const jan: Persona = {
       inspectionUntil: '29.08.2027', odometer: '58 902 km',
       regDoc: 'DR/BAR 1937726', regIssued: '29.08.2022', regAuthority: 'Prezydent Miasta Krakowa',
       vin: 'TMBJR7NX5NY073318', year: '2022', color: 'granatowy', engine: '1498 cm³, 110 kW', fuel: 'benzyna',
+      owners: 1,
+      events: [
+        { date: '29.08.2025', event: 'Okresowe badanie techniczne', detail: 'wynik pozytywny, 58 902 km' },
+        { date: '29.08.2022', event: 'Pierwszy właściciel w Polsce', detail: 'osoba fizyczna' },
+        { date: '29.08.2022', event: 'Pierwsza rejestracja w Polsce' },
+        { date: '2022', event: 'Rok produkcji' },
+      ],
     }),
     mPojazd({
       id: 'pojazd-transporter', title: 'VW Transporter', photo: vanPhoto, holder, status: { tone: 'warn', text: 'OC do {D+16}' },
@@ -48,6 +55,13 @@ export const jan: Persona = {
       inspectionUntil: '18.03.2027', odometer: '126 540 km',
       regDoc: 'DR/BAR 2209184', regIssued: '19.03.2024', regAuthority: 'Prezydent Miasta Krakowa',
       vin: 'WV1ZZZSHZPH018342', year: '2023', color: 'biały', engine: '1968 cm³, 110 kW', fuel: 'olej napędowy',
+      owners: 1,
+      events: [
+        { date: '18.03.2026', event: 'Okresowe badanie techniczne', detail: 'wynik pozytywny, 126 540 km' },
+        { date: '19.03.2024', event: 'Pierwszy właściciel w Polsce', detail: 'firma leasingowa' },
+        { date: '19.03.2024', event: 'Pierwsza rejestracja w Polsce' },
+        { date: '2023', event: 'Rok produkcji' },
+      ],
     }),
     {
       id: 'kdr',

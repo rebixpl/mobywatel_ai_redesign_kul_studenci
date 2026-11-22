@@ -53,6 +53,15 @@ export const kacper: Persona = {
       inspectionUntil: '20.01.2027', odometer: '241 305 km',
       regDoc: 'DR/BAG 3305127', regIssued: '22.01.2025', regAuthority: 'Prezydent Miasta Gdańska',
       vin: 'WVWZZZ1JZ3W386145', year: '2003', color: 'czarny', engine: '1390 cm³, 55 kW', fuel: 'benzyna',
+      owners: 4,
+      events: [
+        { date: '20.01.2026', event: 'Okresowe badanie techniczne', detail: 'wynik pozytywny, 241 305 km' },
+        { date: '22.01.2025', event: 'Zmiana właściciela', detail: 'osoba fizyczna' },
+        { date: '18.01.2025', event: 'Okresowe badanie techniczne', detail: 'wynik pozytywny, 236 940 km' },
+        { date: '07.09.2014', event: 'Powstanie szkody istotnej', detail: 'zgłoszona przez ubezpieczyciela', flag: true },
+        { date: '11.03.2008', event: 'Pierwsza rejestracja w Polsce', detail: 'pojazd sprowadzony z zagranicy' },
+        { date: '2003', event: 'Rok produkcji' },
+      ],
     }),
   ],
   today: [

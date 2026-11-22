@@ -58,6 +58,14 @@ export const marta: Persona = {
       inspectionUntil: '12.04.2027', odometer: '84 213 km',
       regDoc: 'DR/BAW 1184520', regIssued: '17.05.2021', regAuthority: 'Prezydent m.st. Warszawy',
       vin: 'SB1Z93BE10E041872', year: '2021', color: 'srebrny', engine: '1798 cm³, 72 kW', fuel: 'benzyna, hybryda',
+      owners: 1,
+      events: [
+        { date: '12.04.2026', event: 'Okresowe badanie techniczne', detail: 'wynik pozytywny, 84 213 km' },
+        { date: '15.05.2024', event: 'Okresowe badanie techniczne', detail: 'wynik pozytywny, 41 380 km' },
+        { date: '17.05.2021', event: 'Pierwszy właściciel w Polsce', detail: 'osoba fizyczna' },
+        { date: '17.05.2021', event: 'Pierwsza rejestracja w Polsce' },
+        { date: '2021', event: 'Rok produkcji' },
+      ],
     }),
   ],
   today: [

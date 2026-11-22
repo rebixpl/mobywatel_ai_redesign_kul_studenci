@@ -14,6 +14,7 @@ import { DocumentsScreen } from '../screens/DocumentsScreen';
 import { DocumentScreen } from '../screens/DocumentScreen';
 import { ServicesScreen } from '../screens/ServicesScreen';
 import { ServiceScreen } from '../screens/ServiceScreen';
+import { VehicleHistoryScreen } from '../screens/VehicleHistoryScreen';
 import { QrScreen } from '../screens/QrScreen';
 import { InboxScreen } from '../screens/InboxScreen';
 import { AboutScreen } from '../screens/AboutScreen';
@@ -44,6 +45,8 @@ export function renderScreen(screen: Screen): ReactNode {
       return <FlowScreen caseId={screen.caseId} />;
     case 'service':
       return <ServiceScreen serviceId={screen.serviceId} />;
+    case 'vehicleHistory':
+      return <VehicleHistoryScreen documentId={screen.documentId} />;
     case 'inbox':
       return <InboxScreen />;
     case 'about':

@@ -172,6 +172,14 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-tl b{display:block;font-size:var(--fs-13);font-weight:600;line-height:1.3}
 .n-tl .todo b{color:var(--n-mut);font-weight:500}
 .n-tl small{display:block;font-size:var(--fs-11);color:var(--n-mut);margin-top:1px}
+/* Historia pojazdu: data nad zdarzeniem, kropki neutralne; szkoda istotna na bursztynowo. */
+.vh-plate{margin:4px 0 16px;padding-left:4px}
+.vh-tl .n-dot{width:14px;height:14px;left:4px;top:3px}
+.vh-tl li::before{left:10px;top:20px}
+.vh-tl li>small:first-of-type{margin:0 0 1px;font-variant-numeric:tabular-nums}
+.vh-tl .flag .n-dot{width:22px;height:22px;left:0;top:-1px;border-color:var(--tint-amber-fg);background:var(--tint-amber-bg);color:var(--tint-amber-fg)}
+.vh-tl .flag .n-dot .ic{font-size:13px;stroke-width:2.4}
+.vh-tl .flag b{color:var(--tint-amber-fg)}
 .n-tl-act{margin-top:10px}
 .n-tl-act .n-btn{display:inline-flex;width:auto;padding:0 22px;min-height:var(--btn-h-s);border-radius:var(--r-pill);font-size:var(--fs-13)}
 .n-due{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;border-radius:var(--r-card);background:var(--n-sf);box-shadow:var(--sh-card);font-size:var(--fs-12)}
