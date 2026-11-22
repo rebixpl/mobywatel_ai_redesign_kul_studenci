@@ -77,7 +77,8 @@
   .app-body{padding-bottom:24px}
   .app.has-tabs .app-body{padding-bottom:112px}
   .toast{bottom:104px}
-  .side-panel{display:block;flex:none;width:420px;max-height:calc(100vh - 48px);overflow:auto}
+  /* Panel rośnie z oknem (jury ogląda na komputerze): od 420 do 640 px; od 560 px dwie kolumny (screens.css). */
+  .side-panel{display:block;flex:none;width:clamp(420px,calc(100vw - var(--phone-width)*var(--s) - 112px),640px);max-height:calc(100vh - 48px);overflow:auto;container-type:inline-size}
   @media (max-width:959px){ .page{--phone-width-scale:.86} }
   @media (max-height:991px){ .page{--phone-height-scale:.92} }
   @media (max-height:916px){ .page{--phone-height-scale:.85} }

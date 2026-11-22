@@ -91,7 +91,7 @@ describe('wybór osoby w panelu obok telefonu nie zabiera fokusu', () => {
 
 test('w Sterowaniu pokazem można przełączyć motyw aplikacji', async () => {
   const { user, container } = renderWithApp(app(), { persona: 'marta', now });
-  const panel = screen.getByRole('heading', { name: 'Sterowanie pokazem' }).parentElement!;
+  const panel = screen.getByRole('heading', { name: 'Wygląd telefonu' }).parentElement!;
   const theme = within(panel).getByRole('radiogroup', { name: 'Motyw' });
   await user.click(within(theme).getByRole('radio', { name: 'Ciemny' }));
   expect(container.querySelector('.app')).toHaveAttribute('data-theme', 'dark');
