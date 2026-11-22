@@ -200,10 +200,18 @@ test('ekran mDowodu: pola z aplikacji mObywatel z podpisami pod wartością, fla
   expect(list.getByText('20.05.2021')).toBeInTheDocument();
 });
 
-test('ekran prawa jazdy ma imię i nazwisko, a model i tablica pojazdu zachowują podpisy dla czytnika', () => {
+test('karta prawa jazdy ma dane z aplikacji i pole UE, punkty nie są daną dokumentu', () => {
   const p = renderWithApp(<DocumentScreen documentId="prawo-jazdy" />, { persona: 'marta', now });
-  expect(within(p.container.querySelector<HTMLElement>('.n-face-data')!).getByText('Imię i nazwisko')).toBeInTheDocument();
+  const face = p.container.querySelector<HTMLElement>('.n-face-data')!;
+  expect([...face.querySelectorAll('dt')].map((d) => d.textContent)).toEqual(['Imię (imiona)', 'Nazwisko', 'Data urodzenia', 'Numer PESEL', 'Kategorie']);
+  expect(p.container.querySelector('svg.n-eu')).not.toBeNull();
+  expect(screen.queryByText('Punkty karne', { selector: 'small' })).toBeNull();
+  expect([...screen.getByRole('group', { name: 'Dane dokumentu' }).querySelectorAll('small')].map((s) => s.textContent))
+    .toEqual(['Numer prawa jazdy', 'Numer blankietu', 'Data wydania', 'Organ wydający', 'Uprawnienia od']);
   p.unmount();
+});
+
+test('model i tablica pojazdu zachowują podpisy dla czytnika', () => {
   const v = renderWithApp(<DocumentScreen documentId="pojazd" />, { persona: 'marta', now });
   expect(v.container.querySelector('.n-flag')).toBeNull();
   const data = within(v.container.querySelector<HTMLElement>('.n-face-data')!);

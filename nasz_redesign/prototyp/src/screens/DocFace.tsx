@@ -33,6 +33,16 @@ export function DocFace({ doc, name, rows, person }: {
           <Avatar {...(person ?? { initials: persona.initials, photo: persona.photo })} />
           {/* flaga pod zdjęciem jak w mDowodzie (bez godła) */}
           {doc.kind === 'mdowod' ? <span className="n-flag" aria-hidden="true" /> : null}
+          {/* pole UE z prawa jazdy: 12 gwiazd w kole i „PL” */}
+          {doc.kind === 'prawo-jazdy' ? (
+            <svg className="n-eu" viewBox="0 0 52 32" aria-hidden="true">
+              <rect width="52" height="32" rx="6" fill="#003399" />
+              {Array.from({ length: 12 }, (_, i) => (
+                <circle key={i} r="1.1" fill="#FFCC00" cx={26 + 11 * Math.sin((i * Math.PI) / 6)} cy={16 - 11 * Math.cos((i * Math.PI) / 6)} />
+              ))}
+              <text x="26" y="16" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="#FFFFFF">PL</text>
+            </svg>
+          ) : null}
         </div>
         <dl className="n-face-data">
           {name ? (

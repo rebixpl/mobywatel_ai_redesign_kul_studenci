@@ -57,6 +57,8 @@ export function mDowod(i: MDowodInput): DocumentDef {
 
 interface DrivingInput {
   holder: string; categories: string; validUntil: string; points: number;
+  /** Jak w „Danych prawa jazdy” w aplikacji: numer prawa jazdy, numer blankietu, data wydania, organ i daty uprawnień. */
+  number: string; blank: string; issued: string; authority: string; since: string;
   extra?: Field[]; status?: { tone: Tone; text: string }; relatedCaseIds?: string[];
 }
 
@@ -70,6 +72,11 @@ export function mPrawoJazdy(i: DrivingInput): DocumentDef {
     fields: [
       { label: 'Kategorie', value: i.categories },
       { label: 'Ważne do', value: i.validUntil },
+      { label: 'Numer prawa jazdy', value: i.number },
+      { label: 'Numer blankietu', value: i.blank },
+      { label: 'Data wydania', value: i.issued },
+      { label: 'Organ wydający', value: i.authority },
+      { label: 'Uprawnienia od', value: i.since },
       ...(i.extra ?? []),
       { label: 'Punkty karne', value: String(i.points) },
     ],

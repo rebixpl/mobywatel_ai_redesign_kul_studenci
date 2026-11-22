@@ -28,7 +28,10 @@ export const marta: Persona = {
       pesel, number: 'MCAA 10432', validUntil: '20.05.2031',
       issued: '20.05.2021', father: 'Andrzej', mother: 'Barbara',
     }),
-    mPrawoJazdy({ holder, categories: 'B', validUntil: '30.06.2035', points: 5 }),
+    mPrawoJazdy({
+      holder, categories: 'B', validUntil: '30.06.2035', points: 5,
+      number: '00421101465', blank: 'AH1234567', issued: '30.06.2020', authority: 'Prezydent m.st. Warszawy', since: 'B: 12.08.2010',
+    }),
     {
       id: 'kdr',
       kind: 'kdr',

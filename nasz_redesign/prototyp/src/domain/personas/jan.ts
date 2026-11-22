@@ -28,7 +28,10 @@ export const jan: Persona = {
       pesel, number: 'MCBB 20871', validUntil: '20.05.2030',
       issued: '20.05.2020', father: 'Krzysztof', mother: 'Elżbieta',
     }),
-    mPrawoJazdy({ holder, categories: 'B, C', validUntil: '30.09.2033', points: 0 }),
+    mPrawoJazdy({
+      holder, categories: 'B, C', validUntil: '30.09.2033', points: 0,
+      number: '01188021261', blank: 'AG7654321', issued: '30.09.2018', authority: 'Prezydent Miasta Krakowa', since: 'B: 03.06.2002, C: 15.04.2008',
+    }),
     {
       id: 'pojazd',
       kind: 'pojazd',

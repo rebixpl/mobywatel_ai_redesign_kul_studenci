@@ -39,6 +39,7 @@ export const kacper: Persona = {
     }),
     mPrawoJazdy({
       holder, categories: 'B', validUntil: '14.01.2028', points: 3,
+      number: '00087252261', blank: 'AK2468135', issued: '14.01.2025', authority: 'Prezydent Miasta Gdańska', since: 'B: 14.01.2025',
       extra: [{ label: 'Okres próbny do', value: '14.01.2028' }],
       status: { tone: 'warn', text: '3 z 20 punktów' },
       relatedCaseIds: ['kacper-mandat'],

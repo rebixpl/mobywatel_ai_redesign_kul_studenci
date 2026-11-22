@@ -23,10 +23,14 @@ import { Pill } from '../ui/Pill';
 
 /** Imię i nazwisko stoi na karcie w jednej linii, więc te pola nie powtarzają się niżej. */
 const NAME_LABELS = ['Imię', 'Nazwisko', 'Imię i nazwisko'];
-/** Karta mDowodu: te pola, w tej kolejności i z tymi podpisami co w aplikacji mObywatel (podpis, pole w danych). */
-const MDOWOD_FACE: [string, string][] = [
-  ['Imię (imiona)', 'Imię'], ['Nazwisko', 'Nazwisko'], ['Obywatelstwo', 'Obywatelstwo'], ['Data urodzenia', 'Data urodzenia'], ['Numer PESEL', 'PESEL'],
-];
+/** Karty mDowodu i mPrawa jazdy: te pola, w tej kolejności i z tymi podpisami co w aplikacji mObywatel (podpis, pole w danych).
+ * Prawo jazdy bierze dane osobowe z mDowodu, jak aplikacja z rejestru. */
+const FACE: Partial<Record<string, [string, string][]>> = {
+  mdowod: [['Imię (imiona)', 'Imię'], ['Nazwisko', 'Nazwisko'], ['Obywatelstwo', 'Obywatelstwo'], ['Data urodzenia', 'Data urodzenia'], ['Numer PESEL', 'PESEL']],
+  'prawo-jazdy': [['Imię (imiona)', 'Imię'], ['Nazwisko', 'Nazwisko'], ['Data urodzenia', 'Data urodzenia'], ['Numer PESEL', 'PESEL'], ['Kategorie', 'Kategorie']],
+};
+/** Punkty karne to osobna usługa (kółko „Punkty karne”), nie dana z dokumentu; zostają w danych dla asystenta. */
+const HIDDEN = ['Punkty karne'];
 const VEHICLE_FACE_LABELS = ['Marka i model', 'Numer rejestracyjny'];
 
 export function DocumentScreen({ documentId, reveal, relative }: { documentId: string; reveal?: boolean; relative?: number }) {
@@ -52,11 +56,12 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
   const inFooter = (f: Field) => person && /ważn/i.test(f.label) && status.includes(fillTemplate(f.value, now));
   // Na karcie: imię i nazwisko oraz dwa pierwsze jawne pola (pojazd: model i tablica); reszta na liście pod kartą.
   // mDowód ma stały zestaw pól z aplikacji (PESEL widoczny od razu); inne dokumenty: imię i nazwisko oraz dwa pierwsze jawne pola.
-  const idCard = doc.kind === 'mdowod';
-  const shownFrom = idCard ? MDOWOD_FACE.map(([, from]) => doc.fields.find((f) => f.label === from)).filter((f): f is Field => Boolean(f))
+  const face = FACE[doc.kind];
+  const pool = [...doc.fields, ...(persona.documents.find((d) => d.kind === 'mdowod')?.fields ?? [])];
+  const shownFrom = face ? face.map(([, from]) => pool.find((f) => f.label === from)).filter((f): f is Field => Boolean(f))
     : doc.fields.filter((f) => !f.sensitive && !NAME_LABELS.includes(f.label) && !inFooter(f)).slice(0, 2);
-  const shown = idCard ? shownFrom.map((f) => ({ ...f, label: MDOWOD_FACE.find(([, from]) => from === f.label)![0] })) : shownFrom;
-  const rest = doc.fields.filter((f) => !shownFrom.includes(f) && !NAME_LABELS.includes(f.label) && !inFooter(f));
+  const shown = face ? shownFrom.map((f) => ({ ...f, label: face.find(([, from]) => from === f.label)![0] })) : shownFrom;
+  const rest = doc.fields.filter((f) => !shownFrom.includes(f) && !NAME_LABELS.includes(f.label) && !HIDDEN.includes(f.label) && !inFooter(f));
   // W rzędzie mieszczą się 4 kółka (jak przy KDR); usługi ponad to idą jako wiersze pod danymi.
   const room = 4 - (person ? 1 : 0) - 1;
   const circles = doc.shortcuts.slice(0, room);
@@ -68,7 +73,7 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
       <NavBar title={t(doc.title)} onBack={nav.pop} />
       <div className="n-pad">
         <h1 className="sr-only" tabIndex={-1}>{t(doc.title)}</h1>
-        {person ? <DocFace doc={doc} name={idCard ? undefined : `${persona.firstName} ${persona.lastName}`} rows={shown} /> : (
+        {person ? <DocFace doc={doc} name={face ? undefined : `${persona.firstName} ${persona.lastName}`} rows={shown} /> : (
           <DocCard doc={doc} front face statusText={status}>
             <div className="n-face">
               <div className="n-face-id">

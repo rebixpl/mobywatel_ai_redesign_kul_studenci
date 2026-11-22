@@ -26,7 +26,10 @@ export const ewa: Persona = {
       status: { tone: 'alert', text: 'Dowód traci ważność {D+18}' },
       relatedCaseIds: ['ewa-dowod'],
     }),
-    mPrawoJazdy({ holder, categories: 'B', validUntil: 'bezterminowo', points: 0 }),
+    mPrawoJazdy({
+      holder, categories: 'B', validUntil: 'bezterminowo', points: 0,
+      number: '04512880663', blank: 'AA0012345', issued: '22.10.1999', authority: 'Prezydent Miasta Lublina', since: 'B: 15.09.1988',
+    }),
     {
       id: 'pojazd',
       kind: 'pojazd',
