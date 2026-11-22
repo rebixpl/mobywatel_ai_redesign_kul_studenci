@@ -152,6 +152,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-info{display:flex;gap:11px;border:1px solid var(--n-infoline);background:var(--n-infobg);border-radius:16px;padding:13px 14px;font-size:var(--fs-12);line-height:1.42}
 .n-info>.ic{font-size:21px;color:var(--n-pri);margin-top:1px}
 .n-info p+p{margin-top:6px}
+.doc-reminder{margin-top:12px}
 .n-warn{border:1px solid var(--n-warnline);background:var(--n-warnbg);color:var(--n-warnfg);border-radius:14px;padding:12px 14px;font-size:var(--fs-12);line-height:1.42}
 .n-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--n-pri);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
 .n-link .ic{font-size:1.15em}

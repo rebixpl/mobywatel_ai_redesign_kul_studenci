@@ -298,9 +298,9 @@ test('mDowód ma w stopce karty status z zegarem i skrót Kod QR; pojazd ma w st
     .toEqual([['n-face-valid warn', 'OC do 29.11.2026, zostało 12 dni'], ['n-face-valid ok', 'Badanie do 12.04.2027']]);
   // Sekcje jak w „Moich pojazdach”, a termin OC prowadzi do przypomnienia z ekranu Dziś.
   expect([...v.container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(
-    ['Przypomnienia', 'Badanie techniczne', 'Ubezpieczenie OC', 'Dowód rejestracyjny', 'Dane pojazdu']);
+    ['Badanie techniczne', 'Ubezpieczenie OC', 'Dowód rejestracyjny', 'Dane pojazdu']);
   expect([...v.container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Historia pojazdu', 'Sprawdź OC', 'mStłuczka', 'Zapytaj']);
-  expect(screen.getByRole('button', { name: /Kończy się OC Toyoty Corolli/ })).toBeInTheDocument();
+  expect(v.container.querySelector('.doc-reminder')).toHaveTextContent('Polisa w Warcie. Zwykle przedłuża się sama, jeśli jej nie wypowiesz.');
 });
 
 test('mDowód: data ważności tylko w stopce, 4 kółka skrótów, „Sprawdź PESEL” jako wiersz w Usługach', () => {

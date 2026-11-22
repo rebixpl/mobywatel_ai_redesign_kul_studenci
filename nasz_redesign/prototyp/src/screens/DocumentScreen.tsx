@@ -21,7 +21,7 @@ import { useOpenService } from '../state/effects';
 import { InfoRow } from '../ui/InfoRow';
 import { Pill } from '../ui/Pill';
 import { relativeDue } from '../lib/dates';
-import { dueTone } from '../domain/caseSelectors';
+import { Callout } from '../ui/Callout';
 
 /** Imię i nazwisko stoi na karcie w jednej linii, więc te pola nie powtarzają się niżej. */
 const NAME_LABELS = ['Imię', 'Nazwisko', 'Imię i nazwisko'];
@@ -121,17 +121,17 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
         {!person || doc.status.tone === 'ok' ? null : <Group>
           <StatusRow tone={doc.status.tone} title={status} />
         </Group>}
+        {/* Termin z ekranu Dziś stoi w stopce karty; pod nią tylko, co z nim zrobić (bez arkusza, który odsyłałby do tego samego ekranu). */}
+        {reminders.map((i) => (
+          <div key={i.id} className="doc-reminder">
+            <Callout kind="info">
+              <p>{i.detail ? t(i.detail) : `${fillTemplate(t(i.title), now, t.lang)}, ${relativeDue(i.dueInDays!, t.lang)}.`}</p>
+            </Callout>
+          </div>
+        ))}
       </div>
       <Shortcuts doc={doc} items={circles} onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}
         onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined} />
-      {reminders.length > 0 ? (
-        <Group label={t('Przypomnienia')}>
-          {reminders.map((i) => (
-            <Row key={i.id} icon={{ name: i.icon, tint: i.tint }} title={fillTemplate(t(i.title), now, t.lang)} subtitle={relativeDue(i.dueInDays!, t.lang)}
-              tone={dueTone(i.dueInDays!)} chevron onClick={() => nav.sheet({ name: 'sources', itemId: i.id })} />
-          ))}
-        </Group>
-      ) : null}
       {groups.map((g, n) => (
         <Group key={g.label} label={t(g.label)} action={n === 0 && hasSensitive ? (
           <Pill pressed={revealed} onClick={() => setRevealed((v) => !v)}>{revealed ? t('Ukryj dane') : t('Pokaż dane')}</Pill>

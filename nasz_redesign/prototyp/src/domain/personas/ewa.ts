@@ -48,6 +48,7 @@ export const ewa: Persona = {
       title: 'Badanie techniczne Fiata Pandy',
       subtitle: 'LU 5521P',
       dueInDays: 21,
+      detail: 'Umów badanie w stacji kontroli pojazdów przed tym terminem.',
       sources: [{ label: 'Rejestr pojazdów', icon: 'db' }, { label: 'Dokument „Pojazd”', icon: 'cards', link: { document: 'pojazd' } }],
       documentId: 'pojazd',
     },
