@@ -20,6 +20,8 @@ import { useNav } from './useNav';
 import { useOpenService } from '../state/effects';
 import { InfoRow } from '../ui/InfoRow';
 import { Pill } from '../ui/Pill';
+import { relativeDue } from '../lib/dates';
+import { dueTone } from '../domain/caseSelectors';
 
 /** Imię i nazwisko stoi na karcie w jednej linii, więc te pola nie powtarzają się niżej. */
 const NAME_LABELS = ['Imię', 'Nazwisko', 'Imię i nazwisko'];
@@ -27,11 +29,20 @@ const NAME_LABELS = ['Imię', 'Nazwisko', 'Imię i nazwisko'];
  * Prawo jazdy bierze dane osobowe z mDowodu, jak aplikacja z rejestru. */
 const FACE: Partial<Record<string, [string, string][]>> = {
   mdowod: [['Imię (imiona)', 'Imię'], ['Nazwisko', 'Nazwisko'], ['Obywatelstwo', 'Obywatelstwo'], ['Data urodzenia', 'Data urodzenia'], ['Numer PESEL', 'PESEL']],
+  pojazd: [['Marka i model', 'Marka i model'], ['Rodzaj pojazdu', 'Rodzaj pojazdu'], ['Numer rejestracyjny', 'Numer rejestracyjny']],
   'prawo-jazdy': [['Imię (imiona)', 'Imię'], ['Nazwisko', 'Nazwisko'], ['Data urodzenia', 'Data urodzenia'], ['Numer PESEL', 'PESEL'], ['Kategorie', 'Kategorie']],
 };
 /** Punkty karne to osobna usługa (kółko „Punkty karne”), nie dana z dokumentu; zostają w danych dla asystenta. */
 const HIDDEN = ['Punkty karne'];
-const VEHICLE_FACE_LABELS = ['Marka i model', 'Numer rejestracyjny'];
+/** Stopka karty pojazdu: dwa terminy, jak dwa wskaźniki na kafelku w „Moich pojazdach”. */
+const VEHICLE_DATES: [string, string][] = [['OC do {date}', 'OC ważne do'], ['Badanie do {date}', 'Badanie techniczne do']];
+
+/** Dni do daty „dd.mm.rrrr” liczone od dziś. */
+function daysUntil(value: string, now: Date): number {
+  const [d, m, y] = value.split('.').map(Number);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((new Date(y!, m! - 1, d!).getTime() - today.getTime()) / 86_400_000);
+}
 
 export function DocumentScreen({ documentId, reveal, relative }: { documentId: string; reveal?: boolean; relative?: number }) {
   const { persona, now } = useApp();
@@ -62,6 +73,17 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
     : doc.fields.filter((f) => !f.sensitive && !NAME_LABELS.includes(f.label) && !inFooter(f)).slice(0, 2);
   const shown = face ? shownFrom.map((f) => ({ ...f, label: face.find(([, from]) => from === f.label)![0] })) : shownFrom;
   const rest = doc.fields.filter((f) => !shownFrom.includes(f) && !NAME_LABELS.includes(f.label) && !HIDDEN.includes(f.label) && !inFooter(f));
+  // Sekcje pod kartą w kolejności pierwszego pola; pola bez sekcji idą do „Dane dokumentu”.
+  const groups = [...new Set(rest.map((f) => f.group ?? 'Dane dokumentu'))].map((label) => ({ label, fields: rest.filter((f) => (f.group ?? 'Dane dokumentu') === label) }));
+  const reminders = persona.today.filter((i) => i.documentId === doc.id && i.dueInDays !== undefined);
+  const vehicleDates = VEHICLE_DATES.flatMap(([text, label]) => {
+    const value = doc.fields.find((f) => f.label === label)?.value;
+    if (person || !value) return [];
+    const date = fillTemplate(value, now);
+    const days = daysUntil(date, now);
+    const tone = days < 0 ? 'alert' : days <= 30 ? 'warn' : 'ok';
+    return [{ key: label, tone, text: t(text, { date }) + (tone === 'ok' ? '' : `, ${relativeDue(days, t.lang)}`) }];
+  });
   // W rzędzie mieszczą się 4 kółka (jak przy KDR); usługi ponad to idą jako wiersze pod danymi.
   const room = 4 - (person ? 1 : 0) - 1;
   const circles = doc.shortcuts.slice(0, room);
@@ -82,31 +104,43 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
               <dl className="n-face-data">
                 {shown.map((f) => (
                   <div key={f.label}>
-                    <dt className={VEHICLE_FACE_LABELS.includes(f.label) ? 'sr-only' : undefined}>{t(f.label)}</dt>
-                    <dd lang="pl">{isPlate(f.value) ? <Plate value={f.value} /> : fillTemplate(f.value, now)}</dd>
+                    <dt className="sr-only">{t(f.label)}</dt>
+                    <dd lang="pl" className={f.label === 'Rodzaj pojazdu' ? 'n-face-type' : undefined}>{isPlate(f.value) ? <Plate value={f.value} /> : fillTemplate(f.value, now)}</dd>
                   </div>
                 ))}
               </dl>
             </div>
+            <ul className="n-face-foot n-face-dates">
+              {vehicleDates.map((d) => (
+                <li key={d.key} className={`n-face-valid ${d.tone}`}><Icon name={d.tone === 'ok' ? 'check' : 'info'} />{d.text}</li>
+              ))}
+            </ul>
           </DocCard>
         )}
-        {/* Dokument osobisty ma status w stopce karty; osobny wiersz zostaje dla pojazdu i dla ostrzeżeń. */}
-        {person && doc.status.tone === 'ok' ? null : <Group>
-          <StatusRow tone={doc.status.tone} title={doc.status.tone === 'ok' ? t('Dokument ważny') : status}
-            subtitle={doc.status.tone === 'ok' ? status : undefined} />
+        {/* Status stoi w stopce karty; osobny wiersz zostaje tylko dla ostrzeżeń dokumentu osobistego. */}
+        {!person || doc.status.tone === 'ok' ? null : <Group>
+          <StatusRow tone={doc.status.tone} title={status} />
         </Group>}
       </div>
       <Shortcuts doc={doc} items={circles} onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}
         onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined} />
-      {rest.length > 0 ? (
-        <Group label={t('Dane dokumentu')} action={hasSensitive ? (
-          <Pill pressed={revealed} onClick={() => setRevealed((v) => !v)}>{revealed ? t('Ukryj dane') : t('Pokaż dane')}</Pill>
-        ) : null}>
-          {rest.map((f) => (
-            <InfoRow key={f.label} label={t(f.label)} lang="pl" value={f.sensitive && !revealed ? maskSensitive(f.value) : fillTemplate(f.value, now)} />
+      {reminders.length > 0 ? (
+        <Group label={t('Przypomnienia')}>
+          {reminders.map((i) => (
+            <Row key={i.id} icon={{ name: i.icon, tint: i.tint }} title={fillTemplate(t(i.title), now, t.lang)} subtitle={relativeDue(i.dueInDays!, t.lang)}
+              tone={dueTone(i.dueInDays!)} chevron onClick={() => nav.sheet({ name: 'sources', itemId: i.id })} />
           ))}
         </Group>
       ) : null}
+      {groups.map((g, n) => (
+        <Group key={g.label} label={t(g.label)} action={n === 0 && hasSensitive ? (
+          <Pill pressed={revealed} onClick={() => setRevealed((v) => !v)}>{revealed ? t('Ukryj dane') : t('Pokaż dane')}</Pill>
+        ) : null}>
+          {g.fields.map((f) => (
+            <InfoRow key={f.label} label={t(f.label)} lang="pl" value={f.sensitive && !revealed ? maskSensitive(f.value) : fillTemplate(f.value, now)} />
+          ))}
+        </Group>
+      ))}
       {more.length > 0 ? (
         <Group label={t('Usługi')}>
           {more.map((s) => <Row key={s.label} icon={{ name: s.icon, tint: 'blue' }} title={t(s.label)} chevron onClick={() => openService(s.serviceId!)} />)}

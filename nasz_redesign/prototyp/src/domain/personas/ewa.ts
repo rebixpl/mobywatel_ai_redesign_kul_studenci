@@ -1,7 +1,7 @@
 import type { Persona } from '../types';
 import carPhoto from '../../assets/pojazdy/ewa.webp';
 import photo from '../../assets/osoby/ewa.jpg';
-import { VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
+import { mPojazd, mDowod, mPrawoJazdy } from './shared';
 
 const holder = 'Ewa Nowak';
 
@@ -30,23 +30,14 @@ export const ewa: Persona = {
       holder, categories: 'B', validUntil: 'bezterminowo', points: 0,
       number: '04512880663', blank: 'AA0012345', issued: '22.10.1999', authority: 'Prezydent Miasta Lublina', since: 'B: 15.09.1988',
     }),
-    {
-      id: 'pojazd',
-      kind: 'pojazd',
-      photo: carPhoto,
-      title: 'Pojazd',
-      holder,
-      status: { tone: 'warn', text: 'Badanie do {D+21}' },
-      fields: [
-        { label: 'Marka i model', value: 'Fiat Panda 1.2' },
-        { label: 'Numer rejestracyjny', value: 'LU 5521P' },
-        { label: 'Kolor', value: 'czerwony' },
-        { label: 'Ubezpieczenie OC', value: 'Link4, do 14.06.2027' },
-        { label: 'Badanie techniczne do', value: '{D+21:num}' },
-      ],
-      shortcuts: VEHICLE_SHORTCUTS,
-      relatedCaseIds: [],
-    },
+    mPojazd({
+      photo: carPhoto, holder, status: { tone: 'warn', text: 'Badanie do {D+21}' },
+      model: 'Fiat Panda 1.2', plate: 'LU 5521P', type: 'Samochód osobowy',
+      insurer: 'Link4', policy: 'LK 4410 2287 19', ocUntil: '14.06.2027',
+      inspectionUntil: '{D+21:num}', odometer: '112 870 km',
+      regDoc: 'DR/BAL 0928114', regIssued: '03.09.2015', regAuthority: 'Prezydent Miasta Lublina',
+      vin: 'ZFA31200003418829', year: '2015', color: 'czerwony', engine: '1242 cm³, 51 kW', fuel: 'benzyna',
+    }),
   ],
   today: [
     {

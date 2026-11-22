@@ -5,7 +5,7 @@ import annaPhoto from '../../assets/osoby/anna.jpg';
 import igorPhoto from '../../assets/osoby/igor.jpg';
 import majaPhoto from '../../assets/osoby/maja.jpg';
 import jakubPhoto from '../../assets/osoby/jakub.jpg';
-import { FAMILY_SHORTCUTS, VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
+import { FAMILY_SHORTCUTS, mPojazd, mDowod, mPrawoJazdy } from './shared';
 
 const holder = 'Jan Wiśniewski';
 const pesel = '83051203455';
@@ -32,22 +32,22 @@ export const jan: Persona = {
       holder, categories: 'B, C', validUntil: '30.09.2033', points: 0,
       number: '01188021261', blank: 'AG7654321', issued: '30.09.2018', authority: 'Prezydent Miasta Krakowa', since: 'B: 03.06.2002, C: 15.04.2008',
     }),
-    {
-      id: 'pojazd',
-      kind: 'pojazd',
-      photo: carPhoto,
-      title: 'Pojazdy',
-      holder,
-      status: { tone: 'warn', text: 'OC Transportera do {D+16}' },
-      fields: [
-        { label: 'Skoda Octavia Combi', value: 'KR 7G210' },
-        { label: 'OC Skody', value: 'PZU, do 02.03.2027' },
-        { label: 'VW Transporter (w leasingu)', value: 'KR 2M884' },
-        { label: 'OC Transportera', value: 'Allianz, do {D+16:num}' },
-      ],
-      shortcuts: VEHICLE_SHORTCUTS,
-      relatedCaseIds: [],
-    },
+    mPojazd({
+      title: 'Skoda Octavia', photo: carPhoto, holder, status: { tone: 'ok', text: 'OC do 02.03.2027' },
+      model: 'Skoda Octavia Combi 1.5 TSI', plate: 'KR 7G210', type: 'Samochód osobowy',
+      insurer: 'PZU', policy: '1004 2215 7781', ocUntil: '02.03.2027',
+      inspectionUntil: '29.08.2027', odometer: '58 902 km',
+      regDoc: 'DR/BAR 1937726', regIssued: '29.08.2022', regAuthority: 'Prezydent Miasta Krakowa',
+      vin: 'TMBJR7NX5NY073318', year: '2022', color: 'granatowy', engine: '1498 cm³, 110 kW', fuel: 'benzyna',
+    }),
+    mPojazd({
+      id: 'pojazd-transporter', title: 'VW Transporter', holder, status: { tone: 'warn', text: 'OC do {D+16}' },
+      model: 'VW Transporter 2.0 TDI', plate: 'KR 2M884', type: 'Samochód ciężarowy do 3,5 t',
+      insurer: 'Allianz', policy: '0712 4458 2290', ocUntil: '{D+16:num}',
+      inspectionUntil: '18.03.2027', odometer: '126 540 km',
+      regDoc: 'DR/BAR 2209184', regIssued: '19.03.2024', regAuthority: 'Prezydent Miasta Krakowa',
+      vin: 'WV1ZZZSHZPH018342', year: '2023', color: 'biały', engine: '1968 cm³, 110 kW', fuel: 'olej napędowy',
+    }),
     {
       id: 'kdr',
       kind: 'kdr',
@@ -89,8 +89,8 @@ export const jan: Persona = {
       subtitle: 'Polisa w Allianz',
       dueInDays: 16,
       detail: 'Auto jest w leasingu. Ubezpieczenie uzgodnij z leasingodawcą.',
-      sources: [{ label: 'Rejestr pojazdów (UFG)', icon: 'db' }, { label: 'Dokument „Pojazdy”', icon: 'cards', link: { document: 'pojazd' } }],
-      documentId: 'pojazd',
+      sources: [{ label: 'Rejestr pojazdów (UFG)', icon: 'db' }, { label: 'Dokument „Pojazd”', icon: 'cards', link: { document: 'pojazd-transporter' } }],
+      documentId: 'pojazd-transporter',
     },
     {
       id: 'jan-paszport',

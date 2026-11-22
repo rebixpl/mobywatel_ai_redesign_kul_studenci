@@ -84,9 +84,9 @@ test('po wysłaniu sprawy asystent mówi, co dalej, zamiast o terminie', async (
 
 test('OC każdego pojazdu osoby', async () => {
   const r = await scriptedProvider.reply(base('jan', 'kiedy konczy sie oc?'));
-  expect(r.text).toMatch(/OC Skody: PZU, do 02\.03\.2027/);
-  expect(r.text).toMatch(/OC Transportera: Allianz, do 03\.12\.2026/);
-  expect(r.actions).toEqual([{ kind: 'openDocument', documentId: 'pojazd', label: 'Pokaż dokument' }]);
+  expect(r.text).toMatch(/OC pojazdu Skoda Octavia Combi 1\.5 TSI \(KR 7G210\): PZU, do 02\.03\.2027/);
+  expect(r.text).toMatch(/OC pojazdu VW Transporter 2\.0 TDI \(KR 2M884\): Allianz, do 03\.12\.2026/);
+  expect(r.actions).toEqual([{ kind: 'openDocument', documentId: 'pojazd-transporter', label: 'Pokaż dokument' }]);
 });
 
 test('podpowiedzi przy dokumencie mają przygotowaną odpowiedź u każdej osoby z tym dokumentem', () => {

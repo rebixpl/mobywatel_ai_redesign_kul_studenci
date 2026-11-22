@@ -281,7 +281,7 @@ test('odpowiedź o zniżkach ma listę z wyróżnionymi liczbami i przycisk do a
   expect(await screen.findByRole('dialog', { name: 'Zniżki dla rodziny' })).toBeVisible();
 });
 
-test('mDowód ma w stopce karty status z zegarem i skrót Kod QR; pojazd zostaje bez nich', async () => {
+test('mDowód ma w stopce karty status z zegarem i skrót Kod QR; pojazd ma w stopce OC i badanie, bez zegara i QR', async () => {
   const { user, container, unmount } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
   await user.click(screen.getByRole('button', { name: 'Szczegóły' }));
@@ -293,8 +293,14 @@ test('mDowód ma w stopce karty status z zegarem i skrót Kod QR; pojazd zostaje
   expect(screen.getByRole('dialog', { name: 'Kod QR' })).toBeInTheDocument();
   unmount();
   const v = renderWithApp(<DocumentScreen documentId="pojazd" />, { persona: 'marta', now });
-  expect(v.container.querySelector('.n-face-foot')).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Kod QR' })).toBeNull();
+  expect(v.container.querySelector('.n-face-foot time')).toBeNull();
+  expect([...v.container.querySelectorAll('.n-face-dates li')].map((l) => [l.className, l.textContent]))
+    .toEqual([['n-face-valid warn', 'OC do 29.11.2026, zostało 12 dni'], ['n-face-valid ok', 'Badanie do 12.04.2027']]);
+  // Sekcje jak w „Moich pojazdach”, a termin OC prowadzi do przypomnienia z ekranu Dziś.
+  expect([...v.container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(
+    ['Przypomnienia', 'Badanie techniczne', 'Ubezpieczenie OC', 'Dowód rejestracyjny', 'Dane pojazdu']);
+  expect([...v.container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Historia pojazdu', 'Sprawdź OC', 'mStłuczka', 'Zapytaj']);
+  expect(screen.getByRole('button', { name: /Kończy się OC Toyoty Corolli/ })).toBeInTheDocument();
 });
 
 test('mDowód: data ważności tylko w stopce, 4 kółka skrótów, „Sprawdź PESEL” jako wiersz w Usługach', () => {

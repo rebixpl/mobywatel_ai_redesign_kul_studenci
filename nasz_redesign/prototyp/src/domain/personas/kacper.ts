@@ -1,7 +1,7 @@
 import type { Persona } from '../types';
 import carPhoto from '../../assets/pojazdy/kacper.webp';
 import photo from '../../assets/osoby/kacper.jpg';
-import { VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
+import { mPojazd, mDowod, mPrawoJazdy } from './shared';
 
 const holder = 'Kacper Zieliński';
 
@@ -44,22 +44,14 @@ export const kacper: Persona = {
       status: { tone: 'warn', text: '3 z 20 punktów' },
       relatedCaseIds: ['kacper-mandat'],
     }),
-    {
-      id: 'pojazd',
-      kind: 'pojazd',
-      photo: carPhoto,
-      title: 'Pojazd',
-      holder,
-      status: { tone: 'ok', text: 'OC do 01.02.2027' },
-      fields: [
-        { label: 'Marka i model', value: 'Volkswagen Golf IV 1.4' },
-        { label: 'Numer rejestracyjny', value: 'GD 8K113' },
-        { label: 'Kolor', value: 'czarny' },
-        { label: 'Ubezpieczenie OC', value: 'Ergo Hestia, do 01.02.2027' },
-      ],
-      shortcuts: VEHICLE_SHORTCUTS,
-      relatedCaseIds: [],
-    },
+    mPojazd({
+      photo: carPhoto, holder, status: { tone: 'ok', text: 'OC do 01.02.2027' },
+      model: 'Volkswagen Golf IV 1.4', plate: 'GD 8K113', type: 'Samochód osobowy',
+      insurer: 'Ergo Hestia', policy: '930 0012 4471', ocUntil: '01.02.2027',
+      inspectionUntil: '20.01.2027', odometer: '241 305 km',
+      regDoc: 'DR/BAG 3305127', regIssued: '22.01.2025', regAuthority: 'Prezydent Miasta Gdańska',
+      vin: 'WVWZZZ1JZ3W386145', year: '2003', color: 'czarny', engine: '1390 cm³, 55 kW', fuel: 'benzyna',
+    }),
   ],
   today: [
     {

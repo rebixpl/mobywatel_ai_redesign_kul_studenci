@@ -35,6 +35,8 @@ export const SERVICES: ServiceDef[] = [
     description: 'Liczba punktów karnych zapisanych w ewidencji kierowców.' },
   { id: 'mandaty', group: 'Kierowcy', title: 'Mandaty', icon: 'coin', tint: 'amber', caseIds: ['kacper-mandat'],
     description: 'Podgląd mandatów wystawionych na Ciebie i ich zapłata.' },
+  { id: 'historia-pojazdu', group: 'Kierowcy', title: 'Historia pojazdu', icon: 'history', tint: 'amber', caseIds: [],
+    description: 'Zdarzenia z rejestru pojazdów: badania, odczyty licznika, zmiany właściciela.' },
   { id: 'sprawdz-oc', group: 'Kierowcy', title: 'Sprawdź OC', icon: 'shield', tint: 'amber', caseIds: [],
     description: 'Sprawdza, czy pojazd ma ważne ubezpieczenie OC.' },
   { id: 'mstluczka', group: 'Kierowcy', title: 'mStłuczka', icon: 'crash', tint: 'amber', caseIds: [],

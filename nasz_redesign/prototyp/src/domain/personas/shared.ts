@@ -15,6 +15,7 @@ export const DRIVER_SHORTCUTS: DocShortcut[] = [
 ];
 
 export const VEHICLE_SHORTCUTS: DocShortcut[] = [
+  { icon: 'history', label: 'Historia pojazdu', serviceId: 'historia-pojazdu' },
   { icon: 'shield', label: 'Sprawdź OC', serviceId: 'sprawdz-oc' },
   { icon: 'crash', label: 'mStłuczka', serviceId: 'mstluczka' },
 ];
@@ -22,6 +23,35 @@ export const VEHICLE_SHORTCUTS: DocShortcut[] = [
 export const FAMILY_SHORTCUTS: DocShortcut[] = [
   { icon: 'fam', label: 'Rodzina', serviceId: 'rodzina' },
 ];
+
+interface VehicleInput {
+  /** `title`: przy kilku autach nazwa karty, żeby dało się je odróżnić w stosie */
+  id?: string; title?: string; photo?: string; holder: string; status: { tone: Tone; text: string };
+  model: string; plate: string; type: string;
+  insurer: string; policy: string; ocUntil: string;
+  inspectionUntil: string; odometer: string;
+  regDoc: string; regIssued: string; regAuthority: string;
+  vin: string; year: string; color: string; engine: string; fuel: string;
+}
+
+/** Pojazd jak w „Moich pojazdach” w aplikacji: badanie, ubezpieczenie, dowód rejestracyjny, dane z CEPiK. */
+export function mPojazd(i: VehicleInput): DocumentDef {
+  const g = (group: string, fields: [string, string][]): Field[] => fields.map(([label, value]) => ({ label, value, group }));
+  return {
+    id: i.id ?? 'pojazd', kind: 'pojazd', photo: i.photo, title: i.title ?? 'Pojazd', holder: i.holder, status: i.status,
+    fields: [
+      { label: 'Marka i model', value: i.model },
+      { label: 'Numer rejestracyjny', value: i.plate },
+      { label: 'Rodzaj pojazdu', value: i.type },
+      ...g('Badanie techniczne', [['Badanie techniczne do', i.inspectionUntil], ['Ostatni stan licznika', i.odometer]]),
+      ...g('Ubezpieczenie OC', [['Ubezpieczyciel', i.insurer], ['Numer polisy', i.policy], ['OC ważne do', i.ocUntil]]),
+      ...g('Dowód rejestracyjny', [['Seria i numer', i.regDoc], ['Data wydania', i.regIssued], ['Organ wydający', i.regAuthority]]),
+      ...g('Dane pojazdu', [['Numer VIN', i.vin], ['Rok produkcji', i.year], ['Kolor', i.color], ['Silnik', i.engine], ['Paliwo', i.fuel]]),
+    ],
+    shortcuts: VEHICLE_SHORTCUTS,
+    relatedCaseIds: [],
+  };
+}
 
 interface MDowodInput {
   holder: string; firstName: string; lastName: string; birthDate: string;

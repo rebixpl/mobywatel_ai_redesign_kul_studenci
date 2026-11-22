@@ -13,7 +13,7 @@ export type SourceLink = { document: string } | { letter: string } | { sent: str
 export interface Source { label: string; detail?: string; icon?: IconName; link?: SourceLink }
 /** Wniosek wysłany wcześniej (przykładowy): pokazuje, co poszło i dokąd. */
 export interface SentDoc { id: string; title: string; to: string; sentDaysAgo: number; reference: string; status: string; fields: Field[] }
-export interface Field { label: string; value: string; sensitive?: boolean }
+export interface Field { label: string; value: string; sensitive?: boolean; /** sekcja pod kartą, np. „Ubezpieczenie OC”; bez niej „Dane dokumentu” */ group?: string }
 export type DocKind = 'mdowod' | 'prawo-jazdy' | 'kdr' | 'pojazd' | 'legitymacja';
 export interface DocShortcut { icon: IconName; label: string; serviceId?: string }
 export interface DocumentDef {

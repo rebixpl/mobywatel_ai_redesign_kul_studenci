@@ -40,7 +40,7 @@ test('po angielsku profil ma przełączniki „High contrast” i „Larger text
 test('po ukraińsku dokument ma przetłumaczone etykiety, a dane z rejestru zostają po polsku', () => {
   renderWithApp(<DocumentScreen documentId="pojazd" />, { persona: 'marta', now });
   act(() => setLangForTest('uk'));
-  const data = screen.getByRole('group', { name: 'Дані документа' });
+  const data = screen.getByRole('group', { name: 'Дані транспортного засобу' });
   expect(within(data).getByText('Колір')).toBeInTheDocument();
   expect(within(data).getByText('srebrny')).toHaveAttribute('lang', 'pl');
   expect(screen.getByRole('button', { name: 'Назад' })).toBeInTheDocument();

@@ -99,37 +99,38 @@ function pointsReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   return { text: count + probation, sources: [{ label: 'mPrawo jazdy', icon: 'cards' }], actions: [showDocument(licence.id, tr)] };
 }
 
-/** „Toyota Corolla 1.8 Hybrid (WX 4521K)" albo pusty tekst, gdy dokument opisuje kilka pojazdów. */
+/** „Toyota Corolla 1.8 Hybrid (WX 4521K)" */
 function vehicleName(d: DocumentDef): string {
-  const model = field(d, 'Marka i model');
+  const model = field(d, 'Marka i model') ?? '';
   const plate = field(d, 'Numer rejestracyjny');
-  return model ? `${model}${plate ? ` (${plate})` : ''}` : '';
+  return `${model}${plate ? ` (${plate})` : ''}`;
 }
 
-/** Etykiety i wartości z rejestru pojazdów zostają po polsku; tłumaczymy tylko zdanie wokół nich. */
+/** Każdy pojazd osoby (przy pytaniu z ekranu pojazdu tylko ten). Etykiety i wartości z rejestru zostają po polsku. */
 function vehicleReply(rule: 'oc' | 'inspection', input: AssistantInput, tr: Tr, lang: Lang): Draft {
-  const vehicle = doc(input.persona, 'pojazd');
+  const all = input.persona.documents.filter((d) => d.kind === 'pojazd');
+  const here = all.find((d) => d.id === input.context?.documentId);
+  const vehicles = here ? [here] : all;
   const fill = (s: string) => fillTemplate(s, input.now, lang);
-  const name = vehicle ? vehicleName(vehicle) : '';
-  const lines = (vehicle?.fields ?? [])
-    .filter((f) => (rule === 'oc' ? /\bOC\b/.test(f.label) : f.label.startsWith('Badanie')))
-    .map((f) => {
-      const value = fill(f.value);
-      if (rule === 'inspection') {
-        return name
-          ? tr('Badanie techniczne pojazdu {name} jest ważne do {date}.', { name, date: value })
-          : tr('Badanie techniczne jest ważne do {date}.', { date: value });
-      }
-      return f.label === 'Ubezpieczenie OC' && name ? tr('OC pojazdu {name}: {value}.', { name, value }) : `${f.label}: ${value}.`;
-    });
-  if (!vehicle || lines.length === 0) {
+  const lines = vehicles.flatMap((v) => {
+    const name = vehicleName(v);
+    if (rule === 'inspection') {
+      const date = field(v, 'Badanie techniczne do');
+      return date ? [tr('Badanie techniczne pojazdu {name} jest ważne do {date}.', { name, date: fill(date) })] : [];
+    }
+    const until = field(v, 'OC ważne do');
+    return until ? [tr('OC pojazdu {name}: {value}.', { name, value: `${field(v, 'Ubezpieczyciel') ?? ''}, do ${fill(until)}` })] : [];
+  });
+  if (lines.length === 0) {
     const text = rule === 'oc'
       ? tr('Nie widzę ubezpieczenia OC w Twoich dokumentach.')
       : tr('Nie widzę daty badania technicznego w Twoich dokumentach.');
     return { text, sources: [], actions: [] };
   }
+  // Przycisk prowadzi do pojazdu, który wymaga uwagi.
+  const target = vehicles.find((v) => v.status.tone !== 'ok') ?? vehicles[0]!;
   const source: Source = { label: tr(rule === 'oc' ? 'Rejestr pojazdów (UFG)' : 'Rejestr pojazdów'), icon: 'db' };
-  return { text: lines.join('\n'), sources: [source], actions: [showDocument(vehicle.id, tr)] };
+  return { text: lines.join('\n'), sources: [source], actions: [showDocument(target.id, tr)] };
 }
 
 function idReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {

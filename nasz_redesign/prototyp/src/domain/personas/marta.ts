@@ -5,7 +5,7 @@ import tomaszPhoto from '../../assets/osoby/tomasz.jpg';
 import zofiaPhoto from '../../assets/osoby/zofia.jpg';
 import antoniPhoto from '../../assets/osoby/antoni.jpg';
 import helenaPhoto from '../../assets/osoby/helena.jpg';
-import { FAMILY_SHORTCUTS, VEHICLE_SHORTCUTS, mDowod, mPrawoJazdy } from './shared';
+import { FAMILY_SHORTCUTS, mPojazd, mDowod, mPrawoJazdy } from './shared';
 
 const holder = 'Marta Kowalska';
 const pesel = '91071427765';
@@ -51,23 +51,14 @@ export const marta: Persona = {
       shortcuts: FAMILY_SHORTCUTS,
       relatedCaseIds: [],
     },
-    {
-      id: 'pojazd',
-      kind: 'pojazd',
-      photo: carPhoto,
-      title: 'Pojazd',
-      holder,
-      status: { tone: 'warn', text: 'OC do {D+12}' },
-      fields: [
-        { label: 'Marka i model', value: 'Toyota Corolla 1.8 Hybrid' },
-        { label: 'Numer rejestracyjny', value: 'WX 4521K' },
-        { label: 'Kolor', value: 'srebrny' },
-        { label: 'Ubezpieczenie OC', value: 'Warta, do {D+12:num}' },
-        { label: 'Badanie techniczne do', value: '12.04.2027' },
-      ],
-      shortcuts: VEHICLE_SHORTCUTS,
-      relatedCaseIds: [],
-    },
+    mPojazd({
+      photo: carPhoto, holder, status: { tone: 'warn', text: 'OC do {D+12}' },
+      model: 'Toyota Corolla 1.8 Hybrid', plate: 'WX 4521K', type: 'Samochód osobowy',
+      insurer: 'Warta', policy: '908 112 437 551', ocUntil: '{D+12:num}',
+      inspectionUntil: '12.04.2027', odometer: '84 213 km',
+      regDoc: 'DR/BAW 1184520', regIssued: '17.05.2021', regAuthority: 'Prezydent m.st. Warszawy',
+      vin: 'SB1Z93BE10E041872', year: '2021', color: 'srebrny', engine: '1798 cm³, 72 kW', fuel: 'benzyna, hybryda',
+    }),
   ],
   today: [
     {
