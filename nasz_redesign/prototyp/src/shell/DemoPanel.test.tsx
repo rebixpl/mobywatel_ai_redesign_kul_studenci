@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { renderWithApp, storageWithDraft, storageWithSentCase } from '../test/render';
 import { DemoPanel } from './DemoPanel';
 import { Shell } from './Shell';
@@ -87,4 +87,15 @@ describe('wybór osoby w panelu obok telefonu nie zabiera fokusu', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Jan/ })).toHaveFocus();
   });
+});
+
+test('w Sterowaniu pokazem można przełączyć motyw aplikacji', async () => {
+  const { user, container } = renderWithApp(app(), { persona: 'marta', now });
+  const panel = screen.getByRole('heading', { name: 'Sterowanie pokazem' }).parentElement!;
+  const theme = within(panel).getByRole('radiogroup', { name: 'Motyw' });
+  await user.click(within(theme).getByRole('radio', { name: 'Ciemny' }));
+  expect(container.querySelector('.app')).toHaveAttribute('data-theme', 'dark');
+  expect(within(theme).getByRole('radio', { name: 'Ciemny' })).toHaveAttribute('aria-checked', 'true');
+  await user.click(within(theme).getByRole('radio', { name: 'Jasny' }));
+  expect(container.querySelector('.app')).toHaveAttribute('data-theme', 'light');
 });

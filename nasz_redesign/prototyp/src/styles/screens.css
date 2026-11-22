@@ -311,6 +311,9 @@
 .demo-switches{margin:0;background:var(--n-bg)}
 .demo-screen .demo-switches{background:var(--n-sf)}
 .demo-switches .n-r{min-height:46px;padding:6px 14px}
+/* Na tle grupy w kolorze --n-bg ścieżka wyboru motywu musi być ciemniejsza, żeby było ją widać. */
+.demo-switches .seg{background:color-mix(in srgb,var(--n-ink) 7%,transparent)}
+.demo-switches .theme-row{padding:10px 14px}
 .demo-act{width:100%;text-align:left;min-height:56px;padding:8px 14px}
 .demo-act:disabled{cursor:default}
 .demo-act:disabled b{color:var(--n-mut)}

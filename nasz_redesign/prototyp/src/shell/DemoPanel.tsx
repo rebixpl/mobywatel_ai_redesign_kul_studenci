@@ -7,6 +7,7 @@ import type { SettingToggle } from '../state/types';
 import { Avatar } from '../ui/Avatar';
 import { NavBar } from '../ui/NavBar';
 import { Switch } from '../ui/Switch';
+import { ThemeRow } from '../ui/ThemeRow';
 
 const ADVANCE_HINT: Partial<Record<CaseStatus, string>> = {
   sent: 'Pokaże następny etap sprawy po wysłaniu.',
@@ -66,6 +67,7 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
         <h3 id={ids.ctl}>Sterowanie pokazem</h3>
         <div className="n-grp demo-switches">
           <Switch label="Symuluj brak połączenia" hint="Wysyłka urwie się w trakcie" checked={settings.simulateOffline} onChange={set('simulateOffline')} />
+          <ThemeRow />
           <Switch label="Wysoki kontrast" checked={settings.contrast} onChange={set('contrast')} />
           <Switch label="Większy tekst" checked={settings.largeText} onChange={set('largeText')} />
           <button type="button" className="n-r demo-act" disabled={status !== 'sent'}
