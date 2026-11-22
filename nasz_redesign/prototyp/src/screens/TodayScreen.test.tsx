@@ -4,28 +4,29 @@ import { renderWithApp, storageWithDraft, storageWithSentCase } from '../test/re
 
 const now = new Date(2026, 10, 17, 9, 41);
 
-test('Marta widzi powitanie, pilną sprawę i termin', () => {
+test('Marta widzi tytuł Dziś, sprawę do odpowiedzi i termin', () => {
   renderWithApp(<Shell />, { persona: 'marta', now });
-  expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Marto' })).toBeInTheDocument();
-  expect(screen.getByText('Jedna sprawa czeka na Ciebie.')).toBeInTheDocument();
-  expect(screen.getByText('Urząd prosi o 3 faktury do ulgi w PIT-37')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Dziś' })).toBeInTheDocument();
   const hero = screen.getByRole('region', { name: 'Sprawa do załatwienia' });
+  expect(within(hero).getByText('Do odpowiedzi')).toBeInTheDocument();
+  expect(within(hero).getByRole('button', { name: 'Urząd prosi o 3 faktury do ulgi w PIT-37' })).toBeInTheDocument();
+  expect(within(hero).getByText('Urząd Skarbowy Warszawa-Mokotów')).toBeInTheDocument();
+  expect(within(hero).queryByText(/Krok \d z/)).not.toBeInTheDocument();
   expect(within(hero).getByText('Termin pon. 23.11')).toBeInTheDocument();
   expect(within(hero).getByText('Zostało 6 dni')).toHaveClass('warm');
   expect(within(hero).getByRole('button', { name: 'Zacznij' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Zacznij' })).toBeInTheDocument();
 });
 
-test.each([['jan', 'Dzień dobry, Janie'], ['ewa', 'Dzień dobry, Ewo'], ['kacper', 'Dzień dobry, Kacprze']] as const)(
-  '%s ma własne powitanie i nie widzi sprawy Marty', (persona, hello) => {
+test.each([['jan', 'Do odpowiedzi'], ['ewa', 'Do złożenia'], ['kacper', 'Do zapłaty']] as const)(
+  '%s widzi etykietę własnej sprawy', (persona, label) => {
     renderWithApp(<Shell />, { persona, now });
-    expect(screen.getByRole('heading', { level: 1, name: hello })).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Sprawa do załatwienia' })).getByText(label)).toBeInTheDocument();
     expect(screen.queryByText(/PIT-37/)).not.toBeInTheDocument();
   });
 
-test('wieczorem powitanie się zmienia', () => {
-  renderWithApp(<Shell />, { persona: 'marta', now: new Date(2026, 10, 17, 20, 0) });
-  expect(screen.getByRole('heading', { level: 1, name: 'Dobry wieczór, Marto' })).toBeInTheDocument();
+test('pojedyncze przypomnienie ma nagłówek „Najbliższy termin”', () => {
+  renderWithApp(<Shell />, { persona: 'kacper', now });
+  expect(screen.getByRole('group', { name: 'Najbliższy termin' })).toBeInTheDocument();
 });
 
 test('pozycja z Dziś otwiera szczegóły: termin, opis, a źródła cicho na dole; ukrycie usuwa pozycję', async () => {
@@ -44,15 +45,13 @@ test('pozycja z Dziś otwiera szczegóły: termin, opis, a źródła cicho na do
 
 test('po wysłaniu kafel znika, a sprawa toczy się bez udziału', () => {
   renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
-  expect(screen.getByText('Nic nie wymaga dziś Twojej decyzji.')).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Dokończ sprawę' })).not.toBeInTheDocument();
-  expect(screen.getByText(/czekamy/i)).toBeInTheDocument();
+  expect(screen.queryByRole('region', { name: 'Sprawa do załatwienia' })).not.toBeInTheDocument();
+  expect(within(screen.getByRole('group', { name: 'Nie musisz nic robić' })).getByText(/czekamy/i)).toBeInTheDocument();
 });
 
 test('szkic pokazuje numer pytania i przycisk „Dokończ sprawę”', () => {
   renderWithApp(<Shell />, { persona: 'jan', now, storage: storageWithDraft('jan', 'jan-vat', 1) });
-  expect(screen.getByText('Wyjaśnienie: pytanie 2 z 5, potem wysyłka')).toBeInTheDocument();
-  expect(screen.queryByText(/Szkic, pytanie/)).not.toBeInTheDocument();
+  expect(screen.getByText('Wyjaśnienie: pytanie 2 z 5')).toBeInTheDocument();
   expect(screen.queryByText(/Krok \d z/)).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Dokończ sprawę' })).toBeInTheDocument();
 });
@@ -64,9 +63,9 @@ test('u Ewy po wysłaniu kafel zostaje z wizytą w urzędzie', () => {
   expect(screen.getByRole('button', { name: 'Zobacz szczegóły' })).toBeInTheDocument();
 });
 
-test('Nadchodzi jest posortowane po terminie, a skrzynka liczy nieprzeczytane', () => {
+test('najbliższe terminy są posortowane, a skrzynka liczy nieprzeczytane', () => {
   renderWithApp(<Shell />, { persona: 'jan', now });
-  const upcoming = screen.getByRole('group', { name: 'Wkrótce' });
+  const upcoming = screen.getByRole('group', { name: 'Najbliższe terminy' });
   const titles = within(upcoming).getAllByRole('button').map((b) => b.textContent ?? '');
   expect(titles[0]).toMatch(/Składki ZUS za październik/);
   expect(titles[1]).toMatch(/Kończy się OC Transportera/);
@@ -80,9 +79,9 @@ test('pasek zakładek jest widoczny na Dziś', () => {
   expect(screen.getByRole('button', { name: 'Dziś' })).toHaveAttribute('aria-current', 'page');
 });
 
-test('wpis w Nadchodzi ma kartkę z datą i krótki opis z odliczaniem', () => {
+test('wpis w najbliższych terminach ma kartkę z datą i krótki opis z odliczaniem', () => {
   renderWithApp(<Shell />, { persona: 'marta', now });
-  const upcoming = screen.getByRole('group', { name: 'Wkrótce' });
+  const upcoming = screen.getByRole('group', { name: 'Najbliższe terminy' });
   const tax = within(upcoming).getByRole('button', { name: /Podatek od nieruchomości/ });
   expect(within(tax).getByText('210 zł, za 20 dni')).toBeInTheDocument();
   expect([...tax.querySelectorAll('.n-cal [aria-hidden]')].map((e) => e.textContent)).toEqual(['7', 'gru']);
@@ -93,7 +92,6 @@ test('wpis w Nadchodzi ma kartkę z datą i krótki opis z odliczaniem', () => {
 
 test('bez sprawy do decyzji najbliższy termin jest jedną dużą kartą, reszta w „Później”', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
-  expect(document.querySelector('.n-ltw')).toHaveClass('flip');
   const next = screen.getByRole('button', { name: /Najbliższy termin/ });
   expect(next).toHaveTextContent('za 12 dni');
   expect(next).toHaveTextContent('Kończy się OC Toyoty Corolli');

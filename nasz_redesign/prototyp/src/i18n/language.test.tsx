@@ -17,8 +17,9 @@ test('wybór języka z profilu: angielski zmienia ekran Dziś i atrybut lang', a
   await user.click(within(dialog).getByRole('radio', { name: 'English' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(document.documentElement.lang).toBe('en');
-  expect(screen.getByRole('heading', { level: 1, name: 'Good morning, Marta' })).toBeInTheDocument();
-  expect(screen.getByRole('group', { name: 'Coming up' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument();
+  expect(screen.getByRole('group', { name: 'Upcoming deadlines' })).toBeInTheDocument();
+  expect(screen.getByText('Reply needed')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
 });
 
@@ -26,7 +27,8 @@ test('po ukraińsku pasek zakładek i kafel sprawy są przetłumaczone', async (
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await openLanguage(user);
   await user.click(screen.getByRole('radio', { name: 'Українська' }));
-  expect(screen.getByRole('heading', { level: 1, name: 'Добрий день, Марто' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Сьогодні' })).toBeInTheDocument();
+  expect(screen.getByText('Потрібна відповідь')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Документи' })).toBeInTheDocument();
   expect(screen.getByText('Залишилося 6 днів')).toBeInTheDocument();
 });
@@ -41,7 +43,7 @@ test('w profilu jest wiersz języka, który otwiera wybór', async () => {
 
 test('pasek u góry to tytuł ekranu, Skrzynka i profil, bez flagi języka', () => {
   renderWithApp(<Shell />, { persona: 'marta', now });
-  const bar = screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Marto' }).closest('.n-top')!;
+  const bar = screen.getByRole('heading', { level: 1, name: 'Dziś' }).closest('.n-top')!;
   expect(bar).not.toBeNull();
   expect(within(bar as HTMLElement).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
     'Skrzynka, 1 nieprzeczytana', 'Profil: Marta Kowalska',

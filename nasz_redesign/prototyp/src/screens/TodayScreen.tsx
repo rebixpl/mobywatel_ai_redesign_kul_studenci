@@ -1,7 +1,7 @@
 import { CASES } from '../domain/cases';
-import { currentStage, dueTone, heroAction, needsDecision, stageLabel, stageStates } from '../domain/caseSelectors';
-import type { CaseDef, CaseState, IconName, TodayItem } from '../domain/types';
-import { addDays, countdown, formatLong, formatShort, greeting, monthShort, relativeAgo, relativeDue } from '../lib/dates';
+import { currentStage, dueTone, heroAction, needsDecision, stageLabel } from '../domain/caseSelectors';
+import type { CaseDef, CaseState, TodayItem } from '../domain/types';
+import { addDays, countdown, formatLong, formatShort, monthShort, relativeAgo, relativeDue } from '../lib/dates';
 import { formatPLN } from '../lib/text';
 import { fillTemplate } from '../lib/template';
 import type { T } from '../i18n/useT';
@@ -10,12 +10,10 @@ import { useApp, useCase } from '../state/AppProvider';
 import { Group } from '../ui/Group';
 import { Icon } from '../ui/Icon';
 import { Row, toneClass } from '../ui/Row';
-import { StageBar } from '../ui/StageBar';
 import { TopBar } from './TopBar';
 import { useNav } from './useNav';
 
-/** Znaczek w rogu karty sprawy, jak przy kartach dokumentów: odpowiedź na pismo, wniosek albo płatność. */
-const HERO_BADGE = { reply: 'mail', application: 'doc', payment: 'coin' } as const satisfies Record<CaseDef['kind'], IconName>;
+const HERO_LABEL = { reply: 'Do odpowiedzi', application: 'Do złożenia', payment: 'Do zapłaty' } as const;
 const ACTION_LABEL = { start: 'Zacznij', resume: 'Dokończ sprawę', check: 'Sprawdź status', details: 'Zobacz szczegóły' } as const;
 
 function statusLine(s: CaseState, t: T): string | null {
@@ -24,7 +22,6 @@ function statusLine(s: CaseState, t: T): string | null {
   return null;
 }
 
-/** Gdzie jesteś w bieżącym etapie (trafia do podpisu pod paskiem, zamiast drugiego licznika). */
 function draftDetail(def: CaseDef, s: CaseState, t: T): string | undefined {
   if (s.status !== 'draft') return undefined;
   if (s.stepIndex >= def.steps.length) return t('zostało sprawdzenie');
@@ -42,13 +39,14 @@ function HeroTile({ caseId }: { caseId: string }) {
   if (!action) return null;
 
   const t = (s: string) => fillTemplate(tr(s), now, tr.lang);
-  const stages = stageStates(def, state).map((st, i) => ({ short: def.stages[i]!.short, state: st }));
+  const stage = def.stages[currentStage(def, state)]!;
   const sentDate = state.sentAt ? new Date(state.sentAt) : now;
   const details = action === 'details';
-  const dueLabel = details ? tr(stageLabel(def.stages[currentStage(def, state)]!, 'now')) : tr('Termin {date}', { date: formatShort(addDays(now, def.deadlineInDays), tr.lang) });
+  const dueLabel = details ? tr(stageLabel(stage, 'now')) : tr('Termin {date}', { date: formatShort(addDays(now, def.deadlineInDays), tr.lang) });
   const dueMain = details ? tr('do {date}', { date: formatShort(addDays(sentDate, 30), tr.lang) }) : capitalize(relativeDue(def.deadlineInDays, tr.lang));
   const tone = details ? undefined : dueTone(def.deadlineInDays);
-  const status = statusLine(state, tr);
+  const label = statusLine(state, tr) ?? tr(details ? 'Wysłano' : HERO_LABEL[def.kind]);
+  const draft = draftDetail(def, state, tr);
 
   const onAction = () => {
     if (action === 'start') send({ type: 'start', at: now.toISOString() });
@@ -58,11 +56,10 @@ function HeroTile({ caseId }: { caseId: string }) {
   return (
     <section className="n-hero" aria-label={tr('Sprawa do załatwienia')}>
       <div className="n-htop">
-        <p className="n-hfrom">{def.authority}</p>
+        <p className="n-hlabel">{label}</p>
         <button type="button" className="n-ht" onClick={() => nav.push({ name: 'case', caseId })}>{t(def.title)}</button>
-        {status ? <p className="n-hdraft">{status}</p> : null}
-        <StageBar stages={stages} detail={draftDetail(def, state, tr)} />
-        <span className="n-badge" aria-hidden="true"><Icon name={HERO_BADGE[def.kind]} /></span>
+        <p className="n-hfrom">{def.authority}</p>
+        {draft ? <p className="n-hdraft">{tr('{stage}: {detail}', { stage: tr(stage.short), detail: draft })}</p> : null}
       </div>
       <div className="n-hfoot">
         <p className="n-hdue">
@@ -119,22 +116,18 @@ export function TodayScreen() {
   // Bez sprawy do decyzji najbliższy termin wychodzi przed listę; przy sprawie bohaterem jest kafel sprawy.
   const nextDue = !decide && upcoming[0]?.dueInDays !== undefined ? upcoming[0] : undefined;
   const later = nextDue ? upcoming.slice(1) : upcoming;
+  const upcomingLabel = nextDue ? 'Później' : later.length === 1 ? 'Najbliższy termin' : 'Najbliższe terminy';
   const quietDot = <span className="n-qdot" aria-hidden="true" />;
   const showCaseInBackground = !decide && caseState;
 
   return (
     <div className="screen today">
-      <TopBar
-        // obok przycisków mieści się mniej: łam po przecinku, a nie w środku powitania
-        title={<><span className="keep">{greeting(now, t.lang)},</span> {t(persona.vocative)}</>}
-        subtitle={t(decide ? 'Jedna sprawa czeka na Ciebie.' : 'Nic nie wymaga dziś Twojej decyzji.')}
-        flip
-      />
+      <TopBar title={t('Dziś')} />
       {decide ? <HeroTile caseId={def.id} /> : null}
       {nextDue ? <NextDue item={nextDue} onOpen={() => nav.sheet({ name: 'sources', itemId: nextDue.id })} /> : null}
 
       {later.length > 0 ? (
-        <Group label={t(nextDue ? 'Później' : 'Wkrótce')}>
+        <Group label={t(upcomingLabel)}>
           {later.map((item) => (
             <Row
               key={item.id}

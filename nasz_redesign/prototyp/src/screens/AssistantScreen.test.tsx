@@ -133,7 +133,7 @@ test('asystent otwiera się nad ekranem, który pod nim zostaje', async () => {
   await user.click(screen.getByRole('button', { name: 'Zamknij' }));
   expect(screen.queryByRole('log')).not.toBeInTheDocument();
   expect(document.querySelector('main.app-body')).not.toHaveAttribute('inert');
-  expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Marto' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Dziś' })).toBeInTheDocument();
 });
 
 test('ostrzeżenie o błędach AI jest raz, na początku rozmowy, a nie przy polu pisania', async () => {

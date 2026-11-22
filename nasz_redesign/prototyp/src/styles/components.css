@@ -12,10 +12,8 @@
 /* ---------- nagłówki ---------- */
 .n-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:52px}
 .n-top .n-lt{flex:1;min-width:0;padding-top:7px}
-/* powitanie w całości w jednym wierszu, a gdy się nie mieści, łamie się zwyczajnie */
-.keep{display:inline-block;max-width:100%}
-/* powitanie jest dłuższe niż nazwy zakładek, więc o stopień mniejsze, żeby zmieściło się obok przycisków */
-.today .n-top .n-lt{font-size:var(--fs-22);padding-top:9px}
+.today .n-top{align-items:center}
+.today .n-top .n-lt{padding-top:0}
 .n-ltw.n-ltw-bar{padding:6px 16px 14px 20px}
 .flag{display:block;width:100%;height:100%}
 .lang-flag{flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px rgba(21,23,43,.14)}
@@ -32,9 +30,6 @@
 .n-ls{margin-top:4px;color:var(--n-mut);font-size:var(--fs-13)}
 /* Nagłówek sekcji wyraźnie większy od tytułu wiersza (20 px wobec 16,5), inaczej oko nie widzi poziomów. */
 .n-sec{padding:26px 20px 10px;font-size:var(--fs-17);font-weight:650;letter-spacing:-.01em}
-/* Dziś: powitanie małe i szare, stan dnia jako duże zdanie. */
-.n-ltw.flip .n-lt{align-self:center;padding-top:0;font-size:var(--fs-12);font-weight:500;letter-spacing:0;line-height:1.3;color:var(--n-mut)}
-.n-ltw.flip .n-ls{margin-top:6px;font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.2;color:var(--n-ink)}
 /* Najbliższy termin: jedyna duża karta na Dziś, gdy nic nie czeka na decyzję. */
 .n-next{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:2px;width:calc(100% - 32px);margin:4px 16px 0;padding:16px 44px 18px 18px;
   border-radius:var(--r-hero);background:var(--n-sf);box-shadow:var(--sh-card),0 10px 30px -18px rgba(21,23,60,.35);text-align:left;color:var(--n-ink)}
@@ -64,28 +59,25 @@
 .n-hero{position:relative;overflow:hidden;margin:0 16px;border-radius:var(--r-hero);background:var(--h-bg);color:var(--h-fg);box-shadow:var(--h-sh);display:flex;flex-direction:column}
 .n-hero::before{content:"";position:absolute;inset:0;background:var(--tx-contour) center/cover no-repeat;pointer-events:none}
 .n-hero>*{position:relative}
-.n-htop{display:flex;flex-direction:column;gap:10px;padding:18px 18px 16px}
-/* Nadawca zostawia miejsce na znaczek, a tytuł ma całą szerokość poniżej. */
-.n-htop>.n-badge{position:absolute;top:14px;right:14px}
-.n-htop>.n-hfrom{padding-right:48px;min-height:26px}
-.n-hfoot{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;background:var(--n-sf);color:var(--n-ink)}
-.n-hdue{flex:1;min-width:0}
+.n-htop{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px}
+.n-hfoot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 12px 12px 18px;background:var(--n-sf);color:var(--n-ink)}
+.n-hdue{flex:1 1 7rem;min-width:0}
 .n-hdue small{display:block;font-size:var(--fs-11);color:var(--n-mut)}
 .n-hdue b{display:block;font-size:var(--fs-15);font-weight:700;line-height:1.25}
 .n-hdue b.hot{color:var(--n-alert)}
 .n-hdue b.warm{color:var(--n-warnfg)}
 .n-hfoot .n-hbtn{background:var(--n-pri);color:var(--n-on-pri)}
 .n-hero .n-hfoot :focus-visible{outline-color:var(--n-pri)}
-.n-hfrom{font-size:var(--fs-11);font-weight:600;color:var(--h-sub)}
+.n-hlabel,.n-hfrom,.n-hdraft{font-size:var(--fs-11);color:var(--h-sub)}
+.n-hlabel,.n-hdraft{font-weight:600}
 .n-ht{display:block;width:100%;font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.2;text-align:left;color:inherit;text-wrap:balance}
-.n-hdraft{font-size:var(--fs-11);font-weight:600;color:var(--h-sub)}
 .n-stagebar{margin:4px 0 2px}
 .n-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
 .n-steps li{height:4px;border-radius:2px;background:var(--h-rest)}
 .n-steps .done{background:var(--h-step)}
 .n-steps .now{background:var(--h-fg)}
 .n-steps-cap{margin-top:8px;font-size:var(--fs-11);font-weight:600;color:var(--h-sub);text-wrap:balance}
-.n-hbtn{background:var(--h-btn);color:var(--h-btnfg);font-weight:650;font-size:var(--fs-13);padding:0 20px;min-height:var(--btn-h-s);border-radius:var(--r-pill);white-space:nowrap}
+.n-hbtn{background:var(--h-btn);color:var(--h-btnfg);font-weight:650;font-size:var(--fs-13);padding:0 20px;margin-inline-start:auto;max-width:100%;min-height:var(--btn-h-s);border-radius:var(--r-pill);text-align:center}
 
 /* ---------- listy ---------- */
 .n-grp{margin:0 16px;background:var(--n-sf);border-radius:var(--r-card);box-shadow:var(--sh-card);overflow:hidden}

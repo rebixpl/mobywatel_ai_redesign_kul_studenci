@@ -37,7 +37,7 @@ describe.each([
 
 test('Ewa po wysłaniu nadal widzi swoją kolej na Dziś', () => {
   renderWithApp(<Shell />, { persona: 'ewa', now, storage: storageWithSentCase('ewa', 'ewa-dowod') });
-  expect(screen.getByText('Jedna sprawa czeka na Ciebie.')).toBeInTheDocument();
+  expect(screen.getByText('Wizyta w urzędzie')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Zobacz szczegóły' })).toBeInTheDocument();
 });
 

@@ -9,7 +9,7 @@ const app = () => <><Shell /><DemoPanel variant="side" /></>;
 test('zmiana osoby podmienia całą aplikację i wskazówki', async () => {
   const { user } = renderWithApp(app(), { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: /Kacper/ }));
-  expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Kacprze' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Mandat 200 zł do zapłaty' })).toBeInTheDocument();
   expect(screen.queryByText(/Marto|Kowalska|PIT-37/)).not.toBeInTheDocument();
   expect(screen.getByText(/Zapłać mandat i zobacz różnicę/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /^Kacper/ })).toHaveAttribute('aria-pressed', 'true');
@@ -20,7 +20,7 @@ test('zmiana osoby w połowie sprawy nie gubi szkicu', async () => {
   const { user } = renderWithApp(app(), { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 2) });
   await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
   await user.click(screen.getByRole('button', { name: /Jan/ }));
-  expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Janie' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^Profil: Jan/ })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: /Marta/ }));
   expect(screen.getByText(/pytanie 3 z 4/)).toBeInTheDocument();
 });
@@ -75,7 +75,8 @@ describe('wybór osoby w panelu obok telefonu nie zabiera fokusu', () => {
     const { user } = renderWithApp(app(), { persona: 'marta', now });
     await user.click(screen.getByRole('button', { name: /^Skrzynka/ }));
     await user.click(screen.getByRole('button', { name: /^Jan/ }));
-    expect(screen.getByRole('heading', { level: 1, name: 'Dzień dobry, Janie' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Dziś' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Profil: Jan/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Jan/ })).toHaveFocus();
   });
 

@@ -1,4 +1,3 @@
-import { CASES } from '../domain/cases';
 import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
 import { fillTemplate } from '../lib/template';
 import type { CaseStatus, PersonaId } from '../domain/types';
@@ -30,40 +29,45 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
     if (id !== state.personaId) dispatch({ type: 'selectPersona', personaId: id });
   };
   const status = hero.state.status;
-  const ids = { who: `demo-who-${variant}`, hints: `demo-hints-${variant}`, ctl: `demo-ctl-${variant}`, adv: `demo-adv-${variant}`, look: `demo-look-${variant}` };
+  const ids = { who: `demo-who-${variant}`, scenario: `demo-scenario-${variant}`, hints: `demo-hints-${variant}`, ctl: `demo-ctl-${variant}`, adv: `demo-adv-${variant}`, look: `demo-look-${variant}` };
+  const side = variant === 'side';
+  const SectionHeading = side ? 'h3' : 'h2';
 
-  const heroDef = CASES[persona.heroCaseId];
   const body = (
     <div className="demo-body">
-      <div className="demo-intro">
-        <p className="demo-tag">Prototyp konkursowy</p>
-        <h2>Tak mógłby wyglądać mObywatel z asystentem</h2>
-      </div>
+      {side ? (
+        <div className="demo-intro">
+          <h2 id="demo-title">Panel demonstracji</h2>
+        </div>
+      ) : null}
+      <section className="demo-picker" aria-labelledby={ids.who}>
+        <SectionHeading className="demo-label" id={ids.who}>Osoba w pokazie</SectionHeading>
+        <div className="demo-people">
+          {PERSONA_ORDER.map((id) => {
+            const p = PERSONAS[id];
+            return (
+              <button key={id} type="button" className="demo-person" aria-pressed={id === state.personaId} onClick={() => select(id)}
+                aria-label={`${p.firstName}, ${p.city}, ${p.age} ${plural(p.age, 'rok', 'lata', 'lat')}`}>
+                <Avatar initials={p.initials} photo={p.photo} size={36} />
+                <b>{p.firstName}</b>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
-      <div className="demo-cols">
+      <div className="demo-content">
         <div className="demo-col">
-          <section aria-labelledby={ids.who}>
-            <h3 id={ids.who}>Osoba w pokazie</h3>
-            <div className="demo-people">
-              {PERSONA_ORDER.map((id) => {
-                const p = PERSONAS[id];
-                return (
-                  <button key={id} type="button" className="demo-person" aria-pressed={id === state.personaId} onClick={() => select(id)}
-                    aria-label={`${p.firstName}, ${p.city}, ${p.age} ${plural(p.age, 'rok', 'lata', 'lat')}`}>
-                    <Avatar initials={p.initials} photo={p.photo} size={44} />
-                    <b>{p.firstName}</b>
-                  </button>
-                );
-              })}
-            </div>
+          <section aria-labelledby={ids.scenario}>
+            <SectionHeading className="demo-label" id={ids.scenario}>Scenariusz</SectionHeading>
             <p className="demo-who">
-              <b>{persona.firstName}, {persona.age} {plural(persona.age, 'rok', 'lata', 'lat')}, {persona.city}</b>
-              {heroDef ? <small>Sprawa: {fillTemplate(heroDef.title, now, 'pl')}</small> : null}
+              <small>{persona.firstName} · {persona.city} · {persona.age} {plural(persona.age, 'rok', 'lata', 'lat')}</small>
+              <b>{fillTemplate(hero.def.title, now, 'pl')}</b>
             </p>
           </section>
 
           <section aria-labelledby={ids.hints}>
-            <h3 id={ids.hints}>Co sprawdzić</h3>
+            <SectionHeading className="demo-label" id={ids.hints}>Co sprawdzić</SectionHeading>
             <ol className="demo-hints">
               {persona.hints.map((h) => <li key={h}>{h}</li>)}
             </ol>
@@ -72,7 +76,7 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
 
         <div className="demo-col">
           <section aria-labelledby={ids.ctl}>
-            <h3 id={ids.ctl}>Sprawa</h3>
+            <SectionHeading className="demo-label" id={ids.ctl}>Sprawa</SectionHeading>
             <div className="n-grp demo-switches">
               <Switch label="Symuluj brak połączenia" hint="Wysyłka urwie się w trakcie" checked={settings.simulateOffline} onChange={set('simulateOffline')} />
               <button type="button" className="n-r demo-act" disabled={status !== 'sent'}
@@ -87,8 +91,8 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
             </div>
           </section>
 
-          <section aria-labelledby={ids.look}>
-            <h3 id={ids.look}>Wygląd telefonu</h3>
+          <section aria-labelledby={ids.look} className="demo-look">
+            <SectionHeading className="demo-label" id={ids.look}>Wygląd telefonu</SectionHeading>
             <div className="n-grp demo-switches">
               <ThemeRow />
               <Switch label="Wysoki kontrast" checked={settings.contrast} onChange={set('contrast')} />
@@ -108,7 +112,7 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
     </div>
   );
 
-  if (variant === 'screen') {
+  if (!side) {
     return (
       <div className="screen demo-screen">
         <NavBar title="Panel demonstracji" onBack={nav.pop} />
@@ -118,7 +122,7 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
     );
   }
   return (
-    <aside className="side-panel" aria-label="Panel demonstracji">
+    <aside className="side-panel" aria-labelledby="demo-title">
       {body}
     </aside>
   );

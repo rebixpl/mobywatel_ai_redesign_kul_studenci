@@ -1,9 +1,11 @@
 /** Tłumaczenia: klucz to polski tekst, wartość to tłumaczenie. Znaczniki {nazwa} muszą się zgadzać. */
 const uk: Record<string, string> = {
-  'Jedna sprawa czeka na Ciebie.': 'Одна справа чекає на вас.',
-  'Nic nie wymaga dziś Twojej decyzji.': 'Сьогодні ніщо не потребує вашого рішення.',
+  'Do odpowiedzi': 'Потрібна відповідь',
+  'Do złożenia': 'Потрібно подати',
+  'Do zapłaty': 'До сплати',
   'Nie musisz nic robić': 'Нічого не треба робити',
   'Najbliższy termin': 'Найближчий термін',
+  'Najbliższe terminy': 'Найближчі терміни',
   'Później': 'Пізніше',
   'Sprawa do załatwienia': 'Справа, яку треба вирішити',
   'Termin {date}': 'Термін {date}',
@@ -84,10 +86,12 @@ const uk: Record<string, string> = {
 };
 
 const en: Record<string, string> = {
-  'Jedna sprawa czeka na Ciebie.': 'One case is waiting for you.',
-  'Nic nie wymaga dziś Twojej decyzji.': 'Nothing needs your decision today.',
+  'Do odpowiedzi': 'Reply needed',
+  'Do złożenia': 'To submit',
+  'Do zapłaty': 'To pay',
   'Nie musisz nic robić': 'Nothing for you to do',
   'Najbliższy termin': 'Next deadline',
+  'Najbliższe terminy': 'Upcoming deadlines',
   'Później': 'Later',
   'Sprawa do załatwienia': 'Case to handle',
   'Termin {date}': 'Due {date}',
