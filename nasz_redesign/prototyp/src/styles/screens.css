@@ -122,8 +122,10 @@
 .empty .chat-sugg{margin-bottom:4px}
 .svc-lead{font-size:var(--fs-13);line-height:1.45}
 /* Kafelek usługi nad tytułem: ten sam znak i kolor co na liście Usług, większy. */
-.n-ic.svc-tile{width:56px;height:56px;border-radius:16px;margin-top:8px}
-.n-ic.svc-tile .ic{width:28px;height:28px}
+.n-ic.svc-tile{width:52px;height:52px;border-radius:16px;margin-top:8px;background:var(--n-tint-btn);color:var(--n-pri)}
+.n-ic.svc-tile .ic{width:26px;height:26px}
+/* Tytuł równo z kafelkiem i opisem. */
+.svc-tile~.n-h2{padding-inline:0}
 .svc-note{margin-top:12px;font-size:var(--fs-12);line-height:1.4;color:var(--n-mut)}
 /* Wyniki wyszukiwania (Snap): przy pisaniu odpadające wiersze zwijają się w 180 ms, a reszta podjeżdża;
    przy kasowaniu wracające wiersze rozwijają się. Zostające wiersze się nie ruszają. */
