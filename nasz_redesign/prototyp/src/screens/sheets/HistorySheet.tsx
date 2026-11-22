@@ -6,6 +6,7 @@ import { relativeAgo } from '../../lib/dates';
 import { useApp } from '../../state/AppProvider';
 import { Sheet } from '../../ui/Sheet';
 import { useNav } from '../useNav';
+import { Group } from '../../ui/Group';
 
 const TEXT: Record<LogEntry['type'], string> = {
   started: 'Rozpoczęto',
@@ -38,7 +39,7 @@ export function HistorySheet({ caseId }: { caseId: string }) {
       {log.length === 0 ? (
         <p className="n-note">{t('Jeszcze nic się nie wydarzyło.')}</p>
       ) : (
-        <div className="n-grp">
+        <Group>
           <ul className="history">
             {[...log].reverse().map((e, i) => (
               <li key={i} className="n-r">
@@ -46,7 +47,7 @@ export function HistorySheet({ caseId }: { caseId: string }) {
               </li>
             ))}
           </ul>
-        </div>
+        </Group>
       )}
     </Sheet>
   );

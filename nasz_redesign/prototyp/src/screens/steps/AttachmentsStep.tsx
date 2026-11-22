@@ -9,6 +9,7 @@ import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
 import type { StepProps } from './types';
 import { StepBody, StepFooter, usePendingAnswer } from './StepFrame';
+import { Group } from '../../ui/Group';
 
 export function AttachmentsStep({ def, answer, onAnswer }: StepProps<Def>) {
   const { now } = useApp();
@@ -27,7 +28,7 @@ export function AttachmentsStep({ def, answer, onAnswer }: StepProps<Def>) {
     return (
       <>
         <StepBody>
-          <div className="n-grp" lang="pl">
+          <Group lang="pl">
             {def.items.map((i) => (
               <div key={i.id} className={`n-r${i.flag ? ' ask' : ''}`}>
                 <span className="n-box" aria-hidden="true">{i.flag ? null : <Icon name="check" />}</span>
@@ -38,7 +39,7 @@ export function AttachmentsStep({ def, answer, onAnswer }: StepProps<Def>) {
                 </span>
               </div>
             ))}
-          </div>
+          </Group>
           <div className="step-links">
             <button type="button" className="n-link" onClick={() => setPreview(true)}>{tr(def.decision.showLabel)}</button>
           </div>
@@ -69,7 +70,7 @@ export function AttachmentsStep({ def, answer, onAnswer }: StepProps<Def>) {
   return (
     <>
       <StepBody>
-        <div className="n-grp" lang="pl">
+        <Group lang="pl">
           {def.items.map((i) => (
             <label key={i.id} className="n-r check-row">
               <input type="checkbox" checked={selected.includes(i.id)} onChange={() => toggle(i.id)} />
@@ -77,7 +78,7 @@ export function AttachmentsStep({ def, answer, onAnswer }: StepProps<Def>) {
               <span className="tx"><b>{i.title}</b><small>{meta(i.meta, i.amount)}</small></span>
             </label>
           ))}
-        </div>
+        </Group>
       </StepBody>
       <StepFooter>
         <Button onClick={() => onAnswer({ kind: 'attachments', selected: all.filter((id) => selected.includes(id)) })}>

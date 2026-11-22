@@ -388,7 +388,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-short [aria-disabled="true"]{opacity:.55}
 /* pięć skrótów (Kod QR + trzy usługi + Zapytaj) mieści się w jednym rzędzie */
 .n-short:has(>:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.n-kdr-shortcuts a{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:44px;color:var(--n-ink);text-decoration:none}
 .n-kdr-more{margin:0 4px}
 .n-kdr-more .n-link{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .n-av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--n-tint);color:var(--n-pri);font-weight:700;font-size:var(--fs-12)}

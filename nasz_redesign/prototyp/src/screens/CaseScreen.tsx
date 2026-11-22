@@ -13,6 +13,7 @@ import { StageBar } from '../ui/StageBar';
 import { StatusRow } from '../ui/StatusRow';
 import { Timeline } from '../ui/Timeline';
 import { useNav } from './useNav';
+import { InfoRow } from '../ui/InfoRow';
 
 const STAGE_ACTION = { start: 'Zacznij', resume: 'Dokończ', check: 'Sprawdź status' } as const;
 
@@ -99,21 +100,19 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
         {isSent && showSent ? (
           <Group label={tr(byGender(persona.gender, 'Co wysłałaś', 'Co wysłałeś'))}>
             {reviewRows(def, state, persona, now, tr.lang).map((r) => (
-              <div className="n-r n-kv" key={r.label}>
-                <span className="tx"><small>{r.label}, {r.source}</small><b lang="pl">{r.value}</b></span>
-              </div>
+              <InfoRow key={r.label} label={`${r.label}, ${r.source}`} value={r.value} lang="pl" />
             ))}
           </Group>
         ) : null}
 
         {/* Akcje jako jedna lista zamiast linków i przycisków; „Wróć do Dziś” robi strzałka wstecz. */}
-        <div className="n-grp case-acts">
+        <Group className="case-acts">
           <Row icon={{ name: 'doc', tint: 'blue' }} title={tr(def.sourceLinkLabel)} chevron onClick={openSource} />
           {isSent && !showSent ? <Row icon={{ name: 'send', tint: 'blue' }} title={sentLabel} chevron onClick={() => setShowSent(true)} /> : null}
           <Row icon={{ name: 'history', tint: 'blue' }} title={tr('Historia działań')} chevron onClick={() => nav.sheet({ name: 'history', caseId })} />
           <Row icon={{ name: 'assistant', tint: 'violet' }} title={tr('Zapytaj o tę sprawę')} chevron
             onClick={() => nav.push({ name: 'assistant', context: { caseId } })} />
-        </div>
+        </Group>
       </div>
     </div>
   );

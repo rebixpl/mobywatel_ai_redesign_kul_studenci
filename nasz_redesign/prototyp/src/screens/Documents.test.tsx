@@ -152,7 +152,7 @@ test('KDR w szczegółach ma dane ze wzoru karty elektronicznej (z jawnym PESEL-
   expect(within(close).getByText('Mąż, ważna bezterminowo')).toBeVisible();
   expect(within(close).getAllByText(/^Córka, ważna do \d\d\.\d\d\.\d{4}$/)).toHaveLength(2);
   expect(screen.queryByText('••••••• 7765')).toBeNull();
-  const present = within(container.querySelector<HTMLElement>('.n-kdr-shortcuts')!).getByRole('button', { name: 'Kod QR' });
+  const present = within(container.querySelector<HTMLElement>('.n-short')!).getByRole('button', { name: 'Kod QR' });
   await user.click(present);
   const sheet = screen.getByRole('dialog', { name: 'Kod QR' });
   const dialog = within(sheet);
@@ -245,7 +245,7 @@ test('kółko „Zapytaj” przy dokumencie otwiera asystenta z pytaniami o ten 
   await user.click(screen.getByRole('button', { name: /Karta Dużej Rodziny/ }));
   await user.click(within(container.querySelector<HTMLElement>('.n-card.front')!).getByRole('button', { name: 'Szczegóły' }));
   expect(screen.queryByRole('button', { name: 'Zapytaj o ten dokument' })).toBeNull();
-  await user.click(within(container.querySelector<HTMLElement>('.n-kdr-shortcuts')!).getByRole('button', { name: 'Zapytaj' }));
+  await user.click(within(container.querySelector<HTMLElement>('.n-short')!).getByRole('button', { name: 'Zapytaj' }));
   expect(screen.getByText('Pytasz o: Karta Dużej Rodziny')).toBeInTheDocument();
   await user.click(within(screen.getByRole('group', { name: 'Przykładowe pytania' })).getByRole('button', { name: 'Do kiedy jest ważna karta?' }));
   expect(await within(screen.getByRole('log')).findByText(/Twoja karta jest ważna bezterminowo/)).toBeInTheDocument();
@@ -256,7 +256,7 @@ test('odpowiedź o zniżkach ma listę z wyróżnionymi liczbami i przycisk do a
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
   await user.click(screen.getByRole('button', { name: /Karta Dużej Rodziny/ }));
   await user.click(within(container.querySelector<HTMLElement>('.n-card.front')!).getByRole('button', { name: 'Szczegóły' }));
-  await user.click(within(container.querySelector<HTMLElement>('.n-kdr-shortcuts')!).getByRole('button', { name: 'Zapytaj' }));
+  await user.click(within(container.querySelector<HTMLElement>('.n-short')!).getByRole('button', { name: 'Zapytaj' }));
   await user.click(within(screen.getByRole('group', { name: 'Przykładowe pytania' })).getByRole('button', { name: 'Jakie mam zniżki z kartą?' }));
   const log = screen.getByRole('log');
   const button = await within(log).findByRole('button', { name: 'Znajdź zniżki' });

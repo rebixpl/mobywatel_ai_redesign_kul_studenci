@@ -16,6 +16,8 @@ import { StatusRow } from '../ui/StatusRow';
 import { FamilyCardScreen } from './FamilyCardScreen';
 import { CardFooter, Shortcuts, statusText } from './docParts';
 import { useNav } from './useNav';
+import { InfoRow } from '../ui/InfoRow';
+import { Pill } from '../ui/Pill';
 
 /** Imię i nazwisko wielkimi literami, jak na dowodzie; inne wartości („PZU, do …”) zwykłe. */
 const NAME_LABELS = ['Imię', 'Nazwisko', 'Imię i nazwisko'];
@@ -80,26 +82,15 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
       </div>
       <Shortcuts doc={doc} onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}
         onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined} />
-      {rest.length > 0 ? <section className="n-grp-wrap">
-        <div className="sec-head">
-          <h2 className="n-sec" id="doc-data">{t('Dane dokumentu')}</h2>
-          {hasSensitive ? (
-            <button type="button" className="n-pill" aria-pressed={shown} onClick={() => setShown((v) => !v)}>
-              {shown ? t('Ukryj dane') : t('Pokaż dane')}
-            </button>
-          ) : null}
-        </div>
-        <div className="n-grp" role="group" aria-labelledby="doc-data">
+      {rest.length > 0 ? (
+        <Group label={t('Dane dokumentu')} action={hasSensitive ? (
+          <Pill pressed={shown} onClick={() => setShown((v) => !v)}>{shown ? t('Ukryj dane') : t('Pokaż dane')}</Pill>
+        ) : null}>
           {rest.map((f) => (
-            <div className="n-r n-kv" key={f.label}>
-              <span className="tx">
-                <small>{t(f.label)}</small>
-                <b lang="pl">{f.sensitive && !shown ? maskSensitive(f.value) : fillTemplate(f.value, now)}</b>
-              </span>
-            </div>
+            <InfoRow key={f.label} label={t(f.label)} lang="pl" value={f.sensitive && !shown ? maskSensitive(f.value) : fillTemplate(f.value, now)} />
           ))}
-        </div>
-      </section> : null}
+        </Group>
+      ) : null}
       {related.length > 0 ? (
         <Group label={t('Sprawy związane z tym dokumentem')}>
           {related.map((c) => (

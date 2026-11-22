@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { DocumentDef, Persona } from '../domain/types';
+import type { ReactNode } from 'react';
+import type { DocumentDef, IconName, Persona } from '../domain/types';
 import { localeOf } from '../i18n';
 import type { T } from '../i18n/useT';
 import { useT } from '../i18n/useT';
@@ -47,39 +48,26 @@ export function CardFooter({ doc, now }: { doc: DocumentDef; now: Date }) {
   );
 }
 
-/** Okrągłe skróty dokumentu: najpierw Kod QR (gdy jest), potem usługi; bez usługi skrót jest nieaktywny. */
-export function Shortcuts({ doc, onAsk, onQr }: { doc: DocumentDef; onAsk?: () => void; onQr?: () => void }) {
+/** Okrągły skrót pod kartą dokumentu. Bez `onClick` jest nieaktywny (usługi nie ma w pokazie). */
+export function ShortcutButton({ icon, label, onClick }: { icon: IconName; label: string; onClick?: () => void }) {
+  const body = <><i className="glass"><Icon name={icon} /></i>{label}</>;
+  return onClick
+    ? <button type="button" onClick={onClick}>{body}</button>
+    : <span className="off" aria-disabled="true">{body}</span>;
+}
+
+/** Rząd skrótów dokumentu: Kod QR (gdy jest), skróty ekranu (`children`), usługi dokumentu, na końcu „Zapytaj”. */
+export function Shortcuts({ doc, onAsk, onQr, children }: { doc: DocumentDef; onAsk?: () => void; onQr?: () => void; children?: ReactNode }) {
   const open = useOpenService();
   const t = useT();
   return (
     <div className="n-short">
-      {onQr ? (
-        <button type="button" onClick={onQr}>
-          <i className="glass"><Icon name="qr" /></i>{t('Kod QR')}
-        </button>
-      ) : null}
-      {doc.shortcuts.map((s) =>
-        s.serviceId ? (
-          <button key={s.label} type="button" onClick={() => open(s.serviceId!)}>
-            <i className="glass"><Icon name={s.icon} /></i>{t(s.label)}
-          </button>
-        ) : (
-          <span key={s.label} className="off" aria-disabled="true">
-            <i className="glass"><Icon name={s.icon} /></i>{t(s.label)}
-          </span>
-        ),
-      )}
-      {onAsk ? <AskShortcut onClick={onAsk} /> : null}
+      {onQr ? <ShortcutButton icon="qr" label={t('Kod QR')} onClick={onQr} /> : null}
+      {children}
+      {doc.shortcuts.map((s) => (
+        <ShortcutButton key={s.label} icon={s.icon} label={t(s.label)} onClick={s.serviceId ? () => open(s.serviceId!) : undefined} />
+      ))}
+      {onAsk ? <ShortcutButton icon="assistant" label={t('Zapytaj')} onClick={onAsk} /> : null}
     </div>
-  );
-}
-
-/** Kółko „Zapytaj” w rzędzie skrótów dokumentu: asystent z pytaniami o ten dokument. */
-export function AskShortcut({ onClick }: { onClick: () => void }) {
-  const t = useT();
-  return (
-    <button type="button" onClick={onClick}>
-      <i className="glass"><Icon name="assistant" /></i>{t('Zapytaj')}
-    </button>
   );
 }

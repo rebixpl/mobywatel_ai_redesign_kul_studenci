@@ -9,6 +9,7 @@ import { Avatar } from '../ui/Avatar';
 import { NavBar } from '../ui/NavBar';
 import { Switch } from '../ui/Switch';
 import { ThemeRow } from '../ui/ThemeRow';
+import { Group } from '../ui/Group';
 
 const ADVANCE_HINT: Partial<Record<CaseStatus, string>> = {
   sent: 'Pokaże następny etap sprawy po wysłaniu.',
@@ -77,7 +78,7 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
         <div className="demo-col">
           <section aria-labelledby={ids.ctl}>
             <SectionHeading className="demo-label" id={ids.ctl}>Sprawa</SectionHeading>
-            <div className="n-grp demo-switches">
+            <Group className="demo-switches">
               <Switch label="Symuluj brak połączenia" hint="Wysyłka urwie się w trakcie" checked={settings.simulateOffline} onChange={set('simulateOffline')} />
               <button type="button" className="n-r demo-act" disabled={status !== 'sent'}
                 aria-labelledby={`${ids.adv}-l`} aria-describedby={ids.adv}
@@ -88,16 +89,16 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
                 </span>
                 <span className="demo-go" aria-hidden="true">Pokaż</span>
               </button>
-            </div>
+            </Group>
           </section>
 
           <section aria-labelledby={ids.look} className="demo-look">
             <SectionHeading className="demo-label" id={ids.look}>Wygląd telefonu</SectionHeading>
-            <div className="n-grp demo-switches">
+            <Group className="demo-switches">
               <ThemeRow />
               <Switch label="Wysoki kontrast" checked={settings.contrast} onChange={set('contrast')} />
               <Switch label="Większy tekst" checked={settings.largeText} onChange={set('largeText')} />
-            </div>
+            </Group>
           </section>
         </div>
       </div>

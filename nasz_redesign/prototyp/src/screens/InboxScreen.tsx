@@ -6,6 +6,7 @@ import { Icon } from '../ui/Icon';
 import { LargeTitle } from '../ui/LargeTitle';
 import { NavBar } from '../ui/NavBar';
 import { useNav } from './useNav';
+import { Group } from '../ui/Group';
 
 const UNREAD = {
   pl: ['nieprzeczytane pismo', 'nieprzeczytane pisma', 'nieprzeczytanych pism'],
@@ -24,7 +25,7 @@ export function InboxScreen() {
       <NavBar title="" onBack={nav.pop} />
       <LargeTitle title={t('Skrzynka')}
         subtitle={unread === 0 ? t('Wszystko przeczytane.') : `${unread} ${plural(t.lang, unread, UNREAD[t.lang])}`} />
-      <div className="n-grp">
+      <Group>
         <ul>
           {letters.map((l) => {
             const isUnread = !personaState.readLetters.includes(l.id);
@@ -45,7 +46,7 @@ export function InboxScreen() {
             );
           })}
         </ul>
-      </div>
+      </Group>
     </div>
   );
 }

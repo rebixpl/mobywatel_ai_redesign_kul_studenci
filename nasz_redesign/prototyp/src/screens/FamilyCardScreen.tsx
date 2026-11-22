@@ -2,13 +2,11 @@ import type { DocumentDef } from '../domain/types';
 import { useT } from '../i18n/useT';
 import { fillTemplate } from '../lib/template';
 import { useApp } from '../state/AppProvider';
-import { useOpenService } from '../state/effects';
 import { Avatar } from '../ui/Avatar';
 import { Group } from '../ui/Group';
 import { Row } from '../ui/Row';
-import { Icon } from '../ui/Icon';
 import { NavBar } from '../ui/NavBar';
-import { AskShortcut } from './docParts';
+import { ShortcutButton, Shortcuts } from './docParts';
 import { FamilyCardFace } from './FamilyCardFace';
 import { useNav } from './useNav';
 
@@ -18,7 +16,6 @@ const initialsOf = (name: string) => name.split(' ').map((w) => w[0]).join('');
 export function FamilyCardScreen({ doc: own, relative }: { doc: DocumentDef; relative?: number }) {
   const t = useT();
   const nav = useNav();
-  const open = useOpenService();
   const { now } = useApp();
   const r = relative === undefined ? undefined : own.relatives?.[relative];
   const doc: DocumentDef = r ? {
@@ -27,6 +24,7 @@ export function FamilyCardScreen({ doc: own, relative }: { doc: DocumentDef; rel
     status: { tone: 'ok', text: r.validUntil ? `Ważna do ${fillTemplate(r.validUntil, now)}` : 'Ważna bezterminowo' },
     fields: [{ label: 'Numer karty', value: r.number }, { label: 'PESEL', value: r.pesel }],
     relatives: undefined,
+    shortcuts: [],
   } : own;
   const title = r ? r.name : t(doc.title);
 
@@ -37,20 +35,10 @@ export function FamilyCardScreen({ doc: own, relative }: { doc: DocumentDef; rel
         <h1 className="sr-only" tabIndex={-1}>{r ? `${t(doc.title)}: ${r.name}` : title}</h1>
         <FamilyCardFace doc={doc} person={r ? { initials: initialsOf(r.name), photo: r.photo } : undefined} />
       </div>
-      <div className="n-short n-kdr-shortcuts">
-        <button type="button" className="n-kdr-present" onClick={() => nav.sheet({ name: 'documentQr', documentId: doc.id, relative })}>
-          <i className="glass"><Icon name="qr" /></i>{t('Kod QR')}
-        </button>
-        <button type="button" onClick={() => nav.sheet({ name: 'familyCardDiscounts', documentId: doc.id, relative })}>
-          <i className="glass"><Icon name="search" /></i>{t('Znajdź zniżki')}
-        </button>
-        {r ? null : (
-          <button type="button" onClick={() => open('rodzina')}>
-            <i className="glass"><Icon name="fam" /></i>{t('Rodzina')}
-          </button>
-        )}
-        <AskShortcut onClick={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })} />
-      </div>
+      <Shortcuts doc={doc} onQr={() => nav.sheet({ name: 'documentQr', documentId: doc.id, relative })}
+        onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}>
+        <ShortcutButton icon="search" label={t('Znajdź zniżki')} onClick={() => nav.sheet({ name: 'familyCardDiscounts', documentId: doc.id, relative })} />
+      </Shortcuts>
       {doc.relatives?.length ? (
         <Group label={t('Moi bliscy')}>
           {doc.relatives.map((p, i) => (

@@ -7,6 +7,9 @@ import { Button } from '../../ui/Button';
 import { Callout } from '../../ui/Callout';
 import { HoldButton } from '../../ui/HoldButton';
 import { useT } from '../../i18n/useT';
+import { Group } from '../../ui/Group';
+import { InfoRow } from '../../ui/InfoRow';
+import { Pill } from '../../ui/Pill';
 
 /** Sprawdzenie przed wysłaniem: dane ze źródłami, skutek, potwierdzenie przytrzymaniem. */
 export function ReviewStep(p: { caseId: string; onSubmit: () => void; onSaveLater: () => void }) {
@@ -28,22 +31,14 @@ export function ReviewStep(p: { caseId: string; onSubmit: () => void; onSaveLate
       <div className="n-pad">
         <h1 className="n-h2" ref={ref} tabIndex={-1}>{t('Sprawdź przed wysłaniem')}</h1>
         {retry ? <Callout kind="info"><p>{t('Wysyłka nie dotarła do urzędu. Możesz wysłać ponownie.')}</p></Callout> : null}
-        <div className="n-grp facts">
+        <Group className="facts">
           {reviewRows(def, state, persona, now, t.lang).map((r, i) => (
-            <div className="n-r n-kv" key={r.label}>
-              <span className="tx">
-                <small id={`${baseId}-${i}`}>{r.label}, {r.source}</small>
-                <b lang="pl">{keepHyphen(r.value)}</b>
-              </span>
-              {r.editStepId ? (
-                <button type="button" className="n-pill" aria-describedby={`${baseId}-${i}`}
-                  onClick={() => send({ type: 'edit', stepId: r.editStepId! })}>
-                  {t('Zmień')}
-                </button>
-              ) : null}
-            </div>
+            <InfoRow key={r.label} labelId={`${baseId}-${i}`} label={`${r.label}, ${r.source}`} value={keepHyphen(r.value)} lang="pl"
+              action={r.editStepId ? (
+                <Pill describedBy={`${baseId}-${i}`} onClick={() => send({ type: 'edit', stepId: r.editStepId! })}>{t('Zmień')}</Pill>
+              ) : null} />
           ))}
-        </div>
+        </Group>
         <Callout kind="warn"><p><b>{t('Co się stanie:')}</b> {keepHyphen(fillTemplate(t(def.effect), now, t.lang))}</p></Callout>
       </div>
       <div className="grow" />

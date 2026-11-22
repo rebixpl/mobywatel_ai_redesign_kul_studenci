@@ -6,6 +6,8 @@ import { useT } from '../../i18n/useT';
 import { Button } from '../../ui/Button';
 import type { StepProps } from './types';
 import { StepBody, StepFooter } from './StepFrame';
+import { Group } from '../../ui/Group';
+import { InfoRow } from '../../ui/InfoRow';
 
 export function ConfirmStep({ def, onAnswer }: StepProps<Def>) {
   const { now } = useApp();
@@ -13,13 +15,9 @@ export function ConfirmStep({ def, onAnswer }: StepProps<Def>) {
   return (
     <>
       <StepBody>
-        <div className="n-grp facts" lang="pl">
-          {def.facts.map((f) => (
-            <div className="n-r n-kv" key={f.label}>
-              <span className="tx"><small>{f.label}</small><b>{keepHyphen(fillTemplate(f.value, now))}</b></span>
-            </div>
-          ))}
-        </div>
+        <Group className="facts" lang="pl">
+          {def.facts.map((f) => <InfoRow key={f.label} label={f.label} value={keepHyphen(fillTemplate(f.value, now))} />)}
+        </Group>
       </StepBody>
       <StepFooter>
         <Button onClick={() => onAnswer({ kind: 'confirm', value: true })}>{t(def.yes)}</Button>

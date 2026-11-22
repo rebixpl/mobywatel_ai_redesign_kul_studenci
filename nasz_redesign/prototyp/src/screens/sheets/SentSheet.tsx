@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import { useT } from '../../i18n/useT';
 import { addDays, formatShort } from '../../lib/dates';
 import { useApp } from '../../state/AppProvider';
@@ -6,6 +5,8 @@ import type { SheetState } from '../../state/types';
 import { Sheet } from '../../ui/Sheet';
 import { StatusRow } from '../../ui/StatusRow';
 import { useNav } from '../useNav';
+import { Group } from '../../ui/Group';
+import { InfoRow } from '../../ui/InfoRow';
 
 /**
  * Wcześniej złożony wniosek: na górze karta stanu (kiedy, co teraz, dokąd, numer), niżej to, co było we wniosku.
@@ -15,7 +16,6 @@ export function SentSheet({ sentId, back }: { sentId: string; back?: Exclude<She
   const { persona, now } = useApp();
   const nav = useNav();
   const t = useT();
-  const fieldsId = useId();
   const doc = persona.sent?.find((d) => d.id === sentId);
   if (!doc) return null;
   return (
@@ -28,14 +28,9 @@ export function SentSheet({ sentId, back }: { sentId: string; back?: Exclude<She
           <div><dt>{t('Numer wniosku')}</dt><dd lang="pl">{doc.reference}</dd></div>
         </dl>
       </section>
-      <section className="n-grp-wrap">
-        <h3 className="n-sec" id={fieldsId}>{t('Co jest we wniosku')}</h3>
-        <div className="n-grp facts" role="group" aria-labelledby={fieldsId}>
-          {doc.fields.map((f) => (
-            <div className="n-r n-kv" key={f.label}><span className="tx"><small>{t(f.label)}</small><b lang="pl">{f.value}</b></span></div>
-          ))}
-        </div>
-      </section>
+      <Group label={t('Co jest we wniosku')} heading="h3" className="facts">
+        {doc.fields.map((f) => <InfoRow key={f.label} label={t(f.label)} value={f.value} lang="pl" />)}
+      </Group>
     </Sheet>
   );
 }

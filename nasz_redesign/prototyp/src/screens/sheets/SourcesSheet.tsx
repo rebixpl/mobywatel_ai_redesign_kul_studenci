@@ -8,6 +8,8 @@ import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
 import { SourceNote } from '../../ui/SourceNote';
 import { useNav } from '../useNav';
+import { Group } from '../../ui/Group';
+import { InfoRow } from '../../ui/InfoRow';
 
 const WHY = 'Widzisz to, bo dotyczy Twoich dokumentów lub pism.';
 
@@ -44,11 +46,9 @@ export function SourcesSheet(p: { itemId?: string; caseId?: string }) {
       {/* Bez podtytułu, gdy opis zaczyna się od tego samego („Polisa w Warcie. Zwykle…”). */}
       {item.detail?.startsWith(item.subtitle) ? null : <p className="sheet-sub">{fill(item.subtitle)}</p>}
       {facts.length ? (
-        <div className="n-grp facts">
-          {facts.map(([label, value]) => (
-            <div className="n-r n-kv" key={label}><span className="tx"><small>{t(label)}</small><b>{value}</b></span></div>
-          ))}
-        </div>
+        <Group className="facts">
+          {facts.map(([label, value]) => <InfoRow key={label} label={t(label)} value={value} />)}
+        </Group>
       ) : null}
       {item.detail ? <p className="sheet-text">{fill(item.detail)}</p> : null}
       {item.documentId || item.section === 'upcoming' ? (
