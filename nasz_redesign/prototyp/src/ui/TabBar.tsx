@@ -112,12 +112,7 @@ export function TabBar(p: { tab: Tab; onTab: (t: Tab) => void; onAssistant: () =
         ))}
       </div>
       <button type="button" className="n-fab glass" aria-label={tr('Asystent')} onClick={p.onAssistant}>
-        {/* Ta sama ikona co `assistant`, ale wbudowana, żeby kreski fali mogły się ruszać osobno. */}
-        <svg className="ic fab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-4.5 3.5V18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" />
-          <path className="w" d="M8.5 10v2" /><path className="w" d="M10.8 8.5v5" />
-          <path className="w" d="M13.2 9.3v3.4" /><path className="w" d="M15.5 10.3v1.4" />
-        </svg>
+        <Icon name="assistant" />
       </button>
     </nav>
   );
