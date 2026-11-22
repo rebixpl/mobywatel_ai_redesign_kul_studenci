@@ -19,7 +19,7 @@ const HEADING: Partial<Record<DocKind, string>> = {
  * imię i nazwisko, podpisane pola i stopka z ważnością oraz zegarem, który pokazuje, że to żywy dokument, a nie zrzut ekranu.
  */
 export function DocFace({ doc, name, rows, person }: {
-  doc: DocumentDef; name: string; rows: Field[]; person?: { initials: string; photo?: string };
+  doc: DocumentDef; name?: string; rows: Field[]; person?: { initials: string; photo?: string };
 }) {
   const { persona, now } = useApp();
   const t = useT();
@@ -29,12 +29,18 @@ export function DocFace({ doc, name, rows, person }: {
       {/* W prawdziwym dokumencie jest tu hologram z orłem; w prototypie bez godła, tylko mieniący się znak. */}
       <span className="n-holo" aria-hidden="true" />
       <div className="n-face">
-        <div className="n-face-id"><Avatar {...(person ?? { initials: persona.initials, photo: persona.photo })} /></div>
+        <div className="n-face-id">
+          <Avatar {...(person ?? { initials: persona.initials, photo: persona.photo })} />
+          {/* flaga pod zdjęciem jak w mDowodzie (bez godła) */}
+          {doc.kind === 'mdowod' ? <span className="n-flag" aria-hidden="true" /> : null}
+        </div>
         <dl className="n-face-data">
-          <div>
-            <dt className="sr-only">{t('Imię i nazwisko')}</dt>
-            <dd lang="pl">{name}</dd>
-          </div>
+          {name ? (
+            <div>
+              <dt className="sr-only">{t('Imię i nazwisko')}</dt>
+              <dd lang="pl">{name}</dd>
+            </div>
+          ) : null}
           {rows.map((f) => (
             <div className="n-face-row" key={f.label}>
               <dt>{t(f.label)}</dt>

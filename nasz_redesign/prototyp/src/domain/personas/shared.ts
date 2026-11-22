@@ -39,6 +39,7 @@ export function mDowod(i: MDowodInput): DocumentDef {
     fields: [
       { label: 'Imię', value: i.firstName },
       { label: 'Nazwisko', value: i.lastName },
+      { label: 'Obywatelstwo', value: 'POLSKIE' },
       { label: 'Data urodzenia', value: i.birthDate },
       { label: 'PESEL', value: i.pesel, sensitive: true },
       { label: 'Seria i numer dowodu', value: i.number, sensitive: true },

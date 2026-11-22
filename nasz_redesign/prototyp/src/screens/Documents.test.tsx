@@ -23,14 +23,14 @@ test('pasek pojazdu wysuwa kartę, a dotknięcie zdjęcia otwiera szczegóły', 
   expect(screen.getByRole('heading', { level: 1, name: 'Pojazd' })).toBeInTheDocument();
 });
 
-test('PESEL jest ukryty do świadomego odsłonięcia', async () => {
-  const { user } = renderWithApp(<DocumentScreen documentId="mdowod" />, { persona: 'marta', now });
-  expect(screen.queryByText('91071427765')).not.toBeInTheDocument();
-  expect(screen.getByText('••••••• 7765')).toBeInTheDocument();
+test('mDowód: PESEL widać na karcie jak w aplikacji, a seria i numer są ukryte do świadomego odsłonięcia', async () => {
+  const { user, container } = renderWithApp(<DocumentScreen documentId="mdowod" />, { persona: 'marta', now });
+  expect(within(container.querySelector<HTMLElement>('.n-card.face')!).getByText('91071427765')).toBeInTheDocument();
+  expect(screen.getByText('••••••• 0432')).toBeInTheDocument();
   const toggle = screen.getByRole('button', { name: 'Pokaż dane' });
   expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await user.click(toggle);
-  expect(screen.getByText('91071427765')).toBeInTheDocument();
+  expect(screen.queryByText('••••••• 0432')).toBeNull();
   expect(screen.getByRole('button', { name: 'Ukryj dane' })).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -181,21 +181,20 @@ test('karta pojazdu ma termin OC i „Szczegóły” we wspólnej stopce', async
   expect(screen.getByRole('heading', { level: 1, name: 'Pojazd' })).toBeInTheDocument();
 });
 
-test('ekran dokumentu: karta jak KDR (napis, znak, imię i nazwisko, pola), ważność tylko w stopce, reszta danych pod kartą', () => {
+test('ekran mDowodu: pola z aplikacji mObywatel z podpisami pod wartością, flaga, ważność tylko w stopce', () => {
   const { container } = renderWithApp(<DocumentScreen documentId="mdowod" />, { persona: 'marta', now });
   const face = container.querySelector<HTMLElement>('.n-card.face')!;
-  expect(within(face).getByText('RZECZPOSPOLITA POLSKA')).toBeInTheDocument();
-  expect(face.querySelector('.n-holo')).not.toBeNull();
-  const data = within(face.querySelector<HTMLElement>('.n-face-data')!);
-  expect(data.getByText('Marta Kowalska')).toBeInTheDocument();
-  expect(data.getByText('Data urodzenia')).toBeInTheDocument();
+  expect(face.querySelector('.n-flag')).not.toBeNull();
+  const labels = [...face.querySelectorAll('.n-face-data dt')].map((d) => d.textContent);
+  expect(labels).toEqual(['Imię (imiona)', 'Nazwisko', 'Obywatelstwo', 'Data urodzenia', 'Numer PESEL']);
+  expect(within(face).getByText('Marta')).toBeInTheDocument();
+  expect(within(face).getByText('POLSKIE')).toBeInTheDocument();
   expect(face.querySelector('.n-cvalid')).toBeNull();
   expect(screen.getAllByText(/Ważny do/)).toHaveLength(1);
-  // Na liście pod kartą nie ma tego, co już jest na karcie.
+  // Pod kartą tylko to, czego nie ma na karcie.
   const list = within(screen.getByRole('group', { name: 'Dane dokumentu' }));
-  expect(list.queryByText('Imię')).toBeNull();
-  expect(list.queryByText('Data urodzenia')).toBeNull();
-  expect(list.getByText('PESEL')).toBeInTheDocument();
+  expect(list.queryByText(/PESEL|Imię|Data urodzenia/)).toBeNull();
+  expect(list.getByText('Seria i numer dowodu')).toBeInTheDocument();
 });
 
 test('ekran prawa jazdy ma imię i nazwisko, a model i tablica pojazdu zachowują podpisy dla czytnika', () => {

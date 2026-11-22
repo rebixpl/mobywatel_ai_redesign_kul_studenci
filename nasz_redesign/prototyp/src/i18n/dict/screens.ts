@@ -43,7 +43,9 @@ const uk: Record<string, string> = {
   '3 z 20 punktów': '3 з 20 балів',
   'Dowód traci ważność {D+18}': 'Посвідчення втрачає чинність {D+18}',
   // pola dokumentów
-  'Imię': 'Ім’я',
+  'Imię (imiona)': 'Ім’я (імена)',
+  'Obywatelstwo': 'Громадянство',
+  'Numer PESEL': 'Номер PESEL',
   'Nazwisko': 'Прізвище',
   'Data urodzenia': 'Дата народження',
   'Seria i numer dowodu': 'Серія і номер посвідчення',
@@ -293,7 +295,9 @@ const en: Record<string, string> = {
   '3 z 20 punktów': '3 of 20 points',
   'Dowód traci ważność {D+18}': 'ID card expires {D+18}',
   // pola dokumentów
-  'Imię': 'First name',
+  'Imię (imiona)': 'Given name(s)',
+  'Obywatelstwo': 'Citizenship',
+  'Numer PESEL': 'PESEL number',
   'Nazwisko': 'Surname',
   'Data urodzenia': 'Date of birth',
   'Seria i numer dowodu': 'ID card series and number',
