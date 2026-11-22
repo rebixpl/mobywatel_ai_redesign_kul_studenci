@@ -3,7 +3,7 @@ import type { Lang } from '../i18n';
 import type { CaseAction, CaseState, PersonaId, Source } from '../domain/types';
 
 export type Tab = 'today' | 'documents' | 'services' | 'qr';
-export type AssistantContext = { caseId?: string; documentId?: string };
+export type AssistantContext = { caseId?: string; documentId?: string; serviceId?: string };
 export type Screen =
   | { name: 'case'; caseId: string; focusStatus?: boolean } | { name: 'flow'; caseId: string }
   | { name: 'document'; documentId: string; reveal?: boolean; relative?: number } | { name: 'service'; serviceId: string }

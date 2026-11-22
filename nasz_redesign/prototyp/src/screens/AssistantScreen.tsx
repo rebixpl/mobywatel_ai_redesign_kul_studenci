@@ -4,6 +4,7 @@ import { DOC_SUGGESTIONS } from '../assistant/rules';
 import { scriptedProvider } from '../assistant/scripted';
 import type { AssistantAction, AssistantProvider } from '../assistant/types';
 import { CASES } from '../domain/cases';
+import { SERVICES } from '../domain/services';
 import type { Persona, SourceLink } from '../domain/types';
 import { fillTemplate } from '../lib/template';
 import { useT } from '../i18n/useT';
@@ -31,7 +32,8 @@ function contextTitle(context: AssistantContext | undefined, persona: Persona, n
     return def ? fillTemplate(t(def.title), now, t.lang) : null;
   }
   if (context?.documentId) return persona.documents.find((d) => d.id === context.documentId)?.title ?? null;
-  return null;
+  const service = context?.serviceId && SERVICES.find((s) => s.id === context.serviceId);
+  return service ? t(service.title) : null;
 }
 
 const STREAM_FIRST = 3;

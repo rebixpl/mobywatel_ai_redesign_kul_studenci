@@ -4,7 +4,7 @@ import type { AssistantInput } from './types';
 
 export type RuleId =
   | 'case-what' | 'case-ignore' | 'case-how' | 'points' | 'oc' | 'inspection' | 'id-valid'
-  | 'student' | 'kdr-valid' | 'kdr-extend' | 'kdr-discounts' | 'zus' | 'lost' | 'sms' | 'hello' | 'fallback';
+  | 'service' | 'student' | 'kdr-valid' | 'kdr-extend' | 'kdr-discounts' | 'zus' | 'lost' | 'sms' | 'hello' | 'fallback';
 
 /**
  * Słowo kluczowe w tekście po `normalize`. Krótkie słowa („oc", „sms", „zus") tylko jako
@@ -38,6 +38,8 @@ interface Rule { id: RuleId; test: (text: string, input: AssistantInput) => bool
 
 /** Kolejność jak w tabeli w tresci-person.md: pierwsza pasująca reguła wygrywa. */
 const RULES: Rule[] = [
+  // Asystent otwarty z ekranu usługi spoza pokazu: pytanie o to, co tam można załatwić.
+  { id: 'service', test: (t, i) => Boolean(i.context?.serviceId) && any(t, ['zalatw', 'uslug', 'co moge']) },
   {
     id: 'case-what',
     test: (t, i) =>

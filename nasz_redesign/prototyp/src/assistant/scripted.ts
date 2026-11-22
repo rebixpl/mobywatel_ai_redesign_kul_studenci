@@ -1,4 +1,5 @@
 import { CASES } from '../domain/cases';
+import { SERVICES } from '../domain/services';
 import type { CaseDef, DocumentDef, Persona, Source } from '../domain/types';
 import { DICT, plural, translate, type Lang, type Vars } from '../i18n';
 import { addDays, formatShort, relativeDue } from '../lib/dates';
@@ -247,6 +248,17 @@ function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
         sources: [],
         actions: [],
       };
+    case 'service': {
+      const service = SERVICES.find((x) => x.id === input.context?.serviceId);
+      const hero = CASES[input.persona.heroCaseId];
+      if (!service || !hero) return { text: tr(NO_ANSWER), sources: [], actions: [] };
+      const works = tr('Działa sprawa „{title}”.', { title: fillTemplate(tr(hero.title), input.now, lang) });
+      return {
+        text: `${tr(service.title)}: ${tr(service.description)} ${tr('W tym pokazie tej usługi nie da się otworzyć.')} ${works}`,
+        sources: [],
+        actions: [{ kind: 'openCase', caseId: hero.id, label: tr('Otwórz sprawę') }],
+      };
+    }
     case 'fallback':
       return { text: tr(NO_ANSWER), sources: [], actions: [{ kind: 'openTab', tab: 'services', label: tr('Otwórz Usługi') }] };
   }

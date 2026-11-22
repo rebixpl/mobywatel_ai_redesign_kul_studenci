@@ -25,9 +25,13 @@ function StatusBar({ now }: { now: Date }) {
   const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
   return (
     <div className="sb" aria-hidden="true">
-      <span>{time}</span>
+      <time>{time}</time>
       <span className="island" />
-      <span className="batt" />
+      <span className="sb-indicators">
+        <span className="sb-signal"><i /><i /><i /><i /></span>
+        <span className="sb-wifi" />
+        <span className="batt" />
+      </span>
     </div>
   );
 }

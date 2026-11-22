@@ -114,3 +114,16 @@ test('Rodzina to lista usług jak w aplikacji: zgłoszenie urodzenia, paszport d
   await k.user.click(within(kList).getByRole('button', { name: /Zgłoś urodzenie dziecka/ }));
   expect(screen.getByText(/nie da się otworzyć/)).toBeInTheDocument();
 });
+
+test('„Zapytaj asystenta” na ekranie usługi od razu pyta o tę usługę', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Usługi' }));
+  await user.click(screen.getByRole('button', { name: /^Paszport/ }));
+  await user.click(screen.getByRole('button', { name: 'Zapytaj asystenta' }));
+  expect(screen.getByText('Pytasz o: Paszport')).toBeInTheDocument();
+  const log = screen.getByRole('log');
+  expect(within(log).getByText('Co mogę tu załatwić?')).toBeInTheDocument();
+  await waitFor(() => expect(log).toHaveTextContent('Paszport: Informacje o paszporcie i o stanie złożonego wniosku. W tym pokazie tej usługi nie da się otworzyć.'));
+  await user.click(await within(log).findByRole('button', { name: 'Otwórz sprawę' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Urząd prosi o 3 faktury do ulgi w PIT-37' })).toBeInTheDocument();
+});

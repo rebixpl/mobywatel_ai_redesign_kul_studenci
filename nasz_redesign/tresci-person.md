@@ -175,6 +175,7 @@ Dopasowanie po słowach kluczowych po zamianie na małe litery i usunięciu pols
 
 | Reguła | Słowa kluczowe (dowolne z) | Odpowiedź | Źródła | Akcje |
 |---|---|---|---|---|
+| `service` | kontekst usługi (z ekranu usługi spoza pokazu) + „zalatw", „uslug", „co moge" | Nazwa i opis usługi, że w pokazie jej nie da się otworzyć, i która sprawa działa | — | „Otwórz sprawę" |
 | `case-what` | „co to za", „co jest w", „czego chce", „o co chodzi" + (kontekst sprawy albo „pism", „urzad", „mandat", „dowod traci") | Skrót sprawy głównej osoby („W skrócie") i termin | źródła sprawy | „Otwórz sprawę" |
 | `case-ignore` | „jesli nie", „nie odpowiem", „nie zaplace", „co bedzie" | „Termin mija {D+n}. Nie wiem, co urząd zrobi po terminie w Twojej sprawie, więc nie będę zgadywać. Najbezpieczniej odpowiedzieć przed terminem." | źródła sprawy | „Otwórz sprawę" |
 | `case-how` | „jak zaplacic", „co mam zrobic", „jak odpowiedziec", „zlozyc wniosek" | „Przeprowadzę Cię przez to w kilku pytaniach. Na końcu wszystko sprawdzisz przed wysłaniem." | – | „Otwórz sprawę" |

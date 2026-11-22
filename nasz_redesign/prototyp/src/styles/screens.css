@@ -261,7 +261,7 @@
   padding-block:24px 28px;scroll-padding-block:24px 28px}
 .assistant-scroll>*{flex:none}
 @media (min-width:900px) and (min-height:620px){
-  .assistant-layer{top:50px;padding-top:12px;box-shadow:none}
+  .assistant-layer{top:var(--phone-status-height);padding-top:12px;box-shadow:none}
   .assistant-layer>.screen{overflow:hidden;border-radius:24px 24px 0 0;background:var(--n-bg);
     box-shadow:0 -6px 20px -8px rgba(8,16,36,.24)}
 }
