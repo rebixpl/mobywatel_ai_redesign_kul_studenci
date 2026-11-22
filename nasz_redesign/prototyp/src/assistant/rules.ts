@@ -56,7 +56,7 @@ const RULES: Rule[] = [
   { id: 'id-valid', test: (t) => any(t, ['dowod']) && any(t, ['wazn', 'kiedy']) },
   { id: 'student', test: (t) => any(t, ['legitymacj']) },
   { id: 'kdr-extend', test: (t, i) => aboutKdr(t, i) && any(t, ['przedluz']) },
-  { id: 'kdr-discounts', test: (t, i) => aboutKdr(t, i) && any(t, ['znizk', 'ulg']) },
+  { id: 'kdr-discounts', test: (t, i) => aboutKdr(t, i) && any(t, ['znizk', 'ulg', 'ulgi', 'ulga', 'ulgam']) },
   { id: 'kdr-valid', test: (t, i) => aboutKdr(t, i) && any(t, ['wazn', 'kiedy']) },
   { id: 'zus', test: (t, i) => any(t, ['zus', 'skladk']) && zusItem(i.persona) !== undefined },
   { id: 'sms', test: (t) => any(t, ['sms', 'oszust', 'dziwn']) },

@@ -121,7 +121,7 @@ export const jan: Persona = {
       datedDaysAgo: 6,
       receivedDaysAgo: 2,
       body: [
-        'W pliku JPK_V7M za {M-3} faktura zakupu FV 114/08 ma kwotę 1 230,00 zł. Sprzedawca wykazał tę fakturę na kwotę 1 320,00 zł.',
+        'W pliku JPK_V7M za {M-3} faktura zakupu FV 114/2026 ma kwotę 1 230,00 zł. Sprzedawca wykazał tę fakturę na kwotę 1 320,00 zł.',
         'Wzywam do złożenia wyjaśnień w terminie 7 dni od dnia odebrania tego pisma.',
         'Odpowiedź można złożyć przez e-Doręczenia.',
       ],

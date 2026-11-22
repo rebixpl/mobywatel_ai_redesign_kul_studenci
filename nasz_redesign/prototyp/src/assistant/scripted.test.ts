@@ -99,6 +99,8 @@ test('podpowiedzi przy dokumencie mają przygotowaną odpowiedź u każdej osoby
 
 test('KDR: ważność karty rodzica i dzieci, przedłużenie i ulgi', async () => {
   const kdr = { documentId: 'kdr' };
+  // „ulgi” (nie „zniżki”) też prowadzi do odpowiedzi o zniżkach.
+  for (const q of ['Jakie ulgi mam z kartą?', 'Jakie mam ulgi?']) expect(matchRule(base('marta', q, kdr))).toBe('kdr-discounts');
   const valid = await scriptedProvider.reply(base('marta', 'Do kiedy jest ważna karta?', kdr));
   expect(valid.text).toMatch(/Twoja karta jest ważna bezterminowo/);
   expect(valid.text).toMatch(/Zofia: do \d\d\.\d\d\.\d{4}/);

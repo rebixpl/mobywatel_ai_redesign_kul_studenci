@@ -52,7 +52,7 @@ test('szkic treści Jana zależy od wybranej kwoty', () => {
   const d = CASES['jan-vat']!;
   const text = d.steps.find((s) => s.kind === 'text');
   if (text?.kind !== 'text') throw new Error('brak pytania o treść');
-  expect(text.draft({ kwota: { kind: 'choice', optionId: 'kwota-1320' } })).toMatch(/prawidłowa kwota faktury FV 114\/08 to 1 320,00 zł/);
+  expect(text.draft({ kwota: { kind: 'choice', optionId: 'kwota-1320' } })).toMatch(/prawidłowa kwota faktury FV 114\/2026 to 1 320,00 zł/);
   expect(text.draft({ kwota: { kind: 'choice', optionId: 'kwota-1230' } })).toMatch(/w moich dokumentach to 1 230,00 zł/);
 });
 

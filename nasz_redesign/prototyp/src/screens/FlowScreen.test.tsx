@@ -60,7 +60,7 @@ test('Ewa dodaje zdjęcie i wybiera urząd', async () => {
 
 test('Jan może odznaczyć załączniki i wtedy przycisk mówi to wprost', async () => {
   const { user } = renderWithApp(<FlowScreen caseId="jan-vat" />, { persona: 'jan', now, storage: storageWithDraft('jan', 'jan-vat', 2) });
-  await user.click(screen.getByRole('checkbox', { name: /Faktura FV 114\/08/ }));
+  await user.click(screen.getByRole('checkbox', { name: /Faktura FV 114\/2026/ }));
   await user.click(screen.getByRole('checkbox', { name: /Potwierdzenie przelewu/ }));
   await user.click(screen.getByRole('button', { name: 'Dalej bez załączników' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Czy treść wyjaśnienia jest w porządku?' })).toBeInTheDocument();

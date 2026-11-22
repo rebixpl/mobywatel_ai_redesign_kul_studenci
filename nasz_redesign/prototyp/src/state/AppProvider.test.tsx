@@ -172,3 +172,19 @@ test('zmiana z drugiej karty trafia do tej, bez zmiany osoby i bez zapisu echem'
   expect(saved.byPersona.marta.hiddenItems).toEqual(['x']);
   expect(saved.personaId).toBe('marta');
 });
+
+test('zegar aplikacji idzie sam, bez klikania: po pełnej minucie `now` pokazuje nową minutę', () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 10, 17, 9, 41, 30));
+  function Minute() { return <p data-testid="min">{useApp().now.getMinutes()}</p>; }
+  try {
+    render(<AppProvider storage={memoryStorage()}><Minute /></AppProvider>);
+    expect(screen.getByTestId('min')).toHaveTextContent('41');
+    act(() => { vi.advanceTimersByTime(31_000); });
+    expect(screen.getByTestId('min')).toHaveTextContent('42');
+    act(() => { vi.advanceTimersByTime(60_000); });
+    expect(screen.getByTestId('min')).toHaveTextContent('43');
+  } finally {
+    vi.useRealTimers();
+  }
+});

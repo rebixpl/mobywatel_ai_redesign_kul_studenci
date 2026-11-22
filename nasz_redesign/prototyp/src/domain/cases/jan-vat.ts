@@ -20,7 +20,7 @@ const zalaczniki: AttachmentsStep = {
   question: 'Co dołączyć do wyjaśnienia?',
   why: 'Załączniki pomagają urzędowi sprawdzić wyjaśnienie bez dodatkowych pism.',
   items: [
-    { id: 'faktura', title: 'Faktura FV 114/08', meta: 'PDF, 1 strona' },
+    { id: 'faktura', title: 'Faktura FV 114/2026', meta: 'PDF, 1 strona' },
     { id: 'przelew', title: 'Potwierdzenie przelewu', meta: '{M-3}, 1 320,00 zł' },
   ],
 };
@@ -38,7 +38,7 @@ export const janVat: CaseDef = {
   sources: [
     { label: 'Pismo z e‑Doręczeń', detail: 'Odebrano {D-2}', icon: 'mail', link: { letter: 'jan-vat-wezwanie' } },
     { label: 'Plik JPK_V7M za {M-3}' },
-    { label: 'Faktura FV 114/08 w Twoich plikach' },
+    { label: 'Faktura FV 114/2026 w Twoich plikach' },
   ],
   stages: [
     { id: 'odebrane', label: 'Pismo odebrane', short: 'Pismo' },
@@ -58,7 +58,7 @@ export const janVat: CaseDef = {
         { label: 'Firma', value: 'Jan Wiśniewski Usługi Transportowe' },
         { label: 'Nadawca', value: 'US Kraków-Podgórze' },
         { label: 'Okres', value: '{M-3}' },
-        { label: 'Faktura', value: 'FV 114/08, u Ciebie 1 230,00 zł, u sprzedawcy 1 320,00 zł' },
+        { label: 'Faktura', value: 'FV 114/2026, u Ciebie 1 230,00 zł, u sprzedawcy 1 320,00 zł' },
       ],
       yes: 'Tak, to moja firma',
       no: 'Nie, to pomyłka',
@@ -77,8 +77,8 @@ export const janVat: CaseDef = {
       dependsOn: 'kwota',
       draft: (a) =>
         answerOf(a, 'kwota', 'choice')?.optionId === 'kwota-1230'
-          ? 'Wyjaśniam, że kwota faktury FV 114/08 w moich dokumentach to 1 230,00 zł. Załączam fakturę i potwierdzenie przelewu.'
-          : 'Wyjaśniam, że prawidłowa kwota faktury FV 114/08 to 1 320,00 zł. W pliku JPK_V7M za {M-3} wpisałem kwotę omyłkowo. Złożę korektę pliku.',
+          ? 'Wyjaśniam, że kwota faktury FV 114/2026 w moich dokumentach to 1 230,00 zł. Załączam fakturę i potwierdzenie przelewu.'
+          : 'Wyjaśniam, że prawidłowa kwota faktury FV 114/2026 to 1 320,00 zł. W pliku JPK_V7M za {M-3} wpisałem kwotę omyłkowo. Złożę korektę pliku.',
       maxLength: 600,
       keep: 'Zostaw tę treść',
       edit: 'Popraw treść',

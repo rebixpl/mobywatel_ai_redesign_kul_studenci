@@ -132,6 +132,16 @@ export function AppProvider(props: {
     pos.current = depth;
   }, [depth, sid]);
 
+  // Co pełną minutę nowy render: zegar na pasku i godziny w historii idą, choć nikt nie klika. Z `props.now` (testy) czas stoi.
+  const [, setMinute] = useState(0);
+  useEffect(() => {
+    if (props.now) return;
+    let timer = window.setTimeout(function tick() {
+      setMinute((m) => m + 1);
+      timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000));
+    }, 60_000 - (Date.now() % 60_000));
+    return () => window.clearTimeout(timer);
+  }, [props.now]);
   const now = (props.now ?? (() => new Date()))();
   const persona = PERSONAS[state.personaId];
   const personaState = state.byPersona[state.personaId];
