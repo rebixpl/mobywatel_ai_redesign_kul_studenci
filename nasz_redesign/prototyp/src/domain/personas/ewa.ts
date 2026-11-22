@@ -21,6 +21,8 @@ export const ewa: Persona = {
     mDowod({
       holder, firstName: 'Ewa', lastName: 'Nowak', birthDate: '03.02.1969',
       pesel: '69020312845', number: 'MCCC 55219', validUntil: '{D+18:num}',
+      // dowód ważny 10 lat od wydania: 18 − 3652 dni (10 lat z dwoma przestępnymi) = −3634
+      issued: '{D-3634:num}', father: 'Stanisław', mother: 'Halina',
       status: { tone: 'alert', text: 'Dowód traci ważność {D+18}' },
       relatedCaseIds: ['ewa-dowod'],
     }),

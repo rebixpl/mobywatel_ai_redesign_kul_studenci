@@ -26,6 +26,8 @@ export const FAMILY_SHORTCUTS: DocShortcut[] = [
 interface MDowodInput {
   holder: string; firstName: string; lastName: string; birthDate: string;
   pesel: string; number: string; validUntil: string;
+  /** Jak w szczegółach mDowodu w aplikacji: data wydania i imiona rodziców. */
+  issued: string; father: string; mother: string;
   status?: { tone: Tone; text: string }; relatedCaseIds?: string[];
 }
 
@@ -44,6 +46,9 @@ export function mDowod(i: MDowodInput): DocumentDef {
       { label: 'PESEL', value: i.pesel, sensitive: true },
       { label: 'Seria i numer dowodu', value: i.number, sensitive: true },
       { label: 'Dowód ważny do', value: i.validUntil },
+      { label: 'Data wydania', value: i.issued },
+      { label: 'Imię ojca', value: i.father },
+      { label: 'Imię matki', value: i.mother },
     ],
     shortcuts: ID_SHORTCUTS,
     relatedCaseIds: i.relatedCaseIds ?? [],

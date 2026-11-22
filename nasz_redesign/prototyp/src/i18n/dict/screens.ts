@@ -45,6 +45,9 @@ const uk: Record<string, string> = {
   // pola dokumentów
   'Imię (imiona)': 'Ім’я (імена)',
   'Obywatelstwo': 'Громадянство',
+  'Data wydania': 'Дата видачі',
+  'Imię ojca': 'Ім’я батька',
+  'Imię matki': 'Ім’я матері',
   'Numer PESEL': 'Номер PESEL',
   'Nazwisko': 'Прізвище',
   'Data urodzenia': 'Дата народження',
@@ -297,6 +300,9 @@ const en: Record<string, string> = {
   // pola dokumentów
   'Imię (imiona)': 'Given name(s)',
   'Obywatelstwo': 'Citizenship',
+  'Data wydania': 'Date of issue',
+  'Imię ojca': 'Father’s name',
+  'Imię matki': 'Mother’s name',
   'Numer PESEL': 'PESEL number',
   'Nazwisko': 'Surname',
   'Data urodzenia': 'Date of birth',

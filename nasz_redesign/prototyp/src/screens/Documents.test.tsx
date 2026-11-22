@@ -193,8 +193,11 @@ test('ekran mDowodu: pola z aplikacji mObywatel z podpisami pod wartością, fla
   expect(screen.getAllByText(/Ważny do/)).toHaveLength(1);
   // Pod kartą tylko to, czego nie ma na karcie.
   const list = within(screen.getByRole('group', { name: 'Dane dokumentu' }));
-  expect(list.queryByText(/PESEL|Imię|Data urodzenia/)).toBeNull();
-  expect(list.getByText('Seria i numer dowodu')).toBeInTheDocument();
+  expect(list.queryByText(/PESEL|Imię \(imiona\)|Data urodzenia/)).toBeNull();
+  // Pod kartą to, co aplikacja pokazuje w szczegółach mDowodu.
+  expect([...screen.getByRole('group', { name: 'Dane dokumentu' }).querySelectorAll('small')].map((s) => s.textContent))
+    .toEqual(['Seria i numer dowodu', 'Data wydania', 'Imię ojca', 'Imię matki']);
+  expect(list.getByText('20.05.2021')).toBeInTheDocument();
 });
 
 test('ekran prawa jazdy ma imię i nazwisko, a model i tablica pojazdu zachowują podpisy dla czytnika', () => {

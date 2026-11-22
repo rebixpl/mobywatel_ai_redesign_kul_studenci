@@ -35,6 +35,7 @@ export const kacper: Persona = {
     mDowod({
       holder, firstName: 'Kacper', lastName: 'Zieliński', birthDate: '21.03.2006',
       pesel: '06232141719', number: 'MCDD 22041', validUntil: '02.04.2034',
+      issued: '02.04.2024', father: 'Marek', mother: 'Agnieszka',
     }),
     mPrawoJazdy({
       holder, categories: 'B', validUntil: '14.01.2028', points: 3,

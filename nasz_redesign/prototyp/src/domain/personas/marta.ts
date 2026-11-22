@@ -26,6 +26,7 @@ export const marta: Persona = {
     mDowod({
       holder, firstName: 'Marta', lastName: 'Kowalska', birthDate: '14.07.1991',
       pesel, number: 'MCAA 10432', validUntil: '20.05.2031',
+      issued: '20.05.2021', father: 'Andrzej', mother: 'Barbara',
     }),
     mPrawoJazdy({ holder, categories: 'B', validUntil: '30.06.2035', points: 5 }),
     {
