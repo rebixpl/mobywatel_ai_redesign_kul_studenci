@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react';
+import { CASES } from '../domain/cases';
 import { SERVICES } from '../domain/services';
+import { fillTemplate } from '../lib/template';
+import { Icon } from '../ui/Icon';
 import { useApp } from '../state/AppProvider';
 import { useOpenService } from '../state/effects';
 import { Group } from '../ui/Group';
 import { Row } from '../ui/Row';
 import { useT } from '../i18n/useT';
 import { Button } from '../ui/Button';
-import { Callout } from '../ui/Callout';
 import { NavBar } from '../ui/NavBar';
 import { useNav } from './useNav';
 
@@ -34,26 +36,32 @@ function FamilyServices() {
 export function ServiceScreen({ serviceId }: { serviceId: string }) {
   const nav = useNav();
   const t = useT();
+  const { persona, now } = useApp();
   const ref = useRef<HTMLHeadingElement>(null);
   const service = SERVICES.find((s) => s.id === serviceId);
+  const hero = CASES[persona.heroCaseId];
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return (
     <div className="screen">
       <NavBar title={t('Usługi')} onBack={nav.pop} />
       <div className="n-pad">
+        {service ? <span className={`n-ic ${service.tint} svc-tile`}><Icon name={service.icon} /></span> : null}
         <h1 className="n-h2" ref={ref} tabIndex={-1}>{t(service?.title ?? 'Usługa')}</h1>
         {service ? <p className="svc-lead">{t(service.description)}</p> : null}
         {serviceId === 'rodzina' ? <FamilyServices /> : (
-          <Callout kind="info">
-            <p>{t('Ta usługa nie działa w prototypie.')} {t('Ten prototyp pokazuje jedną sprawę dla każdej osoby.')}</p>
-          </Callout>
+          <p className="svc-note">
+            {t('W tym pokazie tej usługi nie da się otworzyć.')}
+            {hero ? ` ${t('Działa sprawa „{title}”.', { title: fillTemplate(t(hero.title), now, t.lang) })}` : null}
+          </p>
         )}
       </div>
       {serviceId === 'rodzina' ? null : (
         <>
           <div className="grow" />
           <div className="n-end">
-            <Button variant="tint" onClick={nav.pop}>{t('Wróć do usług')}</Button>
+            {/* Pusty stan z drogą dalej: powrót daje strzałka u góry. */}
+            {hero ? <Button onClick={() => nav.push({ name: 'case', caseId: hero.id })}>{t('Przejdź do sprawy')}</Button> : null}
+            <Button variant="tint" icon="assistant" onClick={() => nav.push({ name: 'assistant' })}>{t('Zapytaj asystenta')}</Button>
           </div>
         </>
       )}

@@ -27,9 +27,11 @@ test('usługa bez sprawy otwiera ekran poza zakresem, ze sprawą – sprawę', a
   await user.click(screen.getByRole('button', { name: /Zastrzeż PESEL/ }));
   expect(screen.getByRole('heading', { level: 1, name: 'Zastrzeż PESEL' })).toBeInTheDocument();
   expect(screen.getByText('Blokuje użycie Twojego numeru PESEL, na przykład przy zaciąganiu kredytu.')).toBeInTheDocument();
-  expect(screen.getByText(/Ta usługa nie działa w prototypie\./)).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Wróć do usług' }));
-  await user.click(within(screen.getByRole('group', { name: 'Dla Ciebie' })).getByRole('button', { name: /Mandaty/ }));
+  // Pusty stan z drogą dalej: zamiast powrotu (jest strzałka) działająca sprawa tej osoby i asystent.
+  expect(screen.getByText('W tym pokazie tej usługi nie da się otworzyć. Działa sprawa „Mandat 200 zł do zapłaty”.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Wróć do usług' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Zapytaj asystenta' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Przejdź do sprawy' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Mandat 200 zł do zapłaty' })).toBeInTheDocument();
 });
 
@@ -96,7 +98,7 @@ test('Rodzina to lista usług jak w aplikacji: zgłoszenie urodzenia, paszport d
   expect(screen.queryByRole('button', { name: /Zgłoś urodzenie dziecka/ })).toBeNull();
   await m.user.click(screen.getByRole('button', { name: /^Rodzina/ }));
   expect(screen.getByRole('heading', { name: 'Rodzina' })).toBeInTheDocument();
-  expect(screen.queryByText(/nie działa w prototypie/)).toBeNull();
+  expect(screen.queryByText(/nie da się otworzyć/)).toBeNull();
   const list = screen.getByRole('group', { name: 'Załatw sprawę' });
   expect(within(list).getAllByRole('button').map((b) => b.querySelector('b')?.textContent))
     .toEqual(['Zgłoś urodzenie dziecka', 'Paszport dla dziecka', 'Karta Dużej Rodziny']);
@@ -110,5 +112,5 @@ test('Rodzina to lista usług jak w aplikacji: zgłoszenie urodzenia, paszport d
   const kList = screen.getByRole('group', { name: 'Załatw sprawę' });
   expect(within(kList).queryByRole('button', { name: /Karta Dużej Rodziny/ })).toBeNull();
   await k.user.click(within(kList).getByRole('button', { name: /Zgłoś urodzenie dziecka/ }));
-  expect(screen.getByText(/nie działa w prototypie/)).toBeInTheDocument();
+  expect(screen.getByText(/nie da się otworzyć/)).toBeInTheDocument();
 });
