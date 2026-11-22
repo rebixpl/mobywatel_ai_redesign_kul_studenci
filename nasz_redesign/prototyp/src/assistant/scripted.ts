@@ -9,8 +9,6 @@ import { matchRule, zusItem } from './rules';
 import type { RuleId } from './rules';
 import type { AssistantAction, AssistantInput, AssistantProvider, AssistantReply } from './types';
 
-export { matchRule };
-
 type Draft = Omit<AssistantReply, 'mode' | 'simulatedThinkingMs'>;
 /** Tłumaczy szablon odpowiedzi na język rozmowy. */
 type Tr = (key: string, vars?: Vars) => string;

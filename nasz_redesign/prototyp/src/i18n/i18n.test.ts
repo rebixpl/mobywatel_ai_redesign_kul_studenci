@@ -1,5 +1,5 @@
 import { DICT, plural, translate } from './index';
-import { addDays, countdown, formatLong, formatShort, greeting, monthShort, relativeAgo, relativeDue } from '../lib/dates';
+import { addDays, countdown, formatLong, formatShort, monthShort, relativeAgo, relativeDue } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
 
 const now = new Date(2026, 10, 17, 9, 41); // wt. 17.11.2026
@@ -42,6 +42,5 @@ test('daty i odliczanie w trzech językach', () => {
   expect(relativeDue(6, 'en')).toBe('6 days left');
   expect(relativeDue(2, 'uk')).toBe('залишилося 2 дні');
   expect(relativeAgo(7, 'en')).toBe('7 days ago');
-  expect(greeting(new Date(2026, 10, 17, 20), 'uk')).toBe('Добрий вечір');
   expect(fillTemplate('do {D+6}', now, 'en')).toBe('do Mon 23.11');
 });

@@ -2,8 +2,8 @@ import { PERSONAS } from '../domain/personas';
 import type { PersonaId } from '../domain/types';
 import { initialAppState } from '../state/appReducer';
 import type { AssistantContext } from '../state/types';
-import { DOC_SUGGESTIONS } from './rules';
-import { matchRule, scriptedProvider } from './scripted';
+import { DOC_SUGGESTIONS, matchRule } from './rules';
+import { scriptedProvider } from './scripted';
 import type { AssistantInput } from './types';
 
 const base = (persona: PersonaId, text: string, context?: AssistantContext): AssistantInput => ({

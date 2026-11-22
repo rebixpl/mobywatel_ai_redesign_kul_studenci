@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 
-export function Pill(p: { children: ReactNode; onClick?: () => void; label?: string; pressed?: boolean; describedBy?: string }) {
-  if (!p.onClick) return <span className="n-pill">{p.children}</span>;
+export function Pill(p: { children: ReactNode; onClick: () => void; pressed?: boolean; describedBy?: string }) {
   return (
-    <button type="button" className="n-pill" onClick={p.onClick} aria-label={p.label} aria-pressed={p.pressed} aria-describedby={p.describedBy}>
+    <button type="button" className="n-pill" onClick={p.onClick} aria-pressed={p.pressed} aria-describedby={p.describedBy}>
       {p.children}
     </button>
   );

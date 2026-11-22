@@ -1,7 +1,7 @@
 import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
 import { fillTemplate } from '../lib/template';
 import type { CaseStatus, PersonaId } from '../domain/types';
-import { plural } from '../lib/text';
+import { plural } from '../i18n';
 import { useNav } from '../screens/useNav';
 import { useApp, useCase } from '../state/AppProvider';
 import type { SettingToggle } from '../state/types';
@@ -10,6 +10,8 @@ import { NavBar } from '../ui/NavBar';
 import { Switch } from '../ui/Switch';
 import { ThemeRow } from '../ui/ThemeRow';
 import { Group } from '../ui/Group';
+
+const YEARS = ['rok', 'lata', 'lat'] as const;
 
 const ADVANCE_HINT: Partial<Record<CaseStatus, string>> = {
   sent: 'Pokaże następny etap sprawy po wysłaniu.',
@@ -48,7 +50,7 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
             const p = PERSONAS[id];
             return (
               <button key={id} type="button" className="demo-person" aria-pressed={id === state.personaId} onClick={() => select(id)}
-                aria-label={`${p.firstName}, ${p.city}, ${p.age} ${plural(p.age, 'rok', 'lata', 'lat')}`}>
+                aria-label={`${p.firstName}, ${p.city}, ${p.age} ${plural('pl', p.age, YEARS)}`}>
                 <Avatar initials={p.initials} photo={p.photo} size={36} />
                 <b>{p.firstName}</b>
               </button>
@@ -62,7 +64,7 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
           <section aria-labelledby={ids.scenario}>
             <SectionHeading className="demo-label" id={ids.scenario}>Scenariusz</SectionHeading>
             <p className="demo-who">
-              <small>{persona.firstName} · {persona.city} · {persona.age} {plural(persona.age, 'rok', 'lata', 'lat')}</small>
+              <small>{persona.firstName} · {persona.city} · {persona.age} {plural('pl', persona.age, YEARS)}</small>
               <b>{fillTemplate(hero.def.title, now, 'pl')}</b>
             </p>
           </section>

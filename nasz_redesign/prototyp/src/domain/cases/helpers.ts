@@ -1,3 +1,4 @@
+import { plural } from '../../i18n';
 import { formatPLN } from '../../lib/text';
 import type { Answer, Answers, AttachmentItem, ChoiceStep } from '../types';
 
@@ -8,20 +9,12 @@ export function answerOf<K extends Answer['kind']>(a: Answers, stepId: string, k
   return x && x.kind === kind ? (x as Extract<Answer, { kind: K }>) : undefined;
 }
 
-/** "faktura" / "faktury" / "faktur" */
-export function pluralFaktura(n: number): string {
-  if (n === 1) return 'faktura';
-  const d = n % 10;
-  const t = n % 100;
-  return d >= 2 && d <= 4 && (t < 12 || t > 14) ? 'faktury' : 'faktur';
-}
-
 /** "3 faktury, 41 300 zł" */
 export function invoicesSummary(items: AttachmentItem[], selected: string[]): string {
   const chosen = items.filter((i) => selected.includes(i.id));
   if (chosen.length === 0) return 'Bez załączników';
   const sum = chosen.reduce((acc, i) => acc + (i.amount ?? 0), 0);
-  return `${chosen.length} ${pluralFaktura(chosen.length)}, ${formatPLN(sum)}`;
+  return `${chosen.length} ${plural('pl', chosen.length, ['faktura', 'faktury', 'faktur'])}, ${formatPLN(sum)}`;
 }
 
 /** Tytuły wybranych załączników, rozdzielone przecinkiem. */

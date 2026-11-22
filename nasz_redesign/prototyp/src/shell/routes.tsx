@@ -22,20 +22,6 @@ import { ProfileSheet } from '../screens/sheets/ProfileSheet';
 import { WhySheet } from '../screens/sheets/WhySheet';
 import { AssistantScreen } from '../screens/AssistantScreen';
 import { DemoPanel } from './DemoPanel';
-import { LargeTitle } from '../ui/LargeTitle';
-import { useT } from '../i18n/useT';
-
-/** Ekran w budowie (do czasu kolejnych zadań). */
-function Placeholder({ title }: { title: string }) {
-  const t = useT();
-  return (
-    <div className="screen">
-      <LargeTitle title={t(title)} subtitle={t('Ten ekran powstaje w kolejnym kroku.')} />
-    </div>
-  );
-}
-
-const TAB_TITLES: Record<Tab, string> = { today: 'Dziś', documents: 'Dokumenty', services: 'Usługi', qr: 'Kod QR' };
 
 export function renderTab(tab: Tab): ReactNode {
   switch (tab) {
@@ -47,8 +33,6 @@ export function renderTab(tab: Tab): ReactNode {
       return <ServicesScreen />;
     case 'qr':
       return <QrScreen />;
-    default:
-      return <Placeholder title={TAB_TITLES[tab]} />;
   }
 }
 
@@ -70,8 +54,6 @@ export function renderScreen(screen: Screen): ReactNode {
       return <AssistantScreen context={screen.context} ask={screen.ask} />;
     case 'demo':
       return <DemoPanel variant="screen" />;
-    default:
-      return <Placeholder title="W przygotowaniu" />;
   }
 }
 

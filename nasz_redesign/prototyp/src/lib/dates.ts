@@ -40,12 +40,6 @@ export function formatNumeric(d: Date): string {
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
 
-function daysWord(n: number): 'zostały' | 'zostało' {
-  const lastDigit = n % 10;
-  const lastTwo = n % 100;
-  return lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'zostały' : 'zostało';
-}
-
 const DAY_FORMS = { pl: ['dzień', 'dni', 'dni'], uk: ['день', 'дні', 'днів'], en: ['day', 'days', 'days'] } as const;
 const NEAR = {
   pl: { over: 'po terminie', today: 'dziś', tomorrow: 'jutro', yesterday: 'wczoraj' },
@@ -75,7 +69,7 @@ export function relativeDue(n: number, lang: Lang = 'pl'): string {
   if (n < 0) return w.over;
   if (n === 0) return w.today;
   if (n === 1) return w.tomorrow;
-  if (lang === 'pl') return `${daysWord(n)} ${n} dni`;
+  if (lang === 'pl') return `${plural('pl', n, ['zostało', 'zostały', 'zostało'])} ${n} dni`;
   if (lang === 'en') return `${days(lang, n)} left`;
   return `${plural(lang, n, ['залишився', 'залишилося', 'залишилося'])} ${days(lang, n)}`;
 }
@@ -95,10 +89,3 @@ export function monthName(base: Date, offset: number, lang: Lang = 'pl'): string
   return MONTHS_NOM[index] ?? '';
 }
 
-export function greeting(now: Date, lang: Lang = 'pl'): string {
-  const h = now.getHours();
-  const day = h >= 5 && h < 18;
-  if (lang === 'uk') return day ? 'Добрий день' : 'Добрий вечір';
-  if (lang === 'en') return h >= 5 && h < 12 ? 'Good morning' : day ? 'Good afternoon' : 'Good evening';
-  return day ? 'Dzień dobry' : 'Dobry wieczór';
-}

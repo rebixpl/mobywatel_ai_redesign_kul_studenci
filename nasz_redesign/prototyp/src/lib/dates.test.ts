@@ -1,4 +1,4 @@
-import { addDays, formatShort, formatLong, formatNumeric, relativeDue, relativeAgo, monthName, greeting, countdown, monthShort } from './dates';
+import { addDays, formatShort, formatLong, formatNumeric, relativeDue, relativeAgo, monthName, countdown, monthShort } from './dates';
 
 const now = new Date(2026, 10, 17, 9, 41); // wt. 17.11.2026
 
@@ -36,14 +36,10 @@ test('ile dni temu', () => {
   expect(relativeAgo(7)).toBe('7 dni temu');
 });
 
-test('miesiące i powitanie', () => {
+test('miesiące', () => {
   expect(monthName(now, -3)).toBe('sierpień');
   expect(monthName(new Date(2027, 0, 10), -1)).toBe('grudzień');
   expect(monthName(new Date(2026, 4, 31), -3)).toBe('luty');
-  expect(greeting(new Date(2026, 10, 17, 17, 59))).toBe('Dzień dobry');
-  expect(greeting(new Date(2026, 10, 17, 18, 0))).toBe('Dobry wieczór');
-  expect(greeting(new Date(2026, 10, 17, 4, 59))).toBe('Dobry wieczór');
-  expect(greeting(new Date(2026, 10, 17, 5, 0))).toBe('Dzień dobry');
 });
 
 test('countdown i skrót miesiąca do kartki z kalendarza', () => {

@@ -7,8 +7,6 @@ const CLASS = {
   primary: 'n-btn',
   secondary: 'n-btn sec',
   tint: 'n-btn tint',
-  pill: 'n-pill',
-  link: 'n-link',
 } as const;
 
 export const Button = forwardRef<HTMLButtonElement, {
@@ -17,14 +15,13 @@ export const Button = forwardRef<HTMLButtonElement, {
   onClick?: () => void;
   disabled?: boolean;
   icon?: IconName;
-  full?: boolean;
 }>(function Button(p, ref) {
   const variant = p.variant ?? 'primary';
   return (
     <button
       ref={ref}
       type="button"
-      className={`${CLASS[variant]}${p.full ? ' full' : ''}`}
+      className={CLASS[variant]}
       onClick={p.onClick}
       disabled={p.disabled}
     >
