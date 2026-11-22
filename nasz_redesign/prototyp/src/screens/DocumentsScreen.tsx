@@ -28,9 +28,9 @@ export function DocumentsScreen() {
   const slotOf = (d: DocumentDef) => (d.id === front.id ? back.length : back.indexOf(d));
   const attention = docs.filter((d) => d.status.tone !== 'ok');
 
-  async function openDetails(documentId: string, button: HTMLButtonElement) {
-    const label = button.firstElementChild;
-    if (label && animates() && typeof label.animate === 'function') {
+  async function openDetails(documentId: string, button?: HTMLButtonElement) {
+    const label = button?.firstElementChild;
+    if (button && label && animates() && typeof label.animate === 'function') {
       if (label.getAnimations().length) return;
       await label.animate([
         { transform: 'scale(1)', easing: 'ease-out' },
@@ -55,7 +55,8 @@ export function DocumentsScreen() {
           const shown = shownId === d.id;
           return (
             <DocCard key={d.id} doc={d} front={d.id === front.id} slot={slotOf(d)} statusText={status}
-              onClick={() => { setFrontId(d.id); setShownId(null); }}>
+              onSelect={() => { setFrontId(d.id); setShownId(null); }}
+              onOpen={() => void openDetails(d.id)}>
               <div className="n-cid">
                 {vehicle ? <Avatar initials={t(d.title).slice(0, 1)} photo={d.photo} car /> : <Avatar initials={persona.initials} photo={persona.photo} />}
                 <span>

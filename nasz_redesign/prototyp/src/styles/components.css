@@ -263,6 +263,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
   grid-area:1/1;transform:translateY(calc((var(--i) - var(--n))*var(--strip)));transition:transform var(--dur-stack) var(--ease-stack)}
 .n-card::before{content:"";position:absolute;inset:0;background:var(--tx,var(--tx-contour)) center/cover no-repeat;pointer-events:none}
 .n-card>*{position:relative}
+.n-stack .n-card.front{cursor:pointer}
 .n-card[data-kind="mdowod"]{background:var(--doc-mdowod);--tx:var(--tx-contour)}
 .n-card[data-kind="prawo-jazdy"]{background:var(--doc-prawo-jazdy);--tx:var(--tx-hatch)}
 .n-card[data-kind="kdr"]{background:var(--doc-kdr);--tx:var(--tx-rosette)}

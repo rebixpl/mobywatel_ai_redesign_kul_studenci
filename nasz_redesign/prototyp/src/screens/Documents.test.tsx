@@ -14,10 +14,13 @@ test('Kacper ma legitymację na przodzie, Marta mDowód', () => {
   expect(m.container.querySelector('.n-card.front')).toHaveTextContent('mDowód');
 });
 
-test('dotknięcie karty z tyłu przenosi ją na przód', async () => {
-  const { user, container } = renderWithApp(<DocumentsScreen />, { persona: 'marta', now });
-  await user.click(screen.getByRole('button', { name: /mPrawo jazdy/ }));
-  expect(container.querySelector('.n-card.front')).toHaveTextContent('mPrawo jazdy');
+test('pasek pojazdu wysuwa kartę, a dotknięcie zdjęcia otwiera szczegóły', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(container.querySelector<HTMLElement>('.n-card.back[data-kind="pojazd"] .n-ctop')!);
+  expect(screen.getByRole('heading', { level: 1, name: 'Dokumenty' })).toBeInTheDocument();
+  await user.click(container.querySelector('.n-card.front[data-kind="pojazd"] .n-cid img')!);
+  expect(screen.getByRole('heading', { level: 1, name: 'Pojazd' })).toBeInTheDocument();
 });
 
 test('PESEL jest ukryty do świadomego odsłonięcia', async () => {
