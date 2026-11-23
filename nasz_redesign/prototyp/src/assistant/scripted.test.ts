@@ -84,8 +84,8 @@ test('po wysłaniu sprawy asystent mówi, co dalej, zamiast o terminie', async (
 
 test('OC każdego pojazdu osoby', async () => {
   const r = await scriptedProvider.reply(base('jan', 'kiedy konczy sie oc?'));
-  expect(r.text).toMatch(/OC pojazdu Skoda Octavia Combi 1\.5 TSI \(KR 7G210\): PZU, do 02\.03\.2027/);
-  expect(r.text).toMatch(/OC pojazdu VW Transporter 2\.0 TDI \(KR 2M884\): Allianz, do 03\.12\.2026/);
+  // Lista pojazdów jest nad tekstem; tekst mówi tylko, co wymaga uwagi.
+  expect(r.text).toBe('OC pojazdu VW Transporter 2.0 TDI kończy się 03.12.2026 (zostało 16 dni). Pozostałe pojazdy mają ważne OC.');
   expect(r.actions).toEqual([{ kind: 'openDocument', documentId: 'pojazd-transporter', label: 'Pokaż dokument' }]);
 });
 
@@ -213,10 +213,16 @@ test('odpowiedzi z liczbą albo datą niosą ją osobno, do pokazania wizualnie'
 test('OC i badanie techniczne: lista pojazdów z datą, dniami do końca i kolorem (bliski termin bursztynowy)', async () => {
   const stat = async (p: PersonaId, text: string) => (await scriptedProvider.reply(base(p, text))).stat;
   expect(await stat('jan', 'Kiedy kończy się OC?')).toEqual({ kind: 'list', label: 'Ubezpieczenie OC', rows: [
-    { title: 'Skoda Octavia Combi 1.5 TSI', detail: 'KR 7G210', value: '02.03.2027', days: 105, due: 'zostało 105 dni', tone: 'ok' },
-    { title: 'VW Transporter 2.0 TDI', detail: 'KR 2M884', value: '03.12.2026', days: 16, due: 'zostało 16 dni', tone: 'warn' },
+    { title: 'Skoda Octavia Combi 1.5 TSI', detail: 'KR 7G210', note: 'PZU', value: '02.03.2027', days: 105, due: 'zostało 105 dni', tone: 'ok' },
+    { title: 'VW Transporter 2.0 TDI', detail: 'KR 2M884', note: 'Allianz', value: '03.12.2026', days: 16, due: 'zostało 16 dni', tone: 'warn' },
   ] });
   expect(await stat('ewa', 'Kiedy mam badanie techniczne?')).toEqual({ kind: 'list', label: 'Badanie techniczne', rows: [
     { title: 'Fiat Panda 1.2', detail: 'LU 5521P', value: '08.12.2026', days: 21, due: 'zostało 21 dni', tone: 'warn' },
   ] });
+});
+
+test('tekst o OC i badaniu: gdy nic się nie kończy, jedno zdanie; jeden pojazd z datą', async () => {
+  const text = async (p: PersonaId, q: string) => (await scriptedProvider.reply(base(p, q))).text;
+  expect(await text('jan', 'Kiedy mam badanie techniczne?')).toBe('Wszystkie Twoje pojazdy mają ważne badanie techniczne.');
+  expect(await text('ewa', 'Kiedy kończy się OC?')).toBe('OC pojazdu Fiat Panda 1.2 jest ważne do 14.06.2027.');
 });

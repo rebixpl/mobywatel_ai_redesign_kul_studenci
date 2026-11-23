@@ -28,7 +28,7 @@ export type AnswerStat =
   | { kind: 'figure'; label: string; value: string }
   | { kind: 'list'; label: string; rows: StatRow[] };
 /** Wiersz listy (pojazd): data, dni do końca („zostało 16 dni”) i kolor (do 30 dni bursztynowy, do 7 czerwony). */
-export interface StatRow { title: string; detail?: string; value: string; days?: number; due?: string; tone?: Tone }
+export interface StatRow { title: string; detail?: string; note?: string; value: string; days?: number; due?: string; tone?: Tone }
 
 export interface AssistantInput {
   persona: Persona; caseStates: Record<string, CaseState>;

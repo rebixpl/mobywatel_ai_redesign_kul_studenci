@@ -127,19 +127,20 @@ function StatView({ stat }: { stat: AnswerStat }) {
   const t = useT();
   if (stat.kind === 'list') {
     return (
-      <div className="chat-stat" aria-hidden="true">
-        <small>{stat.label}</small>
-        <ul className="chat-rows">
+      <div className="chat-stat">
+        <small aria-hidden="true">{stat.label}</small>
+        <ul className="chat-rows" aria-label={stat.label}>
           {stat.rows.map((r) => (
             <li key={r.title + r.value} data-tone={r.tone}>
               <span className="chat-rows-top"><b>{r.title}</b>{r.due ? <em>{r.due}</em> : null}</span>
               {r.days !== undefined ? (
                 // Pasek: ile zostało z roku ważności (OC i badanie są na rok).
-                <span className="chat-bar"><i style={{ width: `${Math.max(2, Math.min(100, r.days / 3.65))}%` }} /></span>
+                <span className="chat-bar" aria-hidden="true"><i style={{ width: `${Math.max(2, Math.min(100, r.days / 3.65))}%` }} /></span>
               ) : null}
               <span className="chat-rows-sub">
                 {r.detail ? <span className="chat-plate">{r.detail}</span> : null}
-                <span>{t('ważne do {date}', { date: r.value })}</span>
+                {r.note ? <span className="chat-rows-note">{r.note}</span> : null}
+                <span className="chat-rows-date">{t('ważne do {date}', { date: r.value })}</span>
               </span>
             </li>
           ))}

@@ -270,3 +270,13 @@ test('punkty karne w odpowiedzi: duża liczba i pasek z kratką na każdy punkt 
   expect(stat.querySelectorAll('.chat-seg i')).toHaveLength(20);
   expect(stat.querySelectorAll('.chat-seg i.on')).toHaveLength(3);
 });
+
+test('lista pojazdów w odpowiedzi jest czytelna dla czytnika (nazwa, dni, ubezpieczyciel, data)', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  await user.click(screen.getByRole('button', { name: 'Kiedy kończy się OC Transportera?' }));
+  const list = await within(screen.getByRole('log')).findByRole('list', { name: 'Ubezpieczenie OC' });
+  const rows = within(list).getAllByRole('listitem');
+  expect(rows).toHaveLength(2);
+  expect(rows[1]).toHaveTextContent(/VW Transporter 2\.0 TDI.*zostało 16 dni.*KR 2M884.*Allianz.*ważne do/);
+});

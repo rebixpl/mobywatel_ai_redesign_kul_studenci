@@ -109,13 +109,6 @@ function pointsReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   };
 }
 
-/** „Toyota Corolla 1.8 Hybrid (WX 4521K)" */
-function vehicleName(d: DocumentDef): string {
-  const model = field(d, 'Marka i model') ?? '';
-  const plate = field(d, 'Numer rejestracyjny');
-  return `${model}${plate ? ` (${plate})` : ''}`;
-}
-
 /** Pojazd na liście w odpowiedzi: dni do końca; w ciągu 30 dni bursztynowo, do 7 dni czerwono. */
 function vehicleRow(v: DocumentDef, date: string, now: Date, lang: Lang): StatRow {
   const row: StatRow = { title: field(v, 'Marka i model') ?? '', detail: field(v, 'Numer rejestracyjny'), value: date };
@@ -133,28 +126,37 @@ function vehicleReply(rule: 'oc' | 'inspection', input: AssistantInput, tr: Tr, 
   const here = all.find((d) => d.id === input.context?.documentId);
   const vehicles = here ? [here] : all;
   const fill = (s: string) => fillTemplate(s, input.now, lang);
-  const rows: StatRow[] = [];
-  const lines = vehicles.flatMap((v) => {
-    const name = vehicleName(v);
-    const date = field(v, rule === 'inspection' ? 'Badanie techniczne do' : 'OC ważne do');
+  const oc = rule === 'oc';
+  const dated = vehicles.flatMap((v) => {
+    const date = field(v, oc ? 'OC ważne do' : 'Badanie techniczne do');
     if (!date) return [];
-    rows.push(vehicleRow(v, fill(date), input.now, lang));
-    return rule === 'inspection'
-      ? [tr('Badanie techniczne pojazdu {name} jest ważne do {date}.', { name, date: fill(date) })]
-      : [tr('OC pojazdu {name}: {value}.', { name, value: `${field(v, 'Ubezpieczyciel') ?? ''}, do ${fill(date)}` })];
+    const row = vehicleRow(v, fill(date), input.now, lang);
+    const insurer = oc ? field(v, 'Ubezpieczyciel') : undefined;
+    return [insurer ? { ...row, note: insurer } : row];
   });
-  if (lines.length === 0) {
-    const text = rule === 'oc'
+  const rows: StatRow[] = dated;
+  if (rows.length === 0) {
+    const text = oc
       ? tr('Nie widzę ubezpieczenia OC w Twoich dokumentach.')
       : tr('Nie widzę daty badania technicznego w Twoich dokumentach.');
     return { text, sources: [], actions: [] };
+  }
+  // Lista z datami stoi nad tekstem; tekst mówi tylko, co wymaga uwagi (termin w ciągu 30 dni).
+  const soon = rows.filter((r) => r.tone && r.tone !== 'ok');
+  const lines = soon.map((r) => tr(oc ? 'OC pojazdu {name} kończy się {date} ({due}).' : 'Badanie techniczne pojazdu {name} kończy się {date} ({due}).',
+    { name: r.title, date: r.value, due: r.due ?? '' }));
+  if (soon.length && soon.length < rows.length) lines.push(tr(oc ? 'Pozostałe pojazdy mają ważne OC.' : 'Pozostałe pojazdy mają ważne badanie techniczne.'));
+  if (!soon.length) {
+    lines.push(rows.length === 1
+      ? tr(oc ? 'OC pojazdu {name} jest ważne do {date}.' : 'Badanie techniczne pojazdu {name} jest ważne do {date}.', { name: rows[0]!.title, date: rows[0]!.value })
+      : tr(oc ? 'Wszystkie Twoje pojazdy mają ważne OC.' : 'Wszystkie Twoje pojazdy mają ważne badanie techniczne.'));
   }
   // Przycisk prowadzi do pojazdu, który wymaga uwagi.
   const target = vehicles.find((v) => v.status.tone !== 'ok') ?? vehicles[0]!;
   const source: Source = { label: tr(rule === 'oc' ? 'Rejestr pojazdów (UFG)' : 'Rejestr pojazdów'), icon: 'db' };
   return {
-    text: lines.join('\n'), sources: [source], actions: [showDocument(target.id, tr)],
-    stat: { kind: 'list', label: tr(rule === 'oc' ? 'Ubezpieczenie OC' : 'Badanie techniczne'), rows },
+    text: lines.join(' '), sources: [source], actions: [showDocument(target.id, tr)],
+    stat: { kind: 'list', label: tr(oc ? 'Ubezpieczenie OC' : 'Badanie techniczne'), rows },
   };
 }
 
