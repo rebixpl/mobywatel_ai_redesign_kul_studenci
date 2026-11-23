@@ -212,7 +212,7 @@ test('dymek rośnie z tekstem, a źródła, akcje i dopytania pojawiają się po
   }
 });
 
-test('odpowiedź nie przewija czatu, gdy użytkownik czyta starsze wiadomości', async () => {
+test('nowe pytanie staje na górze widoku (odpowiedź czyta się od początku), a czytanie starszych nie jest przerywane', async () => {
   vi.useFakeTimers();
   try {
     renderWithApp(<Shell />, { persona: 'marta', now });
@@ -220,9 +220,14 @@ test('odpowiedź nie przewija czatu, gdy użytkownik czyta starsze wiadomości',
     const log = screen.getByRole('log');
     const scroll = log.closest<HTMLElement>('.assistant-scroll, .assistant-layer')!;
     Object.defineProperties(scroll, { scrollHeight: { value: 1200 }, clientHeight: { value: 400 } });
+    // Ostatnie pytanie leży 500 px w głąb rozmowy; dno jest na 800.
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const top = this.matches('.chat-msg.me') ? 500 - scroll.scrollTop : 0;
+      return { top, bottom: top, left: 0, right: 0, width: 0, height: 0, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
     await act(async () => { await vi.advanceTimersByTimeAsync(20); });
-    expect(scroll.scrollTop).toBeGreaterThan(0);
+    expect(scroll.scrollTop).toBe(484);
 
     scroll.scrollTop = 100;
     fireEvent.scroll(scroll);
@@ -234,7 +239,8 @@ test('odpowiedź nie przewija czatu, gdy użytkownik czyta starsze wiadomości',
     const followUp = screen.getByRole('group', { name: 'Możesz też zapytać' });
     fireEvent.click(within(followUp).getAllByRole('button')[0]!);
     await act(async () => { await vi.advanceTimersByTimeAsync(20); });
-    expect(scroll.scrollTop).toBe(800);
+    expect(scroll.scrollTop).toBe(484);
+    rect.mockRestore();
   } finally {
     vi.useRealTimers();
   }

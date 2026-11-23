@@ -24,6 +24,8 @@ import { useNav } from './useNav';
 import { GuideMessage, PaymentMessage } from './chat/GuideMessage';
 
 const FOLLOW_DISTANCE = 24;
+/** Odstęp nad początkiem nowej wymiany, gdy staje na górze widoku (pod cieniem paska). */
+const TURN_GAP = 16;
 const MAX_LENGTH = 500;
 const provider: AssistantProvider = scriptedProvider;
 /** Tyle widać „Rozmowa wyczyszczona.” z przyciskiem „Cofnij”. */
@@ -319,9 +321,30 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
     // Celowo tylko przy wejściu na ekran.
   }, []);
 
+  // Początek ostatniej wymiany: pytanie człowieka (też odpowiedź przyciskiem), a gdy agent zaczął sam, jego pierwsza wiadomość.
+  let lastAsk = -1;
+  let lastIntro = -1;
+  chat.forEach((m, i) => {
+    if (m.role === 'user') lastAsk = i;
+    if (m.agent?.kind === 'intro') lastIntro = i;
+  });
+  const turn = useRef(-1);
+  turn.current = lastIntro > lastAsk + 1 || lastAsk < 0 ? lastIntro : lastAsk;
+  const seenTurn = useRef(-1);
+  const autoTop = useRef(-1);
+  // Nowa wymiana staje na górze widoku, żeby odpowiedź czytać od początku; dalej widok idzie za tekstem tylko do dna.
   const scrollToEnd = useCallback(() => {
     const scroll = scrollRef.current;
-    if (scroll && followEnd.current) scroll.scrollTop = scroll.scrollHeight - scroll.clientHeight;
+    if (!scroll) return;
+    if (turn.current !== seenTurn.current) {
+      seenTurn.current = turn.current;
+      followEnd.current = true;
+    }
+    if (!followEnd.current) return;
+    const end = scroll.scrollHeight - scroll.clientHeight;
+    const start = scroll.querySelector('.chat-log')?.children[turn.current];
+    const top = start ? start.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop - TURN_GAP : end;
+    scroll.scrollTop = autoTop.current = Math.max(0, Math.min(end, top));
   }, []);
   const finishStream = useCallback((id: string) => {
     setFresh((current) => current === id ? null : current);
@@ -380,7 +403,8 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
       />
       <div className="assistant-scroll" ref={scrollRef} onScroll={({ currentTarget }) => {
         const { scrollHeight, scrollTop, clientHeight } = currentTarget;
-        followEnd.current = scrollHeight - scrollTop - clientHeight <= FOLLOW_DISTANCE;
+        // Widok stoi tam, gdzie go postawiliśmy (albo na dnie): dalej idzie za odpowiedzią; przewinięty ręcznie zostaje.
+        followEnd.current = Math.abs(scrollTop - autoTop.current) <= 2 || scrollHeight - scrollTop - clientHeight <= FOLLOW_DISTANCE;
       }}>
         {chat.length ? <p className="chat-foot">{t('Odpowiedzi sztucznej inteligencji mogą zawierać błędy.')}</p> : null}
         {title ? (
