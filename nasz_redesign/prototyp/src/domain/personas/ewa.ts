@@ -90,6 +90,7 @@ export const ewa: Persona = {
     'Po wysłaniu zobacz, co aplikacja mówi o wizycie w urzędzie.',
   ],
   assistantSuggestions: [
+    'Wyrób mi nowy dowód',
     'Mój dowód traci ważność, co mam zrobić?',
     'Czy muszę iść do urzędu?',
     'Kiedy mam badanie techniczne?',

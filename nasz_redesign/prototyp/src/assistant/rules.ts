@@ -70,11 +70,15 @@ const RULES: Rule[] = [
   { id: 'hello', test: (t) => any(t, ['czesc', 'dzien dobry', 'pomoz', 'w czym']) },
 ];
 
-/** Sprawa osoby, o której załatwienie prosi tekst (po `normalize`); wysłane się nie liczą. */
+/**
+ * Sprawa osoby, o której załatwienie prosi tekst (po `normalize`): fraza sprawy albo „załatw” w kontekście sprawy.
+ * Wysłana też pasuje: odpowiedź mówi wtedy, co dalej.
+ */
 export function startCase(text: string, input: AssistantInput): string | undefined {
-  return Object.values(CASES).find((d) => d.personaId === input.persona.id
-    && !['sent', 'delivered'].includes(input.caseStates[d.id]?.status ?? 'new')
-    && d.intents.some((k) => text.includes(k)))?.id;
+  const own = Object.values(CASES).filter((d) => d.personaId === input.persona.id);
+  const fromContext = own.find((d) => d.id === input.context?.caseId);
+  if (fromContext && text.includes('zalatw')) return fromContext.id;
+  return own.find((d) => d.intents.some((k) => text.includes(k)))?.id;
 }
 
 export function matchRule(input: AssistantInput): RuleId {

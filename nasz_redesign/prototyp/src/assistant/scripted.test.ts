@@ -169,3 +169,23 @@ test('„Zapłać ZUS” u osoby bez składek odpowiada bez karty płatności', 
   expect(r.agent).toBeUndefined();
   expect(r.text).toMatch(/Nie widzę składek ZUS/);
 });
+
+test('każda osoba ma w podpowiedziach zdanie, które zaczyna jej sprawę w rozmowie', () => {
+  for (const p of ['marta', 'jan', 'ewa', 'kacper'] as const) {
+    expect([p, PERSONAS[p].assistantSuggestions.map((s) => matchRule(base(p, s)))]).toEqual([p, expect.arrayContaining(['case-start'])]);
+  }
+});
+
+test('„Załatw to za mnie” w kontekście sprawy zaczyna tę sprawę', async () => {
+  const r = await scriptedProvider.reply(base('kacper', 'Załatw to za mnie', { caseId: 'kacper-mandat' }));
+  expect(r.agent).toEqual({ kind: 'intro', caseId: 'kacper-mandat' });
+});
+
+test('prośba o załatwienie wysłanej sprawy mówi, co dalej, zamiast odpowiadać „nie wiem”', async () => {
+  const input = base('marta', 'Odpowiedz urzędowi za mnie');
+  const sent = { ...input.caseStates['marta-us']!, status: 'sent' as const };
+  const r = await scriptedProvider.reply({ ...input, caseStates: { ...input.caseStates, 'marta-us': sent } });
+  expect(r.agent).toBeUndefined();
+  expect(r.text).toMatch(/Wysłane/);
+  expect(r.actions).toEqual([{ kind: 'openCase', caseId: 'marta-us', label: 'Otwórz sprawę' }]);
+});

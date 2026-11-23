@@ -249,6 +249,8 @@ function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
   switch (rule) {
     case 'case-start': {
       const def = CASES[startCase(normalize(polishText(lang, input.text)), input)!]!;
+      const done = afterSend(def, input, tr);
+      if (done) return { text: done, sources: [], actions: [{ kind: 'openCase', caseId: def.id, label: tr('Otwórz sprawę') }] };
       const state = input.caseStates[def.id] ?? initialCaseState(def);
       return { text: guideIntro(def, state, input.persona, input.now, lang), sources: [], actions: [], agent: { kind: 'intro', caseId: def.id } };
     }

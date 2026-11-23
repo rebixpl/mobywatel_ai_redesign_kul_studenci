@@ -118,7 +118,7 @@ test('przy sprawie podpowiedzi dotyczą tej sprawy', async () => {
   await user.click(screen.getByRole('button', { name: 'Zapytaj o tę sprawę…' }));
   const sugg = screen.getByRole('group', { name: 'Przykładowe pytania' });
   expect(within(sugg).getAllByRole('button').map((b) => b.textContent))
-    .toEqual(['O co chodzi w tej sprawie?', 'Co mam zrobić?', 'Co będzie, jeśli tego nie zrobię?']);
+    .toEqual(['Załatw to za mnie', 'O co chodzi w tej sprawie?', 'Co mam zrobić?', 'Co będzie, jeśli tego nie zrobię?']);
   await user.click(within(sugg).getByRole('button', { name: 'Co mam zrobić?' }));
   expect(await within(screen.getByRole('log')).findByText(/Przeprowadzę Cię przez to/)).toBeInTheDocument();
 });

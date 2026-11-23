@@ -27,7 +27,7 @@ const provider: AssistantProvider = scriptedProvider;
 /** Tyle widać „Rozmowa wyczyszczona.” z przyciskiem „Cofnij”. */
 const UNDO_MS = 5000;
 /** Przy sprawie: pytania, na które odpowiada każda sprawa (reguły case-what, case-how, case-ignore). */
-const CASE_SUGGESTIONS = ['O co chodzi w tej sprawie?', 'Co mam zrobić?', 'Co będzie, jeśli tego nie zrobię?'];
+const CASE_SUGGESTIONS = ['Załatw to za mnie', 'O co chodzi w tej sprawie?', 'Co mam zrobić?', 'Co będzie, jeśli tego nie zrobię?'];
 
 function contextTitle(context: AssistantContext | undefined, persona: Persona, now: Date, t: T): string | null {
   if (context?.caseId) {
@@ -401,7 +401,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
             <GuideMessage key={m.id} m={m} latest={activeGuideId(chat, m.agent.caseId) === m.id}
               onOpenCase={(caseId) => act({ kind: 'openCase', caseId, label: '' })} />
           ) : m.agent?.kind === 'payment' ? (
-            <PaymentMessage key={m.id} m={m} />
+            <PaymentMessage key={m.id} m={m} latest={m.id === last?.id} />
           ) : (
             <Message key={m.id} m={m} stream={m.id === fresh} onGrow={scrollToEnd} onDone={finishStream}
               onAction={act} onSource={(l) => { nav.pop(); nav.openSource(l); }} />

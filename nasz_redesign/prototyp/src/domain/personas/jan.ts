@@ -159,6 +159,7 @@ export const jan: Persona = {
     'Zapytaj asystenta o składki ZUS.',
   ],
   assistantSuggestions: [
+    'Odpowiedz urzędowi w sprawie VAT',
     'Czego chce ode mnie Urząd Skarbowy?',
     'Ile mam do zapłaty w ZUS?',
     'Kiedy kończy się OC Transportera?',

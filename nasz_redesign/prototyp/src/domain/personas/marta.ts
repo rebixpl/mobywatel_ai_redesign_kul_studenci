@@ -154,6 +154,7 @@ export const marta: Persona = {
     'Otwórz pojazd w Dokumentach i sprawdź, skąd aplikacja wie o OC.',
   ],
   assistantSuggestions: [
+    'Odpowiedz urzędowi za mnie',
     'Co to za pismo z Urzędu Skarbowego?',
     'Co będzie, jeśli nie odpowiem w terminie?',
     'Kiedy kończy się OC?',

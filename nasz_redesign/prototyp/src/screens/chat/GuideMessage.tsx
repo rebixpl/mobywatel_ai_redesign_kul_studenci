@@ -35,6 +35,21 @@ export function answerText(step: StepDef, answer: Answer, now: Date, t: T): stri
   }
 }
 
+/**
+ * Gdy kliknięty przycisk znika z dymka (odpowiedź, przytrzymanie), fokus trafia na najnowszy dymek,
+ * a nie na początek strony. Przejmuje go też od starszego dymka, który złapał go chwilę wcześniej.
+ * Nie zabiera fokusu z pola pytania ani z innych przycisków.
+ */
+function useCatchFocus(enabled: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const now = document.activeElement;
+    const lost = !now || now === document.body || (now !== ref.current && now.matches('.chat-guide'));
+    if (enabled && lost) ref.current?.focus({ preventScroll: true });
+  });
+  return ref;
+}
+
 /** Ramka kroku w czacie: bez nagłówka, linków i „Zapisz i wyjdź” (rozmowa sama jest zapisem). */
 const CHAT_FRAME = { head: null, links: null, foot: null };
 
@@ -50,6 +65,7 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
   const sender = useSubmitCase(caseId);
   const t = useT();
   const at = () => now.toISOString();
+  const focusRef = useCatchFocus(latest);
 
   if (agent.kind === 'step') {
     const step = def.steps.find((s) => s.id === agent.stepId);
@@ -70,7 +86,7 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
       } });
     };
     return (
-      <div className="chat-msg bot chat-guide">
+      <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
         <span className="sr-only">{t('Asystent:')} </span>
         <p className="chat-q" lang="pl">{m.text}</p>
         {active && step ? (
@@ -104,12 +120,14 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
     : state.status === 'unknown' ? (
       <>
         <p>{t('Nie wiemy, czy dotarło.')}</p>
+        {sender.checking ? <p>{t('Sprawdzanie…')}</p>
+          : state.log[state.log.length - 1]?.type === 'checkedOffline' ? <p>{t('Nadal brak połączenia. Spróbuj za chwilę.')}</p> : null}
         <Button variant="tint" onClick={sender.check} disabled={sender.checking}>{t('Sprawdź status')}</Button>
       </>
     )
     : null;
   return (
-    <div className="chat-msg bot chat-guide">
+    <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
       <ConsentCard
         heading={t(def.kind === 'payment' ? 'Gotowe do zapłaty' : 'Gotowe do wysłania')}
         title={fillTemplate(t(def.title), now, t.lang)}
@@ -132,22 +150,31 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
  * Karta zapłaty pozycji z Dziś (składki ZUS). Zapłacona pozycja trafia do `paid`: karta pokazuje „Zapłacone”,
  * a pozycja znika z Dziś. Wyjście z czatu w trakcie płacenia nic nie płaci, karta wraca do przytrzymania.
  */
-export function PaymentMessage({ m }: { m: ChatMessage }) {
-  const { persona, personaState, now, dispatch } = useApp();
+export function PaymentMessage({ m, latest }: { m: ChatMessage; latest: boolean }) {
+  const { persona, personaState, now, dispatch, state } = useApp();
   const t = useT();
   const [paying, setPaying] = useState(false);
+  // Przelew bez sieci nie wychodzi: karta mówi to wprost i wraca do przytrzymania (`attempt` odświeża przycisk).
+  const [failed, setFailed] = useState(0);
+  const offline = useRef(state.settings.simulateOffline);
+  offline.current = state.settings.simulateOffline;
   const timer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(timer.current), []);
+  const focusRef = useCatchFocus(latest);
   const item = persona.today.find((i) => m.agent?.kind === 'payment' && i.id === m.agent.itemId);
   if (!item || item.amount === undefined) return null;
   const paid = personaState.paid.includes(item.id);
   const amount = formatPLN(item.amount);
   const pay = () => {
     setPaying(true);
-    timer.current = setTimeout(() => { setPaying(false); dispatch({ type: 'payItem', itemId: item.id }); }, SEND_DELAY_MS);
+    timer.current = setTimeout(() => {
+      setPaying(false);
+      if (offline.current) setFailed((n) => n + 1);
+      else dispatch({ type: 'payItem', itemId: item.id });
+    }, SEND_DELAY_MS);
   };
   return (
-    <div className="chat-msg bot chat-guide">
+    <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={-1}>
       <ConsentCard
         heading={t('Gotowe do zapłaty')}
         title={fillTemplate(t(item.title), now, t.lang)}
@@ -160,8 +187,10 @@ export function PaymentMessage({ m }: { m: ChatMessage }) {
         confirmLabel={t('Zapłać {amount}', { amount })}
         holdLabel={t('Przytrzymaj, żeby zapłacić')}
         note={t('Z Twojego konta zejdzie {amount}. Przelewu nie da się cofnąć.', { amount })}
-        status={paying ? t('Płacę…') : paid ? <p><Icon name="check" /> <b>{t('Zapłacone')}</b></p> : null}
+        status={paying ? t('Płacę…') : paid ? <p><Icon name="check" /> <b>{t('Zapłacone')}</b></p>
+          : failed ? t('Brak połączenia. Przelew nie wyszedł, pieniądze są na Twoim koncie.') : null}
         canConfirm={!paid && !paying}
+        attempt={failed}
         onConfirm={pay}
       />
     </div>

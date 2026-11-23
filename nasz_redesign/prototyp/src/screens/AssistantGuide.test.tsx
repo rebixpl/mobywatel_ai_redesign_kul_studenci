@@ -197,3 +197,57 @@ test('składka ZUS z czatu: karta zgody, przytrzymanie, „Zapłacone”, pozycj
   act(() => dispatchForTest({ type: 'pop' }));
   expect(screen.queryByText(/Składki ZUS za/)).toBeNull();
 });
+
+test('po angielsku podpowiedź w pustym czacie zaczyna sprawę', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'ewa', now });
+  act(() => setLangForTest('en'));
+  act(() => dispatchForTest({ type: 'push', screen: { name: 'assistant' } }));
+  await user.click(screen.getByRole('button', { name: 'Get me a new ID card' }));
+  expect(await log().findByText(/I will prepare it for you/, undefined, { timeout: 3000 })).toBeInTheDocument();
+});
+
+test('„Sprawdź status” bez sieci mówi, że nadal nie ma połączenia', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  openGuide(jan.id);
+  await answerSteps(user, jan.id, jan.steps.length);
+  act(() => setSettingForTest('simulateOffline', true));
+  vi.useFakeTimers();
+  try {
+    await holdConfirm();
+    const card = screen.getByRole('group', { name: /Gotowe do/ });
+    const { fireEvent } = await import('@testing-library/react');
+    fireEvent.click(within(card).getByRole('button', { name: 'Sprawdź status' }));
+    expect(card).toHaveTextContent('Sprawdzanie…');
+    await act(async () => { vi.advanceTimersByTime(1000); });
+    expect(card).toHaveTextContent('Nadal brak połączenia. Spróbuj za chwilę.');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('składka ZUS bez sieci: nic nie zapłacone, przytrzymanie wraca, po powrocie sieci płaci', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  await ask(user, 'Zapłać składkę ZUS');
+  const card = await screen.findByRole('group', { name: 'Gotowe do zapłaty' }, { timeout: 3000 });
+  act(() => setSettingForTest('simulateOffline', true));
+  vi.useFakeTimers();
+  try {
+    await holdConfirm();
+    expect(card).not.toHaveTextContent('Zapłacone');
+    expect(card).toHaveTextContent('Brak połączenia. Przelew nie wyszedł, pieniądze są na Twoim koncie.');
+    expect(card.querySelector('.hold-btn')).not.toBeNull();
+    act(() => setSettingForTest('simulateOffline', false));
+    await holdConfirm();
+    expect(card).toHaveTextContent('Zapłacone');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('po odpowiedzi w rozmowie fokus przechodzi na nowy dymek, nie na początek strony', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  openGuide(jan.id);
+  await answerSteps(user, jan.id, 1);
+  const active = document.querySelector('.chat-step')!.closest('.chat-guide');
+  expect(document.activeElement).toBe(active);
+});
