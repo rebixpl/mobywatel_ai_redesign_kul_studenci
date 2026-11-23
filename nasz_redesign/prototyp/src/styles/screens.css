@@ -83,15 +83,14 @@
 .choice .opt.on .radio{box-shadow:inset 0 0 0 7px var(--n-pri)}
 .choice .opt.on{background:var(--n-infobg)}
 .choice .opt.defer b{font-weight:500}
-.draft{margin:0;background:var(--n-sf);border-radius:var(--r-card);padding:14px 16px;display:flex;flex-direction:column;gap:6px;
-  box-shadow:inset 3px 0 0 var(--n-pri)}
-.draft figcaption{font-size:var(--fs-11);font-weight:600;color:var(--n-pri)}
-.draft p{font-size:var(--fs-13);line-height:1.5}
-.text-edit{display:flex;flex-direction:column;gap:8px}
-.text-edit label{font-size:var(--fs-12);font-weight:600}
-.text-edit textarea{width:100%;resize:vertical;min-height:180px;border-radius:14px;border:1.5px solid var(--n-off);background:var(--n-field);
-  padding:12px 14px;font-size:var(--fs-13);line-height:1.45}
-.text-edit textarea:focus-visible{outline:3px solid var(--n-pri);outline-offset:1px;border-color:var(--n-pri)}
+/* Szkic pisma: kartka z cienką ramką; przy edycji ta sama kartka, tylko ramka w kolorze akcentu i kursor w tekście. */
+.draft{margin:0;background:var(--n-sf);border:1px solid var(--n-line);border-radius:var(--r-card);padding:14px 16px;display:flex;flex-direction:column;gap:8px;
+  transition:border-color var(--dur-in) var(--ease-out),box-shadow var(--dur-in) var(--ease-out)}
+.draft-cap{font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
+.draft p,.draft textarea{font-size:var(--fs-13);line-height:1.5}
+.draft.editing{border-color:var(--n-pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--n-pri) 18%,transparent)}
+.draft textarea{display:block;width:100%;margin:0;padding:0;border:0;background:none;resize:none;overflow:hidden;caret-color:var(--n-pri)}
+.draft textarea:focus-visible{outline:none}
 .text-count{align-self:flex-end;font-size:var(--fs-11);color:var(--n-mut)}
 .upload-row .n-av{border-radius:12px;width:56px;height:70px}
 .doc-preview{background:#fff;color:#15172B;border-radius:var(--r-card);padding:18px;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-13);

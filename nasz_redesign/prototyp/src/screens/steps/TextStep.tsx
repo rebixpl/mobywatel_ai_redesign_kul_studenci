@@ -1,9 +1,10 @@
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { Answer, TextStep as Def } from '../../domain/types';
 import { fillTemplate } from '../../lib/template';
 import { useApp } from '../../state/AppProvider';
 import { useT } from '../../i18n/useT';
 import { Button } from '../../ui/Button';
+import { Icon } from '../../ui/Icon';
 import type { StepProps } from './types';
 import { StepBody, StepFooter, usePendingAnswer } from './StepFrame';
 
@@ -22,16 +23,36 @@ export function TextStep({ def, answer, answers, onAnswer }: StepProps<Def>) {
     ? { kind: 'text', value: template, edited: false }
     : { kind: 'text', value: value.trim(), edited: true });
   usePendingAnswer(editing && value.trim() !== '' ? typed() : null);
+  // Pole rośnie z tekstem, więc edycja wygląda jak to samo pismo, tylko z kursorem.
+  const field = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = field.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [editing, value]);
+  const startEditing = () => {
+    setValue(shown);
+    setEditing(true);
+    requestAnimationFrame(() => {
+      const el = field.current;
+      el?.focus();
+      el?.setSelectionRange(el.value.length, el.value.length);
+    });
+  };
 
   if (editing) {
+    const changed = value.trim() !== draft.trim();
     return (
       <>
         <StepBody>
-          <div className="text-edit">
-            <label htmlFor={fieldId}>{t('Treść odpowiedzi')}</label>
-            <textarea id={fieldId} value={value} maxLength={def.maxLength} rows={8}
+          <div className="draft editing">
+            <label htmlFor={fieldId} className="draft-cap">{t('Treść odpowiedzi')}</label>
+            <textarea id={fieldId} ref={field} lang="pl" value={value} maxLength={def.maxLength} rows={4}
               onChange={(e) => setValue(e.target.value)} />
-            <p className="text-count" aria-live="polite">{value.length}/{def.maxLength}</p>
+            {/* Licznik dopiero przy końcu limitu: wcześniej to tylko szum. */}
+            {value.length > def.maxLength * 0.8
+              ? <p className="text-count" aria-live="polite">{value.length}/{def.maxLength}</p> : null}
           </div>
         </StepBody>
         <StepFooter>
@@ -39,7 +60,9 @@ export function TextStep({ def, answer, answers, onAnswer }: StepProps<Def>) {
             onClick={() => onAnswer(typed())}>
             {t('Zapisz treść')}
           </Button>
-          <Button variant="secondary" onClick={() => setValue(draft)}>{t('Przywróć szkic')}</Button>
+          {changed
+            ? <Button variant="secondary" onClick={() => setValue(draft)}>{t('Przywróć szkic')}</Button>
+            : <Button variant="secondary" onClick={() => setEditing(false)}>{t('Anuluj')}</Button>}
         </StepFooter>
       </>
     );
@@ -49,13 +72,13 @@ export function TextStep({ def, answer, answers, onAnswer }: StepProps<Def>) {
     <>
       <StepBody>
         <figure className="draft">
-          <figcaption>{t(own ? 'Twoja treść' : 'Szkic asystenta')}</figcaption>
+          <figcaption className={own ? 'draft-cap' : 'ai-who'}>{own ? null : <Icon name="spark" />}{t(own ? 'Twoja treść' : 'Szkic asystenta')}</figcaption>
           <p lang="pl">{shown}</p>
         </figure>
       </StepBody>
       <StepFooter>
         <Button onClick={() => onAnswer(own !== null ? { kind: 'text', value: own, edited: true } : { kind: 'text', value: template, edited: false })}>{t(def.keep)}</Button>
-        <Button variant="secondary" onClick={() => { setValue(shown); setEditing(true); }}>{t(def.edit)}</Button>
+        <Button variant="secondary" onClick={startEditing}>{t(def.edit)}</Button>
       </StepFooter>
     </>
   );

@@ -34,7 +34,7 @@ test('własna treść zastępuje szkic, pusta nie przechodzi', async () => {
   await user.clear(box);
   expect(screen.getByRole('button', { name: 'Zapisz treść' })).toBeDisabled();
   await user.type(box, 'Przesyłam faktury.');
-  expect(screen.getByText('18/600')).toBeInTheDocument();
+  expect(screen.queryByText('18/600')).toBeNull(); // licznik dopiero przy końcu limitu
   await user.click(screen.getByRole('button', { name: 'Zapisz treść' }));
   expect(screen.getByText('Przesyłam faktury.')).toBeInTheDocument(); // na sprawdzeniu
 });
