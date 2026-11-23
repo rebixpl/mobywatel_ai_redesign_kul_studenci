@@ -527,7 +527,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-hself .ic{font-size:15px}
 .n-hnote{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;background:var(--n-infobg)}
 .n-hnote>p:not(.ai-who){font-size:var(--fs-12);line-height:1.4}
-.n-hmore .src-note{padding:0 2px}
 .n-hnote>.n-hagent{color:var(--n-mut)}
 /* Notatka agenta na ekranach: Dziś (w stopce karty sprawy), pismo, dokument. */
 .agent-note{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;background:var(--n-sf);color:var(--n-ink);font-size:var(--fs-12);line-height:1.4}

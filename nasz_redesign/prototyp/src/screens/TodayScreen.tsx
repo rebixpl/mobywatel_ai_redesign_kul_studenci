@@ -12,7 +12,6 @@ import { Group } from '../ui/Group';
 import { Icon } from '../ui/Icon';
 import { AGENT_LABEL, SELF_LABEL } from './caseEntry';
 import { Row, toneClass } from '../ui/Row';
-import { SourceNote } from '../ui/SourceNote';
 import { TopBar } from './TopBar';
 import { useNav } from './useNav';
 
@@ -77,13 +76,12 @@ function HeroTile({ caseId }: { caseId: string }) {
         <details className="n-hmore">
           <summary>{tr('Szczegóły i inne opcje')}<Icon name="chev" /></summary>
           <div className="n-hmore-in">
-            {/* Streszczenie asystenta w kartce AI, pod nim skąd to wiadomo i droga samodzielna. */}
+            {/* Tylko streszczenie asystenta i droga samodzielna; źródła są na ekranie sprawy. */}
             <div className="n-hnote">
               <p className="ai-who"><Icon name="spark" />{tr('W skrócie')}</p>
               <p>{t(def.summary)}</p>
               {agentLine ? <p className="n-hagent">{agentLine}</p> : null}
             </div>
-            <SourceNote heading sources={def.sources} format={t} onOpen={(l) => nav.openSource(l)} />
             <button type="button" className="n-hself" onClick={onAction}>{tr(SELF_LABEL[action])}<Icon name="chev" /></button>
           </div>
         </details>
