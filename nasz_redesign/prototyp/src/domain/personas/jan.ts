@@ -30,7 +30,7 @@ export const jan: Persona = {
         pesel, number: 'MCBB 20871', validUntil: '20.05.2030',
         issued: '20.05.2020', father: 'Krzysztof', mother: 'Elżbieta',
       }),
-      agentNote: 'Dowód jest ważny do 20.05.2030. Przypomnę Ci o wymianie pół roku przed terminem.',
+      agentNote: 'Przypomnę Ci o wymianie dowodu pół roku przed końcem ważności.',
     },
     mPrawoJazdy({
       holder, categories: 'B, C', validUntil: '30.09.2033', points: 0,

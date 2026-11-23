@@ -132,13 +132,14 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
             </Callout>
           </div>
         ))}
+        {/* Dopisek agenta przy karcie, której dotyczy, a nie między przyciskami a danymi. */}
+        {doc.agentNote ? <AgentNote quiet text={fillTemplate(t(doc.agentNote), now, t.lang)} /> : null}
       </div>
       <Shortcuts doc={doc} items={circles}
         onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined}>
         {doc.kind === 'pojazd' ? <ShortcutButton icon="history" label={t('Historia pojazdu')} onClick={() => nav.push({ name: 'vehicleHistory', documentId: doc.id })} /> : null}
         {doc.kind === 'legitymacja' ? <ShortcutButton icon="ticket" label={t('Ulgi studenckie')} onClick={() => nav.sheet({ name: 'discounts', documentId: doc.id })} /> : null}
       </Shortcuts>
-      {doc.agentNote ? <div className="n-pad"><AgentNote text={fillTemplate(t(doc.agentNote), now, t.lang)} /></div> : null}
       {groups.map((g, n) => (
         <Group key={g.label} label={t(g.label)} action={n === 0 && hasSensitive ? (
           <Pill pressed={revealed} onClick={() => setRevealed((v) => !v)}>{revealed ? t('Ukryj dane') : t('Pokaż dane')}</Pill>
