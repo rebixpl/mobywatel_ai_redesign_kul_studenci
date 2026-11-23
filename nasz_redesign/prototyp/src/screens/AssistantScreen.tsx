@@ -133,8 +133,12 @@ function StatView({ stat }: { stat: AnswerStat }) {
           {stat.rows.map((r) => (
             <li key={r.title + r.value}>
               <span className="chat-rows-ic"><Icon name="car" /></span>
-              <span className="chat-rows-tx"><b>{r.title}</b>{r.detail ? <small>{r.detail}</small> : null}</span>
-              <span className="chat-rows-val"><b>{r.value}</b>{r.due ? <small data-tone={r.tone}>{r.due}</small> : null}</span>
+              <span className="chat-rows-top">{r.title}</span>
+              <span className="chat-rows-sub">
+                {r.detail ? <span className="chat-plate">{r.detail}</span> : null}
+                {r.due ? <em data-tone={r.tone}>{r.due}</em> : null}
+                <span className="chat-rows-date">{r.value}</span>
+              </span>
             </li>
           ))}
         </ul>
