@@ -266,7 +266,7 @@
 .chat-undo{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 4px 0 16px;border-radius:16px;
   background:var(--n-toast);color:var(--n-toast-fg);font-size:var(--fs-12);font-weight:600;animation:toast-in var(--dur-in) var(--ease-out)}
 .chat-undo button{min-height:44px;padding:0 12px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
-/* Asystent: pełny arkusz od dołu nad ekranem, który pod nim zostaje (250 ms wjazd, 200 ms zjazd). */
+/* Asystent: pełny ekran wjeżdżający od dołu nad ekranem, który pod nim zostaje (250 ms wjazd, 200 ms zjazd). */
 .assistant-layer{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;
   background:var(--n-bg);padding-top:env(safe-area-inset-top,0px);
   box-shadow:0 -12px 40px -12px rgba(8,16,36,.4);animation:sheet-up var(--dur-sheet-in) var(--ease-std)}
@@ -276,9 +276,8 @@
   padding-block:24px 28px;scroll-padding-block:24px 28px}
 .assistant-scroll>*{flex:none}
 @media (min-width:900px) and (min-height:620px){
-  .assistant-layer{top:var(--phone-status-height);padding-top:12px;box-shadow:none}
-  .assistant-layer>.screen{overflow:hidden;border-radius:24px 24px 0 0;background:var(--n-bg);
-    box-shadow:0 -6px 20px -8px rgba(8,16,36,.24)}
+  /* Na całą wysokość telefonu, pod paskiem stanu (pasek stoi nad warstwą). */
+  .assistant-layer{padding-top:var(--phone-status-height)}
 }
 /* Przejście nachodzi tylko na obszar rozmowy i przepuszcza dotyk. */
 .chat-compose{position:relative;flex:none;display:flex;flex-direction:column;gap:6px;padding:0 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--n-bg)}
