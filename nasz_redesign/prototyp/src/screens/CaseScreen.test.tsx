@@ -70,7 +70,7 @@ test('po wysłaniu jedna karta stanu mówi, co teraz, a akcje są listą bez „
   expect(within(st).getByText('Wysłane')).toBeInTheDocument();
   expect(within(st).getByText('Teraz nie musisz nic robić. Powiadomimy Cię, gdy urząd potwierdzi odbiór.')).toBeInTheDocument();
   expect([...container.querySelectorAll('.case-acts button')].map((b) => b.querySelector('b')?.textContent))
-    .toEqual(['Pokaż pismo', 'Pokaż, co wysłałam', 'Historia działań', 'Zapytaj o tę sprawę']);
+    .toEqual(['Pokaż pismo', 'Pokaż, co wysłałam', 'Historia działań']);
   expect(screen.queryByRole('button', { name: 'Wróć do Dziś' })).not.toBeInTheDocument();
   expect(screen.queryByText('Pismo odebrane')).not.toBeInTheDocument();
 });

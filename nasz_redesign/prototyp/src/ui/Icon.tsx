@@ -17,6 +17,8 @@ const PATHS: Record<IconName, string> = {
   fam: '<circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="6.5" r="2.5"/><circle cx="12" cy="12.2" r="2"/><path d="M2.5 17.5v-1a4 4 0 0 1 4-4M21.5 17.5v-1a4 4 0 0 0-4-4M8.5 20v-.5a3.5 3.5 0 0 1 7 0v.5"/>',
   shield: '<path d="M12 3.5l7 2.5v5.5c0 4.3-2.9 7.3-7 9-4.1-1.7-7-4.7-7-9V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/>',
   scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8.5 12.5l2.3 2.3 4.7-5"/>',
+  // iskra AI: znak wszystkiego, co przygotował asystent; wypełnienie z tokenu (gradient, w wysokim kontraście kolor tekstu)
+  spark: '<g style="fill:var(--ai-fill);stroke:none"><path d="M12 2c.6 4.8 3.2 7.4 8 8-4.8.6-7.4 3.2-8 8-.6-4.8-3.2-7.4-8-8 4.8-.6 7.4-3.2 8-8Z"/><path d="M19 15c.25 2 1.3 3 3 3.2-1.7.3-2.75 1.3-3 3.3-.25-2-1.3-3-3-3.3 1.7-.2 2.75-1.2 3-3.2Z"/></g>',
   dots: '<circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>',
   doc: '<path d="M7.5 3.5h6L18 8v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M13.5 3.5V8H18M9 12.5h6M9 16h6"/>',
   coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.9-1.4-1.4-2.5-1.4-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2.1c1.5.4 2.6.9 2.6 2.2s-1.1 2-2.6 2c-1.2 0-2.1-.5-2.6-1.4M12 6.3v1.5M12 16.2v1.5"/>',
@@ -60,6 +62,10 @@ const GLASS_MAP = `data:image/svg+xml,${encodeURIComponent(
   + "<rect x='7' y='7' width='86' height='86' rx='43' fill='#800080' filter='url(#b)'/></svg>",
 )}`;
 
+/** Gradient znaku AI dla iskry (`--ai-fill`). */
+const AI_GRAD = '<linearGradient id="ai-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F3CED"/>'
+  + '<stop offset=".5" stop-color="#7C4DE8"/><stop offset="1" stop-color="#C04BD9"/></linearGradient>';
+
 const GLASS_FILTER = `<filter id="lg" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">`
   + `<feImage href="${GLASS_MAP}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/>`
   + `<feDisplacementMap in="SourceGraphic" in2="map" scale="0.12" xChannelSelector="R" yChannelSelector="B"/></filter>`;
@@ -67,7 +73,7 @@ const GLASS_FILTER = `<filter id="lg" x="0" y="0" width="1" height="1" primitive
 export function IconSprite() {
   const symbols = (Object.keys(PATHS) as IconName[])
     .map((n) => `<symbol id="i-${n}" viewBox="0 0 24 24">${PATHS[n]}</symbol>`)
-    .join('') + GLASS_FILTER;
+    .join('') + GLASS_FILTER + AI_GRAD;
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false"
       dangerouslySetInnerHTML={{ __html: symbols }} />

@@ -5,6 +5,8 @@ import { translate } from '../i18n';
 import { PhoneFrame } from './PhoneFrame';
 import { IconSprite } from '../ui/Icon';
 import { TabBar } from '../ui/TabBar';
+import { AskBar, askTarget } from '../ui/AskBar';
+import { useT } from '../i18n/useT';
 import { renderScreen, renderSheet, renderTab, viewKey } from './routes';
 
 /** `srOnly`: tylko dla czytnika, gdy ten sam tekst już widać na ekranie. */
@@ -37,7 +39,8 @@ function StatusBar({ now }: { now: Date }) {
 }
 
 export function Shell({ children }: { children?: ReactNode }) {
-  const { state, now, dispatch } = useApp();
+  const { state, now, dispatch, persona } = useApp();
+  const t = useT();
   const mainRef = useRef<HTMLElement>(null);
   const [message, setMessage] = useState<{ text: string; id: number; srOnly?: boolean } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -73,6 +76,7 @@ export function Shell({ children }: { children?: ReactNode }) {
   const base = overlay ? stack.slice(0, -1) : stack;
   const top = base[base.length - 1];
   const showTabs = !children && !top;
+  const ask = !children && top ? askTarget(top, persona, t) : null;
   const key = viewKey(tab, base);
   const inert = overlay && !children ? { inert: '' } : {};
 
@@ -111,7 +115,7 @@ export function Shell({ children }: { children?: ReactNode }) {
     <AnnounceContext.Provider value={announce}>
       <IconSprite />
       <PhoneFrame>
-        <div className={`app${showTabs ? ' has-tabs' : ''}`} ref={appRef} data-nav={view.nav}
+        <div className={`app${showTabs ? ' has-tabs' : ''}${ask ? ' has-ask' : ''}`} ref={appRef} data-nav={view.nav}
           data-contrast={contrast ? 'on' : 'off'} data-large={largeText ? 'on' : 'off'} data-theme={dark ? 'dark' : 'light'}>
           <StatusBar now={now} />
           {/* Poza paskiem stanu, bo ten widać tylko w ramce na komputerze. */}
@@ -126,6 +130,12 @@ export function Shell({ children }: { children?: ReactNode }) {
                 onTab={(t) => dispatch({ type: 'selectTab', tab: t })}
                 onAssistant={() => dispatch({ type: 'push', screen: { name: 'assistant' } })}
               />
+            </div>
+          ) : null}
+          {ask ? (
+            <div className="ask-slot" {...inert}>
+              <AskBar label={ask.label}
+                onOpen={() => dispatch({ type: 'push', screen: { name: 'assistant', context: ask.context, ask: ask.ask } })} />
             </div>
           ) : null}
           {overlay && !children ? renderScreen(overlay) : null}

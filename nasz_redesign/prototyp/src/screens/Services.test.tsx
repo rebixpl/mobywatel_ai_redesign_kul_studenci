@@ -30,7 +30,7 @@ test('usługa bez sprawy otwiera ekran poza zakresem, ze sprawą – sprawę', a
   // Pusty stan z drogą dalej: zamiast powrotu (jest strzałka) działająca sprawa tej osoby i asystent.
   expect(screen.getByText('W tym pokazie tej usługi nie da się otworzyć. Działa sprawa „Mandat 200 zł do zapłaty”.')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Wróć do usług' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Zapytaj asystenta' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Zapytaj o tę usługę…' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Przejdź do sprawy' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Mandat 200 zł do zapłaty' })).toBeInTheDocument();
 });
@@ -116,11 +116,11 @@ test('Rodzina to lista usług jak w aplikacji: zgłoszenie urodzenia, paszport d
   expect(screen.getByText(/nie da się otworzyć/)).toBeInTheDocument();
 });
 
-test('„Zapytaj asystenta” na ekranie usługi od razu pyta o tę usługę', async () => {
+test('pole „Zapytaj o tę usługę…” na ekranie usługi od razu pyta o tę usługę', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Usługi' }));
   await user.click(screen.getByRole('button', { name: /^Paszport/ }));
-  await user.click(screen.getByRole('button', { name: 'Zapytaj asystenta' }));
+  await user.click(screen.getByRole('button', { name: 'Zapytaj o tę usługę…' }));
   expect(screen.getByText('Pytasz o: Paszport')).toBeInTheDocument();
   const log = screen.getByRole('log');
   expect(within(log).getByText('Co mogę tu załatwić?')).toBeInTheDocument();

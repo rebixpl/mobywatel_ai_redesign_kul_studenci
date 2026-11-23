@@ -6,12 +6,11 @@ import { renderWithApp, setLangForTest, storageWithDraft } from '../test/render'
 
 const now = new Date(2026, 10, 17, 9, 41);
 
-test('po angielsku ekran sprawy ma przetłumaczony tytuł, skrót i przyciski', () => {
+test('po angielsku ekran sprawy ma przetłumaczony tytuł, skrót i przycisk', () => {
   renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now });
   act(() => setLangForTest('en'));
   expect(screen.getByRole('heading', { level: 1, name: 'The tax office asks for 3 invoices for the PIT-37 relief' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 2, name: 'What it is about' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Ask about this case' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
 });
 
@@ -63,7 +62,7 @@ test('po ukraińsku ekran sprawy i podpowiedź asystenta', async () => {
   const log = screen.getByRole('log');
   expect(await within(log).findByText(/Термін: пн\s23\.11/)).toBeInTheDocument();
   await user.click(within(log).getByRole('button', { name: 'Відкрити справу' }));
-  expect(screen.getByRole('button', { name: 'Запитати про цю справу' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Запитати про цю справу…' })).toBeInTheDocument();
   expect(screen.getByText('Термін')).toBeInTheDocument();
 });
 

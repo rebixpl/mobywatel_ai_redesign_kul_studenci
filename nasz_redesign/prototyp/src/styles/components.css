@@ -487,3 +487,26 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .app[data-contrast="on"] .n-cap-lens i{background:#fff;box-shadow:inset 0 0 0 2px var(--n-pri)}
 /* kolor ikony i napisu przechodzi płynnie razem z kroplą */
 .n-cap button{transition:transform var(--dur-press) var(--ease-out),color var(--dur-fast) var(--ease-out)}
+
+/* ——— Znak AI ———
+   .ai-ring: obwódka krążąca wokół pola i przycisku asystenta; .ai-edge: nieruchoma obwódka treści przygotowanej przez AI. */
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes ai-spin{to{--ang:360deg}}
+.ai-ring,.ai-edge{position:relative;isolation:isolate}
+.ai-ring::before,.ai-edge::before{content:"";position:absolute;border-radius:inherit;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.ai-ring::before{inset:-2px;padding:2px;background:var(--ai-ring);animation:ai-spin 6s linear infinite}
+.ai-edge::before{inset:0;padding:1.5px;background:var(--ai-grad)}
+.ai-ring{box-shadow:var(--ai-glow)}
+.ai-who{display:flex;align-items:center;gap:5px;font-size:var(--fs-11);font-weight:700;color:var(--ai-ink)}
+.ai-who .ic{font-size:14px}
+@media (prefers-reduced-motion:reduce){ .ai-ring::before{animation:none} }
+.app[data-contrast="on"] .ai-ring::before,.app[data-contrast="on"] .ai-edge::before{background:var(--n-ink);animation:none}
+/* Pole asystenta na ekranach szczegółów: jak pasek zakładek (z-index 20), pod paskiem stanu, komunikatami i arkuszami. */
+.ask-bar{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;
+  display:flex;align-items:center;gap:10px;height:54px;padding:0 18px;border-radius:27px;border:0;
+  background:var(--n-sf);color:var(--n-mut);font:inherit;font-size:var(--fs-15);text-align:left;cursor:pointer}
+.ask-bar .ic{font-size:20px;flex:none}
+.ask-bar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ask-bar:active{transform:scale(.98)}
+@media (min-width:900px) and (min-height:620px){ .ask-bar{bottom:22px} }

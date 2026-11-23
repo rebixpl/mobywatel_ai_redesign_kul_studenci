@@ -7,6 +7,8 @@ const CLASS = {
   primary: 'n-btn',
   secondary: 'n-btn sec',
   tint: 'n-btn tint',
+  /** przycisk prowadzący do asystenta: obwódka znaku AI */
+  ai: 'n-btn tint ai-edge',
 } as const;
 
 export const Button = forwardRef<HTMLButtonElement, {

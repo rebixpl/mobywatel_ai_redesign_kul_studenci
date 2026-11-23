@@ -86,7 +86,7 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
     const tone = days < 0 ? 'alert' : days <= 30 ? 'warn' : 'ok';
     return [{ key: label, tone, text: t(text, { date }) + (tone === 'ok' ? '' : `, ${relativeDue(days, t.lang)}`) }];
   });
-  // W rzędzie mieszczą się 4 kółka (jak przy KDR); usługi ponad to idą jako wiersze pod danymi.
+  // Kod QR, skrót ekranu i usługi: najwyżej 3 kółka usług (jak przy KDR); reszta idzie jako wiersze pod danymi.
   const room = 4 - (person ? 1 : 0) - 1;
   const circles = doc.shortcuts.slice(0, room);
   const more = doc.shortcuts.slice(room).filter((s) => s.serviceId);
@@ -132,7 +132,7 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
           </div>
         ))}
       </div>
-      <Shortcuts doc={doc} items={circles} onAsk={() => nav.push({ name: 'assistant', context: { documentId: doc.id } })}
+      <Shortcuts doc={doc} items={circles}
         onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined}>
         {doc.kind === 'pojazd' ? <ShortcutButton icon="history" label={t('Historia pojazdu')} onClick={() => nav.push({ name: 'vehicleHistory', documentId: doc.id })} /> : null}
         {doc.kind === 'legitymacja' ? <ShortcutButton icon="ticket" label={t('Ulgi studenckie')} onClick={() => nav.sheet({ name: 'discounts', documentId: doc.id })} /> : null}

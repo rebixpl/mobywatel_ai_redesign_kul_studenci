@@ -255,13 +255,13 @@ test('„Moi bliscy”: wiersz otwiera kartę członka rodziny, którą można o
   expect(screen.queryByRole('button', { name: 'Rodzina' })).toBeNull();
 });
 
-test('kółko „Zapytaj” przy dokumencie otwiera asystenta z pytaniami o ten dokument', async () => {
+test('pole „Zapytaj o…” przy dokumencie otwiera asystenta z pytaniami o ten dokument', async () => {
   const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
   await user.click(screen.getByRole('button', { name: /Karta Dużej Rodziny/ }));
   await user.click(within(container.querySelector<HTMLElement>('.n-card.front')!).getByRole('button', { name: 'Szczegóły' }));
   expect(screen.queryByRole('button', { name: 'Zapytaj o ten dokument' })).toBeNull();
-  await user.click(within(container.querySelector<HTMLElement>('.n-short')!).getByRole('button', { name: 'Zapytaj' }));
+  await user.click(screen.getByRole('button', { name: 'Zapytaj o Kartę Dużej Rodziny…' }));
   expect(screen.getByText('Pytasz o: Karta Dużej Rodziny')).toBeInTheDocument();
   await user.click(within(screen.getByRole('group', { name: 'Przykładowe pytania' })).getByRole('button', { name: 'Do kiedy jest ważna karta?' }));
   expect(await within(screen.getByRole('log')).findByText(/Twoja karta jest ważna bezterminowo/)).toBeInTheDocument();
@@ -272,7 +272,7 @@ test('odpowiedź o zniżkach ma listę z wyróżnionymi liczbami i przycisk do a
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
   await user.click(screen.getByRole('button', { name: /Karta Dużej Rodziny/ }));
   await user.click(within(container.querySelector<HTMLElement>('.n-card.front')!).getByRole('button', { name: 'Szczegóły' }));
-  await user.click(within(container.querySelector<HTMLElement>('.n-short')!).getByRole('button', { name: 'Zapytaj' }));
+  await user.click(screen.getByRole('button', { name: 'Zapytaj o Kartę Dużej Rodziny…' }));
   await user.click(within(screen.getByRole('group', { name: 'Przykładowe pytania' })).getByRole('button', { name: 'Jakie mam zniżki z kartą?' }));
   const log = screen.getByRole('log');
   const button = await within(log).findByRole('button', { name: 'Znajdź zniżki' });
@@ -303,7 +303,7 @@ test('mDowód ma w stopce karty status z zegarem i skrót Kod QR; pojazd ma w st
   // Sekcje jak w „Moich pojazdach”, a termin OC prowadzi do przypomnienia z ekranu Dziś.
   expect([...v.container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(
     ['Badanie techniczne', 'Ubezpieczenie OC', 'Dowód rejestracyjny', 'Dane pojazdu']);
-  expect([...v.container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Historia pojazdu', 'Sprawdź OC', 'mStłuczka', 'Zapytaj']);
+  expect([...v.container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Historia pojazdu', 'Sprawdź OC', 'mStłuczka']);
   expect(v.container.querySelector('.doc-reminder')).toHaveTextContent('Polisa w Warcie. Zwykle przedłuża się sama, jeśli jej nie wypowiesz.');
 });
 
@@ -311,7 +311,7 @@ test('mDowód: data ważności tylko w stopce, 4 kółka skrótów, „Sprawdź 
   const { container, unmount } = renderWithApp(<DocumentScreen documentId="mdowod" />, { persona: 'marta', now });
   expect(screen.queryByText('Dowód ważny do')).toBeNull();
   expect(screen.getAllByText(/20\.05\.2031/)).toHaveLength(1);
-  expect([...container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Kod QR', 'Zastrzeż dokument', 'Nowy dowód', 'Zapytaj']);
+  expect([...container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Kod QR', 'Zastrzeż dokument', 'Nowy dowód']);
   expect(within(screen.getByRole('group', { name: 'Usługi' })).getByRole('button', { name: /Sprawdź PESEL/ })).toBeInTheDocument();
   unmount();
   // U Kacpra w stopce prawa jazdy są punkty, więc „Ważne do” zostaje w danych.
@@ -329,7 +329,7 @@ test('mLegitymacja: pola jak we wzorze z aplikacji, flaga, numer albumu pod kart
   expect(face.querySelector('.n-flag')).not.toBeNull();
   expect(face.querySelector('.n-face-rp')).toBeNull();
   expect([...screen.getByRole('group', { name: 'Dane dokumentu' }).querySelectorAll('small')].map((s) => s.textContent)).toEqual(['Numer albumu']);
-  expect([...container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Kod QR', 'Ulgi studenckie', 'Zapytaj']);
+  expect([...container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Kod QR', 'Ulgi studenckie']);
   await user.click(screen.getByRole('button', { name: 'Ulgi studenckie' }));
   const sheet = within(await screen.findByRole('dialog', { name: 'Ulgi studenckie' }));
   expect(sheet.getByText('Przejazdy koleją')).toBeInTheDocument();

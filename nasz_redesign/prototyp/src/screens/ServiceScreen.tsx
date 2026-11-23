@@ -77,7 +77,6 @@ export function ServiceScreen({ serviceId }: { serviceId: string }) {
           <div className="n-end">
             {/* Pusty stan z drogą dalej: powrót daje strzałka u góry. */}
             {hero ? <Button onClick={() => nav.push({ name: 'case', caseId: hero.id })}>{t('Przejdź do sprawy')}</Button> : null}
-            <Button variant="tint" icon="assistant" onClick={() => nav.push({ name: 'assistant', context: { serviceId }, ask: t('Co mogę tu załatwić?') })}>{t('Zapytaj asystenta')}</Button>
           </div>
         </>
       )}

@@ -56,9 +56,9 @@ export function ShortcutButton({ icon, label, onClick }: { icon: IconName; label
     : <span className="off" aria-disabled="true">{body}</span>;
 }
 
-/** Rząd skrótów dokumentu: Kod QR (gdy jest), skróty ekranu (`children`), usługi dokumentu, na końcu „Zapytaj”. */
-export function Shortcuts({ doc, items = doc.shortcuts, onAsk, onQr, children }: {
-  doc: DocumentDef; items?: DocShortcut[]; onAsk?: () => void; onQr?: () => void; children?: ReactNode;
+/** Rząd skrótów dokumentu: Kod QR (gdy jest), skróty ekranu (`children`), usługi dokumentu. Asystent ma pole na dole ekranu. */
+export function Shortcuts({ doc, items = doc.shortcuts, onQr, children }: {
+  doc: DocumentDef; items?: DocShortcut[]; onQr?: () => void; children?: ReactNode;
 }) {
   const open = useOpenService();
   const t = useT();
@@ -69,7 +69,6 @@ export function Shortcuts({ doc, items = doc.shortcuts, onAsk, onQr, children }:
       {items.map((s) => (
         <ShortcutButton key={s.label} icon={s.icon} label={t(s.label)} onClick={s.serviceId ? () => open(s.serviceId!) : undefined} />
       ))}
-      {onAsk ? <ShortcutButton icon="assistant" label={t('Zapytaj')} onClick={onAsk} /> : null}
     </div>
   );
 }

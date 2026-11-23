@@ -3,6 +3,10 @@
    (Zadanie 17), żeby biały tekst miał kontrast co najmniej 4,5:1 w każdym miejscu. Rozmiary tekstu są przeskalowane ×1,25
    względem makiety (makieta miała ekran 296 px, prototyp ma 390 px), nazwy zostały. */
 .app,.side-panel{
+  /* znak AI: tylko rzeczy od asystenta (pole, przycisk, treści przygotowane przez AI) */
+  --ai-grad:linear-gradient(120deg,#2F3CED,#7C4DE8 45%,#C04BD9 70%,#1FA2E6);
+  --ai-ring:conic-gradient(from var(--ang,0deg),#2F3CED,#7C4DE8,#C04BD9,#1FA2E6,#2F3CED);
+  --ai-fill:url(#ai-grad); --ai-ink:#6A3FE8; --ai-glow:0 10px 24px -12px rgba(47,60,237,.45);
   --n-bg:#F1F3FA; --n-sf:#FFFFFF; --n-ink:#15172B; --n-mut:#6A6E86; --n-line:#E5E6EF;
   --n-pri:#2F3CED; --n-tint:#E8EAFE; --n-tint-btn:#D9DDFD; --n-ok:#1F8A4C; --n-alert:#D4213D;
   --n-warnbg:#FFF4D1; --n-warnline:#EBC04A; --n-warnfg:#5A4200;
@@ -59,6 +63,7 @@
 /* Ciemny motyw: tło granatowo-grafitowe, akcent jaśniejszy (#8F98FF), więc na przyciskach ciemny tekst.
    Kontrast: tekst #F2F3FA na #1C1E30 ok. 15:1, akcent na powierzchni ok. 6:1, ciemny tekst na akcencie ok. 7:1. */
 .app[data-theme="dark"]{
+  --ai-ink:#B9A2FF; --ai-glow:0 10px 26px -12px rgba(124,77,232,.55);
   color-scheme:dark;
   --n-bg:#0F1020; --n-sf:#1C1E30; --n-ink:#F2F3FA; --n-mut:#A4A8BF; --n-line:#2E3148;
   --n-pri:#8F98FF; --n-tint:#2A2F5E; --n-tint-btn:#343A78; --n-ok:#4FCB86; --n-alert:#FF7086;
@@ -84,6 +89,7 @@
 
 /* Wysoki kontrast (Zadanie 17): tekst co najmniej 7:1, bez szkła i gilosza. */
 .app[data-contrast="on"]{
+  --ai-ink:var(--n-ink); --ai-fill:currentColor; --ai-glow:none;
   --n-bg:#FFFFFF; --n-sf:#FFFFFF; --n-ink:#000000; --n-mut:#2B2B2B; --n-line:#000000;
   --n-pri:#0A1AB8; --n-tint:#FFFFFF; --n-tint-btn:#FFFFFF; --n-ok:#005A2B; --n-alert:#A30018;
   --n-warnbg:#FFE600; --n-warnline:#000000; --n-warnfg:#000000; --n-infobg:#FFFFFF; --n-infoline:#000000;

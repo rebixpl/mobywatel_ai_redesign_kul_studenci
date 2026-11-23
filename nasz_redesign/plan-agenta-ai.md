@@ -32,7 +32,7 @@
 
 ## Etap 1: znak AI i nowe wejścia
 
-### Zadanie 1: tokeny, iskra i klasy znaku AI
+### Task 1 (Zadanie 1): tokeny, iskra i klasy znaku AI
 
 **Files:**
 - Modify: `src/domain/types.ts` (`IconName` + `'spark'`), `src/ui/IconSprite.tsx` (symbol iskry), `src/styles/tokens.css`, `src/styles/components.css`
@@ -47,7 +47,7 @@
 - [ ] **Step 4:** CSS: `@property --ang` + `@keyframes ai-spin` (6 s, linear); `.ai-ring::before` maska z `conic-gradient(from var(--ang), …)`; `.ai-edge::before` maska z `--ai-grad`, 1.5 px; `@media (prefers-reduced-motion: reduce)` bez animacji; `[data-contrast=on]` obwódka `2px solid var(--n-ink)`; wartości ciemne pod `[data-theme=dark]`.
 - [ ] **Step 5:** test zielony, `tsc` czysty.
 
-### Zadanie 2: pole „Zapytaj o…”, przycisk na zakładkach, usunięcie starych wejść
+### Task 2 (Zadanie 2): pole „Zapytaj o…”, przycisk na zakładkach, usunięcie starych wejść
 
 **Files:**
 - Create: `src/ui/AskBar.tsx`
@@ -77,7 +77,7 @@ git commit -m "Znak AI: obwódka i iskra, pole „Zapytaj o…” na ekranach sz
 
 ## Etap 2: sprawy z czatu
 
-### Zadanie 3: czysta logika prowadzenia (`guide.ts`)
+### Task 3 (Zadanie 3): czysta logika prowadzenia (`guide.ts`)
 
 **Files:**
 - Create: `src/assistant/guide.ts`, `src/assistant/guide.test.ts`
@@ -119,7 +119,7 @@ git commit -m "Znak AI: obwódka i iskra, pole „Zapytaj o…” na ekranach sz
   - `guideCaseId([])` → `undefined`; po `intro` i zwykłej odpowiedzi bez `agent` → dalej `caseId` sprawy.
 - [ ] **Step 2:** FAIL. **Step 3:** zaimplementuj. **Step 4:** PASS + `tsc`.
 
-### Zadanie 4: zapis nowych wiadomości i stan „zapłacone”
+### Task 4 (Zadanie 4): zapis nowych wiadomości i stan „zapłacone”
 
 **Files:**
 - Modify: `src/state/persistence.ts` (`readChat`, `readPersona`), `src/state/types.ts` (`PersonaState.paid: string[]`, akcja `{ type: 'payItem'; itemId: string }`), `src/state/appReducer.ts` (`initialPersonaState` z `paid: []`, obsługa `payItem`, reset osoby czyści; `chatAppend` pomija wiadomość o `id`, które już jest w czacie – chroni przed podwójnym dopisaniem w `StrictMode`)
@@ -128,7 +128,7 @@ git commit -m "Znak AI: obwódka i iskra, pole „Zapytaj o…” na ekranach sz
 - [ ] **Step 1: testy:** zapis i odczyt czatu z wiadomościami `agent` każdego rodzaju zwraca je bez zmian; wiadomość z `agent: { kind: 'step' }` bez `stepId` albo z nieznanym `kind` odpada; stary zapis bez `paid` daje `paid: []`; `payItem` dopisuje raz; `resetPersona` czyści `paid`; `chatAppend` dwa razy z tym samym `id` → jedna wiadomość.
 - [ ] **Step 2:** FAIL. **Step 3:** w `readChat` dopuść `agent`, gdy jest obiektem z poprawnym `kind` i polami (`str`); wiadomości muszą mieć niepusty `text`. **Step 4:** PASS.
 
-### Zadanie 5: rozmowa prowadząca i karta zgody w asystencie
+### Task 5 (Zadanie 5): rozmowa prowadząca i karta zgody w asystencie
 
 **Files:**
 - Create: `src/ui/ConsentCard.tsx`, `src/screens/chat/GuideMessage.tsx`
@@ -165,7 +165,7 @@ Zachowanie (wiąże implementację):
   - odpowiedź „Nie” na krok `confirm` → sprawa `exited`, w czacie tekst `exit` kroku.
 - [ ] **Step 2:** FAIL. **Step 3:** zaimplementuj. **Step 4:** pełne `vitest` + `tsc`.
 
-### Zadanie 6: start sprawy słowami i przyciski „Załatw z asystentem”
+### Task 6 (Zadanie 6): start sprawy słowami i przyciski „Załatw z asystentem”
 
 **Files:**
 - Modify: `src/domain/types.ts` (`CaseDef.intents: string[]` – frazy po `normalize`), `src/domain/cases/*.ts` (frazy), `src/assistant/rules.ts` (reguła `case-start` przed `case-what`), `src/assistant/scripted.ts` (odpowiedź z `agent: { kind: 'intro', caseId }` i tekstem `guideIntro`), `src/screens/AssistantScreen.tsx` (dla odpowiedzi z `agent.kind === 'intro'` wykonaj `start`/`reopen` sprawy przed dopisaniem), `src/screens/TodayScreen.tsx`, `src/screens/CaseScreen.tsx`, `src/screens/sheets/LetterSheet.tsx`, `src/assistant/rules.ts` (podpowiedzi), persony (`assistantSuggestions` z jednym zdaniem startu)
@@ -187,7 +187,7 @@ git commit -m "Agent prowadzi sprawy w czacie: pytania jako dymki z krokami spra
 
 ## Etap 3: proste czynności
 
-### Zadanie 7: kod QR i opłata składki ZUS z czatu
+### Task 7 (Zadanie 7): kod QR i opłata składki ZUS z czatu
 
 **Files:**
 - Modify: `src/assistant/types.ts` (`AssistantAction` + `{ kind: 'openQr'; documentId: string; label: string }`), `src/assistant/rules.ts` (reguły `qr` i `zus-pay` przed `zus`), `src/assistant/scripted.ts`, `src/screens/AssistantScreen.tsx` (`openQr` → arkusz `documentQr`), `src/screens/chat/GuideMessage.tsx` (`payment`), `src/screens/TodayScreen.tsx` (pozycje z `paid` znikają), `src/i18n/dict/*.ts`
@@ -208,7 +208,7 @@ git commit -m "Proste czynności w czacie: kod QR dokumentu, OC, opłata składk
 
 ## Etap 4: agent na ekranach
 
-### Zadanie 8: linijka agenta na Dziś, streszczenie pisma, notatka na dokumencie
+### Task 8 (Zadanie 8): linijka agenta na Dziś, streszczenie pisma, notatka na dokumencie
 
 **Files:**
 - Modify: `src/domain/types.ts` (`CaseDef.agentHas: string`, `Letter.agentSummary?: string`, `DocumentDef.agentNote?: string`), `src/domain/cases/*.ts`, `src/domain/personas/*.ts`, `src/assistant/guide.ts` (`heroAgentLine`), `src/screens/TodayScreen.tsx`, `src/screens/sheets/LetterSheet.tsx`, `src/screens/DocumentScreen.tsx`, `src/i18n/dict/*.ts`

@@ -113,8 +113,6 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
           <Row icon={{ name: 'doc', tint: 'blue' }} title={tr(def.sourceLinkLabel)} chevron onClick={openSource} />
           {isSent && !showSent ? <Row icon={{ name: 'send', tint: 'blue' }} title={sentLabel} chevron onClick={() => setShowSent(true)} /> : null}
           <Row icon={{ name: 'history', tint: 'blue' }} title={tr('Historia działań')} chevron onClick={() => nav.sheet({ name: 'history', caseId })} />
-          <Row icon={{ name: 'assistant', tint: 'violet' }} title={tr('Zapytaj o tę sprawę')} chevron
-            onClick={() => nav.push({ name: 'assistant', context: { caseId } })} />
         </Group>
       </div>
     </div>

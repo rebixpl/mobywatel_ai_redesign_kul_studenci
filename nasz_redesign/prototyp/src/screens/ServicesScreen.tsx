@@ -96,7 +96,7 @@ export function ServicesScreen() {
                 return <button key={id} type="button" onClick={() => search(title)}>{title}</button>;
               })}
             </div>
-            <Button variant="tint" icon="assistant" onClick={() => nav.push({ name: 'assistant', ask: query.trim() })}>
+            <Button variant="ai" icon="spark" onClick={() => nav.push({ name: 'assistant', ask: query.trim() })}>
               {t('Zapytaj asystenta')}
             </Button>
           </div>
