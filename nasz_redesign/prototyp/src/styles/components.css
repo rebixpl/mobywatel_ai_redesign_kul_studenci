@@ -173,6 +173,8 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-tl .todo b{color:var(--n-mut);font-weight:500}
 .n-tl small{display:block;font-size:var(--fs-11);color:var(--n-mut);margin-top:1px}
 /* Historia pojazdu: data nad zdarzeniem, kropki neutralne; szkoda istotna na bursztynowo. */
+.vh-foot{padding-top:24px}
+.vh-foot .src-note{padding:0 6px}
 .vh-plate{margin:4px 0 16px;padding-left:4px}
 .vh-tl .n-dot{width:14px;height:14px;left:4px;top:3px}
 .vh-tl li::before{left:10px;top:20px}

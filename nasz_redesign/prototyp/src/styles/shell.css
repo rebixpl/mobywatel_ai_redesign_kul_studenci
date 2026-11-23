@@ -77,7 +77,10 @@
   .sb .batt{position:relative;width:25px;height:13px;border:1.2px solid currentColor;border-radius:4px;margin-right:2px}
   .sb .batt::before{content:"";position:absolute;inset:1.5px 5px 1.5px 1.5px;background:currentColor;border-radius:1.6px}
   .sb .batt::after{content:"";position:absolute;left:100%;margin-left:2px;top:3px;width:2px;height:5px;border-radius:0 2px 2px 0;background:currentColor}
-  .app-body{padding-bottom:24px}
+  .app-body{padding-bottom:24px;padding-top:var(--phone-status-height);scroll-padding-top:var(--phone-status-height)}
+  /* Jak w iOS: treść przewija się pod paskiem statusu i łagodnie w nim gaśnie, zamiast urywać się na jego krawędzi. */
+  .sb{position:absolute;top:0;left:0;right:0;z-index:25;pointer-events:none;
+    background:linear-gradient(to bottom,var(--n-bg) 62%,color-mix(in srgb,var(--n-bg) 0%,transparent))}
   .app.has-tabs .app-body{padding-bottom:112px}
   .toast{bottom:104px}
   .side-panel{display:flex;flex:none;width:clamp(420px,calc(100vw - var(--phone-width)*var(--s) - 112px),640px);

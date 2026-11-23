@@ -51,7 +51,7 @@ export function VehicleHistoryScreen({ documentId }: { documentId: string }) {
               ))}
             </ol>
           </Group>
-          <div className="n-pad">
+          <div className="n-pad vh-foot">
             <SourceNote heading sources={[
               { label: t('Centralna Ewidencja Pojazdów'), icon: 'db' },
               { label: t('Ubezpieczeniowy Fundusz Gwarancyjny (szkody)'), icon: 'db' },
