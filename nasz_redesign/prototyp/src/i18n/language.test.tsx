@@ -20,7 +20,7 @@ test('wybór języka z profilu: angielski zmienia ekran Dziś i atrybut lang', a
   expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument();
   expect(screen.getByRole('group', { name: 'Upcoming deadlines' })).toBeInTheDocument();
   expect(screen.getByText('Reply needed')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Do it with the assistant' })).toBeInTheDocument();
 });
 
 test('po ukraińsku pasek zakładek i kafel sprawy są przetłumaczone', async () => {

@@ -68,3 +68,16 @@ test('pismo przeczytane, pozycja ukryta, rozmowa', () => {
   s = appReducer(s, { type: 'chatClear' });
   expect(s.byPersona.marta.chat).toHaveLength(0);
 });
+
+test('payItem dopisuje raz, reset osoby czyści; chatAppend z tym samym id dodaje jedną wiadomość', () => {
+  let s = initialAppState('jan');
+  s = appReducer(s, { type: 'payItem', itemId: 'jan-zus' });
+  s = appReducer(s, { type: 'payItem', itemId: 'jan-zus' });
+  expect(s.byPersona.jan.paid).toEqual(['jan-zus']);
+  const message = { id: 'guide:x', role: 'assistant' as const, text: 't', at: 'x' };
+  s = appReducer(s, { type: 'chatAppend', message });
+  s = appReducer(s, { type: 'chatAppend', message });
+  expect(s.byPersona.jan.chat).toHaveLength(1);
+  s = appReducer(s, { type: 'resetPersona' });
+  expect(s.byPersona.jan.paid).toEqual([]);
+});

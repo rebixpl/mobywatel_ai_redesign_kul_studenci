@@ -8,14 +8,30 @@ export type AssistantAction =
   | { kind: 'openService'; serviceId: string; label: string }
   | { kind: 'openTab'; tab: Tab; label: string };
 
+/**
+ * Wiadomość czatu wskazująca na sprawę (nie kopiuje jej: treść dymka liczy się ze stanu sprawy).
+ * `answer`: dymek człowieka z odpowiedzią na krok, nie idzie do dostawcy odpowiedzi.
+ * `paused`: „Zapisałem szkic…” po odłożeniu kroku; prowadzenie stoi do następnej wiadomości człowieka.
+ */
+export type AgentRef =
+  | { kind: 'intro'; caseId: string }
+  | { kind: 'step'; caseId: string; stepId: string }
+  | { kind: 'consent'; caseId: string }
+  | { kind: 'answer'; caseId: string; stepId: string }
+  | { kind: 'paused'; caseId: string }
+  | { kind: 'payment'; itemId: string };
+
 export interface AssistantInput {
   persona: Persona; caseStates: Record<string, CaseState>;
   context?: AssistantContext; history: ChatMessage[]; text: string; now: Date;
+  /** Pozycje z Dziś zapłacone przez asystenta. */
+  paid?: string[];
   /** Język odpowiedzi; bez niego polski. */
   lang?: Lang;
 }
 export interface AssistantReply {
   text: string; sources: Source[]; actions: AssistantAction[]; mode: 'scripted' | 'model';
+  agent?: AgentRef;
   simulatedThinkingMs?: number;
 }
 export interface AssistantProvider {

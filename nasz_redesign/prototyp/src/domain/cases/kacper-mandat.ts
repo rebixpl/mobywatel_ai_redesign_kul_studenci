@@ -74,4 +74,5 @@ export const kacperMandat: CaseDef = {
   deliveredNote: 'Sprawa jest zamknięta. Nie musisz nic robić.',
   userActsAfterSend: false,
   serviceId: 'mandaty',
+  intents: ['zaplac mandat', 'oplac mandat', 'przyjmij mandat'],
 };

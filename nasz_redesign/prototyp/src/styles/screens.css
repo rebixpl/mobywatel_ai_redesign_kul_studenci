@@ -333,3 +333,26 @@
 .side-panel .demo-foot{flex:none;padding:4px 24px 16px}
 .demo-links{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:16px}
 .demo-links .n-link{min-height:44px;font-size:var(--fs-12)}
+
+/* ——— Agent w rozmowie: dymek kroku i karta zgody ——— */
+.chat-guide{gap:12px}
+.chat-q{font-weight:600}
+/* Krok sprawy osadzony w dymku: bez marginesów ekranu i „rozpychacza”, przyciski pod treścią. */
+.chat-step .step-body{padding:0}
+.chat-step .grow{display:none}
+.chat-step .n-end{position:static;padding:10px 0 0;margin:0;background:none;display:flex;flex-direction:column;gap:8px}
+.chat-step .n-grp{margin:0}
+.chat-exit{border-top:1px solid var(--n-line);padding-top:10px;font-size:var(--fs-12)}
+.chat-exit p{margin-top:4px;color:var(--n-mut)}
+.consent{display:flex;flex-direction:column;gap:6px;margin:-12px -14px;padding:14px;border-radius:inherit;background:var(--n-sf)}
+.consent h3{font-size:var(--fs-15);line-height:1.25}
+.consent-to{font-size:var(--fs-11);color:var(--n-mut)}
+.consent-rows{margin:4px 0 0}
+.consent-rows>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;padding:8px 0;border-top:1px solid var(--n-line)}
+.consent-rows dt{font-size:var(--fs-11);color:var(--n-mut)}
+.consent-rows dt span{white-space:nowrap}
+.consent-rows dd{grid-column:1;margin:0;font-size:var(--fs-12)}
+.consent-rows .n-link{grid-column:2;grid-row:1 / span 2;font-size:var(--fs-12)}
+.consent-status{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-12);padding:8px 0;border-top:1px solid var(--n-line)}
+.consent .hold-btn{margin-top:6px}
+.consent-note{font-size:var(--fs-11);color:var(--n-mut)}

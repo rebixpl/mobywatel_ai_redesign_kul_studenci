@@ -68,7 +68,7 @@ Dolny pasek: **Dziś**, **Dokumenty**, **Usługi**, **Kod QR** oraz osobny okrą
 Kolejność od góry:
 
 1. Powitanie zależne od pory dnia i osoby („Dzień dobry, Marto") oraz jedno zdanie o stanie („Jedna sprawa czeka na Ciebie" albo „Nic nie wymaga dziś Twojej decyzji").
-2. **Kafel głównej sprawy** z gradientem: instytucja, tytuł, termin, pasek etapów, przycisk akcji zależny od stanu („Zacznij", „Dokończ sprawę", „Sprawdź status"), link „Skąd to wiem?".
+2. **Kafel głównej sprawy** z gradientem: instytucja, tytuł, termin, pasek etapów, przycisk akcji zależny od stanu („Załatw z asystentem" albo „Dokończ z asystentem", obok „Wypełnij samodzielnie"; po wysłaniu „Sprawdź status"), link „Skąd to wiem?".
 3. **Nadchodzi**: terminy bez akcji do wykonania dziś, posortowane po dacie. Dotknięcie otwiera arkusz ze szczegółami i źródłem.
 4. **Toczy się bez Twojego udziału**: sprawy czekające na urząd.
 
@@ -84,7 +84,8 @@ Zachowanie:
 - Ramka „W skrócie" prostym językiem z linkiem do źródła („Pokaż pismo" albo „Pokaż mandat").
 - Oś etapów w białej karcie. Aktualny etap ma przycisk akcji.
 - Termin na dole.
-- Linki: „Zapytaj o tę sprawę" (otwiera asystenta z kontekstem) i „Historia działań" (kto, co, kiedy, w tym nieudane próby wysyłki).
+- Link „Historia działań" (kto, co, kiedy, w tym nieudane próby wysyłki).
+- Na dole pole „Zapytaj o tę sprawę…" z obwódką AI (otwiera asystenta z kontekstem).
 
 Ten sam ekran po wysłaniu pokazuje status („Wysłane", numer) i oś z etapem oczekiwania.
 
@@ -110,7 +111,7 @@ Ten sam ekran po wysłaniu pokazuje status („Wysłane", numer) i oś z etapem 
 - Stos kart jak w obecnej aplikacji. Każda karta ma pastylkę statusu. Dotknięcie karty z tyłu przesuwa ją na przód.
 - Przednia karta: nazwa, status, imię i nazwisko, „Pokaż dane", „Szczegóły".
 - Ekran dokumentu: karta, wiersz statusu, okrągłe skróty, lista danych w układzie „etykieta nad wartością". Dane wrażliwe (PESEL, numer dokumentu) są zamaskowane do dotknięcia „Pokaż dane".
-- Sekcja „Sprawy związane z tym dokumentem" i kółko „Zapytaj" na końcu rzędu skrótów (asystent z pytaniami o ten dokument).
+- Sekcja „Sprawy związane z tym dokumentem" i na dole pole „Zapytaj o …" z obwódką AI (asystent z pytaniami o ten dokument).
 
 ### Usługi
 
@@ -131,7 +132,8 @@ Lista pism danej osoby z datą i nadawcą. Pismo otwiera się w arkuszu. Pismo p
 - Pełnoekranowa rozmowa. U góry tryb pracy: „Przygotowane odpowiedzi" albo nazwa modelu.
 - Otwarty ze sprawy lub dokumentu pokazuje pastylkę kontekstu („Pytasz o: …"), którą można zdjąć.
 - Pusty stan pokazuje podpowiedzi dla danej osoby.
-- Odpowiedź może mieć źródła i przyciski akcji („Otwórz sprawę", „Pokaż dokument", „Przejdź do usługi"). Asystent sam nic nie wysyła i nie potwierdza. Każda czynność przechodzi przez ekran sprawy.
+- Odpowiedź może mieć źródła i przyciski akcji („Otwórz sprawę", „Pokaż dokument", „Przejdź do usługi").
+- Asystent prowadzi sprawę w rozmowie („Załatw z asystentem" albo słowami, np. „odpowiedz urzędowi"): mówi, co już ma z rejestrów, zadaje te same pytania co ekran kroków, jako dymki z odpowiedziami, i kończy kartą zgody z wierszami do sprawdzenia i „Zmień". Wysyła dopiero po wyraźnej zgodzie, czyli przytrzymaniu przycisku na karcie. Wysyłka trafia do historii sprawy jak każda inna, a czat i ekran sprawy pokazują ten sam stan.
 - Na pytanie spoza przygotowanych odpowiada wprost, że tego w tej wersji nie obsługuje, i proponuje Usługi.
 - Stopka: „Odpowiedzi sztucznej inteligencji mogą zawierać błędy. Dane w prototypie są fikcyjne."
 

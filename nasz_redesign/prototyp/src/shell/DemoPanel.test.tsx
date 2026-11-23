@@ -18,7 +18,7 @@ test('zmiana osoby podmienia całą aplikację i wskazówki', async () => {
 
 test('zmiana osoby w połowie sprawy nie gubi szkicu', async () => {
   const { user } = renderWithApp(app(), { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 2) });
-  await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  await user.click(screen.getByRole('button', { name: 'Dokończ samodzielnie' }));
   await user.click(screen.getByRole('button', { name: /Jan/ }));
   expect(screen.getByRole('button', { name: /^Profil: Jan/ })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: /Marta/ }));
@@ -41,7 +41,7 @@ test('przed wysłaniem „Urząd potwierdził odbiór” jest nieaktywne', () =>
 test('reset czyści tylko wybraną osobę', async () => {
   const { user } = renderWithApp(app(), { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
   await user.click(screen.getByRole('button', { name: 'Zacznij tę osobę od nowa' }));
-  expect(screen.getByRole('button', { name: 'Zacznij' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Wypełnij samodzielnie' })).toBeInTheDocument();
 });
 
 test('reset jednej osoby nie rusza szkicu innej', async () => {

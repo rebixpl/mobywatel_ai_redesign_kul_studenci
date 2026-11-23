@@ -34,6 +34,11 @@ export function setLangForTest(lang: import('../i18n').Lang) {
   lastDispatch?.({ type: 'setLang', lang });
 }
 
+/** Dowolna akcja aplikacji z testu (np. otwarcie asystenta z parametrem, którego nie daje jeszcze żaden przycisk). */
+export function dispatchForTest(action: import('../state/types').AppAction) {
+  lastDispatch?.(action);
+}
+
 export function setSettingForTest(key: import('../state/types').SettingToggle, value: boolean) {
   lastDispatch?.({ type: 'setSetting', key, value });
 }

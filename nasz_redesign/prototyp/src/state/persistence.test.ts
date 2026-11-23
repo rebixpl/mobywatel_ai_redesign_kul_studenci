@@ -118,3 +118,27 @@ test('motyw zapisuje się, a nieznany wraca do automatycznego', () => {
   st.setItem(STORAGE_KEY, JSON.stringify(raw));
   expect(loadState(st)!.settings.theme).toBe('auto');
 });
+
+test('wiadomości agenta każdego rodzaju przeżywają zapis; uszkodzone odpadają; stary zapis bez „paid” daje pustą listę', () => {
+  const st = mem();
+  let s = initialAppState('jan');
+  const agents = [
+    { kind: 'intro', caseId: 'jan-vat' }, { kind: 'step', caseId: 'jan-vat', stepId: 'kwota' }, { kind: 'consent', caseId: 'jan-vat' },
+    { kind: 'answer', caseId: 'jan-vat', stepId: 'kwota' }, { kind: 'paused', caseId: 'jan-vat' }, { kind: 'payment', itemId: 'jan-zus' },
+  ] as const;
+  agents.forEach((agent, i) => {
+    s = appReducer(s, { type: 'chatAppend', message: { id: `m${i}`, role: i === 3 ? 'user' : 'assistant', text: 't', at: 'x', agent } });
+  });
+  saveState(st, s);
+  const raw = JSON.parse(st.getItem(STORAGE_KEY)!);
+  raw.byPersona.jan.chat.push(
+    { id: 'bad1', role: 'assistant', text: 't', at: 'x', agent: { kind: 'step', caseId: 'jan-vat' } },
+    { id: 'bad2', role: 'assistant', text: 't', at: 'x', agent: { kind: 'nieznany', caseId: 'jan-vat' } },
+    { id: 'bad3', role: 'assistant', text: '', at: 'x', agent: { kind: 'intro', caseId: 'jan-vat' } },
+  );
+  delete raw.byPersona.jan.paid;
+  st.setItem(STORAGE_KEY, JSON.stringify(raw));
+  const back = loadState(st)!;
+  expect(back.byPersona.jan.chat.map((m) => m.agent)).toEqual(agents);
+  expect(back.byPersona.jan.paid).toEqual([]);
+});

@@ -14,7 +14,7 @@ test('Marta widzi tytuł Dziś, sprawę do odpowiedzi i termin', () => {
   expect(within(hero).queryByText(/Krok \d z/)).not.toBeInTheDocument();
   expect(within(hero).getByText('Termin pon. 23.11')).toBeInTheDocument();
   expect(within(hero).getByText('Zostało 6 dni')).toHaveClass('warm');
-  expect(within(hero).getByRole('button', { name: 'Zacznij' })).toBeInTheDocument();
+  expect(within(hero).getByRole('button', { name: 'Wypełnij samodzielnie' })).toBeInTheDocument();
 });
 
 test.each([['jan', 'Do odpowiedzi'], ['ewa', 'Do złożenia'], ['kacper', 'Do zapłaty']] as const)(
@@ -53,7 +53,7 @@ test('szkic pokazuje numer pytania i przycisk „Dokończ sprawę”', () => {
   renderWithApp(<Shell />, { persona: 'jan', now, storage: storageWithDraft('jan', 'jan-vat', 1) });
   expect(screen.getByText('Wyjaśnienie: pytanie 2 z 5')).toBeInTheDocument();
   expect(screen.queryByText(/Krok \d z/)).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Dokończ sprawę' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Dokończ samodzielnie' })).toBeInTheDocument();
 });
 
 test('u Ewy po wysłaniu kafel zostaje z wizytą w urzędzie', () => {

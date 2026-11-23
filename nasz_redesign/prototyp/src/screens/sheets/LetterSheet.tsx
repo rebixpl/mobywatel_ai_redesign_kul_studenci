@@ -8,9 +8,13 @@ import type { SheetState } from '../../state/types';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
 import { useNav } from '../useNav';
+import { CASES } from '../../domain/cases';
+import { initialCaseState } from '../../domain/caseEngine';
+import { heroAction } from '../../domain/caseSelectors';
+import { AGENT_LABEL } from '../caseEntry';
 
 export function LetterSheet({ letterId, back }: { letterId: string; back?: Exclude<SheetState, null> }) {
-  const { persona, now, state, dispatch } = useApp();
+  const { persona, personaState, now, state, dispatch } = useApp();
   const nav = useNav();
   const t = useT();
   const letter = persona.inbox.find((l) => l.id === letterId);
@@ -22,6 +26,10 @@ export function LetterSheet({ letterId, back }: { letterId: string; back?: Exclu
   if (!letter) return null;
   const top = state.nav.stack[state.nav.stack.length - 1];
   const onThisCase = top?.name === 'case' && top.caseId === letter.caseId;
+  // Sprawa z tego pisma, jeszcze do załatwienia: główny przycisk prowadzi do asystenta.
+  const def = letter.caseId ? CASES[letter.caseId] : undefined;
+  const hero = def ? heroAction(def, personaState.cases[def.id] ?? initialCaseState(def)) : null;
+  const action = hero === 'start' || hero === 'resume' ? hero : null;
 
   return (
     <Sheet title={letter.subject} titleLang="pl" onClose={nav.closeSheet} onBack={back ? () => nav.sheetBack(back) : undefined}>
@@ -38,8 +46,11 @@ export function LetterSheet({ letterId, back }: { letterId: string; back?: Exclu
           {letter.body.map((para, i) => <p key={i}>{keepHyphen(fillTemplate(para, now))}</p>)}
         </div>
       </div>
+      {letter.caseId && action ? (
+        <Button icon="spark" onClick={() => { nav.closeSheet(); nav.push({ name: 'assistant', start: letter.caseId! }); }}>{t(AGENT_LABEL[action])}</Button>
+      ) : null}
       {letter.caseId && !onThisCase ? (
-        <Button onClick={() => { nav.closeSheet(); nav.push({ name: 'case', caseId: letter.caseId! }); }}>{t('Przejdź do sprawy')}</Button>
+        <Button variant={action ? 'secondary' : 'primary'} onClick={() => { nav.closeSheet(); nav.push({ name: 'case', caseId: letter.caseId! }); }}>{t('Przejdź do sprawy')}</Button>
       ) : null}
     </Sheet>
   );

@@ -104,6 +104,8 @@ export interface CaseDef {
   /** true tylko dla ewa-dowod */
   userActsAfterSend: boolean;
   serviceId: string;
+  /** Frazy (po `normalize`), którymi osoba prosi asystenta o załatwienie tej sprawy, np. „zaplac mandat”. */
+  intents: string[];
 }
 export interface LogEntry {
   at: string;

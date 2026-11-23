@@ -68,12 +68,20 @@ function readCase(def: CaseDef, raw: unknown): CaseState {
   return state;
 }
 
+const AGENT_FIELDS: Record<string, string[]> = {
+  intro: ['caseId'], step: ['caseId', 'stepId'], consent: ['caseId'], answer: ['caseId', 'stepId'], paused: ['caseId'], payment: ['itemId'],
+};
+const validAgent = (a: unknown) => a === undefined
+  || (isObject(a) && typeof a.kind === 'string' && AGENT_FIELDS[a.kind] !== undefined && AGENT_FIELDS[a.kind]!.every((f) => str(a[f])));
+
 function readChat(raw: unknown): ChatMessage[] {
   if (!Array.isArray(raw)) return [];
   return raw.filter((m): m is ChatMessage =>
     isObject(m) && str(m.id) && (m.role === 'user' || m.role === 'assistant') && str(m.text)
     && (m.sources === undefined || (Array.isArray(m.sources) && m.sources.every((x) => isObject(x) && str(x.label))))
-    && (m.actions === undefined || (Array.isArray(m.actions) && m.actions.every((x) => isObject(x) && str(x.label) && str(x.kind)))));
+    && (m.actions === undefined || (Array.isArray(m.actions) && m.actions.every((x) => isObject(x) && str(x.label) && str(x.kind))))
+    // Wiadomość agenta musi mieć tekst (czytnik ekranu i historia rozmowy go czytają).
+    && validAgent(m.agent) && (m.agent === undefined || (m.text as string).length > 0));
 }
 
 function readPersona(id: PersonaId, raw: unknown): PersonaState | null {
@@ -89,6 +97,7 @@ function readPersona(id: PersonaId, raw: unknown): PersonaState | null {
     readLetters: strings(raw.readLetters),
     hiddenItems: strings(raw.hiddenItems),
     chat: readChat(raw.chat),
+    paid: strings(raw.paid),
   };
 }
 

@@ -9,12 +9,14 @@ import { useT } from '../i18n/useT';
 import { useApp, useCase } from '../state/AppProvider';
 import { Group } from '../ui/Group';
 import { Icon } from '../ui/Icon';
+import { AGENT_LABEL, SELF_LABEL } from './caseEntry';
 import { Row, toneClass } from '../ui/Row';
 import { TopBar } from './TopBar';
 import { useNav } from './useNav';
 
 const HERO_LABEL = { reply: 'Do odpowiedzi', application: 'Do złożenia', payment: 'Do zapłaty' } as const;
-const ACTION_LABEL = { start: 'Zacznij', resume: 'Dokończ sprawę', check: 'Sprawdź status', details: 'Zobacz szczegóły' } as const;
+/** Po wysłaniu; przed nim karta ma przyciski z `caseEntry`. */
+const ACTION_LABEL = { check: 'Sprawdź status', details: 'Zobacz szczegóły' } as const;
 
 function statusLine(s: CaseState, t: T): string | null {
   if (s.status === 'notSent') return t('Nie wysłano. Możesz wysłać ponownie.');
@@ -48,6 +50,7 @@ function HeroTile({ caseId }: { caseId: string }) {
   const label = statusLine(state, tr) ?? tr(details ? 'Wysłano' : HERO_LABEL[def.kind]);
   const draft = draftDetail(def, state, tr);
 
+  const guided = action === 'start' || action === 'resume';
   const onAction = () => {
     if (action === 'start') send({ type: 'start', at: now.toISOString() });
     nav.push(action === 'details' ? { name: 'case', caseId } : { name: 'flow', caseId });
@@ -66,8 +69,13 @@ function HeroTile({ caseId }: { caseId: string }) {
           <small>{dueLabel}</small>
           <b className={toneClass(tone)}>{dueMain}</b>
         </p>
-        <button type="button" className="n-hbtn" onClick={onAction}>{tr(ACTION_LABEL[action])}</button>
+        {guided ? (
+          <button type="button" className="n-hbtn" onClick={() => nav.push({ name: 'assistant', start: caseId })}>
+            <Icon name="spark" />{tr(AGENT_LABEL[action])}
+          </button>
+        ) : <button type="button" className="n-hbtn" onClick={onAction}>{tr(ACTION_LABEL[action as keyof typeof ACTION_LABEL])}</button>}
       </div>
+      {guided ? <button type="button" className="n-hself" onClick={onAction}>{tr(SELF_LABEL[action])}</button> : null}
     </section>
   );
 }

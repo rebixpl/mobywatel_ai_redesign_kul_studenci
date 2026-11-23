@@ -30,7 +30,7 @@ test('całą sprawę Kacpra da się przejść klawiaturą', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   try {
     const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
-    screen.getByRole('button', { name: 'Zacznij' }).focus(); await user.keyboard('{Enter}');
+    screen.getByRole('button', { name: 'Wypełnij samodzielnie' }).focus(); await user.keyboard('{Enter}');
     screen.getByRole('button', { name: 'Tak, mój' }).focus(); await user.keyboard('{Enter}');
     screen.getByRole('radio', { name: 'BLIK' }).focus(); await user.keyboard(' ');
     screen.getByRole('button', { name: 'Wybierz' }).focus(); await user.keyboard('{Enter}');

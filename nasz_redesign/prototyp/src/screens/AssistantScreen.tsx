@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
+import { activeGuideId, guideCaseId, guideIntro, isGuideAnswer, nextGuideMessage } from '../assistant/guide';
 import { DOC_SUGGESTIONS } from '../assistant/rules';
 import { scriptedProvider } from '../assistant/scripted';
 import type { AssistantAction, AssistantProvider } from '../assistant/types';
 import { CASES } from '../domain/cases';
+import { initialCaseState } from '../domain/caseEngine';
 import { SERVICES } from '../domain/services';
 import type { Persona, SourceLink } from '../domain/types';
 import { fillTemplate } from '../lib/template';
@@ -17,6 +19,7 @@ import { SourceNote } from '../ui/SourceNote';
 import { NavBar } from '../ui/NavBar';
 import { EXIT_MS, animates } from '../ui/Sheet';
 import { useNav } from './useNav';
+import { GuideMessage } from './chat/GuideMessage';
 
 const FOLLOW_DISTANCE = 24;
 const MAX_LENGTH = 500;
@@ -148,7 +151,7 @@ function Message({ m, stream, onGrow, onDone, onAction, onSource }: {
   );
 }
 
-export function AssistantScreen(p: { context?: AssistantContext; ask?: string }) {
+export function AssistantScreen(p: { context?: AssistantContext; ask?: string; start?: string }) {
   const { state, persona, personaState, dispatch, now } = useApp();
   const nav = useNav();
   const openService = useOpenService();
@@ -170,12 +173,17 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
   const chat = personaState.chat;
   const last = chat[chat.length - 1];
   // Ostatnie pytanie bez odpowiedzi: pokazujemy „Myślę…” i przygotowujemy odpowiedź.
-  const waiting = last?.role === 'user';
+  const waiting = last?.role === 'user' && !isGuideAnswer(last);
+  // Sprawa prowadzona w rozmowie (z ostatniej wiadomości, która na nią wskazuje).
+  const guided = guideCaseId(chat);
+  const guidedDef = guided ? CASES[guided] : undefined;
+  const guidedState = guidedDef && guidedDef.personaId === persona.id ? personaState.cases[guidedDef.id] ?? initialCaseState(guidedDef) : undefined;
+  const guiding = guidedState?.status === 'draft';
   const title = contextTitle(context, persona, now, t);
   const docKind = context?.documentId ? persona.documents.find((d) => d.id === context.documentId)?.kind : undefined;
   const suggestions = context?.caseId ? CASE_SUGGESTIONS : docKind ? DOC_SUGGESTIONS[docKind] : persona.assistantSuggestions;
-  const askedTexts = new Set(chat.filter((m) => m.role === 'user').map((m) => m.text));
-  const followUps = !fresh && last?.role === 'assistant' ? suggestions.filter((s) => !askedTexts.has(t(s))).slice(0, 2) : [];
+  const askedTexts = new Set(chat.filter((m) => m.role === 'user' && !m.agent).map((m) => m.text));
+  const followUps = !fresh && !guiding && last?.role === 'assistant' ? suggestions.filter((s) => !askedTexts.has(t(s))).slice(0, 2) : [];
 
   const send = (raw: string) => {
     const text = raw.trim().slice(0, MAX_LENGTH);
@@ -235,7 +243,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
   // Odpowiedź jako efekt ostatniej wiadomości: wyjście z ekranu albo wyczyszczenie rozmowy ją anuluje,
   // a pytanie, które zostało bez odpowiedzi, dostaje ją po powrocie.
   useEffect(() => {
-    if (!last || last.role !== 'user') return;
+    if (!last || last.role !== 'user' || isGuideAnswer(last)) return;
     const ctrl = new AbortController();
     const input = { persona, caseStates: personaState.cases, context, history: chat.slice(0, -1), text: last.text, now, lang: t.lang };
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -244,9 +252,11 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
       const publish = () => {
         const id = makeId(Math.random);
         if (animates()) setFresh(id);
+        // Prośba o załatwienie sprawy: sprawa zaczyna się (albo wraca po wyjściu), zanim agent zada pierwsze pytanie.
+        if (r.agent?.kind === 'intro') openCase(r.agent.caseId);
         dispatch({
           type: 'chatAppend',
-          message: { id, role: 'assistant', text: r.text, at: now.toISOString(), sources: r.sources, actions: r.actions, mode: r.mode },
+          message: { id, role: 'assistant', text: r.text, at: now.toISOString(), sources: r.sources, actions: r.actions, mode: r.mode, agent: r.agent },
         });
       };
       if (r.simulatedThinkingMs) timer = setTimeout(publish, r.simulatedThinkingMs);
@@ -258,6 +268,38 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
     };
     // Celowo tylko `last?.id`: odpowiadamy raz na każdą wiadomość, nie przy każdej zmianie stanu.
   }, [last?.id]);
+
+  /** Sprawa gotowa do odpowiedzi w rozmowie: nowa się zaczyna, zakończona „nie” wraca. */
+  const openCase = (caseId: string) => {
+    const def = CASES[caseId];
+    const caseState = def && (personaState.cases[def.id] ?? initialCaseState(def));
+    if (caseState?.status === 'new') dispatch({ type: 'case', caseId, action: { type: 'start', at: now.toISOString() } });
+    if (caseState?.status === 'exited') dispatch({ type: 'case', caseId, action: { type: 'reopen' } });
+  };
+
+  // „Załatw z asystentem”: agent zaczyna sam (bez dymka człowieka). Raz, także w StrictMode.
+  const started = useRef(false);
+  useEffect(() => {
+    const def = p.start ? CASES[p.start] : undefined;
+    if (!def || def.personaId !== persona.id || started.current) return;
+    started.current = true;
+    const at = now.toISOString();
+    const caseState = personaState.cases[def.id] ?? initialCaseState(def);
+    openCase(def.id);
+    const opened = caseState.status === 'new' ? { ...caseState, status: 'draft' as const } : caseState;
+    dispatch({ type: 'chatAppend', message: {
+      id: `intro:${def.id}:${chat.length}`, role: 'assistant', at,
+      text: guideIntro(def, opened, persona, now, t.lang), agent: { kind: 'intro', caseId: def.id },
+    } });
+    // Celowo tylko przy wejściu na ekran.
+  }, []);
+
+  // Kolejny krok albo karta zgody, gdy stan sprawy albo rozmowa tego wymaga.
+  useEffect(() => {
+    if (!guidedDef || !guidedState) return;
+    const next = nextGuideMessage(guidedDef, guidedState, chat, now, t.lang);
+    if (next) dispatch({ type: 'chatAppend', message: { id: next.id, role: 'assistant', text: next.text, at: now.toISOString(), agent: next.agent } });
+  }, [chat, guidedState, guidedDef]);
 
   // Pytanie przekazane z innego ekranu (np. z wyszukiwarki Usług) wysyłamy raz.
   useEffect(() => {
@@ -351,7 +393,10 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string })
         ) : null}
 
         <div className="chat-log" role="log" aria-live="polite" aria-label={t('Rozmowa z asystentem')}>
-          {chat.map((m) => (
+          {chat.map((m) => m.agent && (m.agent.kind === 'step' || m.agent.kind === 'consent') ? (
+            <GuideMessage key={m.id} m={m} latest={activeGuideId(chat, m.agent.caseId) === m.id}
+              onOpenCase={(caseId) => act({ kind: 'openCase', caseId, label: '' })} />
+          ) : (
             <Message key={m.id} m={m} stream={m.id === fresh} onGrow={scrollToEnd} onDone={finishStream}
               onAction={act} onSource={(l) => { nav.pop(); nav.openSource(l); }} />
           ))}

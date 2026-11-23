@@ -97,4 +97,5 @@ export const martaUs: CaseDef = {
   deliveredNote: 'Powiadomimy Cię, gdy urząd wyda decyzję.',
   userActsAfterSend: false,
   serviceId: 'odpowiedz-na-pismo',
+  intents: ['odpowiedz urzedowi', 'odpowiedz na pismo', 'wyslij faktury'],
 };

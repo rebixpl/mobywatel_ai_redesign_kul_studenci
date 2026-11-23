@@ -78,4 +78,5 @@ export const ewaDowod: CaseDef = {
   deliveredNote: 'Odbierz go w urzędzie, w którym składałaś odciski palców. Weź dotychczasowy dowód.',
   userActsAfterSend: true,
   serviceId: 'dowod-osobisty',
+  intents: ['nowy dowod', 'wyrobic dowod', 'wymienic dowod'],
 };

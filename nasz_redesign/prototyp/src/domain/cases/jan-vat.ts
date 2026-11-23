@@ -107,4 +107,5 @@ export const janVat: CaseDef = {
   deliveredNote: 'Powiadomimy Cię, gdy urząd odpowie.',
   userActsAfterSend: false,
   serviceId: 'odpowiedz-na-pismo',
+  intents: ['odpowiedz urzedowi', 'odpowiedz na pismo', 'wyjasnij fakture'],
 };

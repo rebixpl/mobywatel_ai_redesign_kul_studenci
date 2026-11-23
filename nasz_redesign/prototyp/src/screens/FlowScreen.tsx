@@ -26,7 +26,8 @@ const KIND_TITLE: Record<CaseDef['kind'], string> = {
   payment: 'Płatność',
 };
 
-function StepView(p: { step: StepDef; answer?: Answer; answers: Record<string, Answer>; onAnswer: (a: Answer) => void; onDefer: () => void }) {
+/** Krok sprawy według rodzaju; używa go też czat (dymek kroku w ramie rozmowy). */
+export function StepView(p: { step: StepDef; answer?: Answer; answers: Record<string, Answer>; onAnswer: (a: Answer) => void; onDefer: () => void }) {
   const common = { answer: p.answer, answers: p.answers, onAnswer: p.onAnswer, onDefer: p.onDefer };
   switch (p.step.kind) {
     case 'confirm': return <ConfirmStep def={p.step} {...common} />;

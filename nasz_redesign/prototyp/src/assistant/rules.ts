@@ -1,9 +1,10 @@
+import { CASES } from '../domain/cases';
 import { normalize } from '../lib/text';
 import type { DocKind, Persona, TodayItem } from '../domain/types';
 import type { AssistantInput } from './types';
 
 export type RuleId =
-  | 'case-what' | 'case-ignore' | 'case-how' | 'points' | 'oc' | 'inspection' | 'id-valid'
+  | 'case-start' | 'case-what' | 'case-ignore' | 'case-how' | 'points' | 'oc' | 'inspection' | 'id-valid'
   | 'service' | 'student' | 'kdr-valid' | 'kdr-extend' | 'kdr-discounts' | 'zus' | 'lost' | 'sms' | 'hello' | 'fallback';
 
 /**
@@ -40,6 +41,8 @@ interface Rule { id: RuleId; test: (text: string, input: AssistantInput) => bool
 const RULES: Rule[] = [
   // Asystent otwarty z ekranu usługi spoza pokazu: pytanie o to, co tam można załatwić.
   { id: 'service', test: (t, i) => Boolean(i.context?.serviceId) && any(t, ['zalatw', 'uslug', 'co moge']) },
+  // Prośba o załatwienie własnej sprawy (jeszcze niewysłanej): agent zaczyna ją prowadzić w rozmowie.
+  { id: 'case-start', test: (t, i) => startCase(t, i) !== undefined },
   {
     id: 'case-what',
     test: (t, i) =>
@@ -62,6 +65,13 @@ const RULES: Rule[] = [
   { id: 'sms', test: (t) => any(t, ['sms', 'oszust', 'dziwn']) },
   { id: 'hello', test: (t) => any(t, ['czesc', 'dzien dobry', 'pomoz', 'w czym']) },
 ];
+
+/** Sprawa osoby, o której załatwienie prosi tekst (po `normalize`); wysłane się nie liczą. */
+export function startCase(text: string, input: AssistantInput): string | undefined {
+  return Object.values(CASES).find((d) => d.personaId === input.persona.id
+    && !['sent', 'delivered'].includes(input.caseStates[d.id]?.status ?? 'new')
+    && d.intents.some((k) => text.includes(k)))?.id;
+}
 
 export function matchRule(input: AssistantInput): RuleId {
   const text = normalize(input.text);

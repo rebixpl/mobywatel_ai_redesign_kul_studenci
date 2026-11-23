@@ -5,7 +5,10 @@ import { DICT, plural, translate, type Lang, type Vars } from '../i18n';
 import { addDays, formatShort, relativeDue } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
 import { formatPLN } from '../lib/text';
-import { matchRule, zusItem } from './rules';
+import { matchRule, startCase, zusItem } from './rules';
+import { guideIntro } from './guide';
+import { initialCaseState } from '../domain/caseEngine';
+import { normalize } from '../lib/text';
 import type { RuleId } from './rules';
 import type { AssistantAction, AssistantInput, AssistantProvider, AssistantReply } from './types';
 
@@ -210,6 +213,11 @@ function zusReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
 function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
   const tr: Tr = (key, vars) => translate(lang, key, vars);
   switch (rule) {
+    case 'case-start': {
+      const def = CASES[startCase(normalize(polishText(lang, input.text)), input)!]!;
+      const state = input.caseStates[def.id] ?? initialCaseState(def);
+      return { text: guideIntro(def, state, input.persona, input.now, lang), sources: [], actions: [], agent: { kind: 'intro', caseId: def.id } };
+    }
     case 'case-what':
     case 'case-ignore':
     case 'case-how':

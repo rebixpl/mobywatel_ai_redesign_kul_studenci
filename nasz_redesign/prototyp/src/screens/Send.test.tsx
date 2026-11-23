@@ -34,7 +34,7 @@ test('„Zmień” wraca do pytania, a po odpowiedzi od razu do sprawdzenia', ()
 
 test('wysyłka kończy się statusem z numerem, a dwa przytrzymania dają jedną wysyłkę', async () => {
   const { storage } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 3) });
-  fireEvent.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Dokończ samodzielnie' }));
   hold(/Podpisz i wyślij do urzędu/);
   expect(document.querySelector('.sending')).toHaveTextContent('Wysyłanie…');
   // Czytnik słyszy to z jedynego obszaru komunikatów, który istnieje, zanim tekst się pojawi.
@@ -50,7 +50,7 @@ test('wysyłka kończy się statusem z numerem, a dwa przytrzymania dają jedną
 test('brak połączenia: nie wiemy, sprawdzenie, ponowienie, jedna wysyłka', async () => {
   const st = storageWithDraft('marta', 'marta-us', 3, { simulateOffline: true });
   const { storage } = renderWithApp(<Shell />, { persona: 'marta', now, storage: st });
-  fireEvent.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Dokończ samodzielnie' }));
   hold(/Podpisz i wyślij do urzędu/); act(() => vi.advanceTimersByTime(900));
   expect(await screen.findByRole('heading', { level: 1, name: 'Nie wiemy, czy dotarło' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /Wyślij ponownie/ })).not.toBeInTheDocument();
@@ -68,7 +68,7 @@ test('brak połączenia: nie wiemy, sprawdzenie, ponowienie, jedna wysyłka', as
 
 test('wyjście z ekranu w trakcie wysyłania anuluje ją', async () => {
   const { storage } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithDraft('marta', 'marta-us', 3) });
-  fireEvent.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Dokończ samodzielnie' }));
   hold(/Podpisz i wyślij do urzędu/);
   fireEvent(window, new PopStateEvent('popstate')); // przycisk wstecz przeglądarki
   act(() => vi.advanceTimersByTime(2000));

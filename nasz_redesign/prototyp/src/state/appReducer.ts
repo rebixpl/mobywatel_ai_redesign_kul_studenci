@@ -15,6 +15,7 @@ export function initialPersonaState(id: PersonaId): PersonaState {
     readLetters: p.inbox.filter((l) => !l.unreadByDefault).map((l) => l.id),
     hiddenItems: [],
     chat: [],
+    paid: [],
   };
 }
 
@@ -82,8 +83,12 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return updatePersona(state, (p) =>
         p.hiddenItems.includes(action.itemId) ? p : { ...p, hiddenItems: [...p.hiddenItems, action.itemId] });
 
+    case 'payItem':
+      return updatePersona(state, (p) => (p.paid.includes(action.itemId) ? p : { ...p, paid: [...p.paid, action.itemId] }));
+
     case 'chatAppend':
-      return updatePersona(state, (p) => ({ ...p, chat: [...p.chat, action.message] }));
+      // To samo id drugi raz (np. podwójny efekt w StrictMode) nie dubluje wiadomości.
+      return updatePersona(state, (p) => (p.chat.some((m) => m.id === action.message.id) ? p : { ...p, chat: [...p.chat, action.message] }));
 
     case 'chatClear':
       return updatePersona(state, (p) => (p.chat.length === 0 ? p : { ...p, chat: [] }));

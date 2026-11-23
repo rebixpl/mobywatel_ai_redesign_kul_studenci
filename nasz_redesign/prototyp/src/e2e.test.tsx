@@ -13,7 +13,7 @@ describe.each([
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       const { user, storage } = renderWithApp(<Shell />, { persona, now });
-      await user.click(screen.getByRole('button', { name: 'Zacznij' }));
+      await user.click(screen.getByRole('button', { name: 'Wypełnij samodzielnie' }));
       await answerAllStepsHappyPath(user, caseId);
       await holdConfirm();
       expect(await screen.findByText(sentTitle)).toBeInTheDocument();
@@ -25,12 +25,12 @@ describe.each([
 
   test('odświeżenie w połowie wraca na to samo pytanie', async () => {
     const first = renderWithApp(<Shell />, { persona, now });
-    await first.user.click(screen.getByRole('button', { name: 'Zacznij' }));
+    await first.user.click(screen.getByRole('button', { name: 'Wypełnij samodzielnie' }));
     await answerSteps(first.user, caseId, 1);
     const question = screen.getByRole('heading', { level: 1 }).textContent;
     first.unmount();
     const { user } = renderWithApp(<Shell />, { persona, now, storage: first.storage });
-    await user.click(screen.getByRole('button', { name: 'Dokończ sprawę' }));
+    await user.click(screen.getByRole('button', { name: 'Dokończ samodzielnie' }));
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(question!);
   });
 });
@@ -44,7 +44,7 @@ test('Ewa po wysłaniu nadal widzi swoją kolej na Dziś', () => {
 test('aplikacja działa bez pamięci przeglądarki', async () => {
   const { user, storage } = renderWithApp(<Shell />, { persona: 'marta', now, storage: null });
   expect(storage).toBeNull();
-  await user.click(screen.getByRole('button', { name: 'Zacznij' }));
+  await user.click(screen.getByRole('button', { name: 'Wypełnij samodzielnie' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Czy to pismo dotyczy Ciebie i tej ulgi?' })).toBeInTheDocument();
 });
 

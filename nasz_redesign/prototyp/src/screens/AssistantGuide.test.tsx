@@ -1,0 +1,163 @@
+import { act, screen, within } from '@testing-library/react';
+import { CASES } from '../domain/cases';
+import type { CaseDef } from '../domain/types';
+import { Shell } from '../shell/Shell';
+import {
+  answerSteps, dispatchForTest, happyAnswer, holdConfirm, renderWithApp, setLangForTest, setSettingForTest, storageWithDraft,
+} from '../test/render';
+
+const now = new Date(2026, 10, 17, 9, 41);
+const AT = now.toISOString();
+
+const openGuide = (caseId: string) => act(() => dispatchForTest({ type: 'push', screen: { name: 'assistant', start: caseId } }));
+const log = () => within(screen.getByRole('log'));
+const activeSteps = () => document.querySelectorAll('.chat-log .chat-step');
+
+describe.each(Object.values(CASES).map((d) => [d.id, d] as const))('%s z czatu', (_id, def: CaseDef) => {
+  test('wstęp, wszystkie kroki w rozmowie, karta zgody, wysłanie; ekran sprawy pokazuje wysłane', async () => {
+    const { user } = renderWithApp(<Shell />, { persona: def.personaId, now });
+    openGuide(def.id);
+    expect(log().getByText(/Przygotuję to za Ciebie/)).toBeInTheDocument();
+    expect(activeSteps()).toHaveLength(1);
+    await answerSteps(user, def.id, def.steps.length);
+    // Odpowiedzi w rozmowie nie trafiają do dostawcy odpowiedzi.
+    expect(log().queryByText(/nie mam przygotowanej odpowiedzi/)).toBeNull();
+    expect(log().queryByText('Myślę…')).toBeNull();
+    const card = screen.getByRole('group', { name: /Gotowe do/ });
+    for (const row of def.review) expect(card).toHaveTextContent(row.label);
+    vi.useFakeTimers();
+    try {
+      await holdConfirm();
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(card).toHaveTextContent(def.sentTitle.replace(/\{.*?\}/g, '').trim().slice(0, 12));
+    await user.click(within(card).getByRole('button', { name: 'Otwórz sprawę' }));
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+  });
+});
+
+const jan = CASES['jan-vat']!;
+
+test('krok odpowiedziany na innym ekranie: stary dymek gaśnie, czat pyta o następny', () => {
+  renderWithApp(<Shell />, { persona: 'jan', now, storage: storageWithDraft('jan', jan.id, 1) });
+  openGuide(jan.id);
+  const step = jan.steps[1]!;
+  expect(log().getAllByText(step.question.slice(0, 20), { exact: false }).length).toBeGreaterThan(0);
+  act(() => dispatchForTest({ type: 'case', caseId: jan.id, action: { type: 'answer', stepId: step.id, answer: happyAnswer(step, {}), at: AT } }));
+  expect(activeSteps()).toHaveLength(1);
+  expect(log().getAllByText(jan.steps[2]!.question.slice(0, 20), { exact: false }).length).toBeGreaterThan(0);
+});
+
+test('po przeładowaniu rozmowa wraca do tego samego kroku z aktywnym dymkiem', async () => {
+  const first = renderWithApp(<Shell />, { persona: 'jan', now });
+  openGuide(jan.id);
+  await answerSteps(first.user, jan.id, 1);
+  const storage = first.storage;
+  first.unmount();
+  renderWithApp(<Shell />, { persona: 'jan', now, storage });
+  act(() => dispatchForTest({ type: 'push', screen: { name: 'assistant' } }));
+  expect(activeSteps()).toHaveLength(1);
+  expect(document.querySelector('.chat-step')!.closest('.chat-msg')).toHaveTextContent(jan.steps[1]!.question.slice(0, 20));
+});
+
+test('bez połączenia karta pokazuje ponowienie; po powrocie sieci wysyła', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  openGuide(jan.id);
+  await answerSteps(user, jan.id, jan.steps.length);
+  act(() => setSettingForTest('simulateOffline', true));
+  vi.useFakeTimers();
+  try {
+    await holdConfirm();
+    const card = screen.getByRole('group', { name: /Gotowe do/ });
+    expect(card).toHaveTextContent('Nie wiemy, czy dotarło.');
+    act(() => setSettingForTest('simulateOffline', false));
+    const { fireEvent } = await import('@testing-library/react');
+    fireEvent.click(within(card).getByRole('button', { name: 'Sprawdź status' }));
+    await act(async () => { vi.advanceTimersByTime(1000); });
+    expect(card).toHaveTextContent('Wysyłka nie dotarła do urzędu. Możesz wysłać ponownie.');
+    await holdConfirm();
+    expect(card).toHaveTextContent(/JPK|VAT|wysłan/i);
+    expect(within(card).getByRole('button', { name: 'Otwórz sprawę' })).toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('po angielsku wstęp jest przetłumaczony, a pytanie sprawy zostaje po polsku', () => {
+  renderWithApp(<Shell />, { persona: 'jan', now });
+  act(() => setLangForTest('en'));
+  openGuide(jan.id);
+  expect(log().getByText(/I will prepare it for you/)).toBeInTheDocument();
+  expect(document.querySelector('.chat-step')!.closest('.chat-msg')!.querySelector('[lang="pl"]')).not.toBeNull();
+});
+
+test('zamknięcie asystenta w trakcie wysyłki: sprawa zostaje w sprawdzeniu, karta znów aktywna', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  openGuide(jan.id);
+  await answerSteps(user, jan.id, jan.steps.length);
+  vi.useFakeTimers();
+  try {
+    const button = document.querySelector<HTMLElement>('.hold-btn')!;
+    const { fireEvent } = await import('@testing-library/react');
+    fireEvent.keyDown(button, { key: 'Enter' });
+    await act(async () => { vi.advanceTimersByTime(1300); });
+    act(() => dispatchForTest({ type: 'pop' }));
+    await act(async () => { vi.advanceTimersByTime(2000); });
+  } finally {
+    vi.useRealTimers();
+  }
+  act(() => dispatchForTest({ type: 'push', screen: { name: 'assistant' } }));
+  expect(document.querySelector('.hold-btn')).not.toBeNull();
+});
+
+test('„Zmień” wraca do kroku: w logu jeden aktywny krok, po odpowiedzi znów jedna karta', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  openGuide(jan.id);
+  await answerSteps(user, jan.id, jan.steps.length);
+  const editable = jan.review.findIndex((r) => r.editStepId);
+  const card = screen.getByRole('group', { name: /Gotowe do/ });
+  await user.click(within(card).getAllByRole('button', { name: 'Zmień' })[0]!);
+  expect(activeSteps()).toHaveLength(1);
+  const stepIndex = jan.steps.findIndex((s) => s.id === jan.review[editable]!.editStepId);
+  const step = jan.steps[stepIndex]!;
+  const answerBtn = step.kind === 'text' ? step.keep : step.kind === 'confirm' ? step.yes : null;
+  if (answerBtn) await user.click(within(document.querySelector<HTMLElement>('.chat-step')!).getByRole('button', { name: answerBtn }));
+  else {
+    const { fireEvent } = await import('@testing-library/react');
+    const buttons = document.querySelector<HTMLElement>('.chat-step')!.querySelectorAll<HTMLElement>('button');
+    for (const b of buttons) if (/Dalej|Wybierz|Zapisz/.test(b.textContent ?? '')) { fireEvent.click(b); break; }
+  }
+  expect(activeSteps()).toHaveLength(0);
+  expect(document.querySelectorAll('.chat-log .hold-btn')).toHaveLength(1);
+});
+
+test('pytanie wpisane w trakcie: odpowiedź dostawcy, potem znów bieżący krok, wciąż jeden aktywny', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  openGuide(jan.id);
+  await user.type(screen.getByRole('textbox', { name: 'Twoje pytanie' }), 'O co chodzi w tej sprawie?{Enter}');
+  await screen.findAllByText(/Termin/, undefined, { timeout: 3000 });
+  await vi.waitFor(() => expect(document.querySelectorAll('.chat-log .chat-msg.bot').length).toBeGreaterThanOrEqual(4));
+  expect(activeSteps()).toHaveLength(1);
+});
+
+test('„Nie wiem, muszę sprawdzić”: szkic zapisany, bez ponownego pytania', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  openGuide(jan.id);
+  const deferIndex = jan.steps.findIndex((s) => s.kind === 'choice' && s.options.some((o) => o.defer));
+  await answerSteps(user, jan.id, deferIndex);
+  await user.click(within(document.querySelector<HTMLElement>('.chat-step')!).getByRole('radio', { name: /Nie wiem, muszę sprawdzić/ }));
+  expect(log().getByText('Zapisałem szkic. Wróć, gdy sprawdzisz fakturę.')).toBeInTheDocument();
+  expect(activeSteps()).toHaveLength(0);
+});
+
+test('„Nie” na kroku potwierdzenia kończy sprawę i czat mówi, co dalej', async () => {
+  const ewa = CASES['ewa-dowod']!;
+  const confirm = ewa.steps.find((s) => s.kind === 'confirm')!;
+  if (confirm.kind !== 'confirm') throw new Error('brak kroku potwierdzenia');
+  const { user } = renderWithApp(<Shell />, { persona: 'ewa', now });
+  openGuide(ewa.id);
+  await answerSteps(user, ewa.id, ewa.steps.indexOf(confirm));
+  await user.click(within(document.querySelector<HTMLElement>('.chat-step')!).getByRole('button', { name: confirm.no }));
+  expect(log().getByText(confirm.exit.title)).toBeInTheDocument();
+});

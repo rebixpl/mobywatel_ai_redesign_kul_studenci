@@ -11,7 +11,7 @@ test('po angielsku ekran sprawy ma przetłumaczony tytuł, skrót i przycisk', (
   act(() => setLangForTest('en'));
   expect(screen.getByRole('heading', { level: 1, name: 'The tax office asks for 3 invoices for the PIT-37 relief' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 2, name: 'What it is about' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Do it with the assistant' })).toBeInTheDocument();
 });
 
 test('po angielsku pytania zostają po polsku z notą, a przyciski interfejsu są przetłumaczone', async () => {

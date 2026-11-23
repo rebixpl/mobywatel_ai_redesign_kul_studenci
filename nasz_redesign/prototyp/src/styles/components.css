@@ -510,3 +510,8 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .ask-bar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ask-bar:active{transform:scale(.98)}
 @media (min-width:900px) and (min-height:620px){ .ask-bar{bottom:22px} }
+/* Karta sprawy na Dziś: główny przycisk prowadzi do asystenta (iskra), pod nim cicha droga samodzielna. */
+.n-hbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.n-hbtn .ic{font-size:16px}
+.n-hfoot .n-hbtn .ic{--ai-fill:currentColor}
+.n-hself{display:block;width:100%;padding:0 18px 12px;background:var(--n-sf);color:var(--n-pri);font-weight:600;font-size:var(--fs-12);text-align:end;border:0}

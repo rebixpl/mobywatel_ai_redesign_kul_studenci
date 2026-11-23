@@ -1,4 +1,4 @@
-import type { AssistantAction } from '../assistant/types';
+import type { AgentRef, AssistantAction } from '../assistant/types';
 import type { Lang } from '../i18n';
 import type { CaseAction, CaseState, PersonaId, Source } from '../domain/types';
 
@@ -8,7 +8,7 @@ export type Screen =
   | { name: 'case'; caseId: string; focusStatus?: boolean } | { name: 'flow'; caseId: string }
   | { name: 'document'; documentId: string; reveal?: boolean; relative?: number } | { name: 'service'; serviceId: string }
   | { name: 'vehicleHistory'; documentId: string }
-  | { name: 'inbox' } | { name: 'assistant'; context?: AssistantContext; ask?: string } | { name: 'about' }
+  | { name: 'inbox' } | { name: 'assistant'; context?: AssistantContext; ask?: string; start?: string } | { name: 'about' }
   | { name: 'demo' };
 /** `via`: arkusz otwarty jako kolejna strona tego samego arkusza (push) albo powrót do poprzedniej (pop). */
 export type SheetState = ((
@@ -22,9 +22,12 @@ export type SheetState = ((
 export interface ChatMessage {
   id: string; role: 'user' | 'assistant'; text: string; at: string;
   sources?: Source[]; actions?: AssistantAction[]; mode?: 'scripted' | 'model'; error?: boolean;
+  agent?: AgentRef;
 }
 export interface PersonaState {
   cases: Record<string, CaseState>; readLetters: string[]; hiddenItems: string[]; chat: ChatMessage[];
+  /** Pozycje z Dziś zapłacone przez asystenta (np. składka ZUS). */
+  paid: string[];
 }
 export type SettingToggle = 'contrast' | 'largeText' | 'simulateOffline';
 export type Theme = 'auto' | 'light' | 'dark';
@@ -40,7 +43,7 @@ export type AppAction =
   | { type: 'openSheet'; sheet: Exclude<SheetState, null> } | { type: 'closeSheet' }
   | { type: 'case'; caseId: string; action: CaseAction }
   | { type: 'setSetting'; key: SettingToggle; value: boolean } | { type: 'setLang'; lang: Lang } | { type: 'setTheme'; theme: Theme }
-  | { type: 'markLetterRead'; letterId: string } | { type: 'hideItem'; itemId: string }
+  | { type: 'markLetterRead'; letterId: string } | { type: 'hideItem'; itemId: string } | { type: 'payItem'; itemId: string }
   | { type: 'chatAppend'; message: ChatMessage } | { type: 'chatClear' }
   | { type: 'resetPersona' }
   | { type: 'syncFromOtherTab'; byPersona: Record<PersonaId, PersonaState>; settings: Settings };

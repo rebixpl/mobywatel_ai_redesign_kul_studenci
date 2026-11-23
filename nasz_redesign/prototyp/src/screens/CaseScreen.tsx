@@ -6,6 +6,7 @@ import { fillTemplate } from '../lib/template';
 import { useT } from '../i18n/useT';
 import { useApp, useCase } from '../state/AppProvider';
 import { Button } from '../ui/Button';
+import { AGENT_LABEL, SELF_LABEL } from './caseEntry';
 import { Group } from '../ui/Group';
 import { NavBar } from '../ui/NavBar';
 import { Row, toneClass } from '../ui/Row';
@@ -16,7 +17,7 @@ import { useNav } from './useNav';
 import { InfoRow } from '../ui/InfoRow';
 import { useFocusOnChange } from '../ui/useFocusOnChange';
 
-const STAGE_ACTION = { start: 'Zacznij', resume: 'Dokończ', check: 'Sprawdź status' } as const;
+const STAGE_ACTION = { check: 'Sprawdź status' } as const;
 
 export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatus?: boolean }) {
   const { persona, now } = useApp();
@@ -49,9 +50,14 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
     label: tr(stageLabel(s, states[i]!)),
     note: s.note ? tr(s.note) : undefined,
     state: states[i]!,
-    action: states[i] === 'now' && action && action !== 'details'
-      ? <Button onClick={openFlow}>{tr(STAGE_ACTION[action])}</Button>
-      : undefined,
+    action: states[i] !== 'now' || !action || action === 'details' ? undefined
+      : action === 'check' ? <Button onClick={openFlow}>{tr(STAGE_ACTION.check)}</Button>
+      : (
+        <>
+          <Button icon="spark" onClick={() => nav.push({ name: 'assistant', start: caseId })}>{tr(AGENT_LABEL[action])}</Button>
+          <Button variant="secondary" onClick={openFlow}>{tr(SELF_LABEL[action])}</Button>
+        </>
+      ),
   }));
 
   const openSource = () => {

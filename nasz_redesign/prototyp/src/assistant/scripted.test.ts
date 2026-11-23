@@ -118,3 +118,20 @@ test('zgubiona legitymacja: zgłoszenie na uczelni, nie zastrzeganie', async () 
   expect(r.text).toMatch(/nie zastrzega się w mObywatelu/);
   expect(r.actions).toEqual([]);
 });
+
+test.each([
+  ['ewa', 'Muszę wyrobić nowy dowód', 'ewa-dowod'],
+  ['kacper', 'Zapłać mandat', 'kacper-mandat'],
+  ['jan', 'Odpowiedz urzędowi', 'jan-vat'],
+  ['marta', 'Odpowiedz urzędowi w sprawie faktur', 'marta-us'],
+] as const)('%s: „%s” zaczyna sprawę w rozmowie', async (persona, text, caseId) => {
+  expect(matchRule(base(persona, text))).toBe('case-start');
+  const reply = await scriptedProvider.reply(base(persona, text));
+  expect(reply.agent).toEqual({ kind: 'intro', caseId });
+  expect(reply.text).toMatch(/Przygotuję to za Ciebie/);
+});
+
+test('pytanie „jak zapłacić mandat” to dalej wyjaśnienie, a fraza cudzej sprawy nie zaczyna niczego', () => {
+  expect(matchRule(base('kacper', 'Jak zapłacić mandat?'))).toBe('case-how');
+  expect(matchRule(base('jan', 'Muszę wyrobić nowy dowód'))).not.toBe('case-start');
+});

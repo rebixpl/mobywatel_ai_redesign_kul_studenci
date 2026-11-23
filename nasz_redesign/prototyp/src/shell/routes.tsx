@@ -54,7 +54,7 @@ export function renderScreen(screen: Screen): ReactNode {
     case 'document':
       return <DocumentScreen documentId={screen.documentId} reveal={screen.reveal} relative={screen.relative} />;
     case 'assistant':
-      return <AssistantScreen context={screen.context} ask={screen.ask} />;
+      return <AssistantScreen context={screen.context} ask={screen.ask} start={screen.start} />;
     case 'demo':
       return <DemoPanel variant="screen" />;
   }
