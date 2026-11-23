@@ -146,36 +146,25 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
   box-shadow:0 12px 26px -10px rgba(76,52,230,.75),inset 0 1px 1px rgba(255,255,255,.45),inset 0 -6px 12px -6px rgba(20,10,90,.5)}
 .app[data-theme="dark"] .ai-orb{box-shadow:0 12px 26px -10px rgba(0,0,0,.8),0 0 22px -6px rgba(124,77,232,.6),inset 0 1px 1px rgba(255,255,255,.35),inset 0 -6px 12px -6px rgba(20,10,90,.5)}
 .app[data-contrast="on"] .ai-orb{background:var(--n-pri);box-shadow:0 0 0 2px var(--n-ink)}
-/* Buźka asystenta: scenka w pętli 16 s. Rozgląda się, mruga, cieszy się (^ ^), puszcza oko,
-   zamyśla się, dziwi się. Oczy dodatkowo idą za palcem (.f-gaze, ustawia AssistantFace). */
+/* Buźka asystenta: stoi. Raz w sesji, po wejściu do aplikacji, wita się (mrugnięcie i uśmiech „^ ^”, 2,4 s),
+   potem bez ruchu: pętla rozprasza przy czytaniu terminów (WCAG 2.2.2). Klasę .greet daje AssistantFace. */
 .ai-face{width:1.2em;height:1.2em;overflow:visible;fill:none}
 .ai-face rect{fill:#fff}
-.ai-face path,.ai-face ellipse{stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ai-face path{stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ai-face .f-grin{fill:#fff}
-.ai-face :is(.f-look,.f-open,.f-eye-l,.f-eye-r,.f-o){transform-box:fill-box;transform-origin:center}
-.ai-face .f-gaze{transition:transform 220ms cubic-bezier(.2,.8,.2,1)}
-.ai-face .f-look{animation:f-look 16s cubic-bezier(.45,0,.25,1) infinite}
-.ai-face .f-open{animation:f-open 16s ease-in-out infinite}
-.ai-face .f-eye-l{animation:f-blink-l 16s ease-in-out infinite}
-.ai-face .f-eye-r{animation:f-blink-r 16s ease-in-out infinite}
-.ai-face .f-happy{opacity:0;animation:f-happy 16s ease-in-out infinite}
-.ai-face .f-smile{animation:f-smile 16s ease-in-out infinite}
-.ai-face .f-grin{opacity:0;animation:f-happy 16s ease-in-out infinite}
-.ai-face .f-flat{opacity:0;animation:f-flat 16s ease-in-out infinite}
-.ai-face .f-o{opacity:0;animation:f-o 16s cubic-bezier(.2,.8,.2,1) infinite}
-.ai-orb .ai-face{animation:f-bob 16s ease-in-out infinite}
-@keyframes f-look{0%,10%,34%,60%,76%,100%{transform:translate(0,0)}13%,21%{transform:translate(-2px,0)}24%,31%{transform:translate(2px,0)}63%,73%{transform:translate(.6px,-1.6px)}}
-@keyframes f-open{0%,39%,53%,76%,85%,100%{opacity:1;transform:scale(1)}40%,52%{opacity:0;transform:scale(1)}78%,83%{opacity:1;transform:scale(1.18)}}
-@keyframes f-blink-l{0%,33%,35%,85%,87%,89%,100%{transform:scaleY(1)}34%,86%,88%{transform:scaleY(.12)}}
-@keyframes f-blink-r{0%,33%,35%,56%,61.5%,85%,87%,89%,100%{transform:scaleY(1)}34%,57.5%,60%,86%,88%{transform:scaleY(.12)}}
-@keyframes f-happy{0%,39.5%,52.5%,100%{opacity:0}40.5%,51.5%{opacity:1}}
-@keyframes f-smile{0%,39.5%,52.5%,62.5%,73.5%,76.5%,84.5%,100%{opacity:1}40.5%,51.5%,63.5%,72.5%,77.5%,83.5%{opacity:0}}
-@keyframes f-flat{0%,62.5%,73.5%,100%{opacity:0}63.5%,72.5%{opacity:1}}
-@keyframes f-o{0%,76.5%,84.5%,100%{opacity:0;transform:scale(.4)}78%,83.5%{opacity:1;transform:scale(1)}}
-@keyframes f-bob{0%,40%,52%,100%{transform:translateY(0)}43%,49%{transform:translateY(-1.5px)}46%{transform:translateY(.5px)}}
-/* Naciśnięcie: buźka się cieszy. */
-.n-fab:active .ai-face :is(.f-open,.f-smile){animation:none;opacity:0}
-.n-fab:active .ai-face :is(.f-happy,.f-grin){animation:none;opacity:1}
+.ai-face .f-open{transform-box:fill-box;transform-origin:center}
+.ai-face :is(.f-happy,.f-grin){opacity:0}
+.ai-face.greet .f-open{animation:f-hi-blink 2.4s ease-in-out .8s 1 both,f-hi-calm 2.4s ease-in-out .8s 1 both}
+.ai-face.greet .f-smile{animation:f-hi-calm 2.4s ease-in-out .8s 1 both}
+.ai-face.greet :is(.f-happy,.f-grin){animation:f-hi-happy 2.4s ease-in-out .8s 1 both}
+.ai-orb .ai-face.greet{animation:f-hi-bob 2.4s ease-in-out .8s 1 both}
+@keyframes f-hi-blink{0%,14%,20%,100%{transform:scaleY(1)}17%{transform:scaleY(.12)}}
+@keyframes f-hi-calm{0%,36%,80%,100%{opacity:1}39%,77%{opacity:0}}
+@keyframes f-hi-happy{0%,36%,80%,100%{opacity:0}39%,77%{opacity:1}}
+@keyframes f-hi-bob{0%,38%,58%,100%{transform:translateY(0)}44%{transform:translateY(-1.5px)}51%{transform:translateY(.4px)}}
+/* Naciśnięcie: buźka się cieszy. !important zamiast animation:none, bo zdjęcie animacji po puszczeniu odpaliłoby powitanie od nowa. */
+.n-fab:active .ai-face :is(.f-open,.f-smile){opacity:0!important}
+.n-fab:active .ai-face :is(.f-happy,.f-grin){opacity:1!important}
 @media (prefers-reduced-motion:reduce){ .ai-face,.ai-face *{animation:none!important;transition:none!important} }
 @media (max-width:359px){ .n-tabs{left:8px;right:8px;gap:6px} .n-fab{width:54px;height:54px} }
 /* Ikona asystenta (przycisk na pasku, „Zapytaj asystenta”, „Zapytaj”): kreski fali „oddychają” po kolei trzy razy po wejściu, potem stoją (ruch bez końca rozprasza). */
