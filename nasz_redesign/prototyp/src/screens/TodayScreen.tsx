@@ -1,6 +1,5 @@
 import { CASES } from '../domain/cases';
 import { heroAgentLine } from '../assistant/guide';
-import { AgentNote } from '../ui/AgentNote';
 import { currentStage, dueTone, heroAction, needsDecision, stageLabel } from '../domain/caseSelectors';
 import type { CaseDef, CaseState, TodayItem } from '../domain/types';
 import { addDays, countdown, formatLong, formatShort, monthShort, relativeAgo, relativeDue } from '../lib/dates';
@@ -65,21 +64,23 @@ function HeroTile({ caseId }: { caseId: string }) {
         <p className="n-hlabel">{label}</p>
         <button type="button" className="n-ht" onClick={() => nav.push({ name: 'case', caseId })}>{t(def.title)}</button>
         <p className="n-hfrom">{def.authority}</p>
-        {draft ? <p className="n-hdraft">{tr('{stage}: {detail}', { stage: tr(stage.short), detail: draft })}</p> : null}
+        {/* Postęp mówi linijka agenta niżej; tu tylko, gdy jej nie ma. */}
+        {draft && !agentLine ? <p className="n-hdraft">{tr('{stage}: {detail}', { stage: tr(stage.short), detail: draft })}</p> : null}
       </div>
-      <div className="n-hfoot">
-        {agentLine ? <AgentNote text={agentLine} /> : null}
+      <div className={guided ? 'n-hfoot guided' : 'n-hfoot'}>
+        {agentLine ? <p className="n-hagent"><Icon name="spark" />{agentLine}</p> : null}
         <p className="n-hdue">
           <small>{dueLabel}</small>
           <b className={toneClass(tone)}>{dueMain}</b>
         </p>
+        {/* Droga samodzielna cicho obok terminu, główny przycisk na całą szerokość pod spodem. */}
+        {guided ? <button type="button" className="n-hself" onClick={onAction}>{tr(SELF_LABEL[action])}</button> : null}
         {guided ? (
           <button type="button" className="n-hbtn" onClick={() => nav.push({ name: 'assistant', start: caseId })}>
             <Icon name="spark" />{tr(AGENT_LABEL[action])}
           </button>
         ) : <button type="button" className="n-hbtn" onClick={onAction}>{tr(ACTION_LABEL[action as keyof typeof ACTION_LABEL])}</button>}
       </div>
-      {guided ? <button type="button" className="n-hself" onClick={onAction}>{tr(SELF_LABEL[action])}</button> : null}
     </section>
   );
 }

@@ -51,7 +51,7 @@ test('po wysłaniu kafel znika, a sprawa toczy się bez udziału', () => {
 
 test('szkic pokazuje numer pytania i przycisk „Dokończ sprawę”', () => {
   renderWithApp(<Shell />, { persona: 'jan', now, storage: storageWithDraft('jan', 'jan-vat', 1) });
-  expect(screen.getByText('Wyjaśnienie: pytanie 2 z 5')).toBeInTheDocument();
+  expect(screen.getByText(/Zostały 3 pytania\./)).toBeInTheDocument();
   expect(screen.queryByText(/Krok \d z/)).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Dokończ samodzielnie' })).toBeInTheDocument();
 });

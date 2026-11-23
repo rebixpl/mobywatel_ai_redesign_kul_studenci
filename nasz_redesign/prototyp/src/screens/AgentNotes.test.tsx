@@ -4,9 +4,9 @@ import { dispatchForTest, renderWithApp, setLangForTest } from '../test/render';
 
 const now = new Date(2026, 10, 17, 9, 41);
 
-test('Dziś Jana: linijka agenta w znaku AI', () => {
+test('Dziś Jana: linijka agenta z iskrą AI', () => {
   renderWithApp(<Shell />, { persona: 'jan', now });
-  expect(screen.getByText('Agent ma fakturę FV 114/2026 i szkic wyjaśnienia. Zostały 4 pytania.').closest('.ai-edge')).not.toBeNull();
+  expect(screen.getByText('Agent ma fakturę FV 114/2026 i szkic wyjaśnienia. Zostały 4 pytania.').querySelector('.ic')).not.toBeNull();
 });
 
 test('Dziś po angielsku: linijka agenta przetłumaczona', () => {
