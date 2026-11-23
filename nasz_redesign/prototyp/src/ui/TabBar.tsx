@@ -3,6 +3,7 @@ import type { CSSProperties, PointerEvent } from 'react';
 import type { IconName } from '../domain/types';
 import type { Tab } from '../state/types';
 import { useT } from '../i18n/useT';
+import { AssistantFace } from './AssistantFace';
 import { Icon } from './Icon';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -112,7 +113,7 @@ export function TabBar(p: { tab: Tab; onTab: (t: Tab) => void; onAssistant: () =
         ))}
       </div>
       <button type="button" className="n-fab ai-orb" aria-label={tr('Asystent')} onClick={p.onAssistant}>
-        <Icon name="spark" />
+        <AssistantFace />
       </button>
     </nav>
   );
