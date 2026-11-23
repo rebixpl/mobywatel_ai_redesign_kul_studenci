@@ -103,7 +103,7 @@ test('KDR: ważność karty rodzica i dzieci, przedłużenie i ulgi', async () =
   for (const q of ['Jakie ulgi mam z kartą?', 'Jakie mam ulgi?']) expect(matchRule(base('marta', q, kdr))).toBe('kdr-discounts');
   const valid = await scriptedProvider.reply(base('marta', 'Do kiedy jest ważna karta?', kdr));
   expect(valid.text).toMatch(/Twoja karta jest ważna bezterminowo/);
-  expect(valid.text).toMatch(/Zofia: do \d\d\.\d\d\.\d{4}/);
+  expect(valid.text).toMatch(/Najwcześniej kończy się karta: Zofia, \d\d\.\d\d\.\d{4}/);
   expect(valid.actions).toContainEqual({ kind: 'openDocument', documentId: 'kdr', label: 'Pokaż dokument' });
   const extend = await scriptedProvider.reply(base('marta', 'Jak przedłużyć kartę dziecka?', kdr));
   expect(extend.text).toMatch(/25/);
@@ -204,9 +204,10 @@ test('odpowiedzi z liczbą albo datą niosą ją osobno, do pokazania wizualnie'
   // Kacper ma okres próbny (limit 20), Marta nie (limit 24).
   expect(await stat('kacper', 'Ile mam punktów karnych?')).toEqual({ kind: 'meter', value: 3, max: 20, tone: 'ok' });
   expect(await stat('marta', 'Ile mam punktów karnych?')).toEqual({ kind: 'meter', value: 5, max: 24, tone: 'ok' });
-  expect(await stat('kacper', 'Do kiedy ważna jest legitymacja?')).toEqual({ kind: 'figure', label: 'Ważna do', value: '31.03.2027' });
-  expect(await stat('marta', 'Do kiedy ważny jest mój dowód?')).toEqual({ kind: 'figure', label: 'Ważny do', value: '20.05.2031' });
-  expect(await stat('jan', 'Ile mam do zapłaty w ZUS?')).toMatchObject({ kind: 'figure', label: 'Do zapłaty', value: expect.stringMatching(/zł$/) });
+  // Do końca mniej niż rok: „zostało X dni”; dalej sam kolor.
+  expect(await stat('kacper', 'Do kiedy ważna jest legitymacja?')).toEqual({ kind: 'figure', label: 'Ważna do', value: '31.03.2027', due: 'zostały 134 dni', tone: 'ok' });
+  expect(await stat('marta', 'Do kiedy ważny jest mój dowód?')).toEqual({ kind: 'figure', label: 'Ważny do', value: '20.05.2031', tone: 'ok' });
+  expect(await stat('jan', 'Ile mam do zapłaty w ZUS?')).toMatchObject({ kind: 'figure', label: 'Do zapłaty', value: expect.stringMatching(/zł$/), due: 'zostały 3 dni', tone: 'warn' });
   expect(await stat('marta', 'Dzień dobry')).toBeUndefined();
 });
 
@@ -225,4 +226,18 @@ test('tekst o OC i badaniu: gdy nic się nie kończy, jedno zdanie; jeden pojazd
   const text = async (p: PersonaId, q: string) => (await scriptedProvider.reply(base(p, q))).text;
   expect(await text('jan', 'Kiedy mam badanie techniczne?')).toBe('Wszystkie Twoje pojazdy mają ważne badanie techniczne.');
   expect(await text('ewa', 'Kiedy kończy się OC?')).toBe('OC pojazdu Fiat Panda 1.2 jest ważne do 14.06.2027.');
+});
+
+test('pytanie o sprawę pokazuje termin z dniami i kolorem; karty bliskich KDR jako lista', async () => {
+  const stat = async (p: PersonaId, text: string) => (await scriptedProvider.reply(base(p, text))).stat;
+  expect(await stat('kacper', 'O co chodzi z tym mandatem?')).toEqual({ kind: 'figure', label: 'Termin', value: 'niedz.\u00a022.11', due: 'zostało 5 dni', tone: 'warn' });
+  const kdr = await scriptedProvider.reply(base('marta', 'Do kiedy jest ważna karta?', { documentId: 'kdr' }));
+  expect(kdr.stat).toMatchObject({ kind: 'list', label: 'Karty bliskich' });
+  const rows = kdr.stat?.kind === 'list' ? kdr.stat.rows : [];
+  expect(rows.map((r) => [r.title, r.note])).toEqual([['Tomasz', 'Mąż'], ['Zofia', 'Córka'], ['Antoni', 'Syn'], ['Helena', 'Córka']]);
+  expect(rows[0]).toMatchObject({ value: 'bezterminowo' });
+  expect(rows.slice(1).every((r) => r.tone === 'ok' && !r.due)).toBe(true);
+  // Daty kart są na liście; tekst mówi o własnej karcie i o tej, która kończy się najwcześniej.
+  expect(kdr.text).not.toMatch(/•/);
+  expect(kdr.text).toMatch(/Najwcześniej kończy się karta: Zofia/);
 });

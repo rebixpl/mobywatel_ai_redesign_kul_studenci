@@ -133,14 +133,14 @@ function StatView({ stat }: { stat: AnswerStat }) {
           {stat.rows.map((r) => (
             <li key={r.title + r.value} data-tone={r.tone}>
               <span className="chat-rows-top"><b>{r.title}</b>{r.due ? <em>{r.due}</em> : null}</span>
-              {r.days !== undefined ? (
+              {r.days !== undefined && r.days <= 365 ? (
                 // Pasek: ile zostało z roku ważności (OC i badanie są na rok).
                 <span className="chat-bar" aria-hidden="true"><i style={{ width: `${Math.max(2, Math.min(100, r.days / 3.65))}%` }} /></span>
               ) : null}
               <span className="chat-rows-sub">
                 {r.detail ? <span className="chat-plate">{r.detail}</span> : null}
                 {r.note ? <span className="chat-rows-note">{r.note}</span> : null}
-                <span className="chat-rows-date">{t('ważne do {date}', { date: r.value })}</span>
+                <span className="chat-rows-date">{r.days !== undefined ? t('ważne do {date}', { date: r.value }) : r.value}</span>
               </span>
             </li>
           ))}
@@ -150,9 +150,9 @@ function StatView({ stat }: { stat: AnswerStat }) {
   }
   if (stat.kind === 'figure') {
     return (
-      <div className="chat-stat" aria-hidden="true">
+      <div className="chat-stat" data-tone={stat.tone} aria-hidden="true">
         <small>{stat.label}</small>
-        <b>{stat.value}</b>
+        <p className="chat-fig"><b>{stat.value}</b>{stat.due ? <em>{stat.due}</em> : null}</p>
       </div>
     );
   }

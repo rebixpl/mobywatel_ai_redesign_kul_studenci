@@ -25,7 +25,7 @@ export type AgentRef =
 /** Liczba z odpowiedzi do pokazania wizualnie: licznik z limitem (punkty karne) albo duża wartość z podpisem (data, kwota). */
 export type AnswerStat =
   | { kind: 'meter'; value: number; max: number; tone: Tone }
-  | { kind: 'figure'; label: string; value: string }
+  | { kind: 'figure'; label: string; value: string; due?: string; tone?: Tone }
   | { kind: 'list'; label: string; rows: StatRow[] };
 /** Wiersz listy (pojazd): data, dni do końca („zostało 16 dni”) i kolor (do 30 dni bursztynowy, do 7 czerwony). */
 export interface StatRow { title: string; detail?: string; note?: string; value: string; days?: number; due?: string; tone?: Tone }

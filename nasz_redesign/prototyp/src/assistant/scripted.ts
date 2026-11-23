@@ -1,12 +1,13 @@
 import { CASES } from '../domain/cases';
 import { SERVICES } from '../domain/services';
-import type { CaseDef, DocKind, DocumentDef, Persona, Source } from '../domain/types';
+import type { CaseDef, DocKind, DocumentDef, Persona, Source, Tone } from '../domain/types';
+import { dueTone } from '../domain/caseSelectors';
 import { DICT, plural, translate, type Lang, type Vars } from '../i18n';
 import { addDays, formatShort, relativeDue } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
 import { formatPLN } from '../lib/text';
 import { hasKeyword, matchRule, startCase, zusItem } from './rules';
-import type { StatRow } from './types';
+import type { AnswerStat, StatRow } from './types';
 import { guideCaseId, guideIntro } from './guide';
 import { initialCaseState } from '../domain/caseEngine';
 import { normalize } from '../lib/text';
@@ -82,12 +83,14 @@ function caseReply(rule: 'case-what' | 'case-ignore' | 'case-how', input: Assist
   const done = afterSend(def, input, tr);
   if (rule === 'case-what') {
     const status = done ?? tr('Termin: {date}.', { date: deadline(def, input.now, lang) });
-    return { text: `${fill(def.summary)} ${status}`, sources, actions: open };
+    const stat = done ? undefined : deadlineFigure(tr('Termin'), input.now, def.deadlineInDays, lang);
+    return { text: `${fill(def.summary)} ${status}`, sources, actions: open, ...(stat ? { stat } : {}) };
   }
   if (rule === 'case-ignore') {
     const text = done
       ?? tr('Termin mija {date}. Nie wiem, co urząd zrobi po terminie w Twojej sprawie, więc nie będę zgadywać. Najbezpieczniej odpowiedzieć przed terminem.', { date: day(input.now, def.deadlineInDays, lang) });
-    return { text, sources, actions: open };
+    const stat = done ? undefined : deadlineFigure(tr('Termin'), input.now, def.deadlineInDays, lang);
+    return { text, sources, actions: open, ...(stat ? { stat } : {}) };
   }
   const text = done ?? tr('Przeprowadzę Cię przez to w kilku pytaniach. Na końcu wszystko sprawdzisz przed wysłaniem.');
   return { text, sources: [], actions: open };
@@ -109,15 +112,37 @@ function pointsReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   };
 }
 
-/** Pojazd na liście w odpowiedzi: dni do końca; w ciągu 30 dni bursztynowo, do 7 dni czerwono. */
-function vehicleRow(v: DocumentDef, date: string, now: Date, lang: Lang): StatRow {
-  const row: StatRow = { title: field(v, 'Marka i model') ?? '', detail: field(v, 'Numer rejestracyjny'), value: date };
+/** Dni od dziś do daty „DD.MM.RRRR” (bez daty w tej postaci: undefined). */
+function daysUntil(date: string, now: Date): number | undefined {
   const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(date);
-  if (!row.detail) delete row.detail;
-  if (!m) return row;
+  if (!m) return undefined;
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const days = Math.round((new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime() - start.getTime()) / 864e5);
-  return { ...row, days, due: relativeDue(days, lang), tone: days <= 7 ? 'alert' : days <= 30 ? 'warn' : 'ok' };
+  return Math.round((new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime() - start.getTime()) / 864e5);
+}
+
+/** Ważność (dokument, OC, karta): w ciągu 30 dni bursztynowo, do 7 dni czerwono; „zostało X dni” tylko w ostatnim roku. */
+function validity(date: string, now: Date, lang: Lang): { days?: number; due?: string; tone?: Tone } {
+  const days = daysUntil(date, now);
+  if (days === undefined) return {};
+  const tone: Tone = days <= 7 ? 'alert' : days <= 30 ? 'warn' : 'ok';
+  return days <= 365 ? { days, due: relativeDue(days, lang), tone } : { days, tone };
+}
+
+/** Termin w sprawie albo płatności: kolor jak na Dziś (do 7 dni bursztynowo, do 2 czerwono). */
+function deadlineFigure(label: string, now: Date, days: number, lang: Lang): AnswerStat {
+  return { kind: 'figure', label, value: day(now, days, lang), due: relativeDue(days, lang), tone: dueTone(days) ?? 'ok' };
+}
+
+/** Data ważności jako duży napis z kolorem i (w ostatnim roku) dniami do końca. */
+function figure(label: string, date: string, now: Date, lang: Lang): AnswerStat {
+  const { due, tone } = validity(date, now, lang);
+  return { kind: 'figure', label, value: date, ...(due ? { due } : {}), ...(tone ? { tone } : {}) };
+}
+
+/** Pojazd na liście w odpowiedzi: model, tablica, data i dni do końca. */
+function vehicleRow(v: DocumentDef, date: string, now: Date, lang: Lang): StatRow {
+  const plate = field(v, 'Numer rejestracyjny');
+  return { title: field(v, 'Marka i model') ?? '', ...(plate ? { detail: plate } : {}), value: date, ...validity(date, now, lang) };
 }
 
 /** Każdy pojazd osoby (przy pytaniu z ekranu pojazdu tylko ten). Etykiety i wartości z rejestru zostają po polsku. */
@@ -166,7 +191,7 @@ function idReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   if (!id || !until) return { text: tr('Nie widzę dowodu osobistego w Twoich dokumentach.'), sources: [], actions: [] };
   return {
     text: tr('Twój dowód osobisty jest ważny do {date}.', { date: fillTemplate(until, input.now, lang) }),
-    stat: { kind: 'figure', label: tr('Ważny do'), value: fillTemplate(until, input.now, lang) },
+    stat: figure(tr('Ważny do'), fillTemplate(until, input.now, lang), input.now, lang),
     sources: [{ label: 'mDowód', icon: 'cards' }],
     actions: [showDocument(id.id, tr)],
   };
@@ -178,7 +203,7 @@ function studentReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   if (!card || !until) return { text: tr('Nie widzę legitymacji studenckiej w Twoich dokumentach.'), sources: [], actions: [] };
   return {
     text: tr('Twoja legitymacja studencka jest ważna do {date}.', { date: fillTemplate(until, input.now, lang) }),
-    stat: { kind: 'figure', label: tr('Ważna do'), value: fillTemplate(until, input.now, lang) },
+    stat: figure(tr('Ważna do'), fillTemplate(until, input.now, lang), input.now, lang),
     sources: [{ label: 'mLegitymacja', icon: 'cards' }],
     actions: [showDocument(card.id, tr)],
   };
@@ -196,11 +221,20 @@ function kdrReply(rule: 'kdr-valid' | 'kdr-extend' | 'kdr-discounts', input: Ass
   const relatives = card.relatives ?? [];
   if (rule === 'kdr-valid') {
     const own = card.status.text.includes('bezterminowo') ? tr('Twoja karta jest ważna bezterminowo.') : `${tr(card.status.text)}.`;
-    const lines = relatives.map((r) => `• ${r.validUntil
-      ? tr('{name}: do {date}', { name: firstName(r.name), date: fillTemplate(r.validUntil, input.now, lang) })
-      : tr('{name}: bezterminowo', { name: firstName(r.name) })}`);
-    const text = lines.length ? [own, tr('Karty bliskich:'), ...lines].join('\n') : own;
-    return { text, sources: [{ label: 'Karta Dużej Rodziny', icon: 'cards' }], actions };
+    // Karty bliskich są listą nad tekstem; tekst mówi o własnej karcie i o tej, która kończy się najwcześniej.
+    const rows: StatRow[] = relatives.map((r) => {
+      const date = r.validUntil ? fillTemplate(r.validUntil, input.now, lang) : undefined;
+      const base = { title: firstName(r.name), ...(r.relation ? { note: tr(r.relation) } : {}) };
+      return date ? { ...base, value: date, ...validity(date, input.now, lang) } : { ...base, value: tr('bezterminowo') };
+    });
+    const first = relatives.filter((r) => r.validUntil).sort((a, b) => daysOf(a.validUntil!) - daysOf(b.validUntil!))[0];
+    const soonest = first
+      ? ` ${tr('Najwcześniej kończy się karta: {name}, {date}.', { name: firstName(first.name), date: fillTemplate(first.validUntil!, input.now, lang) })}`
+      : '';
+    return {
+      text: own + soonest, sources: [{ label: 'Karta Dużej Rodziny', icon: 'cards' }], actions,
+      ...(rows.length ? { stat: { kind: 'list' as const, label: tr('Karty bliskich'), rows } } : {}),
+    };
   }
   if (rule === 'kdr-extend') {
     const first = relatives.filter((r) => r.validUntil).sort((a, b) => daysOf(a.validUntil!) - daysOf(b.validUntil!))[0];
@@ -265,7 +299,7 @@ function zusReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const fill = (s: string) => fillTemplate(tr(s), input.now, lang);
   return {
     text: `${fill(item.title)}: ${formatPLN(item.amount ?? 0)}. ${tr('Termin: {date}.', { date: when })}`,
-    stat: { kind: 'figure', label: tr('Do zapłaty'), value: formatPLN(item.amount ?? 0) },
+    stat: { kind: 'figure', label: tr('Do zapłaty'), value: formatPLN(item.amount ?? 0), due: relativeDue(days, lang), tone: dueTone(days) ?? 'ok' },
     sources: formatSources(item.sources, fill),
     actions: [],
   };

@@ -233,6 +233,10 @@
 .chat-stat[data-tone="ok"] .chat-seg i.on{background:var(--n-ok)}
 .chat-stat[data-tone="warn"] .chat-seg i.on{background:var(--tint-amber-fg)}
 .chat-stat[data-tone="alert"] .chat-seg i.on{background:var(--n-alert)}
+.chat-fig{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.chat-fig em{font-style:normal;font-size:var(--fs-12);font-weight:650;padding:3px 10px;border-radius:var(--r-pill);background:var(--tint-green-bg);color:var(--tint-green-fg)}
+.chat-stat[data-tone="warn"] .chat-fig em{background:var(--tint-amber-bg);color:var(--tint-amber-fg)}
+.chat-stat[data-tone="alert"] .chat-fig em{background:var(--tint-red-bg);color:var(--tint-red-fg)}
 .chat-rows{display:flex;flex-direction:column}
 /* Pojazd: model i „zostało X dni” w kolorze stanu, pasek tego, co zostało z roku ważności, pod nim tablica i data. */
 .chat-rows li{display:flex;flex-direction:column;gap:6px;padding:10px 0;--tone:var(--n-ok)}
