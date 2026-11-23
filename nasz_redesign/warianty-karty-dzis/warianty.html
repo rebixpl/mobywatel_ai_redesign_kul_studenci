@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="pl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Karta sprawy na dziś · mObywatel</title>
+<style>
+:root {
+  color-scheme:light;
+  --page:#f6f5ef; --surface:#fffef9; --ink:#202823; --muted:#586159; --line:#cecec3;
+  --board:#e8e9df; --dot:#caccbe; --accent:#9b371f; --active:#26362d; --active-ink:#fffdf3;
+  --phone:#f6f6f1; --bezel:#415047; --frame:#edf0e4; --soft:#ebeee5;
+  --paper:#fdf1df; --paper-line:#cbb498; --stamp:#863b27; --stamp-bg:#f4c4a1;
+  --btn:#293d33; --btn-ink:#fffef6; --ai:#614d88; --ai-bg:#ece6fc; --warm:#75351c;
+  --warm-bg:#f6ddbc; --urgent:#8f201e; --urgent-bg:#ffdcd1; --folder:#f1d392; --folder-ink:#5a401a;
+  --focus:#0959c4; --shadow:0 8px 14px -10px #20382640;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; color:var(--ink); background:var(--page)
+}
+:root[data-theme=dark] {
+  color-scheme:dark; --page:#161c18; --surface:#232b25; --ink:#f6f4e9; --muted:#bdc3b8; --line:#526054;
+  --board:#202a23; --dot:#3c483d; --accent:#ffac8c; --active:#cfe3ca; --active-ink:#17251c;
+  --phone:#1c231e; --bezel:#8b9787; --frame:#28312b; --soft:#303a32;
+  --paper:#382d26; --paper-line:#77614d; --stamp:#ffc4a5; --stamp-bg:#614032;
+  --btn:#d1e4c9; --btn-ink:#17271b; --ai:#dbc8ff; --ai-bg:#372e49; --warm:#ffd8ab;
+  --warm-bg:#4d3928; --urgent:#ffd3c7; --urgent-bg:#612e27; --folder:#624d2c; --folder-ink:#ffdfa6;
+  --focus:#97c8ff; --shadow:0 8px 14px -10px #0009
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,h4,p,figure,ul,ol {margin:0}
+body {min-height:100vh;line-height:1.45}
+button,textarea {font:inherit;color:inherit}
+button,summary {cursor:pointer}
+button {background:transparent;border:0;padding:0;min-height:44px;min-width:44px}
+button:focus-visible,summary:focus-visible,textarea:focus-visible {outline:3px solid var(--focus);outline-offset:3px}
+button:active {opacity:.85}
+svg.ico {width:20px;height:20px;display:inline-block;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden] {display:none!important}
+.topbar {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,3.7vw,66px);border-bottom:1px solid var(--line);background:var(--surface)}
+.identity,.theme,.mode,.mark,.kind,.ai-label,.meta,.action,.minor,.due,.materials,.nav-icon,.topic,.back,.state,.topic-id {display:flex;align-items:center}
+.identity {gap:13px;font-size:17px;font-weight:720;letter-spacing:-.035em}
+.mark {color:var(--surface);background:var(--ink);width:32px;height:32px;border-radius:8px;justify-content:center}
+.mark i {display:block;width:15px;height:16px;border:1.5px solid;border-radius:2px;transform:skewY(-12deg);box-shadow:3px 3px 0 -1px var(--ink),3px 3px 0 0 currentColor}
+.divider {height:17px;border-left:1px solid var(--line)}
+.context {font-size:13px;font-weight:500;color:var(--muted);letter-spacing:.01em}
+.theme {gap:2px;padding:3px;border:1px solid var(--line);border-radius:30px}
+.mode {gap:7px;justify-content:center;padding:0 13px;border-radius:30px;font-size:13px;font-weight:600}
+.mode[aria-pressed=true] {background:var(--active);color:var(--active-ink)}
+.mode .ico {width:16px;height:16px}
+main {display:grid;grid-template-columns:minmax(225px,310px) minmax(0,1fr);gap:clamp(20px,3.2vw,62px);max-width:1570px;margin:auto;padding:clamp(22px,3vw,48px) clamp(16px,3.7vw,66px)}
+.intro {padding-top:9px}
+h1,.topic h2,.letter .case-title,.clock-number {font-family:Georgia,"Times New Roman",serif;font-weight:normal}
+h1 {font-size:clamp(50px,4.7vw,78px);line-height:.98;letter-spacing:-.063em}
+.lede {font-size:16px;line-height:1.55;color:var(--muted);max-width:30ch;margin:18px 0 34px}
+.nav-title {font-size:13px;font-weight:650;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.variants {display:grid;gap:4px;margin-top:9px}
+.nav-item {display:flex;align-items:center;text-align:left;gap:13px;min-height:62px;padding:8px 13px;border-radius:11px;font-weight:620;font-size:15px}
+.nav-item:hover,.minor:hover,.back:hover {background:var(--soft)}
+.nav-item[aria-pressed=true] {background:var(--active);color:var(--active-ink)}
+.nav-icon {width:38px;height:38px;border-radius:10px;justify-content:center;background:var(--swatch);color:var(--swatch-ink)}
+.nav-item>.ico {margin-left:auto;width:16px;visibility:hidden}
+.nav-item[aria-pressed=true]>.ico {visibility:visible}
+.nav-item:nth-child(1),.v0 {--swatch:#f3c7a5;--swatch-ink:#79391f}
+.nav-item:nth-child(2),.v1 {--swatch:#d6e5b0;--swatch-ink:#364a20}
+.nav-item:nth-child(3),.v2 {--swatch:#dbd1f1;--swatch-ink:#51446e}
+.nav-item:nth-child(4),.v3 {--swatch:#efd796;--swatch-ink:#594319}
+.board {min-width:0;background-color:var(--board);background-image:radial-gradient(var(--dot) .85px,transparent .9px);background-size:12px 12px;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.board-head {background:var(--surface);padding:20px clamp(16px,2.1vw,32px);border-bottom:1px solid var(--line)}
+.topic {gap:12px}
+.topic h2 {font-size:clamp(27px,2.25vw,37px);letter-spacing:-.045em;line-height:1.14}
+.topic-id {width:35px;height:35px;border-radius:50%;justify-content:center;background:var(--swatch);color:var(--swatch-ink)}
+.board-head p {margin-top:8px;max-width:77ch;color:var(--muted);font-size:14px}
+.previews {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,375px),375px));gap:clamp(12px,2vw,36px);justify-content:center;padding:20px clamp(12px,2vw,32px) 28px}
+.preview {min-width:0;width:375px;max-width:100%;justify-self:center}
+.state {font-size:13px;font-weight:660;gap:7px;margin-bottom:10px;justify-content:center}
+.state::before {content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}
+.state.live::before {background:var(--active);box-shadow:inset 0 0 0 1.5px var(--board)}
+.phone {border:2px solid var(--bezel);border-radius:34px;padding:4px;background:var(--frame);box-shadow:0 2px 0 var(--bezel),var(--shadow);overflow:hidden}
+.glass {background:var(--phone);border:1px solid var(--line);border-radius:28px;overflow:hidden;min-height:636px;display:flex;flex-direction:column}
+.status {display:flex;align-items:center;justify-content:space-between;padding:9px 21px 4px;color:var(--ink);font-size:12px;font-weight:700;line-height:18px}
+.status svg {width:49px;height:14px}
+.screen {padding:10px 13px 15px;flex:1}
+.day-head {display:flex;align-items:center;justify-content:space-between;margin:2px 3px 14px}
+.day-head h3 {font-size:31px;line-height:1.13;letter-spacing:-.055em}
+.day-head p {margin-top:2px;font-size:12px;color:var(--muted)}
+.avatar {border:1px solid var(--line);border-radius:50%;width:36px;height:36px;background:var(--soft);font-size:12px;font-weight:700;display:grid;place-items:center}
+.card {background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);overflow:hidden}
+.pad,.letter-head,.clock-head,.chat-head,.folder-head {padding:17px}
+.kind,.ai-label {gap:6px;font-size:12px;font-weight:690}
+.kind .ico,.ai-label .ico,.due .ico,.minor .ico,.meta .ico {width:16px;height:16px}
+.case-title {display:block;text-align:left;font-size:23px;font-weight:700;line-height:1.14;letter-spacing:-.043em;min-height:44px;text-wrap:pretty;width:100%;margin:9px 0 7px}
+.case-title:hover {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.case-title .ico {width:15px;height:15px;vertical-align:baseline;margin-left:3px}
+.meta {font-size:12px;color:var(--muted);gap:6px;line-height:1.4}
+.letter-head {background:var(--paper);position:relative;padding-top:20px;border-bottom:1px dashed var(--paper-line)}
+.letter-head .kind {color:var(--stamp);height:29px}
+.letter .case-title {font-size:27px;line-height:1.08;margin:17px 0 9px}
+.post {position:absolute;right:15px;top:10px;display:flex;align-items:center;color:var(--stamp);pointer-events:none}
+.post>svg {width:44px;height:25px;margin-right:-5px;z-index:1}
+.stamp {display:grid;place-items:center;width:39px;height:45px;transform:rotate(7deg);background:var(--stamp-bg);padding:5px;mask:linear-gradient(#000 0 0) center/calc(100% - 6px) calc(100% - 6px) no-repeat,radial-gradient(circle at 3px 3px,#000 2.65px,transparent 2.9px) 0 0/6px 6px}
+.stamp i {border:1px solid;display:grid;place-items:center;width:100%;height:100%}
+.stamp .ico {width:20px}
+.due {gap:6px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.due b {font-size:12px;border-radius:5px;padding:3px 6px;background:var(--warm-bg);color:var(--warm);font-weight:690}
+.due.urgent b {background:var(--urgent-bg);color:var(--urgent);border:1px solid}
+.letter-head .due {margin-top:16px;padding-top:11px;border-top:1px solid var(--paper-line)}
+.letter-head .due b {margin-left:auto}
+.ai-label {color:var(--ai)}
+.ready {font-size:15px;line-height:1.38;margin:7px 0 12px}
+.progress-line {display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.segments {display:inline-flex;gap:3px}
+.segments i {width:13px;height:5px;border-radius:3px;border:1px solid var(--muted)}
+.segments .done {background:var(--ink);border-color:var(--ink)}
+.left {font-size:13px;font-weight:650}
+.actions {margin-top:14px}
+.action,.minor,.back {justify-content:center;gap:7px;font-size:14px;font-weight:640}
+.action {width:100%;padding:10px 12px;min-height:45px;border-radius:10px;background:var(--btn);color:var(--btn-ink)}
+.action:hover {filter:brightness(1.09)}
+.action .ico {width:17px;height:17px}
+.minor {margin:2px auto -7px;max-width:100%;padding:2px 10px;color:var(--muted);font-size:13px;border-radius:7px}
+.upcoming {margin:20px 3px 0}
+.upcoming h4 {font-size:15px;font-weight:700;letter-spacing:-.025em;margin-bottom:8px}
+.term {background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;gap:11px;align-items:center;padding:9px 11px}
+.cal {min-width:33px;border-right:1px solid var(--line);padding-right:9px;text-align:center}
+.cal b,.cal small,.term strong,.term span {display:block}
+.cal b {font-size:18px;line-height:1.1}.cal small,.term span {font-size:11px;color:var(--muted)}.term strong {font-size:13px}
+.home-line {width:76px;height:4px;border-radius:10px;background:var(--bezel);margin:7px auto}
+.clock-head {background:#293c31;color:#f5f7e9}
+.clock-head .kind {color:#dce9c6}
+.clock-head.urgent {background:#552a24}.clock-head.urgent .clock-face {color:#ffd5af}
+.clock-face {display:flex;align-items:baseline;gap:9px;color:#def3ad}
+.clock-number {font-size:68px;line-height:1;letter-spacing:-.08em}
+.clock-face strong {font-size:20px}
+.clock-head p {font-size:13px;margin:4px 0 12px}
+.week {display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.week span {font-size:12px;text-align:center;border-top:2px solid #859688;padding-top:4px}
+.week .last {border-color:#d8eda9;background:#d8eda9;color:#253323;font-weight:bold;border-radius:3px}
+.clock .case-title {margin-top:0}
+.clock .ready {border-top:1px solid var(--line);padding-top:12px;font-size:14px;margin-top:13px}
+.chat-head {padding-bottom:12px}.chat-head .due {margin-top:11px}
+.chat .talk {background:var(--ai-bg);padding:14px 16px;margin:0 12px;border-radius:14px 14px 14px 3px}
+.talk p {font-size:15px;margin-top:7px}.talk strong {display:block;margin-top:6px}
+.chat-foot {padding:10px 16px 14px}
+.chat .action {background:#564479;color:#fff}.chat .progress-line {justify-content:flex-end}
+.folder {background:transparent;border:0;box-shadow:none;overflow:visible}
+.folder-tab {background:var(--folder);color:var(--folder-ink);width:fit-content;padding:7px 24px 7px 15px;border-radius:10px 23px 0 0}
+.folder-body {background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--folder);border-radius:0 14px 14px 14px;box-shadow:var(--shadow)}
+.folder-head .case-title {margin-top:0}.folder-head .due {margin-top:12px}
+.folder-foot {padding:12px 16px 14px}
+.materials {gap:7px;font-size:12px;font-weight:660;color:var(--ai);padding:0 16px 5px}
+details {border-top:1px solid var(--line)}
+summary {display:flex;align-items:center;gap:8px;padding:8px 15px;min-height:44px;font-size:14px;font-weight:580;list-style:none}
+summary::-webkit-details-marker {display:none}
+summary .ico:last-child {margin-left:auto;width:15px}details[open] summary .ico:last-child {transform:rotate(90deg)}
+details ul,details p {font-size:13px;color:var(--muted);padding:0 18px 12px 40px}
+.file-icon {color:var(--folder-ink);background:var(--folder);border-radius:4px;padding:3px;display:flex}.file-icon .ico {width:16px;height:16px}
+dialog {width:min(375px,calc(100% - 16px));max-height:88dvh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:21px;box-shadow:0 24px 80px #0005}
+dialog::backdrop {background:#111b16a8}
+.dialog-top {display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.dialog-top span {font-size:13px;font-weight:650;color:var(--muted)}
+.close {border:1px solid var(--line);border-radius:50%;font-size:21px}
+dialog h2 {font-family:Georgia,serif;font-size:27px;line-height:1.14;letter-spacing:-.035em;font-weight:normal;outline:none}
+dialog p,dialog ul {font-size:14px;margin:12px 0}dialog ul {padding-left:20px}
+dialog label {font-size:13px;font-weight:650;display:block;margin:14px 0 5px}
+dialog textarea {width:100%;resize:vertical;border:1px solid var(--muted);border-radius:8px;padding:10px;background:var(--phone);font-size:15px;min-height:120px}
+.choice {display:block;width:100%;margin:7px 0;text-align:left;padding:11px;border:1px solid var(--muted);background:var(--surface);border-radius:9px;font-size:14px}
+.dialog-bubble,.draft {padding:12px;border-radius:12px;background:var(--ai-bg)}
+.draft {background:var(--soft);white-space:pre-wrap}
+.back {margin:8px auto 0;padding:0 12px;border-radius:8px}
+.hold {position:relative;isolation:isolate;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold::before {content:"";position:absolute;z-index:-1;inset:0;transform:scaleX(0);transform-origin:left;background:#80808055}
+.hold.holding::before {transform:scaleX(1);transition:transform 1.2s linear}
+@media(prefers-reduced-motion:reduce){.hold.holding::before{transition:none}}
+@media(min-width:1121px) and (max-width:1320px){main{grid-template-columns:minmax(200px,1fr) minmax(799px,3.3fr);gap:20px;padding-inline:22px}.previews{padding-inline:12px;gap:18px}}
+@media(max-width:1120px){main{display:block;max-width:910px}.intro{padding-top:0}h1{font-size:52px}.lede{margin:10px 0 18px;max-width:none}.nav-title{display:none}.variants{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 18px;gap:6px}.nav-item{border:1px solid var(--line);background:var(--surface);gap:8px;padding:7px;font-size:14px;min-height:48px}.nav-item>.ico{display:none}.nav-icon{width:30px;height:30px}.previews{padding-inline:8px;gap:12px}}
+@media(max-width:810px){.previews{grid-template-columns:minmax(0,375px);gap:24px}}
+@media(max-width:590px){.topbar{padding:9px 12px}.mode{padding:0 8px;gap:5px}.identity{gap:7px;font-size:15px}.context,.divider{display:none}main{padding:18px 0}.intro{padding:0 12px}h1{font-size:42px}.lede{font-size:14px}.variants{grid-template-columns:1fr 1fr}.board{border-radius:0;border-inline:0}.board-head{padding:16px}.previews{padding:15px 0 22px}.nav-item{font-size:13px}.topic h2{font-size:28px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="identity"><span class="mark" aria-hidden="true"><i></i></span>mObywatel<span class="divider"></span><span class="context">Redesign aplikacji</span></div>
+  <div class="theme" role="group" aria-label="Motyw strony"><button class="mode" data-mode="light" aria-pressed="true">Jasny</button><button class="mode" data-mode="dark" aria-pressed="false">Ciemny</button></div>
+</header>
+<main>
+  <aside class="intro">
+    <h1>Karta sprawy<br>na dziś</h1>
+    <p class="lede">Cztery podejścia do jednej sprawy na ekranie „Dziś”.</p>
+    <h2 class="nav-title" id="nav-title">Wariant karty</h2>
+    <nav class="variants" aria-labelledby="nav-title"></nav>
+  </aside>
+  <section class="board" aria-labelledby="concept">
+    <header class="board-head"><div class="topic"><span class="topic-id" aria-hidden="true"></span><h2 id="concept"></h2></div><p id="idea"></p></header>
+    <div class="previews"></div>
+  </section>
+</main>
+<dialog aria-labelledby="dialog-title"><div class="dialog-top"><span id="route"></span><button class="close" aria-label="Zamknij">×</button></div><div id="detail"></div></dialog>
+<script>
+'use strict';
+const paths = {
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3"/>',
+ chat:'<path d="M19 14a3 3 0 0 1-3 3H8l-5 4v-5a3 3 0 0 1-1-2V7a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3z"/><path d="M7 9h8m-8 4h5"/>',
+ folder:'<path d="M3 7V5a1 1 0 0 1 1-1h6l3 3h7a1 1 0 0 1 1 1v2M3 8h17l-2 11H4L2 8z"/>',
+ spark:'<path d="M10 3c0 5-2 7-7 8 5 1 7 3 7 8 1-5 3-7 8-8-5-1-7-3-8-8zM19 2v5m-2.5-2.5h5"/>',
+ arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>', chevron:'<path d="m9 5 7 7-7 7"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+ moon:'<path d="M19.5 14.5A8.7 8.7 0 0 1 9.5 4a8.8 8.8 0 1 0 10 10.5Z"/>',
+ office:'<path d="m3 9 9-6 9 6H3zm1 11h16M6 11v6m4-6v6m4-6v6m4-6v6"/>',
+ file:'<path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h6"/>',
+ clip:'<path d="m8 13 6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l9-9m3 7-7 7"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>'
+};
+function icon(name){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+paths[name]+'</svg>'}
+const concepts=[
+ ['List z urzędu','mail','Karta przypomina otwarty list. Nad perforacją widać treść pisma i termin, a pod nią asystent pokazuje, co ma już przygotowane.'],
+ ['Termin w kalendarzu','calendar','Liczba dni i pasek tygodnia od razu pokazują, ile czasu zostało na odpowiedź. Dopiero potem czytasz, czego potrzebuje urząd.'],
+ ['Rozmowa','chat','Asystent odzywa się w kontekście pisma. Dymek mówi, co już ma i ile pytań zostało, a przycisk otwiera rozmowę w tym miejscu.'],
+ ['Teczka sprawy','folder','Dokumenty są na pierwszym planie. Możesz rozwinąć spis faktur i przeczytać szkic, zanim wybierzesz sposób odpowiedzi.']
+];
+const title='Urząd prosi o 3 faktury do ulgi w PIT-37';
+const office='Urząd Skarbowy Warszawa-Mokotów';
+const invoices=['Docieplenie ścian','Wymiana okien','Docieplenie dachu'];
+const initialDraft='W odpowiedzi na wezwanie przekazuję faktury dokumentujące wydatki na termomodernizację domu, ujęte w zeznaniu PIT-37 za 2025 r.';
+const draftList=invoices.map(item=>'<li>'+item+'</li>').join('');
+const matterTitle='<button class="case-title" data-open="case">'+title+' '+icon('chevron')+'</button>';
+const sender='<p class="meta">'+icon('office')+office+'</p>';
+const kind='<span class="kind">'+icon('mail')+'Do odpowiedzi</span>';
+const agent='<div class="ai-label">'+icon('spark')+'Asystent</div>';
+const materials='3 faktury za docieplenie i szkic odpowiedzi';
+const daysLeft=6; // Oba podglądy przedstawiają poniedziałek 23 listopada.
+function deadline(days){
+ const urgent=days<=2;
+ const relative=days===0?'Termin dzisiaj':days===1?'Już jutro':(urgent?'Pilne · ':'')+'Jeszcze '+days+' dni';
+ return '<div class="due '+(urgent?'urgent':'')+'">'+icon('calendar')+'<span>Niedziela, <time datetime="2026-11-29">29.11</time></span><b>'+relative+'</b></div>';
+}
+function remaining(live){return live?'Zostało jedno pytanie':'Zostały 3 pytania'}
+function progress(live){
+ return '<div class="progress-line"><span class="segments" aria-hidden="true">'+[0,1,2].map(i=>'<i class="'+(live&&i<2?'done':'')+'"></i>').join('')+'</span><span>Odpowiedzi: '+(live?2:0)+' z 3</span></div>';
+}
+function actions(live){
+ return '<div class="actions"><button class="action" data-open="assistant">'+icon('spark')+(live?'Dokończ':'Załatw')+' z asystentem</button><button class="minor" data-open="manual">'+(live?'Dokończ':'Wypełnij')+' samodzielnie</button></div>';
+}
+const post='<div class="post" aria-hidden="true"><svg viewBox="0 0 44 25" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 7c11-7 18 7 29 0s12-3 15-3M0 12c11-7 18 7 29 0s12-3 15-3M0 17c11-7 18 7 29 0s12-3 15-3"/></svg><span class="stamp"><i>'+icon('mail')+'</i></span></div>';
+function card(variant,live){
+ const due=deadline(daysLeft), bars=progress(live), left=remaining(live), buttons=actions(live);
+ if(variant===0) return '<article class="card letter"><div class="letter-head">'+kind+post+matterTitle+sender+due+'</div><div class="pad">'+agent+'<p class="ready">Mam '+materials+'.</p><p class="left">'+left+'</p>'+bars+buttons+'</div></article>';
+ if(variant===1) return '<article class="card clock"><div class="clock-head '+(daysLeft<=2?'urgent':'')+'">'+kind+'<div class="clock-face"><span class="clock-number">'+daysLeft+'</span><strong>'+(daysLeft<=2?'Pilne · ':'')+(daysLeft===1?'dzień':'dni')+' na odpowiedź</strong></div><p>Termin w niedzielę, <b>29.11</b></p><div class="week" aria-label="Tydzień od 23 do 29 listopada">'+['Pn 23','Wt 24','Śr 25','Cz 26','Pt 27','So 28','Nd 29'].map((d,i)=>'<span class="'+(i===6?'last':'')+'">'+d+'</span>').join('')+'</div></div><div class="pad">'+matterTitle+sender+'<p class="ready">Asystent ma '+materials+'.</p><p class="left">'+left+'</p>'+bars+buttons+'</div></article>';
+ if(variant===2) return '<article class="card chat"><div class="chat-head">'+kind+matterTitle+sender+due+'</div><div class="talk">'+agent+'<p>Mam już '+materials+'. <strong>'+left+'.</strong></p></div><div class="chat-foot">'+bars+buttons+'</div></article>';
+ return '<article class="card folder"><div class="folder-tab">'+kind+'</div><div class="folder-body"><div class="folder-head">'+matterTitle+sender+due+'</div><div class="materials">'+icon('spark')+'Asystent ma już</div><details><summary><span class="file-icon">'+icon('clip')+'</span>3 faktury za docieplenie'+icon('chevron')+'</summary><ul>'+draftList+'</ul></details><details><summary><span class="file-icon">'+icon('file')+'</span>Szkic odpowiedzi'+icon('chevron')+'</summary><p>'+initialDraft+'</p></details><div class="folder-foot"><p class="left">'+left+'</p>'+bars+buttons+'</div></div></article>';
+}
+const statusIcons='<svg aria-hidden="true" viewBox="0 0 54 14" fill="currentColor"><path d="M1 10h2v3H1zm4-3h2v6H5zm4-3h2v9H9zm4-2h2v11h-2z"/><path d="M19 5q6-6 12 0l-1.5 1.5q-4.5-4.5-9 0zm3 3q3-3 6 0l-3 3z"/><rect x="35" y="3" width="16" height="9" rx="2" fill="none" stroke="currentColor"/><rect x="37" y="5" width="12" height="5" rx="1"/><path d="M52 6h1v3h-1z"/></svg>';
+function preview(variant,live){
+ return '<figure class="preview" data-live="'+live+'"><figcaption class="state '+(live?'live':'')+'">'+(live?'W toku':'Przed startem')+'</figcaption><div class="phone"><div class="glass"><div class="status" aria-hidden="true"><span>9:41</span>'+statusIcons+'</div><div class="screen"><header class="day-head"><div><h3>Dziś</h3><p>Poniedziałek, 23 listopada</p></div><span class="avatar" aria-label="Profil Marty Kowalskiej">MK</span></header>'+card(variant,live)+'<section class="upcoming"><h4>Najbliższe terminy</h4><div class="term"><div class="cal"><b>05</b><small>gru</small></div><div><strong>Kończy się OC Toyoty Corolli</strong><span>Polisa w Warcie</span></div></div></section></div><div class="home-line" aria-hidden="true"></div></div></div></figure>';
+}
+const nav=document.querySelector('.variants');
+nav.innerHTML=concepts.map(([name,ic],i)=>'<button class="nav-item" data-variant="'+i+'" aria-controls="concept"><span class="nav-icon">'+icon(ic)+'</span>'+name+icon('arrow')+'</button>').join('');
+function selectVariant(i){
+ const [name,ic,idea]=concepts[i];
+ nav.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
+ document.querySelector('#concept').textContent=name;
+ document.querySelector('#idea').textContent=idea;
+ const topicIcon=document.querySelector('.topic-id');
+ topicIcon.className='topic-id v'+i;topicIcon.innerHTML=icon(ic);
+ document.querySelector('.previews').innerHTML=preview(i,true)+preview(i,false);
+}
+nav.onclick=e=>{const b=e.target.closest('button');if(b)selectVariant(Number(b.dataset.variant))};
+selectVariant(0);
+const themeButtons=document.querySelectorAll('[data-mode]');
+function setTheme(mode){
+ document.documentElement.dataset.theme=mode;
+ themeButtons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+}
+themeButtons.forEach(b=>{
+ b.insertAdjacentHTML('afterbegin',icon(b.dataset.mode==='dark'?'moon':'sun'));
+ b.onclick=()=>{setTheme(b.dataset.mode);try{localStorage.setItem('dzis-card-theme',b.dataset.mode)}catch{}};
+});
+let defaultDark=matchMedia('(prefers-color-scheme: dark)').matches;
+try{const theme=localStorage.getItem('dzis-card-theme');if(theme)defaultDark=theme==='dark'}catch{}
+setTheme(defaultDark?'dark':'light');
+const dialog=document.querySelector('dialog');
+const detail=document.querySelector('#detail');
+let session,trigger,holdStart;
+function showPanel(route,heading,body){
+ document.querySelector('#route').textContent=route;
+ detail.innerHTML='<h2 id="dialog-title" tabindex="-1"></h2>'+body;
+ detail.firstElementChild.textContent=heading;
+ if(!dialog.open)dialog.showModal();
+ detail.firstElementChild.focus();
+ dialog.scrollTop=0;
+}
+function openRoute(route){
+ session.route=route;
+ if(route==='case'){
+  showPanel('Szczegóły sprawy',title,'<p>'+office+'</p>'+deadline(daysLeft)+'<p>Urząd prosi o faktury dokumentujące wydatki na termomodernizację domu ujęte w PIT-37 za 2025 r.</p>'+agent+'<p>Asystent ma '+materials+'. '+remaining(session.live)+'.</p>'+progress(session.live)+actions(session.live));
+ }else renderStep();
+}
+document.querySelector('.previews').onclick=e=>{
+ const b=e.target.closest('[data-open]');
+ if(!b)return;
+ trigger=b;
+ const live=b.closest('.preview').dataset.live==='true';
+ session={live,step:live?2:0,draft:initialDraft,all:true};
+ openRoute(b.dataset.open);
+};
+document.querySelector('.close').onclick=()=>dialog.close();
+dialog.addEventListener('close',()=>{holdStart=null;trigger?.focus()});
+const questions=['Czy to pismo dotyczy Ciebie i tej ulgi?','Jedna faktura jest na Jana Kowalskiego. Dołączyć ją?','Czy treść odpowiedzi jest w porządku?'];
+function choice(text,key){return '<button class="choice" data-answer="'+key+'">'+text+'</button>'}
+function renderStep(){
+ const chat=session.route==='assistant';
+ const label=chat?'Rozmowa z asystentem':'Wypełnianie samodzielne';
+ const step=session.step;
+ const intro='<p>'+title+'<br>'+office+'</p>';
+ let body;
+ if(step<3){
+  const caption=(chat?agent:'')+'<p class="'+(chat?'dialog-bubble':'draft')+'">'+questions[step]+'</p>';
+  if(step===0)body=intro+caption+choice('Tak, to moja sprawa','yes')+choice('Nie, to pomyłka','wrong');
+  if(step===1)body=caption+'<ul>'+draftList+'</ul>'+choice('Tak, dołącz wszystkie 3','all')+choice('Pomiń fakturę za docieplenie dachu','two');
+  if(step===2)body=caption+'<label for="reply">Treść do sprawdzenia i edycji</label><textarea id="reply" maxlength="600"></textarea><button class="action" data-answer="review">Przejdź do podsumowania</button>';
+  showPanel(label,(chat?'Pytanie ':'Krok ')+(step+1)+' z 3',body);
+  if(step===2)document.querySelector('#reply').value=session.draft;
+ }else{
+  body='<p>Odbiorca<br><strong>'+office+'</strong></p><p>Załączniki</p><ul>'+invoices.slice(0,session.all?3:2).map(n=>'<li>'+n+'</li>').join('')+'</ul><p>Treść odpowiedzi</p><p class="draft" id="review-copy"></p><button class="back" data-answer="change">Zmień odpowiedź</button><p id="hold-help">Aby zatwierdzić wysyłkę, przytrzymaj przycisk przez chwilę, a następnie puść. Możesz też przytrzymać klawisz spacji lub Enter.</p><button class="action hold" aria-describedby="hold-help">Przytrzymaj, aby wysłać</button>';
+  showPanel(label,'Sprawdź przed wysłaniem',body);
+  document.querySelector('#review-copy').textContent=session.draft;
+ }
+}
+detail.addEventListener('click',e=>{
+ const route=e.target.closest('[data-open]');
+ if(route){openRoute(route.dataset.open);return}
+ const b=e.target.closest('[data-answer]');
+ if(!b)return;
+ const answer=b.dataset.answer;
+ if(answer==='close'){dialog.close();return}
+ if(answer==='wrong'){
+  showPanel('Sprawa','Sprawdź adresata pisma','<p>Jeśli pismo trafiło do Ciebie przez pomyłkę, skontaktuj się z urzędem, który je wysłał.</p><button class="action" data-answer="close">Wróć do podglądu</button>');return;
+ }
+ if(answer==='review'){
+  const input=document.querySelector('#reply');
+  if(!input.value.trim()){input.setCustomValidity('Wpisz treść odpowiedzi.');input.reportValidity();return}
+  session.draft=input.value.trim();
+ }
+ if(answer==='all'||answer==='two')session.all=answer==='all';
+ session.step=answer==='change'?1:session.step+1;
+ renderStep();
+});
+detail.addEventListener('input',e=>{if(e.target.matches('textarea'))e.target.setCustomValidity('')});
+function startHold(b){
+ if(holdStart!=null)return;
+ holdStart=performance.now();b.classList.add('holding');
+}
+function cancelHold(){holdStart=null;detail.querySelector('.hold')?.classList.remove('holding')}
+function endHold(b){
+ const qualified=holdStart!=null&&performance.now()-holdStart>=1200;
+ cancelHold();
+ if(qualified){
+  showPanel('Zgoda na wysyłkę','Zgoda potwierdzona','<p>W aplikacji w tym miejscu nastąpiłaby wysyłka odpowiedzi do urzędu.</p><button class="action" data-answer="close">Wróć do podglądu</button>');
+ }else{document.querySelector('#hold-help').textContent='Przytrzymaj przycisk przez co najmniej 1,2 sekundy i puść, aby potwierdzić wysyłkę.'}
+}
+detail.addEventListener('pointerdown',e=>{const b=e.target.closest('.hold');if(b&&e.isPrimary&&e.button===0){b.setPointerCapture(e.pointerId);startHold(b)}});
+detail.addEventListener('pointermove',e=>{const b=e.target.closest('.hold');if(b&&holdStart!=null&&!b.contains(document.elementFromPoint(e.clientX,e.clientY)))cancelHold()});
+detail.addEventListener('pointerup',e=>{const b=e.target.closest('.hold');if(b&&e.isPrimary&&holdStart!=null)endHold(b)});
+detail.addEventListener('pointercancel',cancelHold);
+detail.addEventListener('contextmenu',e=>{if(e.target.closest('.hold'))e.preventDefault()});
+detail.addEventListener('focusout',cancelHold);
+window.addEventListener('blur',cancelHold);
+detail.addEventListener('keydown',e=>{if(e.target.matches('.hold')&&[' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)startHold(e.target)}});
+detail.addEventListener('keyup',e=>{if(e.target.matches('.hold')&&[' ','Enter'].includes(e.key)){e.preventDefault();if(holdStart!=null)endHold(e.target)}});
+</script>
+</body>
+</html>

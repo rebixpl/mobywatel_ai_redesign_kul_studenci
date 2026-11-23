@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<title>Szczegóły i inne opcje: 6 wariantów</title>
+<link rel="stylesheet" href="../../prototyp/src/styles/tokens.css">
+<link rel="stylesheet" href="../../prototyp/src/styles/textures.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:26px 28px 30px;background:#E4E6EF;font:var(--fs-12)/1.4 var(--font);color:var(--n-ink);-webkit-font-smoothing:antialiased}
+p,dl,dd,ol,ul{margin:0;padding:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.grid{display:grid;grid-template-columns:repeat(3,375px);gap:26px 30px;justify-content:center;align-items:start}
+figure{margin:0}
+figcaption{margin:0 0 10px 4px;font-weight:650;font-size:17px}
+figcaption small{display:block;font-weight:450;font-size:13px;color:var(--n-mut);margin-top:2px;line-height:1.35}
+.screen{background:var(--n-bg);border-radius:26px;padding:16px 0 18px;box-shadow:0 0 0 1px rgba(21,23,60,.08)}
+.spark{--ai-fill:url(#ai-grad)}
+
+/* karta jak w prototypie */
+.hero{position:relative;overflow:hidden;margin:0 16px;border-radius:var(--r-hero);background:var(--h-bg);color:var(--h-fg);box-shadow:var(--h-sh)}
+.hero::before{content:"";position:absolute;inset:0;background:var(--tx-contour) center/cover no-repeat;pointer-events:none}
+.hero>*{position:relative}
+.top{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px}
+.lbl,.from{font-size:var(--fs-11);color:var(--h-sub)}
+.lbl{font-weight:600}
+.tt{font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.2}
+.pill{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin-top:6px;min-height:var(--btn-h-s);padding:0 20px 0 16px;border-radius:var(--r-pill);background:#fff;color:var(--h-btnfg);font-size:var(--fs-13);font-weight:650;box-shadow:0 6px 16px -8px rgba(10,16,90,.5)}
+.pill .ic{font-size:18px}
+.edge{position:relative;isolation:isolate}
+.edge::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:var(--ai-grad);pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.foot{padding:14px 18px;background:var(--n-sf);color:var(--n-ink)}
+.due{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.due b{font-size:var(--fs-15);color:var(--n-warnfg)}
+.due small{font-size:var(--fs-12);color:var(--n-mut)}
+.more{background:var(--n-sf);color:var(--n-ink);border-top:1px solid var(--n-line)}
+.sum{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:8px 20px;font-size:var(--fs-11);font-weight:600}
+.sum .ic{font-size:14px;transform:rotate(-90deg)}
+.in{padding:0 20px 16px;display:flex;flex-direction:column;gap:14px}
+
+/* wspólne drobne */
+.who{display:flex;align-items:center;gap:6px;font-size:var(--fs-11);font-weight:700;color:var(--ai-ink)}
+.who .ic{font-size:14px}
+.mut{color:var(--n-mut)}
+.link{display:flex;align-items:center;gap:6px;min-height:44px;color:var(--n-pri);font-weight:600}
+.link .ic{font-size:15px}
+.sec{font-size:var(--fs-11);color:var(--n-mut);font-weight:600;margin-bottom:-6px}
+
+/* 1: lista ✓ / ○ */
+.check{display:grid;gap:9px;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;line-height:1.35}
+.check i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;flex:none;margin-top:1px;font-size:12px;font-style:normal}
+.check .ok i{background:var(--tint-green-bg);color:var(--n-ok)}
+.check .q i{box-shadow:inset 0 0 0 1.6px var(--n-ctl)}
+.check small{display:block;color:var(--n-mut);font-size:var(--fs-11)}
+.split{height:1px;background:var(--n-line);margin:2px 0}
+
+/* 2: fakty w dwóch kolumnach */
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.facts dt{font-size:var(--fs-11);color:var(--n-mut)}
+.facts dd{font-size:var(--fs-12);line-height:1.3}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two button{min-height:var(--btn-h-s);border-radius:var(--r-pill);background:var(--n-tint-btn);color:var(--n-pri);font-weight:600;text-align:center;font-size:var(--fs-12)}
+
+/* 3: streszczenie w kartce AI */
+.note{padding:12px 14px;border-radius:14px;background:var(--n-infobg)}
+.note p{margin-top:6px;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:var(--r-pill);background:var(--n-bg);font-size:var(--fs-11);color:var(--n-ink)}
+.chip .ic{font-size:14px;color:var(--n-mut)}
+
+/* 4: wiersze menu */
+.rows{margin:0 -20px -16px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 20px;border-top:1px solid var(--n-line)}
+.row .t{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-size:18px;flex:none}
+.row span{flex:1;min-width:0}
+.row b{display:block;font-weight:600;font-size:var(--fs-12)}
+.row small{display:block;color:var(--n-mut);font-size:var(--fs-11)}
+.row>.ic{font-size:15px;color:var(--n-chev)}
+.blue{background:var(--tint-blue-bg);color:var(--tint-blue-fg)}
+.violet{background:var(--tint-violet-bg);color:var(--tint-violet-fg)}
+.red{background:var(--tint-red-bg);color:var(--tint-red-fg)}
+.teal{background:var(--tint-teal-bg);color:var(--tint-teal-fg)}
+
+/* 5: etapy */
+.steps{list-style:none;display:grid;gap:0}
+.steps li{position:relative;padding:0 0 14px 28px;line-height:1.3}
+.steps li::before{content:"";position:absolute;left:5px;top:4px;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--n-rest);background:var(--n-sf)}
+.steps li::after{content:"";position:absolute;left:10px;top:18px;bottom:-2px;width:2px;background:var(--n-rest)}
+.steps li:last-child{padding-bottom:0}
+.steps li:last-child::after{display:none}
+.steps .done::before{background:var(--n-ok);box-shadow:none}
+.steps .now::before{background:var(--n-pri);box-shadow:0 0 0 4px var(--n-tint)}
+.steps b{font-weight:600}
+.steps small{display:block;color:var(--n-mut);font-size:var(--fs-11)}
+
+/* 6: dwie drogi */
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.way{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:16px;background:var(--n-bg);min-height:118px}
+.way b{font-weight:650;font-size:var(--fs-12);display:flex;align-items:center;gap:6px}
+.way small{color:var(--n-mut);font-size:var(--fs-11);line-height:1.35}
+.way em{margin-top:auto;font-style:normal;color:var(--n-pri);font-weight:600;font-size:var(--fs-11)}
+.way.ai{background:var(--n-infobg)}
+</style>
+<body class="app">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="ai-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F3CED"/><stop offset=".5" stop-color="#7C4DE8"/><stop offset="1" stop-color="#C04BD9"/></linearGradient></defs>
+  <symbol id="spark" viewBox="0 0 24 24"><g style="fill:var(--ai-fill);stroke:none"><path d="M12 2c.6 4.8 3.2 7.4 8 8-4.8.6-7.4 3.2-8 8-.6-4.8-3.2-7.4-8-8 4.8-.6 7.4-3.2 8-8Z"/><path d="M19 15c.25 2 1.3 3 3 3.2-1.7.3-2.75 1.3-3 3.3-.25-2-1.3-3-3-3.3 1.7-.2 2.75-1.2 3-3.2Z"/></g></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M14 3.5V8h4M9 12h6M9 15.5h6"/></symbol>
+  <symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol>
+  <symbol id="cards" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2.5"/><path d="M6.5 6h11M8.5 3.2h7"/></symbol>
+  <symbol id="hand" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.2"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r=".9"/><circle cx="4.5" cy="12" r=".9"/><circle cx="4.5" cy="17" r=".9"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.2"/></symbol>
+</svg>
+<template id="card">
+  <div class="top"><p class="lbl">Do zapłaty</p><p class="tt">Mandat 200 zł do zapłaty</p><p class="from">Komenda Miejska Policji w Gdańsku</p>
+    <button class="pill edge"><svg class="ic spark"><use href="#spark"/></svg>Załatw z asystentem</button></div>
+  <div class="foot"><p class="due"><b>Zostało 5 dni</b><small>sob. 28.11</small></p></div>
+</template>
+
+<div class="grid">
+
+<figure><figcaption>1. Co ma, o co zapyta<small>Ten sam układ ✓ / ○ co pierwsza wiadomość agenta w czacie. Pytania widać wprost.</small></figcaption>
+<div class="screen"><div class="hero" data-card><div class="more">
+  <div class="sum">Szczegóły i inne opcje<svg class="ic"><use href="#chev"/></svg></div>
+  <div class="in">
+    <p class="who"><svg class="ic spark"><use href="#spark"/></svg>Asystent ma już</p>
+    <ul class="check">
+      <li class="ok"><i><svg class="ic"><use href="#check"/></svg></i><span>Dane mandatu z CEPiK<small>CD 1184220, 200 zł, 3 punkty</small></span></li>
+      <li class="ok"><i><svg class="ic"><use href="#check"/></svg></i><span>Twoje dane z mDowodu</span></li>
+    </ul>
+    <p class="sec">Zapyta Cię o</p>
+    <ul class="check">
+      <li class="q"><i></i><span>Czy to Twój mandat?</span></li>
+      <li class="q"><i></i><span>Jak chcesz zapłacić?</span></li>
+    </ul>
+    <div class="split"></div>
+    <button class="link" style="min-height:32px">Wypełnij samodzielnie<svg class="ic"><use href="#chev"/></svg></button>
+  </div>
+</div></div></div></figure>
+
+<figure><figcaption>2. Fakty z mandatu<small>Najpierw to, co jest w mandacie. Asystent w jednym zdaniu, na dole dwie równe drogi.</small></figcaption>
+<div class="screen"><div class="hero" data-card><div class="more">
+  <div class="sum">Szczegóły i inne opcje<svg class="ic"><use href="#chev"/></svg></div>
+  <div class="in">
+    <dl class="facts">
+      <div><dt>Za co</dt><dd>Prędkość o 18 km/h za duża</dd></div>
+      <div><dt>Gdzie</dt><dd>Gdańsk, al. Grunwaldzka</dd></div>
+      <div><dt>Kiedy</dt><dd>2 dni temu, 16:20</dd></div>
+      <div><dt>Punkty karne</dt><dd>3</dd></div>
+    </dl>
+    <p class="who"><svg class="ic spark"><use href="#spark"/></svg><span style="color:var(--n-ink);font-weight:450">Asystent zada 2 pytania, resztę ma z CEPiK.</span></p>
+    <div class="two"><button>Pokaż mandat</button><button>Samodzielnie</button></div>
+  </div>
+</div></div></div></figure>
+
+<figure><figcaption>3. Streszczenie asystenta<small>Kartka AI jak przy piśmie: w dwóch zdaniach, o co chodzi. Pod nią, skąd to wiadomo.</small></figcaption>
+<div class="screen"><div class="hero" data-card><div class="more">
+  <div class="sum">Szczegóły i inne opcje<svg class="ic"><use href="#chev"/></svg></div>
+  <div class="in">
+    <div class="note"><p class="who"><svg class="ic spark"><use href="#spark"/></svg>W skrócie</p>
+      <p>Mandat za przekroczenie prędkości o 18 km/h, 2 dni temu na al. Grunwaldzkiej. 200 zł i 3 punkty karne. Asystent zapyta jeszcze o 2 rzeczy.</p></div>
+    <div class="chips"><span class="chip"><svg class="ic"><use href="#db"/></svg>Ewidencja kierowców</span><span class="chip"><svg class="ic"><use href="#cards"/></svg>mPrawo jazdy</span></div>
+    <button class="link" style="min-height:32px">Wypełnij samodzielnie<svg class="ic"><use href="#chev"/></svg></button>
+  </div>
+</div></div></div></figure>
+
+<figure><figcaption>4. Lista opcji<small>„Inne opcje” wprost: wiersze jak w Usługach, każdy z ikoną i jednym zdaniem.</small></figcaption>
+<div class="screen"><div class="hero" data-card><div class="more">
+  <div class="sum">Szczegóły i inne opcje<svg class="ic"><use href="#chev"/></svg></div>
+  <div class="in">
+    <p class="who"><svg class="ic spark"><use href="#spark"/></svg><span style="color:var(--n-ink);font-weight:450">Asystent ma dane mandatu z CEPiK.</span></p>
+    <div class="rows">
+      <button class="row"><i class="t blue"><svg class="ic"><use href="#doc"/></svg></i><span><b>Pokaż mandat</b><small>CD 1184220</small></span><svg class="ic"><use href="#chev"/></svg></button>
+      <button class="row"><i class="t violet"><svg class="ic"><use href="#list"/></svg></i><span><b>Wypełnij samodzielnie</b><small>2 pytania i sprawdzenie</small></span><svg class="ic"><use href="#chev"/></svg></button>
+      <button class="row"><i class="t red"><svg class="ic"><use href="#alert"/></svg></i><span><b>Nie zgadzam się z mandatem</b><small>Co wtedy zrobić</small></span><svg class="ic"><use href="#chev"/></svg></button>
+    </div>
+  </div>
+</div></div></div></figure>
+
+<figure><figcaption>5. Co będzie dalej<small>Etapy sprawy od mandatu do zamknięcia. Widać, gdzie jesteś i ile to potrwa.</small></figcaption>
+<div class="screen"><div class="hero" data-card><div class="more">
+  <div class="sum">Szczegóły i inne opcje<svg class="ic"><use href="#chev"/></svg></div>
+  <div class="in">
+    <ol class="steps">
+      <li class="done"><b>Mandat wystawiony</b><small>2 dni temu, dane w CEPiK</small></li>
+      <li class="now"><b>Zapłata</b><small>Teraz. Asystent zapyta o 2 rzeczy</small></li>
+      <li><b>Zaksięgowanie</b><small>Zwykle do 3 dni roboczych</small></li>
+      <li><b>Sprawa zamknięta</b></li>
+    </ol>
+    <div class="split"></div>
+    <button class="link" style="min-height:32px">Wypełnij samodzielnie<svg class="ic"><use href="#chev"/></svg></button>
+  </div>
+</div></div></div></figure>
+
+<figure><figcaption>6. Dwie drogi obok siebie<small>Z asystentem albo samodzielnie, w dwóch kaflach. Widać, czym się różnią.</small></figcaption>
+<div class="screen"><div class="hero" data-card><div class="more">
+  <div class="sum">Szczegóły i inne opcje<svg class="ic"><use href="#chev"/></svg></div>
+  <div class="in">
+    <div class="ways">
+      <button class="way ai"><b><svg class="ic spark"><use href="#spark"/></svg>Z asystentem</b><small>Ma dane z CEPiK. Zada 2 pytania w rozmowie.</small><em>Zacznij rozmowę</em></button>
+      <button class="way"><b>Samodzielnie</b><small>2 pytania na ekranach, potem sprawdzenie.</small><em>Wypełnij</em></button>
+    </div>
+    <button class="link" style="min-height:32px">Pokaż mandat<svg class="ic"><use href="#chev"/></svg></button>
+  </div>
+</div></div></div></figure>
+
+</div>
+<script>
+const cardTpl = document.getElementById('card').content;
+document.querySelectorAll('[data-card]').forEach((h) => h.prepend(cardTpl.cloneNode(true)));
+</script>
+</body>
+</html>
