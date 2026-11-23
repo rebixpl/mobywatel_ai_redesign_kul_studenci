@@ -1,0 +1,822 @@
+Reading prompt from stdin...
+OpenAI Codex v0.171.0
+--------
+workdir: /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/asystent
+model: gpt-6.2-astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2082f-8b2c-7740-9237-ff571c0ba450
+--------
+user
+# Ocena: ekran asystenta AI w mObywatelu
+
+Pracujemy nad prototypem redesignu mObywatela, państwowej aplikacji z dokumentami (mDowód, prawo jazdy), sprawami urzędowymi, mandatami i podatkami. To praca konkursowa. Asystent AI w prototypie załatwia sprawy w rozmowie: pyta o brakujące dane, pokazuje kartę zgody i dopiero po zgodzie człowieka np. płaci mandat albo wysyła odpowiedź do urzędu.
+
+Asystent otwiera się z okrągłego przycisku obok paska zakładek (kula w gradiencie niebiesko-fioletowo-różowym ze spokojną białą buźką) albo z przycisku „Załatw z asystentem” na karcie sprawy. Wysuwa się jako pełny arkusz od dołu.
+
+## Co jest teraz na ekranie
+
+- Pasek: zamknij (×), tytuł „Asystent AI”, po prawej „Nowa” (nowa rozmowa; szara, gdy rozmowa pusta).
+- Pod paskiem drobny napis „Odpowiedzi sztucznej inteligencji mogą zawierać błędy.”
+- Pusty stan: dymek „Jestem asystentem opartym na sztucznej inteligencji, nie człowiekiem. Pomagam znaleźć i zrozumieć Twoje sprawy. Niczego nie wysyłam bez Ciebie.”, pod nim 5 podpowiedzi jako pigułki jedna pod drugą. Podpowiedzi są pod osobę z pokazu, np. dla Kacpra (student, ma mandat 200 zł do zapłaty za 5 dni, 3 punkty karne): „Zapłać mandat za mnie”, „Ile mam punktów karnych?”, „Jak zapłacić mandat?”, „Do kiedy ważna jest legitymacja?”, „Zgubiłem portfel”.
+- Na dole pole „Napisz pytanie” z przyciskiem wyślij.
+- W rozmowie: dymek człowieka po prawej (niebieski), odpowiedź po lewej (biała), pod odpowiedzią „Na podstawie” ze źródłem (np. mPrawo jazdy) i przyciskiem akcji („Pokaż dokument”), pod spodem 2 kolejne podpowiedzi.
+- Przy „Załatw z asystentem” asystent zaczyna sam: lista „Mam już: ✓ Kto płaci… ✓ Komu… ✓ Kwota… Zapytam Cię jeszcze o: ○ Czy to Twój mandat? ○ Jak chcesz zapłacić?”, potem karta kroku z danymi mandatu i przyciskami „Tak, mój” / „Nie zgadzam się”, na końcu karta zgody z kwotą i przytrzymaniem „Zapłać 200,00 zł”.
+
+## Materiały
+
+- `ref/1-start-jasny.png`, `ref/2-start-ciemny.png`: pusty stan (jasny, ciemny).
+- `ref/3-pytanie.jpg`: po pytaniu „Ile mam punktów karnych?”.
+- `ref/4-zalatw-poczatek.jpg`, `ref/5-zalatw-krok.jpg`: start „Załatw z asystentem” przy mandacie.
+- Kod: `../../prototyp/src/screens/AssistantScreen.tsx`, `../../prototyp/src/screens/chat/GuideMessage.tsx`, reguły `.chat-*` i `.assistant*` w `../../prototyp/src/styles/screens.css`.
+
+## Pytanie
+
+Jak poprawić ten ekran? Oceń samodzielnie i szczerze, z perspektywy typowego użytkownika w Polsce (różny wiek, różne obycie z technologią) i instytucji, która wydaje aplikację. Weź pod uwagę zaufanie do państwa, przejrzystość AI (AI Act art. 50), dostępność (WCAG 2.2), ergonomię jednej ręki i to, że asystent ma być agentem, który załatwia sprawy, a nie tylko odpowiada.
+
+Odpowiedz po polsku, zwięźle (do około 500 słów):
+
+1. Co działa, a co nie (najważniejsze problemy, od największego).
+2. 5–6 różnych kierunków na nowy wygląd ekranu, każdy w 2–3 zdaniach: co widać na starcie, jak wyglądają podpowiedzi i odpowiedzi, co zyskuje użytkownik. Kierunki mają się od siebie wyraźnie różnić.
+3. Który kierunek wybrałabyś i dlaczego.
+
+Nie zmieniaj żadnych plików.
+
+2026-11-23T11:34:24.401246Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.context7.com/.well-known/oauth-protected-resource/mcp\"" })
+hook: SessionStart
+hook: SessionStart Failed
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+Porównam zrzuty z kodem prototypu i sprawdzę brzmienie art. 50 oraz kryteriów WCAG 2.2. Do oceny użyję umiejętności przeglądu interfejsów `ui-design-skill`.
+web search: 
+exec
+/bin/zsh -lc 'cat /Users/krystiangulas/.codex/skills/ui-design-skill/SKILL.md' in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/asystent
+ succeeded in 0ms:
+---
+name: ui-design-skill
+description: UI/UX design review and improvement built from patterns and values measured in real, well-designed apps (Todoist, Telegram, Spotify, Revolut, Linear, Stripe, Raycast; 23 iOS apps measured frame by frame from App Breakdown videos: Finch, Brilliant, Moonlit, Apple Podcasts, Binge, Forest, Clash Royale and more). Looks at the app for real (code, screenshots, a web page, an Android phone over adb, a screen recording or YouTube review), measures spacing and animation timing, lists what to fix with the reason and the app that does it better, then interviews the user with 2–3 concrete options per fix before changing anything. Also covers onboarding order, permissions, paywalls, retention and sharing. Use when the user asks to review, audit, critique, polish or improve a UI, screen, onboarding, paywall, animation or icon; when a UI looks off, cheap, "vibe coded" or janky; when building a screen that should feel good; or when the user sends app-review videos to learn from.
+---
+
+# UI design skill
+
+The job: look at the real interface, measure it, say what to improve and why, offer options, and build only what the user picks.
+
+Reply in the user's language. The references are in English.
+
+The rules are distilled from apps that do it well, but they are defaults, not law. Break one when the product has a good reason (a game, a brand moment, an accessibility need, a platform convention), and say so. Bring in other knowledge you have (platform guidelines, accessibility, typography, psychology) when it serves the user better than this list.
+
+## Files
+
+- `references/patterns.md`: 252 rules with values and the app each was seen in, anti-patterns measured in real apps, and **measured tables**: spacing and sizes per app, Android in dp and iOS in pt, with defaults (section 14) and transition timings for Android and iOS (section 15). Sections 16–24 hold the iOS lessons: craft and delight, states and dead ends, the ask/paywall/upsell screens, colour as data, content density and discovery, logging and input, first-run guidance, social and reward screens, and one component per job. **Read it before every review.**
+- `references/product.md`: P1–P127, the decisions around the screens: onboarding order, permission timing, accounts, paywalls and pricing, retention loops (streaks, timers, currencies, badges), sharing and growth, trust and tone, and the tells of an AI-built ("vibe coded") app. Read it whenever the review touches the first run, sign-up, a permission, a paywall, gamification, notifications or sharing.
+- `references/styles.md`: **5 original design directions** (Quiet Tool, Soft Paper, Toybox, Night Glass, Ledger) and **4 motion personalities** (Snap, Glide, Bounce-lite, Still), each a full set of token values built from the research, with CSS and a pairing guide. Options in the grill step are named after these styles, never after other apps.
+- `references/motion.md`: motion theory (duration by size and distance, easing, springs, choreography, perceived speed), 78 rules (31–78: choreography measured in iOS apps: chrome that leaves by its edge, container and zoom transforms, half sheets, rolling numbers, hold-to-confirm, shared elements from every entry point, drag-to-act, earned items flying home), platform code (CSS, Compose, SwiftUI, Framer Motion, Flutter), and measured defaults for Android and iOS. Read it whenever motion is involved.
+- `research/app-breakdown/`: the per-video notes behind the iOS rules (timestamps, measured values, the host's arguments), and the procedure and agent brief for adding more videos.
+- `scripts/measure.py`: measures the current Android screen in dp from the accessibility tree: every element's box, side margins, vertical gaps, tap-target heights, text line heights, tap targets under 48dp. **Measure; do not estimate spacing from screenshots.** WebViews, Flutter and games expose little; measure those on a screenshot (px ÷ density; 1080-wide phones are usually 3px/dp).
+- `scripts/tap.py "Label"`: taps an element by its text or description (`--long`, `--xy` to only print its coordinates, `--print` to list matches).
+- `scripts/rec.sh NAME "ACTION" [secs]`: records an interaction with scrcpy at up to 120fps, makes an 18-frame contact sheet and prints the timing. Find coordinates first (`tap.py --xy`): the UI dump takes 0.3–2s and would miss the recording.
+- `scripts/timing.py VIDEO`: frame-by-frame motion analysis of any video (also iPhone recordings): duration of each motion (±10–15ms), how much of the screen changed, and the easing (t50 < 0.4 = ease-out).
+- `scripts/shot.sh NAME`: a screenshot of the Android phone at 40% size (cheap to read).
+- `scripts/crawl.py PACKAGE OUTDIR --depth 2 --total 40 --time`: clicks through an app by itself (navigation bars first, every safe element, then Back), saving a screenshot, a dp measurement and the transition timing of each screen. It skips switches, text fields and anything that sends, pays, buys, deletes, saves, signs in or up, starts a session or live stream, calls or grants, and unlabelled buttons outside the top/bottom bars. It returns to a screen with Back + relaunch, force-stopping only as a last resort. After changing its DENY list run `python3 scripts/test_scripts.py`. It is still a robot in someone's real app: never run it on banking, payment, dating or messaging-to-others flows (do those by hand), and read its `index.txt` afterwards for side effects.
+- `scripts/summarize.py OUTDIR`: turns a crawl into the app's spacing system (dominant margins, gaps, heights; scattered values = no system) and motion durations grouped by size.
+- `scripts/preview.py SPEC.json OUT.html`: builds a page of live, side-by-side option previews for the grill step (see Step 4); example spec in `scripts/examples/`.
+- `scripts/probe.js`: paste it into the browser's JavaScript runner on a web page. It returns the real fonts, sizes, letter-spacing, button metrics, radii, shadows, transitions and gaps.
+- `scripts/yt.py URL OUTDIR NAME`: downloads a YouTube video (up to 1080p, no audio) and its English transcript as `[mm:ss] text`, and checks the file's length against the video's metadata so a file can never sit under the wrong name. Needs `yt-dlp` and `ffmpeg`.
+
+## Step 1: Look before judging
+
+Decide what "the app" is, then see it for real:
+
+- **Web app or site:** open it in the browser, take a screenshot, run `probe.js`, and click through the main flows: hover, focus with Tab, open menus and dialogs, submit an empty form, trigger an error, resize to 375px, and switch to dark mode.
+- **Android app:** `adb devices`. A scrcpy window the user has open shows everything you do live; a second, windowless scrcpy records at the same time. Write captures to the scratchpad (`OUT=<scratchpad>/ui-capture`). Use `crawl.py` + `summarize.py` for breadth, then go by hand where the crawler cannot: typing, multi-step forms, gestures, long-press, swipe actions, pull to refresh. Run `measure.py` on every important screen; record every transition and gesture with `rec.sh`. Swipe: `adb shell input swipe X1 Y1 X2 Y2 MS`. Type: `adb shell input text "word%sword"` (`%s` = space). If the screen locks: `adb shell input keyevent WAKEUP` and swipe up (never type a PIN).
+- **iOS:** no adb. Ask for screen recordings (`timing.py` works on them) and screenshots; measure in points (px ÷ 3 on most iPhones). Native iOS pushes and sheets settle in 300–570ms because of the system spring; compare their visible travel (~200–300ms), not the settle, with the tables.
+- **A video (a YouTube app review, a recording someone sent):** `yt.py` fetches it with the transcript. Read the transcript first, find the phone's crop rectangle on a frame, look at cropped contact sheets for each moment the reviewer talks about, and time each transition on a cropped clip with `timing.py`. Check the reviewer's claims against the frames. For several videos, run one subagent per video with the brief in `research/app-breakdown/README.md`, then merge.
+- **Code only:** read the screen's components, the theme/tokens file and the styles. If the app can be run, run it and look. Without a look, say that the review is from code only.
+
+Go deep, not wide. Cover the first run or onboarding, the main screen, creating an item, completing or deleting one, long-press or right-click menus, the empty state, a loading state, an error, **settings and their sub-screens**, search, and both dark and light mode. Look at icons, spacing, type and motion, not only layout.
+
+Look, don't act. Do not change settings, accept terms, pay, send, post, start sessions, create accounts or grant permissions in the user's apps; pick "Skip", "Not now" or "Decline" and tell the user what you dismissed. Personal data (age, name, phone) is the user's to type. Watch for apps that act on their own (Revolut autofills the phone number and the SMS code and starts sign-up by itself); stop the app if that happens and tell the user.
+
+## Step 2: Audit
+
+Go through the checklist. For each problem note: **where** (the file:line, or the screen and element), **what** with the measured value, **why** it matters to the user (one sentence), **the better value** (with the rule number from `patterns.md`), and the **severity**: 🔴 broken or misleading (a state that contradicts reality, unreadable text, a dark pattern, inaccessible), 🟠 clearly worse than the reference apps, 🟡 polish.
+
+Report only real problems. A screen that follows a rule needs no mention.
+
+**Checklist with thresholds** (from `patterns.md`; the numbers are what the reference apps measure):
+
+1. **Hierarchy:** one hero per screen; the most likely next action first; primary vs secondary by size and weight, not only colour.
+2. **Spacing system:** a few dominant values (a 4/8 scale). Side margins 16dp (dense) or 20–24dp (calm). Gaps: 4–8 inside a component, 8–12 between items, 16–24 between groups, 32–48 between sections. Many scattered values (13, 17, 22, 27…) = no system.
+3. **Sizes:** touch targets ≥ 48dp / 44pt (the most common flaw measured: 40–44dp icon buttons, 28dp checkboxes); rows 56 single-line, 72 two-line; primary buttons 48–56; bottom nav 72–80; FAB 56.
+4. **Typography:** at most 2 families; body 16/24 (web) or 14–16sp; headings with tighter letter-spacing (−1% to −3%) and line-height ~1.1–1.25; secondary text muted, not smaller and lighter and greyer all at once; text grows to 200% without breaking; labels fit in the longest language (PL/DE +30%).
+5. **Colour:** one accent used for state; neutrals tinted toward the brand; contrast ≥ 4.5:1 body, ≥ 3:1 large text and UI; dark mode uses lighter surfaces, not shadows; never pure #000 text on #FFF for long reading.
+6. **Surfaces:** a short radius scale; nested radius = parent − padding; hairlines as 1px rings at 5–15%; layered soft shadows; a scrim or blur behind every floating control.
+7. **Navigation:** 3–5 destinations; an active indicator; tab switch <110ms fade, never through a black frame; custom push/pop 200–270ms ease-out (iOS system push: keep the spring); an item tapped in a grid or a cover opens with a container transform from it and closes back into its permanent home; Back always works and returns to the same scroll position; nothing pushed from a sheet loses the sheet.
+8. **Lists and rows:** a row shows its state (subtitle with the current value or what is inside); initials avatars; dimmed but visible empty slots.
+9. **Input:** labels outside placeholders; the right keyboard (`inputmode`, `autocomplete`); placeholders teach by example; inline validation after blur, not while typing; keep drafts.
+10. **Feedback:** a press state <100ms; optimistic updates; undo instead of "Are you sure?"; never a placeholder that contradicts the real state; skeletons only for loads over ~300ms.
+11. **Empty, loading, error, dead ends:** an empty state is a starting point that carries its action (and ready-made suggestions); errors say what happened, what is safe and how to fix it; a user mistake is amber and teaches, red is only for danger. The biggest element on home leads somewhere usable now; what looks tappable is tappable; buttons say what will happen; a new item is shown arriving; a score says where its data comes from and what is missing (patterns 100–114, 140, 141).
+12. **Onboarding and permissions:** one question per screen with progress; the primary button disabled until valid; ask → give back → then the account (P1); camera/photos asked at the tap, notifications primed and re-asked right after a commitment (P12–P15); honest equal-weight Accept/Decline; never auto-submit an irreversible step. One target in the first session, locked things explained in place, a concrete privacy promise right before a sensitive permission (patterns 165–176, P58–P63, P92).
+13. **Settings:** grouped, current value as subtitle, live previews for visual options, "same as device" first, one language per screen.
+14. **Motion:** compare with `motion.md` part D; ease-out for entrances; no `transition: all`; exits shorter; reduced motion respected; nothing blocks input.
+15. **Icons and brand:** one icon family and stroke; filled for the active state; the app icon readable at 48dp; the brand in the splash, the accent and the neutrals, not in every component.
+16. **Accessibility:** visible focus, labels on icon buttons, screen-reader order, no information by colour alone, no flashing.
+17. **Product loops (`product.md`):** a paywall a user asked for opens the purchase at once, an unprompted one is one screen with a visible close and comes after first value; streaks, badges, leaderboards and celebrations are either complete or absent; there is something worth sharing; a rating is asked after a success. For an app built with AI, run the "vibe coded" checklist (`product.md` section 8): every state and transition decided on purpose.
+18. **Consistency:** one component per job; count the distinct (height, radius, fill, text colour) combinations of each play button, card, chip and header; the same object gets the same row everywhere; a category is one name, hue and glyph (patterns 181–188, 206).
+
+## Step 3: Report
+
+1. **Verdict:** two sentences: the overall impression and the biggest win available.
+2. **What already works:** at most three lines, so that it stays in the redesign.
+3. **Findings** by severity, as a table: `# | where | problem (measured) | fix (value) | rule | severity` (rule = a `patterns.md` number, `motion #N` or a `product.md` P-number).
+4. **Top 3:** the changes that improve the app most for the least work.
+5. **What was not checked** (a device size, iOS, a screen reader, flows behind a login).
+
+## Step 4: Grill for each fix (only if the user wants changes)
+
+Interview the user in rounds before changing anything, in the style of the grilling skill:
+
+- One round covers every decision that can be made now. Number the questions.
+- Each question gives **2–3 concrete options**, each with the values and the app it comes from, then your recommendation, worded so that "yes" accepts it. Include "keep as is" when it is a real option.
+- Ask the decisions that shape others first: **Q0 = the design direction and the motion personality** from `styles.md` (show `scripts/examples/directions.json`, rebuilt with the project's own content), then density, the accent colour and dark mode. Then go per screen, and keep every later option consistent with the chosen style.
+- **Name options by style and values, not by other apps.** Write "Snap: 200ms in, 160ms out, `(.2,0,0,1)`", never "like Todoist". The research sources stay in `patterns.md` for you; the user decides on the look and feel itself. Invent a new named variant when none of the styles fits, and give it full values.
+- Look up facts yourself (existing tokens, components, the platform, what the code already supports). Ask the user only for decisions.
+- **Show, don't only describe.** For every question whose options look or move differently (buttons, cards, spacing density, a colour direction, any animation), build a live preview with `scripts/preview.py SPEC.json OUT.html`: 2–4 phone-sized frames side by side, each option real HTML/CSS, with Replay, Slow ×4 and Dark toggles. Start from `scripts/examples/sheet-motion.json`. Use the project's real content and colours, put the measured current state in as option A ("Now"), mark the recommended one, and write in each note the values and the source app. Show it as an artifact if the Artifact tool is available, otherwise open the file in the user's browser (`xdg-open` / `open`). One page per question; several small questions may share one page.
+- For a whole-screen visual direction (not a single component), a generated mockup image (the `codex-image` skill, if installed) can show 2–3 directions faster than HTML; say it is a sketch, not the final design.
+
+Format:
+
+```
+❓ **Q1 – Button style**: Buttons are 44px high with a 2px radius and no press state (measured).
+  A) Quiet Tool: 36px, 8px radius, 14px medium, scale(.97) in 100ms, colour 120ms ease-out — dense, quiet
+  B) Toybox: 52px pill with a 4px darker ledge, moves down 3px on press with a spring — playful, tactile
+  C) Keep the size; add an 8px radius and the press state only — minimal change
+➡️ A: you chose Quiet Tool + Snap in Q0, and this keeps the screen consistent. Yes?
+```
+
+Stop when every finding the user wants fixed has a decision. Summarise the decisions as a short list and wait for "go".
+
+## Step 5: Build and check
+
+- Put shared values into tokens (spacing, radius, colour, type, motion durations and curves) and use what the project already has. Never scatter magic numbers.
+- Change one screen or component, look at it again (a screenshot, `measure.py`, a `rec.sh` recording with timing), then move on.
+- Show before and after side by side with the measured values ("row 44 → 56dp, push 480 → 250ms ease-out").
+- Check dark mode, the smallest and largest screen, 200% text and reduced motion.
+- Say what you could not check.
+
+exec
+/bin/zsh -lc 'ls -l ../../prototyp/src/screens/AssistantScreen.tsx ../../prototyp/src/screens/chat/GuideMessage.tsx ../../prototyp/src/styles/screens.css; pwd; rg --files | head -50' in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/asystent
+ succeeded in 0ms:
+-rw-r--r--@ 1 krystiangulas  staff  19508 Nov 23 07:20 ../../prototyp/src/screens/AssistantScreen.tsx
+-rw-r--r--@ 1 krystiangulas  staff   9448 Nov 23 07:20 ../../prototyp/src/screens/chat/GuideMessage.tsx
+-rw-r--r--@ 1 krystiangulas  staff  27188 Nov 23 07:31 ../../prototyp/src/styles/screens.css
+/Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/asystent
+brief.md
+codex-log.txt
+ref/5-zalatw-krok.jpg
+ref/3-pytanie.jpg
+ref/2-start-ciemny.png
+ref/4-zalatw-poczatek.jpg
+ref/1-start-jasny.png
+
+web search: site:ai-act-service-desk.ec.europa.eu article 50 natural persons first interaction clear distinguishable informed ...
+exec
+/bin/zsh -lc "cat ../../prototyp/src/screens/chat/GuideMessage.tsx; rg -n 'aria-|role=|focus|scroll|placeholder|Nowa|confirm|consent|hold' ../../prototyp/src/screens/AssistantScreen.tsx" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/asystent
+exec
+/bin/zsh -lc "rg -i 'consent|confirm|thumb|hold|contrast|focus' /Users/krystiangulas/.codex/skills/ui-design-skill/references/{patterns,product}.md | head -45" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/asystent
+ succeeded in 0ms:
+import { useEffect, useRef, useState } from 'react';
+import type { Answer, StepDef } from '../../domain/types';
+import { canSubmit, reviewRows } from '../../domain/caseSelectors';
+import { useT } from '../../i18n/useT';
+import type { T } from '../../i18n/useT';
+import { fillTemplate } from '../../lib/template';
+import { formatPLN } from '../../lib/text';
+import { useApp, useCase } from '../../state/AppProvider';
+import { SEND_DELAY_MS, makeId, useSubmitCase } from '../../state/effects';
+import type { ChatMessage } from '../../state/types';
+import { Button } from '../../ui/Button';
+import { ConsentCard } from '../../ui/ConsentCard';
+import { Icon } from '../../ui/Icon';
+import { StepView } from '../FlowScreen';
+import { StepFrameContext } from '../steps/StepFrame';
+
+/** Tekst dymka człowieka po odpowiedzi w rozmowie: to, co wybrał, krótko. */
+export function answerText(step: StepDef, answer: Answer, now: Date, t: T): string {
+  switch (answer.kind) {
+    case 'confirm':
+      return step.kind === 'confirm' ? t(answer.value ? step.yes : step.no) : '';
+    case 'choice': {
+      const option = step.kind === 'choice' ? step.options.find((o) => o.id === answer.optionId) : undefined;
+      return option ? fillTemplate(t(option.title), now, t.lang) : answer.optionId;
+    }
+    case 'attachments':
+      if (step.kind === 'attachments' && step.decision) {
+        return t(answer.selected.includes(step.decision.itemId) ? step.decision.yes : step.decision.no);
+      }
+      return t('Załączniki: {n}', { n: answer.selected.length });
+    case 'text':
+      return step.kind === 'text' ? t(answer.edited ? 'Poprawiona treść' : step.keep) : '';
+    case 'upload':
+      return answer.fileName;
+  }
+}
+
+/**
+ * Gdy kliknięty przycisk znika z dymka (odpowiedź, przytrzymanie), fokus trafia na najnowszy dymek,
+ * a nie na początek strony. Przejmuje go też od starszego dymka, który złapał go chwilę wcześniej.
+ * Nie zabiera fokusu z pola pytania ani z innych przycisków.
+ */
+function useCatchFocus(enabled: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const now = document.activeElement;
+    const lost = !now || now === document.body || (now !== ref.current && now.matches('.chat-guide'));
+    if (enabled && lost) ref.current?.focus({ preventScroll: true });
+  });
+  return ref;
+}
+
+/** Ramka kroku w czacie: bez nagłówka, linków i „Zapisz i wyjdź” (rozmowa sama jest zapisem). */
+const CHAT_FRAME = { head: null, links: null, foot: null };
+
+/**
+ * Dymek prowadzący sprawę: pytanie kroku albo karta zgody. Wszystko liczy się ze stanu sprawy,
+ * a odpowiedzi idą tym samym reduktorem co na ekranie kroków. Odpowiadać można tylko w najnowszym dymku.
+ */
+export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest: boolean; onOpenCase: (caseId: string) => void }) {
+  const agent = m.agent!;
+  const caseId = 'caseId' in agent ? agent.caseId : '';
+  const { persona, now, dispatch } = useApp();
+  const { def, state, send } = useCase(caseId);
+  const sender = useSubmitCase(caseId);
+  const t = useT();
+  const at = () => now.toISOString();
+  const focusRef = useCatchFocus(latest);
+
+  if (agent.kind === 'step') {
+    const step = def.steps.find((s) => s.id === agent.stepId);
+    const active = latest && state.status === 'draft' && def.steps[state.stepIndex]?.id === agent.stepId;
+    const exited = latest && state.status === 'exited' && state.exitStepId === agent.stepId && step?.kind === 'confirm' ? step : null;
+    const onAnswer = (answer: Answer) => {
+      send({ type: 'answer', stepId: agent.stepId, answer, at: at() });
+      dispatch({ type: 'chatAppend', message: {
+        id: makeId(Math.random), role: 'user', text: step ? answerText(step, answer, now, t) : '', at: at(),
+        agent: { kind: 'answer', caseId, stepId: agent.stepId },
+      } });
+    };
+    const onDefer = () => {
+      send({ type: 'saveAndExit', at: at() });
+      dispatch({ type: 'chatAppend', message: {
+        id: makeId(Math.random), role: 'assistant', text: t('Zapisałem szkic. Wróć, gdy sprawdzisz fakturę.'), at: at(),
+        agent: { kind: 'paused', caseId },
+      } });
+    };
+    return (
+      <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
+        <span className="sr-only">{t('Asystent:')} </span>
+        <p className="chat-q" lang="pl">{m.text}</p>
+        {active && step ? (
+          <StepFrameContext.Provider value={CHAT_FRAME}>
+            <div className="chat-step">
+              <StepView step={step} answer={state.answers[step.id]} answers={state.answers} onAnswer={onAnswer} onDefer={onDefer} />
+            </div>
+          </StepFrameContext.Provider>
+        ) : null}
+        {exited ? (
+          <div className="chat-exit" lang="pl">
+            <b>{exited.exit.title}</b>
+            <p>{fillTemplate(exited.exit.body, now)}</p>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  // Karta zgody: stan wysyłki wprost ze sprawy.
+  const sent = state.status === 'sent' || state.status === 'delivered';
+  const status = sender.sending ? t('Wysyłam…')
+    : sent ? (
+      <>
+        <p><Icon name="check" /> <b>{fillTemplate(t(def.sentTitle), now, t.lang)}</b></p>
+        {state.reference ? <p>{t(def.refLabel)}: <span lang="pl">{state.reference}</span></p> : null}
+        <Button variant="tint" onClick={() => onOpenCase(caseId)}>{t('Otwórz sprawę')}</Button>
+      </>
+    )
+    : state.status === 'notSent' ? t('Wysyłka nie dotarła do urzędu. Możesz wysłać ponownie.')
+    : state.status === 'unknown' ? (
+      <>
+        <p>{t('Nie wiemy, czy dotarło.')}</p>
+        {sender.checking ? <p>{t('Sprawdzanie…')}</p>
+          : state.log[state.log.length - 1]?.type === 'checkedOffline' ? <p>{t('Nadal brak połączenia. Spróbuj za chwilę.')}</p> : null}
+        <Button variant="tint" onClick={sender.check} disabled={sender.checking}>{t('Sprawdź status')}</Button>
+      </>
+    )
+    : null;
+  return (
+    <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
+      <ConsentCard
+        heading={t(def.kind === 'payment' ? 'Gotowe do zapłaty' : 'Gotowe do wysłania')}
+        title={fillTemplate(t(def.title), now, t.lang)}
+        to={def.authority}
+        rows={reviewRows(def, state, persona, now, t.lang).map((r) => ({ ...r, editable: Boolean(r.editStepId) && latest && state.status === 'draft' }))}
+        confirmLabel={t(state.status === 'notSent' ? 'Wyślij ponownie' : def.confirmLabel)}
+        holdLabel={t(def.holdLabel)}
+        note={fillTemplate(t(def.effect), now, t.lang)}
+        status={status}
+        canConfirm={latest && !sender.sending && canSubmit(def, state)}
+        attempt={state.attempts}
+        onConfirm={sender.submit}
+        onEdit={(i) => { const id = def.review[i]?.editStepId; if (id) send({ type: 'edit', stepId: id }); }}
+      />
+    </div>
+  );
+}
+
+/**
+ * Karta zapłaty pozycji z Dziś (składki ZUS). Zapłacona pozycja trafia do `paid`: karta pokazuje „Zapłacone”,
+ * a pozycja znika z Dziś. Wyjście z czatu w trakcie płacenia nic nie płaci, karta wraca do przytrzymania.
+ */
+export function PaymentMessage({ m, latest }: { m: ChatMessage; latest: boolean }) {
+  const { persona, personaState, now, dispatch, state } = useApp();
+  const t = useT();
+  const [paying, setPaying] = useState(false);
+  // Przelew bez sieci nie wychodzi: karta mówi to wprost i wraca do przytrzymania (`attempt` odświeża przycisk).
+  const [failed, setFailed] = useState(0);
+  const offline = useRef(state.settings.simulateOffline);
+  offline.current = state.settings.simulateOffline;
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const focusRef = useCatchFocus(latest);
+  const item = persona.today.find((i) => m.agent?.kind === 'payment' && i.id === m.agent.itemId);
+  if (!item || item.amount === undefined) return null;
+  const paid = personaState.paid.includes(item.id);
+  const amount = formatPLN(item.amount);
+  const pay = () => {
+    setPaying(true);
+    timer.current = setTimeout(() => {
+      setPaying(false);
+      if (offline.current) setFailed((n) => n + 1);
+      else dispatch({ type: 'payItem', itemId: item.id });
+    }, SEND_DELAY_MS);
+  };
+  return (
+    <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={-1}>
+      <ConsentCard
+        heading={t('Gotowe do zapłaty')}
+        title={fillTemplate(t(item.title), now, t.lang)}
+        to="Zakład Ubezpieczeń Społecznych"
+        rows={[
+          { label: t('Kwota'), source: t('z rozliczenia składek w ZUS'), value: amount, editable: false },
+          // Wartości kart zgody zostają po polsku jak dane spraw (`lang="pl"`).
+          { label: t('Płatność'), source: t('domyślnie'), value: 'przelew natychmiastowy z Twojego banku', editable: false },
+        ]}
+        confirmLabel={t('Zapłać {amount}', { amount })}
+        holdLabel={t('Przytrzymaj, żeby zapłacić')}
+        note={t('Z Twojego konta zejdzie {amount}. Przelewu nie da się cofnąć.', { amount })}
+        status={paying ? t('Płacę…') : paid ? <p><Icon name="check" /> <b>{t('Zapłacone')}</b></p>
+          : failed ? t('Brak połączenia. Przelew nie wyszedł, pieniądze są na Twoim koncie.') : null}
+        canConfirm={!paid && !paying}
+        attempt={failed}
+        onConfirm={pay}
+      />
+    </div>
+  );
+}
+112:      <div className={`chat-text chat-stream-part${live ? ' live' : ''}`} aria-hidden="true">
+161:  const scrollRef = useRef<HTMLDivElement>(null);
+213:    focusField();
+230:    headingRef.current?.focus({ preventScroll: true });
+238:      if (opener?.isConnected && !opener.closest('[inert]')) opener.focus({ preventScroll: true });
+313:  const scrollToEnd = useCallback(() => {
+314:    const scroll = scrollRef.current;
+315:    if (scroll && followEnd.current) scroll.scrollTop = scroll.scrollHeight - scroll.clientHeight;
+320:  useLayoutEffect(scrollToEnd, [last?.id, fresh, scrollToEnd]);
+322:  const focusField = () => fieldRef.current?.focus({ preventScroll: true });
+367:          <button type="button" className="chat-clear" aria-label={t('Nowa rozmowa')} disabled={chat.length === 0}
+369:            {t('Nowa')}
+373:      <div className="assistant-scroll" ref={scrollRef} onScroll={({ currentTarget }) => {
+374:        const { scrollHeight, scrollTop, clientHeight } = currentTarget;
+375:        followEnd.current = scrollHeight - scrollTop - clientHeight <= FOLLOW_DISTANCE;
+381:            <button type="button" aria-label={t('Zapytaj o coś innego')} onClick={() => { setContext(undefined); focusField(); }}>
+390:            <div className="chat-sugg" role="group" aria-label={t('Przykładowe pytania')}>
+399:        <div className="chat-log" role="log" aria-live="polite" aria-label={t('Rozmowa z asystentem')}>
+400:          {chat.map((m) => m.agent && (m.agent.kind === 'step' || m.agent.kind === 'consent') ? (
+406:            <Message key={m.id} m={m} stream={m.id === fresh} onGrow={scrollToEnd} onDone={finishStream}
+412:          <div className="chat-sugg chat-more" role="group" aria-label={t('Możesz też zapytać')}>
+420:          <div className="chat-undo" role="status">
+432:            placeholder={t('Napisz pytanie')}
+437:          <button type="submit" className="chat-send" aria-label={t('Wyślij')} disabled={!draft.trim() || waiting}>
+
+ succeeded in 0ms:
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/product.md:- **P9. End onboarding with a commitment ritual when the product is a habit.** A short first-person pledge plus hold-to-commit (~2–2.5 s glow fill, haptic, check, auto-advance; Gleam, the host's favourite part). Commitment tiers (2/5/7/14 days, each with its own praise word) only for products whose whole goal is a daily habit (Finch, Brilliant); elsewhere they add pressure for nothing.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/product.md:- **P58. Tell the feature set as the story of one object, and show its failure too.** Forest's onboarding is six screens on one bowl: plant a seed, it grows, it withers if you use the phone, it becomes a tree, the trees become a forest. It never says "timer", "blocker" or "allow list"; the host contrasts Opal, which sells the same product through its features. The same sentence works as marketing, and showing the loss before the first session sets the stakes (the app later names it loss aversion).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/product.md:- **P93. Pre-fill the form with the most common answers, and let the button say what it will do.** A booking form with five empty fields became the same form pre-filled, with a CTA that says "12 results" instead of "Search". The speaker's argument: a default reads as a recommendation, so the job changes from filling in to scanning and adjusting (he cites that 70–90% of users never change defaults, with no source; a jam-tasting study, 3% buying from 24 flavours against 30% from 6, is the classic one). Never pre-select the costly or consent option (a trial, tracking, notifications). Apply it to every decision: list where the app asks the user to choose and give each a default, and make the first screen the one option that matters (a 2003 organ-donation study is quoted with about 23% against 86% for opt-in against opt-out; the frames show a bar chart building from 16% to 23% and a paper chart of 42, 82 and 79 from an online consent experiment, so the 86% is unseen and the quoted figures are not the country numbers).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/product.md:- **P96. Give a real partial result before asking for the account.** Blurring the whole report behind "Create an account to see it" holds it hostage. Show the score, the top issues and what passed, then offer "Want the complete breakdown? Save your report". The principle is reciprocity: the user got something, so the ask feels fair (the speaker's examples: free samples, a 30-day trial, using Notion before paying). Extends P26.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/product.md:- **P98. Show a price next to what it is measured against.** The same protection plan at $49 looks large alone and small as "just 2.6%" under a $1,899 laptop in the order review (the contrast effect). Put add-ons in the basket where the bigger price is already on screen, and state the ratio only when it is true. A menu's $90 steak that makes the $40 dish look reasonable is the speaker's other example.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/product.md:- **P43. Leaderboards show the user between their neighbours, and goals most people can reach** (thresholds or percentile tiers, not "rank #1–3 of 21,000"). Half-built gamification is worse than none: it under-performs and the team then writes off gamification as a whole (Technogym).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/product.md:- **P78. Let the tool complete the habit, and make logging one gesture.** A finished focus timer logs its habit (Atoms); a poster dragged to an edge, a star scrub or a tap anywhere on a row logs an item (Binge, Logbook); a rating sets the show to Watching. Each removed step matters most for a tracker's retention.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/product.md:- **P82. Your space and our space.** The library holds only what the user saved; suggestions live on Home and New (Apple Podcasts; the host compares suggestions inside a personal space to ads in the Start menu). Empty prime space is discovery space instead: the mini player holds a popular show's most-replayed moment before anything was played (the host's best find), and every page ends in recommendations. A quiet upsell card at the very end of a long library list was praised (Brink); suggestions are what do not belong there.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/product.md:- **P57. Cookie and consent walls follow the platform,** short and native, with decline as visible as accept (Drylendar's web-style legal wall with a tiny "Continue without accepting").
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/product.md:- An invented visual style is a moat (Drylendar's crayon world, One Year's doodles); structure and hierarchy still have to hold under it.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/product.md:- A niche with a real job beats a broad idea: [untitled] holds artists' unreleased tracks that cannot go to Spotify; the host's DJ friends adopted it on sight.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/product.md:- Craft is a wedge against an ugly incumbent (Binge vs Letterboxd), and focus lets an unofficial app beat the official one on a job the official app neglects (BoxBox's widgets).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/product.md:- **P119. A niche can justify a different interface, and the mass market cannot follow.** An ADHD planner (Tiimo; the talk's frames show its to-do view still uses text rows and its editor a duration field) is described as replacing text rows with coloured, illustrated time blocks on a vertical timeline, height by duration, because reading a list costs focus the audience lacks; a broad incumbent will not ship that. Own the niche by going deep on the interface (see rule 251).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:11. **Muted secondary text,** never a second font. Primary #F7F8F8 and secondary #8A8F98 on #08090A (Linear); #303336 on #F2F5F7 rather than pure black on white (Things). A headline can hold the claim and the detail as one sentence in two tones at the same size: the first clause primary, the rest grey ("Things take time — / An app for tracking the small things", Logbook).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:12. **Explain charts with a sentence.** A chart's title says what it means: "Rain expected, peaking right now", not "Precipitation". *Seen in Gradient Weather.* **Avoid** a stacked bar with targets nobody can read (The Outsiders' Training Focus): draw the targets as ticks on one bar and add the sentence.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:18. **Colour from content.** The mini player takes on the dominant colour of the album cover; a cover sits on a blurred copy of itself. *Seen in Spotify, PS App.* Know the artwork's colour before the image loads and use it for the card, the page, the placeholder and the player (Apple Podcasts). A detail page can fade from a blurred backdrop through a ~25–30% luminance tint of the poster's hue to black by ~75% of the first screen, and a home header can tint toward the centred featured card (Binge). Offer the colour back: five extracted swatches that copy on tap (mymind, praised).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:20. **Bottom nav: 3–5 destinations, the active item in a tinted pill** (Material 3 indicator). The floating pill-shaped bar shows the label only on the active item. *Seen in Todoist, Telegram, Uber, Gradient Weather.* iOS 26: a floating glass pill ~50–62pt high, inset ~20pt from the sides and bottom (Brilliant, Drylendar). A single-object app may drop the bottom nav: 2–3 secondary destinations as 44pt icon buttons top-right, the thumb zone kept for the persistent player and "+" ([untitled]). On iOS 26 the system bar may minimise on scroll (the tab pill and the mini player collapse into one row in ~200ms and give back ~70pt; Apple Podcasts, where the host liked the player folding in), but the host argued against it in Brink: a bar that moves breaks muscle memory. Never move the bar for your own animation (**avoid** Brink lifting the whole page and its tab bar 83pt to show the player); keep the player above the bar, no scrubber at the bottom edge, and let the mini player be dismissed (Brink). **Avoid** a mid-page row of unlabelled icons as a second navigation level (BoxBox). Premium can take the separated circle where iOS 26 puts Search, with the same badge on home's upsell card (The Outsiders).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:22. **Controls in the thumb zone.** A floating round back button bottom-left (PS App), primary buttons at the bottom of the screen, and a choice of FAB on the left, centre or right for left-handed users (Todoist). Leave bottom padding equal to the floating control's height + 16dp. **Avoid** covering the last row with it, as PS App does.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:23. **Sub-screen transitions:** shared-axis X (the new screen slides in ~30% of the way while fading, 150–250ms) or fade-through (the old screen fades and scales to 0.92 in ~100ms, the new one fades in over ~200ms). Tab switches use fade-through, never a slide, and never through a black or empty frame (**avoid** Technogym). A sideways slide promises a sideways place: keep it for drill-down lists, and open an item tapped in a grid or a cover with a container transform from that element (motion #29, #34). *Seen in Todoist, Telegram, PS App, Gradient Weather; [untitled], One Year.* The one exception to the black frame is a one-time hand-off between opposite themes (light onboarding → dark app), which may fade through the dark colour (~450ms out, ≤700ms hold, ~450ms in; Logbook, praised); never on everyday navigation.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:30. **Placeholders teach by example.** "e.g. clean the fridge on Saturday evening p1" teaches the syntax without a tutorial. *Seen in Todoist.* Examples must not look like input: label them and give them another container, or let a tap copy the example into the field (**avoid** Atoms' underlined example sentence that ignores taps while the same style is editable later).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:40. **Focus by blur.** On long-press the whole screen blurs except the pressed element, and the menu is anchored right under it. *Seen in Telegram.*
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:41. **Never show a placeholder that contradicts the real state.** **Avoid** Spotify's "0:00" and play icon showing for a few frames while music is playing. Keep the last known value until the real one arrives. Image placeholders keep the final size (no layout shift) and fade the image in; **avoid** grey squares for over a second (Brilliant's course icons, ~1.1s). **Avoid** a stale empty state after creating something: Technogym shows "Create your first workout" during the pop that follows the save. Refresh the list before the pop. **Avoid** a stock photo as a placeholder (Obimy's bitten apple on every achievement for ~600ms), blank white loading screens with only an × (Forest: draw the destination's chrome at once), a skeleton inside a celebration for data the app already has (Atoms: ~2.5s from release to the medal), a loading line on every return to home (Atoms: refresh silently), and content that re-renders after a transition lands (Binge: logos swap colour and a date changes ~300–700ms later; cache them and pass the fields the tapped item already has).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:47. **Coach marks:** one tooltip pointing at one control, dismissed by any tap, shown once. *Seen in Uber.* Never over text the user has just typed (**avoid** One Year's "Tap to add mood" pill over the journal entry). To teach a gesture, loop a hint on the real control (a pulsing ring on the handle plus arrows) beside one sentence until the user does it (Moonlit). A coach mark that blocks nothing may stay until its action is done and hand off to the next (Logbook's four chained tips on "+", TODAY, the sheet and the column header: ~32pt pills with a caret, no scrim, praised). The one next step of a first session may keep a hand looping on the real control (~1.3s) that follows the user back from other tabs (Clash Royale). A blocking spotlight walkthrough is acceptable at ≤3 steps in a simple app whose users are not in a hurry (Forest), never in trading, emergency or other time-critical apps. Offer the tour once, not per tab (**avoid** Atoms' tutorial card in every tab), and keep a gesture hint until the first success when nothing else shows the gesture (Atoms' hold).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:48. **Honest choices.** Accept and decline (or "Try Pro" and "Got it") are the same size and weight. *Seen in Todoist, Brilliant's "Maybe later" / "Allow notifications", [untitled]'s upsell half sheet.* **Avoid** a filled "Allow" button with "Decline" as small text, as in Uber's ad consent; tiny low-contrast "Skip" and "Maybe later" under 64pt buttons (One Year); a web-style cookie wall whose decline is a small link (Drylendar). A post-purchase add-on offer needs an equal "No thanks" under its CTA (**avoid** BetterMe's corner × as the only exit). An upsell framed as supporting an independent company works when the exit is the same size (mymind: SEE OUR PLANS and CONTINUE AS GUEST both 313×43pt). A question's Skip is a full-width text button ≥44pt (**avoid** Rise's ~12pt "Skip" under a 58pt button).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:51. **Show options instead of naming them.** Themes are mini previews (a task row in each theme's colours; chat thumbnails). Density (2 vs 3 lines) and FAB position are wireframe sketches with a radio button. *Seen in Telegram, Todoist.*
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:60. **The brand moment is the splash.** A brand gradient with light planes (PS App) or the wordmark on black (Uber), under 1s, and it fades into the first screen. Up to ~1.5s is fine with exactly one motion beat (Brilliant iOS: one shine across the wordmark, ~400ms crossfade, praised; the same shine later returns on the Start button). **Avoid** a 3.4s static splash (Finch iOS). Two longer intros were praised: an entertainment brand's intro built only from the logo in two beats joined by cuts (~2.4s, cold start only, skipped on a widget launch; BoxBox, where the host wanted a haptic per beat), and one continuous morph that introduces the visual language of the next screens (~2s; How We Feel's four-colour logo collapsing into the yellow circle). Utilities keep ≤1.5s, and nothing holds still after the animation (**avoid** Atoms' ~3s still splash after a good wordmark animation) or goes black (**avoid** How We Feel's ~0.6s).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:64. **The primary button stays disabled (dimmed, not hidden) until the step is valid** and turns on within ~75ms of a valid choice. *Seen in Brilliant, Finch, Gleam Q1.* Put it in the shared component: Gleam enables Continue on Q2 with nothing chosen. **Avoid** locking a button behind an intro animation for more than 1–2s (Finch's day-1 streak 3s, Gleam's streak 3.4s). The selected state shows on the first frame; **avoid** an ease-in opacity fade of ~200ms with no fill or check (Obimy, felt as lag). Never gate every button on a checkbox the user may not see (**avoid** BetterMe's Terms box at the bottom edge); write "By continuing you agree to…" under the buttons. A one-time trust explainer may hold its CTA until its story ends (≤5s) when each beat adds information (The Outsiders' privacy step, ~4.7s, praised); let a tap finish it. A disabled control must look disabled (**avoid** The Outsiders' slider with a light track and a white knob, only its label greyed).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:76. **Show locked things as mysteries** (a "?" tile), not hidden and not greyed text: it invites curiosity. *Seen in Finch.* Faint line-art of the real item is the other good form (Drylendar's locked achievements). A tap on a locked teaser explains what it is and how to unlock it; **avoid** a season banner that only repeats "unlocks in 3 days" (Finch). Other good forms: the source's logo with "PRO" where the score would be (Binge), a sample of the result (mymind's collage of similar interiors), faded sample charts marked "(Example)" (Forest), and real art in greyscale with the condition on the tile under "Found 8/121" (Clash Royale). Put the criterion and the progress on the tile itself ("4/50 senses sent"; **avoid** Obimy's grid explained only one tile at a time), and a threshold-gated feature shows the count ("12 / 50 cards"; **avoid** mymind's bare "at least 50"). A locked tab opens a real page with the benefits and the unlock condition ("Shop unlocks at Arena 1", Clash Royale). Mark the lock on the control itself, the same way everywhere: 🔒 on the paid ranges inside the native menu (The Outsiders); **avoid** a ‹ date step and a swipe that look enabled and open the paywall.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:| Technogym | 16 (20 sign-up) | fields 58 with 16 gaps; media rows ~124 pitch, 80×88 thumbs | 56 | 4 items, no pill | landscape controls ~62, numerals ~60 |
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:| Hold to confirm | ~1000 (completion), ~2400 (pledge) | Gleam |
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:| Hold to complete / to leave | ~800 radial fill / ~2000 linear | Atoms / Forest |
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:86. **A single number gets big, physical controls:** a ~110pt numeral, two ~80pt arrows, a translucent SUBMIT pill and a text CANCEL; each tap rolls the digit (~150ms). A destructive step (going below 0 removes the day) is explained in a popover anchored to the arrow, not a modal. *Seen in Drylendar.* An irreversible delete is confirmed in a popover that grows from the button and names the object in quotes (Logbook, ~200–270ms); a spend is confirmed the same way, saying what else it gives ("Upgrade also gives +6 XP" over "Confirm 50", Clash Royale).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:87. **Numbers in a condensed display face at 2–2.5× their unit** ("8 reps", "37:42", "52 MOVEs"; Technogym), and every number that changes live in monospace (timers, dB, BPM) so the digits do not jitter ([untitled]). Zero-pad ranks, positions and day numbers to two digits in a fixed left column ("07 POS", "02 FRI"), and set records as big type with the holder under them (BoxBox). Data in mono and names in sans makes a log feel precise (Logbook, praised). Every data value, not only live ones, can be mono with a smaller proportional unit (The Outsiders' "0.14", "3:05:00", "63 bpm", praised).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:88. **Media rows:** an ~80×88pt thumbnail 16pt from the edge, an uppercase ~11pt grey supertitle (the equipment), a ~17pt bold title, stats as ~32pt chips with a big condensed number and a small unit, "···" at the right; text starts at 112pt. *Seen in Technogym, praised as easy to skim.*
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:89. **Each content type gets its own card shape, and all of them open one detail template:** posters for programmes, circles for meditations, duotone thumbnails for sessions, product renders for equipment. *Seen in Technogym.* **Avoid** the same content in two templates (Moonlit's eclipse page looks nothing like its moon page). One page template per entity type: name, a subtitle in the entity colour, a scope picker, two hero stats (~32pt heavy number, ~16pt unit), four icon-stat rows (~50pt pitch), a hero image and a fact list (BoxBox's team, driver and race pages, praised as a system). One list template where only the header tint varies (Binge). One tracker template for every metric: a ring, a big number, "of goal", Edit and the day's list (BetterMe). One intent, one UI: **avoid** two different logging screens for the same day (Logbook). One detail template per metric, each in its own colour: a gradient header, a ~44pt mono value with one sentence on what it means, a range stepper, a chart with labelled zones, overview tiles, a zone table, and Learn More last on its own band (The Outsiders, praised: users learn to read the app once).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:91. **Pickers redraw the illustration for each option and re-tint what is behind, live.** One Year's mood picker: five 14pt dots, the chosen one grows into a ~54pt glass circle in its colour, the flower is redrawn per mood (wilting → a bush of three), and the day tile behind the sheet re-tints. Finch's "good vibes" restyle the whole scene and the CTA ("Send gratitude!"). An effort slider spans the full width with a 28–32pt thumb and haptic ticks; **avoid** Technogym's ⅓-width slider with a 12pt knob.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:96. **Context menus may carry a header** (title, date, thumbnail) above the actions (Moonlit). A translucent menu anchors to its trigger with the content blurred behind it ([untitled]).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:98. **Turn the trigger into its result.** A GAIN chip grows into a vertical slider (167ms); "Generate" becomes a spinner inside the same pill, then splits into Copy and Share; the pulled "Record" pill travels down and becomes the recorder's "Save". *Seen in [untitled].* An input control can collapse into a thumbnail of its value at the end of its row (~245 → ~72pt) while its label slides in and the next controls rise (How We Feel); a play control becomes the playback state ("▶ ━━ 2:16") and "+" becomes ✓ after a follow (Apple Podcasts). A Play button can become "⏸ Now Playing" inside the same capsule (~120–160ms; Brink), and audio loads behind a transition that starts at once (**avoid** Brink's cover waiting ~2.3s in the tray). A voice-dictation control in a planner built the same way: the send button rotates into a check, the background expands from the microphone and the "listening" text fades on a spring, the author's example of a sequence that feels premium (Ellie, shown slowed; no timing).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:99. **Name actions with the product's own verbs.** "Hatch a new pet", "Create an account to hatch your Finch and save your progress" (Finch). Proofread the CTA: **avoid** "Try 1 weeks for free" (One Year). A CTA can be the user's reply to the beat ("I'll focus", "Keep focusing", Forest), and the account step can be "Create Your Team" instead of "Sign up" (BoxBox). Pluralise properly (**avoid** "1 healthy tree(s)", Forest).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:104. **A button says what will happen.** **Avoid** "START PROGRAMME" that only adds the programme to home (Technogym); write "Add to my plan" and confirm it. **Avoid** a generic "Take a break" that opens another feature's intro (Forest); name the destination ("Breathe for 1 min").
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:109. **Keep the question visible while the user answers it.** A recorder takes a bottom panel ≤50% of the height; **avoid** a full-screen scrim that hides the prompt (Gleam's hold-to-speak).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:111. **Pass the tapped card's data to the next screen** (title, image) so it renders at once and only the rest loads. **Avoid** push → 430ms skeleton → fade on every detail page (Technogym). Carry the artwork the tile already holds and upscale it until the large image arrives (**avoid** Apple Podcasts' zoom to a flat colour with a ~0.9s spinner). Load the next step's content on the current step (**avoid** Brink's spinner rows for categories chosen one screen earlier, and blank covers for 2s on Discover).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:113. **An overloaded gesture must not fire by accident.** Pull-to-act has two visible stages (an outlined pill past ~14% of the height, a filled "armed" one past ~50%, with a haptic) and is off while a text field is focused; a screen with a keyboard has a visible Done. *Seen in [untitled], where a pull meant to lower the keyboard started a recording.* A long page may dismiss on an overscroll past its end with a two-stage hint: a small grey "Release to dismiss", accent-coloured once armed at ~60pt (Binge); a pull past a month's end arms a ⌄ (grey → white after ~0.27s) and moves to the next month (Logbook). In a draggable sheet, focus a text field on tap-up with <~10pt of movement, not on touch-down (**avoid** mymind raising the keyboard mid-drag).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:117. **Brand the native wheel picker, keep its mechanics:** a bottom sheet with × and a full-width DONE, a rounded selection pill per column, condensed digits, the unit as a static label. *Seen in Technogym.* The other good form is an inline wheel under a value field with a grey card saying why the number is needed (BetterMe). A wheel inside a sheet owns every drag that starts on it, and Confirm stays dimmed while it spins; **avoid** a cramped ~118pt wheel whose edges pull the sheet down (Atoms), where a press in the gap between two columns also has to go to the wheel. A drag the sheet owns follows the finger 1:1 and returns in ~300ms. A birthday wheel opens ~25 years back, not on today (**avoid** Obimy).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:124. **Map a two-axis scale to four hue families and let intensity drive saturation:** pastel near the neutral centre, deep at the extreme corner, and blend the hues where the families meet so the field reads as one spectrum. How We Feel: high-energy unpleasant #FB7A41 → #F53D54 (Enraged #E21842 at the corner, Uneasy #FC8462 near the centre), high-energy pleasant #F7E06B → #FDBA2A, low-energy unpleasant #85BBFA → #7083FB, low-energy pleasant #7FEBA2 → #43CA8A, all on #000000, every bubble still contrasting with its neighbours. *Praised three times: many themed colours that still contrast.* The 1D version is rule 84.
+
+exec
+/bin/zsh -lc "rg -n 'chat-|assistant' ../../prototyp/src/styles/screens.css | tail -130; rg -l 'function Hold|const Hold' ../../prototyp/src" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/asystent
+ succeeded in 0ms:
+121:.empty .chat-sugg{margin-bottom:4px}
+195:.assistant .n-nav{position:relative;z-index:1;flex:none;display:flex;flex-wrap:wrap;row-gap:4px;padding-bottom:6px}
+196:.assistant .n-nav::after{content:"";position:absolute;inset:100% 0 auto;height:24px;pointer-events:none;
+198:.assistant .n-nav>.n-circ{z-index:1;width:36px;height:36px;margin:4px;font-size:19px}
+200:.assistant .n-nav>.n-circ::after{content:"";position:absolute;inset:-6px}
+201:.assistant .n-nav-title{flex:1 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+202:.assistant .n-nav-trail{margin-inline-start:auto;max-width:100%;white-space:normal}
+203:.chat-clear{min-width:44px;min-height:44px;padding:0 2px;font-size:var(--fs-12);font-weight:600;color:var(--n-pri);overflow-wrap:anywhere}
+204:.chat-clear:disabled{color:var(--n-off-fg)}
+205:.chat-ctx{display:flex;align-items:center;gap:2px;align-self:flex-start;max-width:calc(100% - 32px);margin:0 16px 6px;padding:0 2px 0 14px;min-height:40px;
+207:.chat-ctx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+208:.chat-ctx button{position:relative;flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;font-size:18px;color:var(--n-pri)}
+209:.chat-ctx button::after{content:"";position:absolute;inset:-4px}
+210:.chat-empty{display:flex;flex-direction:column;gap:14px;padding:6px 16px 0}
+211:.chat-empty>p{background:var(--n-sf);border-radius:20px 20px 20px 6px;padding:13px 15px;font-size:var(--fs-13);line-height:1.45}
+212:.chat-sugg{display:flex;flex-wrap:wrap;gap:8px}
+213:.chat-sugg button{min-height:44px;padding:9px 15px;border-radius:var(--r-pill);background:var(--n-sf);color:var(--n-pri);
+215:.chat-log{display:flex;flex-direction:column;gap:10px;padding:10px 16px 12px}
+216:.chat-msg{max-width:88%;font-size:var(--fs-13);line-height:1.42;overflow-wrap:anywhere;animation:rise var(--dur-in) var(--ease-out)}
+217:.chat-msg.me{align-self:flex-end;background:var(--n-pri);color:var(--n-on-pri);border-radius:20px 20px 6px 20px;padding:10px 14px;white-space:pre-wrap}
+218:.chat-msg.bot{align-self:flex-start;display:flex;flex-direction:column;gap:10px;background:var(--n-sf);border-radius:20px 20px 20px 6px;padding:12px 14px}
+219:.chat-msg.bot:not(.chat-thinking){width:88%}
+220:.chat-msg.bot:has(.chat-stream-part){animation:none}
+221:.chat-msg.bot:has(.chat-stream-part)>:is(.src-note,.chat-acts){animation:fade-in var(--dur-fast) var(--ease-out)}
+222:.chat-text{display:flex;flex-direction:column;gap:8px}
+223:.chat-text ul{display:flex;flex-direction:column;gap:6px}
+225:.chat-text li{display:grid;grid-template-columns:14px minmax(0,1fr)}
+226:.chat-text li::before{content:"•";color:var(--n-mut)}
+227:.chat-text strong{font-weight:650}
+229:.chat-stream-cursor{position:relative}
+230:.chat-stream-cursor::after{content:"";position:absolute;top:50%;left:calc(100% + 2px);width:2px;height:.8em;border-radius:1px;
+234:.chat-msg .src-note{border-top:1px solid var(--n-line);padding-top:10px}
+248:.chat-acts{display:flex;flex-direction:column;gap:8px}
+249:.chat-acts .n-btn{min-height:var(--btn-h-s);font-size:var(--fs-13)}
+250:.chat-msg.chat-thinking{font-size:var(--fs-12);color:var(--n-mut)}
+251:.chat-more{padding:0 16px 8px;animation:fade-in var(--dur-in) var(--ease-out)}
+252:.chat-undo{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 4px 0 16px;border-radius:16px;
+254:.chat-undo button{min-height:44px;padding:0 12px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
+256:.assistant-layer{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;
+259:.assistant-layer.closing{animation:sheet-down var(--dur-sheet-out) var(--ease-in) forwards}
+260:.assistant-layer>.screen{flex:1;min-height:0}
+261:.assistant-scroll{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;
+263:.assistant-scroll>*{flex:none}
+265:  .assistant-layer{top:var(--phone-status-height);padding-top:12px;box-shadow:none}
+266:  .assistant-layer>.screen{overflow:hidden;border-radius:24px 24px 0 0;background:var(--n-bg);
+270:.chat-compose{position:relative;flex:none;display:flex;flex-direction:column;gap:6px;padding:0 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--n-bg)}
+271:.chat-compose::before{content:"";position:absolute;inset:auto 0 100%;height:28px;pointer-events:none;
+273:@media (min-width:900px) and (min-height:620px){ .chat-compose{padding-bottom:22px} }
+274:.chat-field{position:relative;display:flex;align-items:flex-end;gap:8px;background:var(--n-sf);border-radius:24px;padding:4px 4px 4px 16px;box-shadow:0 0 0 1px var(--n-line)}
+275:.chat-field:focus-within{box-shadow:0 0 0 2px var(--n-pri)}
+276:.chat-field textarea{flex:1;min-width:0;min-height:44px;max-height:132px;resize:none;border:0;background:transparent;color:var(--n-ink);
+278:.chat-field textarea:focus-visible{outline:none}
+279:.chat-field textarea::placeholder{color:var(--n-ph)}
+280:.chat-send{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--n-pri);color:var(--n-on-pri);font-size:20px}
+281:.chat-send:disabled{background:var(--n-off)}
+282:.chat-foot{margin:0 32px 12px;font-size:var(--fs-10);line-height:1.3;color:var(--n-mut);text-align:center;text-wrap:balance}
+337:.chat-guide{gap:12px}
+338:.chat-q{font-weight:600}
+340:.chat-step .step-body{padding:0}
+341:.chat-step .grow{display:none}
+342:.chat-step .n-end{position:static;padding:10px 0 0;margin:0;background:none;display:flex;flex-direction:column;gap:8px}
+343:.chat-step .n-grp{margin:0}
+344:.chat-exit{border-top:1px solid var(--n-line);padding-top:10px;font-size:var(--fs-12)}
+345:.chat-exit p{margin-top:4px;color:var(--n-mut)}
+../../prototyp/src/ui/HoldButton.tsx
+
+exec
+/bin/zsh -lc 'cat ../../prototyp/src/ui/HoldButton.tsx ../../prototyp/src/ui/ConsentCard.tsx' in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/asystent
+ succeeded in 0ms:
+import { useEffect, useId, useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
+
+/**
+ * Potwierdzenie przez przytrzymanie (mysz, dotyk, spacja lub Enter).
+ * Puszczenie przed czasem nic nie robi. Po potwierdzeniu przycisk się blokuje.
+ * Czytnik ekranu aktywuje przycisk samym kliknięciem, bez wciśnięcia wskaźnika
+ * ani klawisza; takie kliknięcie potwierdza od razu, bo przytrzymać się nie da.
+ */
+export function HoldButton(p: { label: string; holdLabel: string; onConfirm: () => void; holdMs?: number; disabled?: boolean }) {
+  const holdMs = p.holdMs ?? 1200;
+  const hintId = useId();
+  const [holding, setHolding] = useState(false);
+  const [done, setDone] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const doneRef = useRef(false);
+  // Czy kliknięcie poprzedziło wciśnięcie wskaźnika albo klawisza.
+  const pressed = useRef(false);
+  const confirmRef = useRef(p.onConfirm);
+  confirmRef.current = p.onConfirm;
+
+  const cancel = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    setHolding(false);
+  };
+
+  const confirm = () => {
+    timer.current = null;
+    doneRef.current = true;
+    setDone(true);
+    setHolding(false);
+    confirmRef.current();
+  };
+
+  const start = () => {
+    pressed.current = true;
+    if (p.disabled || doneRef.current || timer.current) return;
+    setHolding(true);
+    timer.current = setTimeout(confirm, holdMs);
+  };
+
+  const onClick = () => {
+    const wasPressed = pressed.current;
+    pressed.current = false;
+    if (wasPressed || p.disabled || doneRef.current || timer.current) return;
+    confirm();
+  };
+
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (e.repeat) return;
+    start();
+  };
+  const onKeyUp = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    // Klawisz z wyłączonym domyślnym działaniem nie wywoła kliknięcia.
+    pressed.current = false;
+    cancel();
+  };
+
+  return (
+    <div className="hold">
+      <button
+        type="button"
+        className={`n-btn hold-btn${holding ? ' holding' : ''}${done ? ' done' : ''}`}
+        style={{ '--hold-ms': `${holdMs}ms` } as CSSProperties}
+        disabled={p.disabled || done}
+        aria-describedby={hintId}
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); start(); }}
+        onPointerUp={cancel}
+        onPointerLeave={cancel}
+        onPointerCancel={cancel}
+        onKeyDown={onKeyDown}
+        onKeyUp={onKeyUp}
+        onBlur={cancel}
+        onClick={onClick}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <span className="hold-fill" aria-hidden="true" />
+        <span className="hold-label">{p.label}</span>
+      </button>
+      <p className="hold-hint" id={hintId}>{p.holdLabel}</p>
+    </div>
+  );
+}
+import { useId } from 'react';
+import type { ReactNode } from 'react';
+import { useT } from '../i18n/useT';
+import { HoldButton } from './HoldButton';
+import { Icon } from './Icon';
+
+export interface ConsentRow { label: string; source: string; value: string; editable: boolean }
+
+/**
+ * Karta zgody w czacie: co agent przygotował, każde pole ze źródłem, a wysłanie albo zapłata tylko przez przytrzymanie.
+ * `attempt` zmienia się przy ponowieniu, bo przycisk przytrzymania po potwierdzeniu się blokuje.
+ */
+export function ConsentCard(p: {
+  heading: string; title: string; to: string; rows: ConsentRow[];
+  confirmLabel: string; holdLabel: string; note?: string; status?: ReactNode;
+  canConfirm: boolean; attempt?: number; onConfirm: () => void; onEdit?: (index: number) => void;
+}) {
+  const t = useT();
+  const baseId = useId();
+  return (
+    <section className="consent ai-edge" role="group" aria-label={p.heading}>
+      <p className="ai-who"><Icon name="spark" />{p.heading}</p>
+      <h3 lang="pl">{p.title}</h3>
+      <p className="consent-to">{t('Do: {to}', { to: p.to })}</p>
+      <dl className="consent-rows">
+        {p.rows.map((r, i) => (
+          <div key={r.label}>
+            <dt id={`${baseId}-${i}`}>{r.label}<span> · {r.source}</span></dt>
+            <dd lang="pl">{r.value}</dd>
+            {r.editable && p.onEdit ? (
+              <button type="button" className="n-link" onClick={() => p.onEdit!(i)}
+                aria-describedby={`${baseId}-${i}`}>{t('Zmień')}</button>
+            ) : null}
+          </div>
+        ))}
+      </dl>
+      {p.status ? <div className="consent-status" role="status">{p.status}</div> : null}
+      {p.canConfirm ? (
+        <>
+          <HoldButton key={p.attempt ?? 0} label={p.confirmLabel} holdLabel={p.holdLabel} onConfirm={p.onConfirm} />
+          {p.note ? <p className="consent-note">{p.note}</p> : null}
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+exec
+/bin/zsh -lc "sed -n '353,444p' ../../prototyp/src/screens/AssistantScreen.tsx; rg -n 'Nie zgadzam się|Czy to Twój mandat|Komenda Miejska Policji w Gdańsku' ../../prototyp/src | head -22" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/asystent
+ succeeded in 0ms:
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      send(draft);
+    }
+  };
+
+  return (
+    <div className={`assistant-layer${closing ? ' closing' : ''}`}>
+    <div className="screen assistant">
+      <h1 className="sr-only" tabIndex={-1} ref={headingRef}>{t('Asystent AI')}</h1>
+      <NavBar
+        title={t('Asystent AI')}
+        onClose={close}
+        trailing={
+          <button type="button" className="chat-clear" aria-label={t('Nowa rozmowa')} disabled={chat.length === 0}
+            onClick={clear}>
+            {t('Nowa')}
+          </button>
+        }
+      />
+      <div className="assistant-scroll" ref={scrollRef} onScroll={({ currentTarget }) => {
+        const { scrollHeight, scrollTop, clientHeight } = currentTarget;
+        followEnd.current = scrollHeight - scrollTop - clientHeight <= FOLLOW_DISTANCE;
+      }}>
+        <p className="chat-foot">{t('Odpowiedzi sztucznej inteligencji mogą zawierać błędy.')}</p>
+        {title ? (
+          <div className="chat-ctx">
+            <span>{t('Pytasz o: {title}', { title })}</span>
+            <button type="button" aria-label={t('Zapytaj o coś innego')} onClick={() => { setContext(undefined); focusField(); }}>
+              <Icon name="close" />
+            </button>
+          </div>
+        ) : null}
+
+        {chat.length === 0 ? (
+          <div className="chat-empty">
+            <p>{t('Jestem asystentem opartym na sztucznej inteligencji, nie człowiekiem. Pomagam znaleźć i zrozumieć Twoje sprawy. Niczego nie wysyłam bez Ciebie.')}</p>
+            <div className="chat-sugg" role="group" aria-label={t('Przykładowe pytania')}>
+              {suggestions.map((s) => (
+                // Podpowiedź wysyła pytanie bez otwierania klawiatury.
+                <button key={s} type="button" onClick={() => send(t(s))}>{t(s)}</button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <div className="chat-log" role="log" aria-live="polite" aria-label={t('Rozmowa z asystentem')}>
+          {chat.map((m) => m.agent && (m.agent.kind === 'step' || m.agent.kind === 'consent') ? (
+            <GuideMessage key={m.id} m={m} latest={activeGuideId(chat, m.agent.caseId) === m.id}
+              onOpenCase={(caseId) => act({ kind: 'openCase', caseId, label: '' })} />
+          ) : m.agent?.kind === 'payment' ? (
+            <PaymentMessage key={m.id} m={m} latest={m.id === last?.id} />
+          ) : (
+            <Message key={m.id} m={m} stream={m.id === fresh} onGrow={scrollToEnd} onDone={finishStream}
+              onAction={act} onSource={(l) => { nav.pop(); nav.openSource(l); }} />
+          ))}
+          {waiting ? <p className="chat-msg bot chat-thinking">{t('Myślę…')}</p> : null}
+        </div>
+        {followUps.length ? (
+          <div className="chat-sugg chat-more" role="group" aria-label={t('Możesz też zapytać')}>
+            {followUps.map((s) => <button key={s} type="button" onClick={() => send(t(s))}>{t(s)}</button>)}
+          </div>
+        ) : null}
+      </div>
+
+      <form className="chat-compose" onSubmit={onSubmit}>
+        {undo ? (
+          <div className="chat-undo" role="status">
+            <span>{t('Rozmowa wyczyszczona.')}</span>
+            <button type="button" onClick={restore}>{t('Cofnij')}</button>
+          </div>
+        ) : null}
+        <div className="chat-field">
+          <label className="sr-only" htmlFor="chat-input">{t('Twoje pytanie')}</label>
+          <textarea
+            id="chat-input"
+            ref={fieldRef}
+            rows={1}
+            maxLength={MAX_LENGTH}
+            placeholder={t('Napisz pytanie')}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={onKeyDown}
+          />
+          <button type="submit" className="chat-send" aria-label={t('Wyślij')} disabled={!draft.trim() || waiting}>
+            <Icon name="send" />
+          </button>
+        </div>
+      </form>
+    </div>
+    </div>
+  );
+../../prototyp/src/domain/personas/kacper.ts:104:    'Na pierwszym pytaniu wybierz „Nie zgadzam się”.',
+../../prototyp/src/domain/cases/kacper-mandat.ts:22:  authority: 'Komenda Miejska Policji w Gdańsku',
+../../prototyp/src/domain/cases/kacper-mandat.ts:40:      question: 'Czy to Twój mandat?',
+../../prototyp/src/domain/cases/kacper-mandat.ts:51:      no: 'Nie zgadzam się',
+../../prototyp/src/domain/cases/kacper-mandat.ts:61:    { label: 'Komu', source: () => 'z mandatu', value: () => 'Komenda Miejska Policji w Gdańsku' },
+../../prototyp/src/i18n/dict/cases.ts:10:  'Nie zgadzam się': 'Не погоджуюся',
+../../prototyp/src/i18n/dict/cases.ts:216:  'Nie zgadzam się': 'I disagree',
+../../prototyp/src/screens/FlowScreen.test.tsx:23:  await user.click(screen.getByRole('button', { name: 'Nie zgadzam się' }));
+../../prototyp/src/screens/FlowScreen.test.tsx:27:  expect(screen.getByRole('heading', { level: 1, name: 'Czy to Twój mandat?' })).toBeInTheDocument();
+
+web search: 
+web search: site:gov.pl mandaty karne Policji Pierwszy Urząd Skarbowy Opolu odbiorca płatność Gdańsk mandaty drogowe
+codex
+### 1. Co działa i co poprawić
+
+Warto zachować źródło przy odpowiedzi, przycisk „Pokaż dokument” i osobną kartę zgody z kwotą. Użytkownik może sprawdzić informację, a potem świadomie zdecydować o płatności.
+
+1. **Najpierw wiarygodność danych.** W polu „Komu” widnieje komenda policji w Gdańsku. Wpłatę za taki mandat obsługuje Pierwszy Urząd Skarbowy w Opolu. Rozdzielcie pola „Kto wystawił mandat” i „Odbiorca płatności”. W aplikacji państwowej dopisek „z mandatu” wzmacnia także błędną informację. [Informacja KAS](https://www.gov.pl/web/pierwszy-us-lodz-baluty/mandaty-karne)
+2. **Pierwszy przycisk obiecuje więcej, niż robi.** „Zapłać mandat za mnie” brzmi jak zgoda na obciążenie konta. Nazwałabym go „Przygotuj płatność”, a „Zapłać 200 zł” zostawiła na koniec. Po wejściu z karty sprawy pokazałabym od razu pytanie „Czy to Twój mandat?” z kwotą, datą i miejscem. Obecna lista „Mam już” wypycha tę decyzję poza pierwszy ekran.
+3. **Informacja o AI jest długa tam, gdzie przyda się krótka i wyraźna.** Przy obu wejściach wystarczy czytelne „Rozmawiasz ze sztuczną inteligencją. Płatność lub wysyłkę zatwierdzisz osobno”. Art. 50 wymaga co do zasady jasnej informacji o kontakcie z AI najpóźniej przy pierwszej interakcji. [AI Act, art. 50 ust. 1 i 5](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50?full=1)
+4. **Najłatwiej dosięgnąć pola tekstowego, nawet gdy zadanie wymaga wyboru.** Umieściłabym odpowiedzi pod kciukiem i umożliwiła zatwierdzenie płatności bez przytrzymywania przez 1,2 s. Na urządzeniu warto sprawdzić czytnik ekranu, obsługę klawiaturą i widoczność decyzji przy powiększeniu tekstu do 200%. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+
+### 2. Pięć kierunków
+
+- **Karta sprawy.** Na starcie „Mandat · 200 zł · termin za 5 dni”, pod spodem „Przygotuj płatność” i „Wyjaśnij mandat”. Odpowiedzi rozwijają się pod kartą, więc kwota i przedmiot rozmowy pozostają widoczne.
+- **Prowadzenie krok po kroku.** Z kuli wybiera się zadanie, a z mandatu trafia od razu do pierwszego pytania. Ekran pokazuje jedną decyzję, postęp i duże odpowiedzi u dołu. Można przejść całość bez pisania.
+- **Rozmowa.** Mała znajoma kula otwiera rozmowę pytaniem „W czym Ci pomóc?”, z dwiema sugestiami nad polem wpisu. Krótkie odpowiedzi mają źródła, a płatność dostaje osobną kartę. Łatwo zacząć własnymi słowami, choćby od „Zgubiłem portfel”.
+- **Wyszukiwarka usług.** Na starcie widać pole „Co chcesz załatwić?” i przykładowe hasła. Po wpisaniu „mandat” pojawiają się wyniki „Sprawdź punkty” i „Przygotuj płatność”, każdy z opisem skutku. Użytkownik wybiera usługę bez znajomości jej urzędowej nazwy.
+- **Skrzynka spraw.** Start pokazuje sekcje „Do decyzji”, „W toku” i „Zakończone”. Każdy wiersz podpowiada następny krok, a po rozwinięciu pokazuje odpowiedź lub potwierdzenie. Po powrocie łatwo sprawdzić, czy przelew już zlecono.
+
+### 3. Mój wybór
+
+Wybrałabym **kartę sprawy**. Kacper otwierający mandat od razu widzi, czego dotyczy 200 zł. Może zadać pytanie dokładnie tam, gdzie pojawia się wątpliwość, a przygotowanie płatności i jej zatwierdzenie mają dwa wyraźne miejsca.
+tokens used
+39,777
+### 1. Co działa i co poprawić
+
+Warto zachować źródło przy odpowiedzi, przycisk „Pokaż dokument” i osobną kartę zgody z kwotą. Użytkownik może sprawdzić informację, a potem świadomie zdecydować o płatności.
+
+1. **Najpierw wiarygodność danych.** W polu „Komu” widnieje komenda policji w Gdańsku. Wpłatę za taki mandat obsługuje Pierwszy Urząd Skarbowy w Opolu. Rozdzielcie pola „Kto wystawił mandat” i „Odbiorca płatności”. W aplikacji państwowej dopisek „z mandatu” wzmacnia także błędną informację. [Informacja KAS](https://www.gov.pl/web/pierwszy-us-lodz-baluty/mandaty-karne)
+2. **Pierwszy przycisk obiecuje więcej, niż robi.** „Zapłać mandat za mnie” brzmi jak zgoda na obciążenie konta. Nazwałabym go „Przygotuj płatność”, a „Zapłać 200 zł” zostawiła na koniec. Po wejściu z karty sprawy pokazałabym od razu pytanie „Czy to Twój mandat?” z kwotą, datą i miejscem. Obecna lista „Mam już” wypycha tę decyzję poza pierwszy ekran.
+3. **Informacja o AI jest długa tam, gdzie przyda się krótka i wyraźna.** Przy obu wejściach wystarczy czytelne „Rozmawiasz ze sztuczną inteligencją. Płatność lub wysyłkę zatwierdzisz osobno”. Art. 50 wymaga co do zasady jasnej informacji o kontakcie z AI najpóźniej przy pierwszej interakcji. [AI Act, art. 50 ust. 1 i 5](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50?full=1)
+4. **Najłatwiej dosięgnąć pola tekstowego, nawet gdy zadanie wymaga wyboru.** Umieściłabym odpowiedzi pod kciukiem i umożliwiła zatwierdzenie płatności bez przytrzymywania przez 1,2 s. Na urządzeniu warto sprawdzić czytnik ekranu, obsługę klawiaturą i widoczność decyzji przy powiększeniu tekstu do 200%. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+
+### 2. Pięć kierunków
+
+- **Karta sprawy.** Na starcie „Mandat · 200 zł · termin za 5 dni”, pod spodem „Przygotuj płatność” i „Wyjaśnij mandat”. Odpowiedzi rozwijają się pod kartą, więc kwota i przedmiot rozmowy pozostają widoczne.
+- **Prowadzenie krok po kroku.** Z kuli wybiera się zadanie, a z mandatu trafia od razu do pierwszego pytania. Ekran pokazuje jedną decyzję, postęp i duże odpowiedzi u dołu. Można przejść całość bez pisania.
+- **Rozmowa.** Mała znajoma kula otwiera rozmowę pytaniem „W czym Ci pomóc?”, z dwiema sugestiami nad polem wpisu. Krótkie odpowiedzi mają źródła, a płatność dostaje osobną kartę. Łatwo zacząć własnymi słowami, choćby od „Zgubiłem portfel”.
+- **Wyszukiwarka usług.** Na starcie widać pole „Co chcesz załatwić?” i przykładowe hasła. Po wpisaniu „mandat” pojawiają się wyniki „Sprawdź punkty” i „Przygotuj płatność”, każdy z opisem skutku. Użytkownik wybiera usługę bez znajomości jej urzędowej nazwy.
+- **Skrzynka spraw.** Start pokazuje sekcje „Do decyzji”, „W toku” i „Zakończone”. Każdy wiersz podpowiada następny krok, a po rozwinięciu pokazuje odpowiedź lub potwierdzenie. Po powrocie łatwo sprawdzić, czy przelew już zlecono.
+
+### 3. Mój wybór
+
+Wybrałabym **kartę sprawy**. Kacper otwierający mandat od razu widzi, czego dotyczy 200 zł. Może zadać pytanie dokładnie tam, gdzie pojawia się wątpliwość, a przygotowanie płatności i jej zatwierdzenie mają dwa wyraźne miejsca.

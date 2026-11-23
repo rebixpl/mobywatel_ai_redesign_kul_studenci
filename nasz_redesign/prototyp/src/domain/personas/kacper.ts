@@ -105,7 +105,7 @@ export const kacper: Persona = {
     'Pokaż legitymację bez rozmowy z asystentem.',
   ],
   assistantSuggestions: [
-    'Zapłać mandat za mnie',
+    'Przygotuj płatność mandatu',
     'Ile mam punktów karnych?',
     'Jak zapłacić mandat?',
     'Do kiedy ważna jest legitymacja?',

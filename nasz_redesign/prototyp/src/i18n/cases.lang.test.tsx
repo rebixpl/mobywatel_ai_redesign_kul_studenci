@@ -39,7 +39,8 @@ test('podpowiedź asystenta po angielsku daje tę samą regułę i angielską od
   const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
   act(() => setLangForTest('en'));
   await user.click(screen.getByRole('button', { name: 'Assistant' }));
-  expect(screen.getByText('Answers from artificial intelligence may contain mistakes.')).toBeInTheDocument();
+  expect(screen.getByText('You are talking to artificial intelligence. It can make mistakes, and you confirm any payment or submission separately.')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'How can I help?' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'How many penalty points do I have?' }));
   const log = screen.getByRole('log');
   expect(await within(log).findByText(/You have 3 penalty points\. During the probation period the limit is 20 points\./)).toBeInTheDocument();

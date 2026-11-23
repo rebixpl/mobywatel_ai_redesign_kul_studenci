@@ -69,4 +69,8 @@ test('sprawdzenie u Kacpra pokazuje kwotę i sposób płatności', () => {
   expect(plain(rows.find((x) => x.label === 'Kwota')?.value)).toBe('200,00 zł');
   expect(rows.find((x) => x.label === 'Sposób płatności')?.value).toBe('BLIK');
   expect(rows.find((x) => x.label === 'Kto płaci')?.value).toBe('Kacper Zieliński');
+  // Mandat wystawia policja, ale pieniądze idą do urzędu skarbowego (podatki.gov.pl).
+  expect(rows.find((x) => x.label === 'Kto wystawił')?.value).toBe('Komenda Miejska Policji w Gdańsku');
+  expect(rows.find((x) => x.label === 'Odbiorca płatności')?.value).toBe('Pierwszy Urząd Skarbowy w Opolu');
+  expect(rows.find((x) => x.label === 'Komu')).toBeUndefined();
 });

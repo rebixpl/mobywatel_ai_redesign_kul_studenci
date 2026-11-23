@@ -76,7 +76,7 @@ const RULES: Rule[] = [
  * Sprawa osoby, o której załatwienie prosi tekst (po `normalize`): fraza sprawy albo „załatw” w kontekście sprawy.
  * Wysłana też pasuje: odpowiedź mówi wtedy, co dalej.
  */
-export function startCase(text: string, input: AssistantInput): string | undefined {
+export function startCase(text: string, input: Pick<AssistantInput, 'persona' | 'context'>): string | undefined {
   const own = Object.values(CASES).filter((d) => d.personaId === input.persona.id);
   const fromContext = own.find((d) => d.id === input.context?.caseId);
   if (fromContext && text.includes('zalatw')) return fromContext.id;

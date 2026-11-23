@@ -58,7 +58,9 @@ export const kacperMandat: CaseDef = {
   ],
   review: [
     { label: 'Kto płaci', source: () => 'z mDowodu', value: (_a, p) => fullName(p) },
-    { label: 'Komu', source: () => 'z mandatu', value: () => 'Komenda Miejska Policji w Gdańsku' },
+    { label: 'Kto wystawił', source: () => 'z mandatu', value: () => 'Komenda Miejska Policji w Gdańsku' },
+    // Mandaty policyjne opłaca się na konto Pierwszego US w Opolu, nie komendy (podatki.gov.pl).
+    { label: 'Odbiorca płatności', source: () => 'z mandatu', value: () => 'Pierwszy Urząd Skarbowy w Opolu' },
     { label: 'Kwota', source: () => 'z mandatu', value: () => formatPLN(200, { decimals: true }) },
     { label: 'Tytuł', source: () => 'z mandatu', value: () => 'Mandat seria CD nr 1184220' },
     { label: 'Sposób płatności', source: () => 'Twój wybór', value: (a) => optionTitle(platnosc, a), editStepId: 'platnosc' },
@@ -74,6 +76,6 @@ export const kacperMandat: CaseDef = {
   deliveredNote: 'Sprawa jest zamknięta. Nie musisz nic robić.',
   userActsAfterSend: false,
   serviceId: 'mandaty',
-  intents: ['zaplac mandat', 'oplac mandat', 'przyjmij mandat'],
+  intents: ['zaplac mandat', 'oplac mandat', 'przyjmij mandat', 'przygotuj platnosc'],
   agentHas: 'dane mandatu z CEPiK',
 };

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { activeGuideId, guideCaseId, guideIntro, isGuideAnswer, nextGuideMessage } from '../assistant/guide';
-import { DOC_SUGGESTIONS } from '../assistant/rules';
+import { DOC_SUGGESTIONS, startCase } from '../assistant/rules';
 import { scriptedProvider } from '../assistant/scripted';
 import type { AssistantAction, AssistantProvider } from '../assistant/types';
 import { CASES } from '../domain/cases';
@@ -9,11 +9,13 @@ import { initialCaseState } from '../domain/caseEngine';
 import { SERVICES } from '../domain/services';
 import type { Persona, SourceLink } from '../domain/types';
 import { fillTemplate } from '../lib/template';
+import { normalize } from '../lib/text';
 import { useT } from '../i18n/useT';
 import type { T } from '../i18n/useT';
 import { useApp } from '../state/AppProvider';
 import { makeId, useOpenService } from '../state/effects';
 import type { AssistantContext, ChatMessage } from '../state/types';
+import { AssistantFace } from '../ui/AssistantFace';
 import { Icon } from '../ui/Icon';
 import { SourceNote } from '../ui/SourceNote';
 import { NavBar } from '../ui/NavBar';
@@ -28,6 +30,8 @@ const provider: AssistantProvider = scriptedProvider;
 const UNDO_MS = 5000;
 /** Przy sprawie: pytania, na które odpowiada każda sprawa (reguły case-what, case-how, case-ignore). */
 const CASE_SUGGESTIONS = ['Załatw to za mnie', 'O co chodzi w tej sprawie?', 'Co mam zrobić?', 'Co będzie, jeśli tego nie zrobię?'];
+/** Jedno zdanie o AI na starcie zamiast tytułu, dopisku i dymka, które mówiły to samo (AI Act art. 50). */
+const AI_NOTE = 'Rozmawiasz ze sztuczną inteligencją. Może się pomylić, a płatność lub wysyłkę zatwierdzisz osobno.';
 
 function contextTitle(context: AssistantContext | undefined, persona: Persona, now: Date, t: T): string | null {
   if (context?.caseId) {
@@ -133,6 +137,7 @@ function Message({ m, stream, onGrow, onDone, onAction, onSource }: {
   }
   return (
     <div className="chat-msg bot">
+      <p className="chat-who" aria-hidden="true"><span className="ai-orb chat-av"><AssistantFace /></span>{t('Asystent AI')}</p>
       <div className="chat-answer">
         <span className="sr-only">{t('Asystent:')} </span>
         {streamed ? <StreamedText id={m.id} text={m.text} active={stream} onGrow={onGrow} onDone={onDone} /> : <div className="chat-text"><AnswerBody text={m.text} /></div>}
@@ -184,6 +189,10 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   const suggestions = context?.caseId ? CASE_SUGGESTIONS : docKind ? DOC_SUGGESTIONS[docKind] : persona.assistantSuggestions;
   const askedTexts = new Set(chat.filter((m) => m.role === 'user' && !m.agent).map((m) => m.text));
   const followUps = !fresh && !guiding && last?.role === 'assistant' ? suggestions.filter((s) => !askedTexts.has(t(s))).slice(0, 2) : [];
+  // Na starcie wszystkie podpowiedzi, w rozmowie dwa dopytania; oba rzędy stoją nad polem, pod kciukiem.
+  const chips = chat.length === 0 ? suggestions : followUps;
+  // Podpowiedź, po której agent sam zaczyna sprawę, ma znak AI.
+  const agentAsk = (s: string) => startCase(normalize(s), { persona, context }) !== undefined;
 
   const send = (raw: string) => {
     const text = raw.trim().slice(0, MAX_LENGTH);
@@ -363,18 +372,17 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
       <NavBar
         title={t('Asystent AI')}
         onClose={close}
-        trailing={
-          <button type="button" className="chat-clear" aria-label={t('Nowa rozmowa')} disabled={chat.length === 0}
-            onClick={clear}>
+        trailing={chat.length ? (
+          <button type="button" className="chat-clear" aria-label={t('Nowa rozmowa')} onClick={clear}>
             {t('Nowa')}
           </button>
-        }
+        ) : null}
       />
       <div className="assistant-scroll" ref={scrollRef} onScroll={({ currentTarget }) => {
         const { scrollHeight, scrollTop, clientHeight } = currentTarget;
         followEnd.current = scrollHeight - scrollTop - clientHeight <= FOLLOW_DISTANCE;
       }}>
-        <p className="chat-foot">{t('Odpowiedzi sztucznej inteligencji mogą zawierać błędy.')}</p>
+        {chat.length ? <p className="chat-foot">{t('Odpowiedzi sztucznej inteligencji mogą zawierać błędy.')}</p> : null}
         {title ? (
           <div className="chat-ctx">
             <span>{t('Pytasz o: {title}', { title })}</span>
@@ -385,14 +393,10 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
         ) : null}
 
         {chat.length === 0 ? (
-          <div className="chat-empty">
-            <p>{t('Jestem asystentem opartym na sztucznej inteligencji, nie człowiekiem. Pomagam znaleźć i zrozumieć Twoje sprawy. Niczego nie wysyłam bez Ciebie.')}</p>
-            <div className="chat-sugg" role="group" aria-label={t('Przykładowe pytania')}>
-              {suggestions.map((s) => (
-                // Podpowiedź wysyła pytanie bez otwierania klawiatury.
-                <button key={s} type="button" onClick={() => send(t(s))}>{t(s)}</button>
-              ))}
-            </div>
+          <div className="chat-hello">
+            <span className="ai-orb chat-hello-orb"><AssistantFace /></span>
+            <h2>{t('W czym pomóc?')}</h2>
+            <p>{t(AI_NOTE)}</p>
           </div>
         ) : null}
 
@@ -408,11 +412,6 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
           ))}
           {waiting ? <p className="chat-msg bot chat-thinking">{t('Myślę…')}</p> : null}
         </div>
-        {followUps.length ? (
-          <div className="chat-sugg chat-more" role="group" aria-label={t('Możesz też zapytać')}>
-            {followUps.map((s) => <button key={s} type="button" onClick={() => send(t(s))}>{t(s)}</button>)}
-          </div>
-        ) : null}
       </div>
 
       <form className="chat-compose" onSubmit={onSubmit}>
@@ -420,6 +419,17 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
           <div className="chat-undo" role="status">
             <span>{t('Rozmowa wyczyszczona.')}</span>
             <button type="button" onClick={restore}>{t('Cofnij')}</button>
+          </div>
+        ) : null}
+        {chips.length ? (
+          <div className={chat.length ? 'chat-sugg chat-more' : 'chat-sugg'} role="group"
+            aria-label={t(chat.length ? 'Możesz też zapytać' : 'Przykładowe pytania')}>
+            {chips.map((s) => (
+              // Podpowiedź wysyła pytanie bez otwierania klawiatury.
+              <button key={s} type="button" className={agentAsk(s) ? 'ai-edge' : undefined} onClick={() => send(t(s))}>
+                {agentAsk(s) ? <Icon name="spark" /> : null}{t(s)}
+              </button>
+            ))}
           </div>
         ) : null}
         <div className="chat-field">

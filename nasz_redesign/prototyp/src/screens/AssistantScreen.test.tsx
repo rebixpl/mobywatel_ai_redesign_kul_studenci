@@ -3,13 +3,14 @@ import { Shell } from '../shell/Shell';
 import { renderWithApp, setLangForTest, storageWithChat } from '../test/render';
 
 const now = new Date(2026, 10, 17, 9, 41);
+const AI_NOTE = 'Rozmawiasz ze sztuczną inteligencją. Może się pomylić, a płatność lub wysyłkę zatwierdzisz osobno.';
 
 test('podpowiedź daje odpowiedź ze źródłem i akcją prowadzącą do sprawy', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
-  // Bez „Tryb: Przygotowane odpowiedzi” i dopisku o prototypie; zostaje tylko zastrzeżenie o błędach AI.
+  // Bez „Tryb: Przygotowane odpowiedzi” i dopisku o prototypie; o AI jedno zdanie na starcie.
   expect(screen.queryByText(/Przygotowane odpowiedzi|prototypie/)).toBeNull();
-  expect(screen.getByText('Odpowiedzi sztucznej inteligencji mogą zawierać błędy.')).toBeInTheDocument();
+  expect(screen.getByText(AI_NOTE)).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
   const log = screen.getByRole('log');
   expect(await within(log).findByText(/faktury za docieplenie domu/)).toBeInTheDocument();
@@ -37,7 +38,7 @@ test('pytanie wpisane ręcznie, kontekst sprawy i czyszczenie rozmowy', async ()
   expect(await within(log).findByText(/przekroczenie prędkości o 18 km\/h/)).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Nowa rozmowa' }));
   expect(within(screen.getByRole('log')).queryByText('o co chodzi?')).not.toBeInTheDocument();
-  expect(screen.getByText(/Odpowiedzi sztucznej inteligencji mogą zawierać błędy/)).toBeInTheDocument();
+  expect(screen.getByText(AI_NOTE)).toBeInTheDocument();
 });
 
 test('„Zapytaj asystenta” z Usług wysyła wpisany tekst', async () => {
@@ -136,12 +137,42 @@ test('asystent otwiera się nad ekranem, który pod nim zostaje', async () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Dziś' })).toBeInTheDocument();
 });
 
-test('ostrzeżenie o błędach AI jest raz, na początku rozmowy, a nie przy polu pisania', async () => {
+test('start: buźka, „W czym pomóc?” i jedno zdanie o AI; bez „Nowa”, podpowiedzi przy polu', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
-  const note = screen.getByText(/Odpowiedzi sztucznej inteligencji mogą zawierać błędy/);
+  const hello = screen.getByRole('heading', { level: 2, name: 'W czym pomóc?' }).closest('.chat-hello')!;
+  expect(hello.querySelector('svg.ai-face')).not.toBeNull();
+  const note = within(hello as HTMLElement).getByText(AI_NOTE);
   expect(note.closest('form')).toBeNull();
   expect(note.compareDocumentPosition(screen.getByRole('log')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.queryByText(/nie człowiekiem/)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Nowa rozmowa' })).toBeNull();
+  expect(screen.getByRole('group', { name: 'Przykładowe pytania' }).closest('form')).not.toBeNull();
+});
+
+test('w rozmowie: odpowiedź jest kartą „Asystent AI” z buźką, dopytania stoją przy polu, start znika', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  await user.click(screen.getByRole('button', { name: 'Kiedy kończy się OC?' }));
+  const log = screen.getByRole('log');
+  await within(log).findByRole('list', { name: 'Na podstawie' });
+  const who = log.querySelector('.chat-msg.bot .chat-who')!;
+  expect(who).toHaveTextContent('Asystent AI');
+  expect(who).toHaveAttribute('aria-hidden', 'true');
+  expect(who.querySelector('svg.ai-face')).not.toBeNull();
+  expect(screen.getByRole('group', { name: 'Możesz też zapytać' }).closest('form')).not.toBeNull();
+  expect(screen.queryByRole('heading', { name: 'W czym pomóc?' })).toBeNull();
+  expect(screen.getByText('Odpowiedzi sztucznej inteligencji mogą zawierać błędy.')).toBeInTheDocument();
+});
+
+test('podpowiedź, którą asystent załatwia sam, ma znak AI i zaczyna sprawę', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  const agent = screen.getByRole('button', { name: 'Przygotuj płatność mandatu' });
+  expect(agent).toHaveClass('ai-edge');
+  expect(screen.getByRole('button', { name: 'Ile mam punktów karnych?' })).not.toHaveClass('ai-edge');
+  await user.click(agent);
+  expect(await within(screen.getByRole('log')).findByText(/Przygotuję to za Ciebie/)).toBeInTheDocument();
 });
 
 test('dymek rośnie z tekstem, a źródła, akcje i dopytania pojawiają się po odpowiedzi', async () => {
