@@ -131,6 +131,7 @@ export const marta: Persona = {
         'Dokumenty należy przedłożyć w terminie 7 dni od dnia odebrania tego pisma. Odpowiedź można złożyć przez e-Doręczenia.',
       ],
       caseId: 'marta-us',
+      agentSummary: 'Urząd chce zobaczyć faktury za docieplenie domu, które odliczyłaś w PIT-37. Mam je w Twoich plikach i przygotowałem odpowiedź do sprawdzenia.',
       unreadByDefault: true,
     },
     {

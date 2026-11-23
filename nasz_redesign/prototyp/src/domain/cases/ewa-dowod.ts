@@ -79,4 +79,5 @@ export const ewaDowod: CaseDef = {
   userActsAfterSend: true,
   serviceId: 'dowod-osobisty',
   intents: ['nowy dowod', 'wyrobic dowod', 'wymienic dowod'],
+  agentHas: 'Twoje dane z mDowodu',
 };

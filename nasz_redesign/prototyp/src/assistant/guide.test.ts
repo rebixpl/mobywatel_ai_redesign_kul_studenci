@@ -4,7 +4,7 @@ import { PERSONAS } from '../domain/personas';
 import type { CaseDef, CaseState } from '../domain/types';
 import type { ChatMessage } from '../state/types';
 import { happyAnswer } from '../test/render';
-import { activeGuideId, guideCaseId, guideIntro, isGuideAnswer, nextGuideMessage } from './guide';
+import { activeGuideId, guideCaseId, guideIntro, heroAgentLine, isGuideAnswer, nextGuideMessage } from './guide';
 import type { AgentRef } from './types';
 
 const now = new Date(2026, 10, 17, 9, 41);
@@ -103,4 +103,23 @@ test('guideCaseId i isGuideAnswer', () => {
 test('activeGuideId: po odłożeniu sprawy żaden dymek nie jest aktywny', () => {
   const a = bot({ kind: 'step', caseId: jan.id, stepId: jan.steps[0]!.id }, 'a');
   expect(activeGuideId([a, bot({ kind: 'paused', caseId: jan.id })], jan.id)).toBeUndefined();
+});
+
+describe('heroAgentLine', () => {
+  const JAN_HAS = 'Agent ma fakturę FV 114/2026 i szkic wyjaśnienia.';
+  test('Jan przed startem: co agent ma i ile pytań zostało', () =>
+    expect(heroAgentLine(jan, initialCaseState(jan), 'pl')).toBe(`${JAN_HAS} Zostały 4 pytania.`));
+  test('po odpowiedzi liczba pytań spada, odmiana też', () => {
+    expect(heroAgentLine(jan, answer(jan, started(jan), 0), 'pl')).toBe(`${JAN_HAS} Zostały 3 pytania.`);
+    const oneLeft = [0, 1, 2].reduce((s, i) => answer(jan, s, i), started(jan));
+    expect(heroAgentLine(jan, oneLeft, 'pl')).toBe(`${JAN_HAS} Zostało 1 pytanie.`);
+  });
+  test('po wysłaniu nic', () => {
+    const sent = caseReducer(jan, allAnswered(jan), { type: 'submit', at: AT, online: true, submissionId: 's', reference: 'R/1' });
+    expect(heroAgentLine(jan, sent, 'pl')).toBeNull();
+  });
+  test('po angielsku przetłumaczona', () =>
+    expect(heroAgentLine(jan, initialCaseState(jan), 'en')).toBe('The agent has invoice FV 114/2026 and a draft explanation. 4 questions left.'));
+  test.each(Object.values(CASES).map((d) => [d.id, d] as const))('%s ma linijkę przed startem', (_id, def) =>
+    expect(heroAgentLine(def, initialCaseState(def), 'pl')).toMatch(/^Agent ma .+\. Zosta(ło|ły) \d+ pyta/));
 });

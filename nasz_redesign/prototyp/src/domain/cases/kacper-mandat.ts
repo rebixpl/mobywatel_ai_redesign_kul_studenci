@@ -75,4 +75,5 @@ export const kacperMandat: CaseDef = {
   userActsAfterSend: false,
   serviceId: 'mandaty',
   intents: ['zaplac mandat', 'oplac mandat', 'przyjmij mandat'],
+  agentHas: 'dane mandatu z CEPiK',
 };

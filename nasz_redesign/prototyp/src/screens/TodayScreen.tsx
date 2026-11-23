@@ -1,4 +1,6 @@
 import { CASES } from '../domain/cases';
+import { heroAgentLine } from '../assistant/guide';
+import { AgentNote } from '../ui/AgentNote';
 import { currentStage, dueTone, heroAction, needsDecision, stageLabel } from '../domain/caseSelectors';
 import type { CaseDef, CaseState, TodayItem } from '../domain/types';
 import { addDays, countdown, formatLong, formatShort, monthShort, relativeAgo, relativeDue } from '../lib/dates';
@@ -51,6 +53,7 @@ function HeroTile({ caseId }: { caseId: string }) {
   const draft = draftDetail(def, state, tr);
 
   const guided = action === 'start' || action === 'resume';
+  const agentLine = heroAgentLine(def, state, tr.lang);
   const onAction = () => {
     if (action === 'start') send({ type: 'start', at: now.toISOString() });
     nav.push(action === 'details' ? { name: 'case', caseId } : { name: 'flow', caseId });
@@ -65,6 +68,7 @@ function HeroTile({ caseId }: { caseId: string }) {
         {draft ? <p className="n-hdraft">{tr('{stage}: {detail}', { stage: tr(stage.short), detail: draft })}</p> : null}
       </div>
       <div className="n-hfoot">
+        {agentLine ? <AgentNote text={agentLine} /> : null}
         <p className="n-hdue">
           <small>{dueLabel}</small>
           <b className={toneClass(tone)}>{dueMain}</b>

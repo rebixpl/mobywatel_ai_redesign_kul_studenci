@@ -5,6 +5,7 @@ import { fillTemplate } from '../../lib/template';
 import { keepHyphen } from '../../lib/text';
 import { useApp } from '../../state/AppProvider';
 import type { SheetState } from '../../state/types';
+import { AgentNote } from '../../ui/AgentNote';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
 import { useNav } from '../useNav';
@@ -33,6 +34,7 @@ export function LetterSheet({ letterId, back }: { letterId: string; back?: Exclu
 
   return (
     <Sheet title={letter.subject} titleLang="pl" onClose={nav.closeSheet} onBack={back ? () => nav.sheetBack(back) : undefined}>
+      {letter.agentSummary ? <AgentNote text={t(letter.agentSummary)} /> : null}
       <div className="letter">
         <p className="letter-from" lang="pl">{letter.from}</p>
         <p className="letter-meta">

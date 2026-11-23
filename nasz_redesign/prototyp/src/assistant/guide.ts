@@ -1,6 +1,6 @@
 import { isReview, reviewRows } from '../domain/caseSelectors';
 import type { CaseDef, CaseState, Persona } from '../domain/types';
-import { translate, type Lang } from '../i18n';
+import { plural, translate, type Lang } from '../i18n';
 import { fillTemplate } from '../lib/template';
 import type { ChatMessage } from '../state/types';
 import type { AgentRef } from './types';
@@ -77,4 +77,18 @@ export function nextGuideMessage(def: CaseDef, state: CaseState, chat: ChatMessa
     : translate(lang, 'Gotowe do wysłania: {title}', { title: fillTemplate(translate(lang, def.title), now, lang) });
   const key = target.kind === 'step' ? target.stepId : 'consent';
   return { id: `guide:${def.id}:${key}:${chat.length}`, text, agent: target };
+}
+
+const LEFT: readonly [string, string, string] = ['Zostało {n} pytanie.', 'Zostały {n} pytania.', 'Zostało {n} pytań.'];
+
+/**
+ * Linijka agenta na karcie sprawy w Dziś: co już ma i ile pytań zostało. Agent nie odpowiada za człowieka,
+ * więc liczą się tylko pytania bez odpowiedzi. Po wysłaniu albo po „nie” linijki nie ma.
+ */
+export function heroAgentLine(def: CaseDef, state: CaseState, lang: Lang): string | null {
+  if (state.status !== 'new' && state.status !== 'draft') return null;
+  const left = def.steps.filter((s) => !state.answers[s.id]).length;
+  const has = translate(lang, 'Agent ma {what}.', { what: translate(lang, def.agentHas) });
+  const rest = left ? translate(lang, plural(lang, left, LEFT), { n: left }) : translate(lang, 'Zostało sprawdzenie i wysłanie.');
+  return `${has} ${rest}`;
 }

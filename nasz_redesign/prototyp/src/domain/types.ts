@@ -27,6 +27,8 @@ export interface DocumentDef {
   history?: { owners: number; events: VehicleEvent[] };
   /** KDR: karty członków rodziny, które rodzic może okazać jak własną („Moi bliscy”); `validUntil` to szablon daty, bez niego karta jest bezterminowa. */
   relatives?: { name: string; relation: string; number: string; pesel: string; photo?: string; validUntil?: string }[];
+  /** Notatka agenta nad danymi, tylko gdy jest coś do powiedzenia; szablon dat jak w polach. */
+  agentNote?: string;
 }
 export interface VehicleEvent { date: string; event: string; detail?: string; flag?: boolean }
 export interface TodayItem {
@@ -37,6 +39,8 @@ export interface TodayItem {
 export interface Letter {
   id: string; from: string; subject: string; datedDaysAgo: number; receivedDaysAgo: number;
   body: string[]; caseId?: string; unreadByDefault: boolean;
+  /** Streszczenie od agenta nad treścią pisma: co to znaczy i co zrobić. */
+  agentSummary?: string;
 }
 export interface Persona {
   id: PersonaId; firstName: string; lastName: string; vocative: string; gender: 'f' | 'm';
@@ -106,6 +110,8 @@ export interface CaseDef {
   serviceId: string;
   /** Frazy (po `normalize`), którymi osoba prosi asystenta o załatwienie tej sprawy, np. „zaplac mandat”. */
   intents: string[];
+  /** Co agent już ma do tej sprawy, w bierniku po „Agent ma…”, np. „fakturę FV 114/2026 i szkic wyjaśnienia”. */
+  agentHas: string;
 }
 export interface LogEntry {
   at: string;

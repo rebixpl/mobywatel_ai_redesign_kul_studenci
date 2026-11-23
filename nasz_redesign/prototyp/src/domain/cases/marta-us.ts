@@ -98,4 +98,5 @@ export const martaUs: CaseDef = {
   userActsAfterSend: false,
   serviceId: 'odpowiedz-na-pismo',
   intents: ['odpowiedz urzedowi', 'odpowiedz na pismo', 'wyslij faktury'],
+  agentHas: '3 faktury za docieplenie i szkic odpowiedzi',
 };

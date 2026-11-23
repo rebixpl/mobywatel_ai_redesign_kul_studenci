@@ -24,11 +24,14 @@ export const jan: Persona = {
   photo,
   address: 'ul. Wielicka 28 m. 15, Kraków',
   documents: [
-    mDowod({
-      holder, firstName: 'Jan', lastName: 'Wiśniewski', birthDate: '12.05.1983',
-      pesel, number: 'MCBB 20871', validUntil: '20.05.2030',
-      issued: '20.05.2020', father: 'Krzysztof', mother: 'Elżbieta',
-    }),
+    {
+      ...mDowod({
+        holder, firstName: 'Jan', lastName: 'Wiśniewski', birthDate: '12.05.1983',
+        pesel, number: 'MCBB 20871', validUntil: '20.05.2030',
+        issued: '20.05.2020', father: 'Krzysztof', mother: 'Elżbieta',
+      }),
+      agentNote: 'Dowód jest ważny do 20.05.2030. Przypomnę Ci o wymianie pół roku przed terminem.',
+    },
     mPrawoJazdy({
       holder, categories: 'B, C', validUntil: '30.09.2033', points: 0,
       number: '01188021261', blank: 'AG7654321', issued: '30.09.2018', authority: 'Prezydent Miasta Krakowa', since: 'B: 03.06.2002, C: 15.04.2008',
@@ -145,6 +148,7 @@ export const jan: Persona = {
         'Odpowiedź można złożyć przez e-Doręczenia.',
       ],
       caseId: 'jan-vat',
+      agentSummary: 'Urząd widzi w Twoim JPK inną kwotę faktury FV 114/2026 niż u sprzedawcy. Wystarczy wskazać właściwą kwotę i dołączyć fakturę, którą mam w Twoich plikach.',
       unreadByDefault: true,
     },
   ],

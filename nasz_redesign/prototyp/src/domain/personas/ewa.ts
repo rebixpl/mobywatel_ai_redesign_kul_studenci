@@ -18,14 +18,14 @@ export const ewa: Persona = {
   photo,
   address: 'ul. Narutowicza 18 m. 3, Lublin',
   documents: [
-    mDowod({
+    { ...mDowod({
       holder, firstName: 'Ewa', lastName: 'Nowak', birthDate: '03.02.1969',
       pesel: '69020312845', number: 'MCCC 55219', validUntil: '{D+18:num}',
       // dowód ważny 10 lat od wydania: 18 − 3652 dni (10 lat z dwoma przestępnymi) = −3634
       issued: '{D-3634:num}', father: 'Stanisław', mother: 'Halina',
       status: { tone: 'alert', text: 'Dowód traci ważność {D+18}' },
       relatedCaseIds: ['ewa-dowod'],
-    }),
+    }), agentNote: 'Wniosek o nowy dowód mogę przygotować od razu. Twoje dane mam z mDowodu.' },
     mPrawoJazdy({
       holder, categories: 'B', validUntil: 'bezterminowo', points: 0,
       number: '04512880663', blank: 'AA0012345', issued: '22.10.1999', authority: 'Prezydent Miasta Lublina', since: 'B: 15.09.1988',

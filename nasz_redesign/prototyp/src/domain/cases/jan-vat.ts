@@ -108,4 +108,5 @@ export const janVat: CaseDef = {
   userActsAfterSend: false,
   serviceId: 'odpowiedz-na-pismo',
   intents: ['odpowiedz urzedowi', 'odpowiedz na pismo', 'wyjasnij fakture'],
+  agentHas: 'fakturę FV 114/2026 i szkic wyjaśnienia',
 };
