@@ -60,16 +60,14 @@
 .n-hero::before{content:"";position:absolute;inset:0;background:var(--tx-contour) center/cover no-repeat;pointer-events:none}
 .n-hero>*{position:relative}
 .n-htop{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px}
-.n-hfoot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 12px 12px 18px;background:var(--n-sf);color:var(--n-ink)}
-.n-hdue{flex:1 1 7rem;min-width:0}
+.n-hfoot{display:flex;flex-direction:column;gap:14px;padding:14px 18px 18px;background:var(--n-sf);color:var(--n-ink)}
 .n-hdue small{display:block;font-size:var(--fs-11);color:var(--n-mut)}
 .n-hdue b{display:block;font-size:var(--fs-15);font-weight:700;line-height:1.25}
 .n-hdue b.hot{color:var(--n-alert)}
 .n-hdue b.warm{color:var(--n-warnfg)}
-.n-hfoot .n-hbtn{background:var(--n-pri);color:var(--n-on-pri)}
-.n-hero .n-hfoot :focus-visible{outline-color:var(--n-pri)}
-.n-hlabel,.n-hfrom,.n-hdraft{font-size:var(--fs-11);color:var(--h-sub)}
-.n-hlabel,.n-hdraft{font-weight:600}
+.n-hero :is(.n-hfoot,.n-hmore) :focus-visible{outline-color:var(--n-pri)}
+.n-hlabel,.n-hfrom{font-size:var(--fs-11);color:var(--h-sub)}
+.n-hlabel{font-weight:600}
 .n-ht{display:block;width:100%;font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.2;text-align:left;color:inherit;text-wrap:balance}
 .n-stagebar{margin:4px 0 2px}
 .n-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
@@ -77,7 +75,7 @@
 .n-steps .done{background:var(--h-step)}
 .n-steps .now{background:var(--h-fg)}
 .n-steps-cap{margin-top:8px;font-size:var(--fs-11);font-weight:600;color:var(--h-sub);text-wrap:balance}
-.n-hbtn{background:var(--h-btn);color:var(--h-btnfg);font-weight:650;font-size:var(--fs-13);padding:0 20px;margin-inline-start:auto;max-width:100%;min-height:var(--btn-h-s);border-radius:var(--r-pill);text-align:center}
+.n-hbtn{width:100%;background:var(--n-pri);color:var(--n-on-pri);font-weight:650;font-size:var(--fs-13);padding:10px 20px;min-height:var(--btn-h);border-radius:var(--r-pill);text-align:center}
 
 /* ---------- listy ---------- */
 .n-grp{margin:0 16px;background:var(--n-sf);border-radius:var(--r-card);box-shadow:var(--sh-card);overflow:hidden}
@@ -510,15 +508,22 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .ask-bar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ask-bar:active{transform:scale(.98)}
 @media (min-width:900px) and (min-height:620px){ .ask-bar{bottom:22px} }
-/* Karta sprawy na Dziś: główny przycisk prowadzi do asystenta (iskra), pod nim cicha droga samodzielna. */
-.n-hbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.n-hbtn .ic{font-size:16px}
-.n-hfoot .n-hbtn .ic{--ai-fill:currentColor}
-.n-hself{background:none;border:0;padding:8px 0;color:var(--n-pri);font-weight:600;font-size:var(--fs-12)}
-.n-hfoot.guided{padding:14px 18px 16px}
-.n-hfoot.guided .n-hbtn{flex:1 1 100%;margin:2px 0 0}
+/* Karta sprawy na Dziś: główny przycisk prowadzi do asystenta (iskra); szczegóły i droga samodzielna po rozwinięciu. */
+.n-hbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.n-hbtn .ic{font-size:19px;--ai-fill:currentColor}
+.n-hmore{border-top:1px solid var(--n-line);background:var(--n-sf);color:var(--n-ink)}
+.n-hmore summary{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:48px;padding:8px 20px;list-style:none;cursor:pointer;font-size:var(--fs-11);font-weight:600}
+.n-hmore summary::-webkit-details-marker{display:none}
+.n-hmore summary .ic{font-size:14px;transform:rotate(90deg);transition:transform var(--dur-fast) var(--ease-out)}
+.n-hmore[open] summary .ic{transform:rotate(-90deg)}
+.n-hmore summary:focus-visible{outline-offset:-3px;border-radius:0 0 var(--r-hero) var(--r-hero)}
+.n-hmore-in{display:flex;flex-direction:column;gap:12px;padding:0 20px 12px}
+.n-hmore dl{display:grid;gap:10px;margin:0}
+.n-hmore dt{font-size:var(--fs-11);color:var(--n-mut)}
+.n-hmore dd{margin:0;font-size:var(--fs-12);line-height:1.35}
+.n-hself{align-self:stretch;min-height:44px;color:var(--n-pri);font-weight:600;font-size:var(--fs-12)}
 /* Linijka agenta: zwykły tekst z iskrą, bez ramki w ramce. */
-.n-hagent{flex:1 1 100%;display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-12);line-height:1.4;color:var(--n-mut)}
+.n-hagent{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-12);line-height:1.4;color:var(--n-ink)}
 .n-hagent .ic{flex:none;font-size:14px;margin-top:2px}
 /* Notatka agenta na ekranach: Dziś (w stopce karty sprawy), pismo, dokument. */
 .agent-note{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;background:var(--n-sf);color:var(--n-ink);font-size:var(--fs-12);line-height:1.4}

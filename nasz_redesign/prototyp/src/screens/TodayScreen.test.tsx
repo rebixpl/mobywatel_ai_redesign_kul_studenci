@@ -13,8 +13,10 @@ test('Marta widzi tytuł Dziś, sprawę do odpowiedzi i termin', () => {
   expect(within(hero).getByText('Urząd Skarbowy Warszawa-Mokotów')).toBeInTheDocument();
   expect(within(hero).queryByText(/Krok \d z/)).not.toBeInTheDocument();
   expect(within(hero).getByText('Termin pon. 23.11')).toBeInTheDocument();
+  // Linijka agenta i droga samodzielna są w „Szczegóły i inne opcje”.
+  expect(within(hero).getByText('Szczegóły i inne opcje')).toBeInTheDocument();
   expect(within(hero).getByText('Zostało 6 dni')).toHaveClass('warm');
-  expect(within(hero).getByRole('button', { name: 'Wypełnij samodzielnie' })).toBeInTheDocument();
+  expect(within(hero).getByRole('button', { name: 'Wypełnij samodzielnie' }).closest('details')).not.toBeNull();
 });
 
 test.each([['jan', 'Do odpowiedzi'], ['ewa', 'Do złożenia'], ['kacper', 'Do zapłaty']] as const)(
@@ -60,6 +62,7 @@ test('u Ewy po wysłaniu kafel zostaje z wizytą w urzędzie', () => {
   renderWithApp(<Shell />, { persona: 'ewa', now, storage: storageWithSentCase('ewa', 'ewa-dowod') });
   expect(screen.getByText(/^Wizyta w urzędzie$/)).toBeInTheDocument();
   expect(screen.getByText(/^do \S+ \d\d\.\d\d$/)).not.toHaveClass('hot');
+  expect(screen.queryByText('Szczegóły i inne opcje')).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Zobacz szczegóły' })).toBeInTheDocument();
 });
 

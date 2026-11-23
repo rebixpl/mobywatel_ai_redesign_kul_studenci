@@ -1,7 +1,7 @@
 import { CASES } from '../domain/cases';
 import { heroAgentLine } from '../assistant/guide';
 import { currentStage, dueTone, heroAction, needsDecision, stageLabel } from '../domain/caseSelectors';
-import type { CaseDef, CaseState, TodayItem } from '../domain/types';
+import type { CaseState, TodayItem } from '../domain/types';
 import { addDays, countdown, formatLong, formatShort, monthShort, relativeAgo, relativeDue } from '../lib/dates';
 import { formatPLN } from '../lib/text';
 import { fillTemplate } from '../lib/template';
@@ -25,12 +25,6 @@ function statusLine(s: CaseState, t: T): string | null {
   return null;
 }
 
-function draftDetail(def: CaseDef, s: CaseState, t: T): string | undefined {
-  if (s.status !== 'draft') return undefined;
-  if (s.stepIndex >= def.steps.length) return t('zostało sprawdzenie');
-  return t('pytanie {n} z {total}', { n: s.stepIndex + 1, total: def.steps.length + 1 });
-}
-
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function HeroTile({ caseId }: { caseId: string }) {
@@ -45,11 +39,10 @@ function HeroTile({ caseId }: { caseId: string }) {
   const stage = def.stages[currentStage(def, state)]!;
   const sentDate = state.sentAt ? new Date(state.sentAt) : now;
   const details = action === 'details';
+  const label = statusLine(state, tr) ?? tr(details ? 'Wysłano' : HERO_LABEL[def.kind]);
   const dueLabel = details ? tr(stageLabel(stage, 'now')) : tr('Termin {date}', { date: formatShort(addDays(now, def.deadlineInDays), tr.lang) });
   const dueMain = details ? tr('do {date}', { date: formatShort(addDays(sentDate, 30), tr.lang) }) : capitalize(relativeDue(def.deadlineInDays, tr.lang));
   const tone = details ? undefined : dueTone(def.deadlineInDays);
-  const label = statusLine(state, tr) ?? tr(details ? 'Wysłano' : HERO_LABEL[def.kind]);
-  const draft = draftDetail(def, state, tr);
 
   const guided = action === 'start' || action === 'resume';
   const agentLine = heroAgentLine(def, state, tr.lang);
@@ -58,29 +51,34 @@ function HeroTile({ caseId }: { caseId: string }) {
     nav.push(action === 'details' ? { name: 'case', caseId } : { name: 'flow', caseId });
   };
 
+  // Niebieska góra mówi, czego chce urząd; biały dół: termin i jeden przycisk. Reszta po rozwinięciu.
   return (
     <section className="n-hero" aria-label={tr('Sprawa do załatwienia')}>
       <div className="n-htop">
         <p className="n-hlabel">{label}</p>
         <button type="button" className="n-ht" onClick={() => nav.push({ name: 'case', caseId })}>{t(def.title)}</button>
         <p className="n-hfrom">{def.authority}</p>
-        {/* Postęp mówi linijka agenta niżej; tu tylko, gdy jej nie ma. */}
-        {draft && !agentLine ? <p className="n-hdraft">{tr('{stage}: {detail}', { stage: tr(stage.short), detail: draft })}</p> : null}
       </div>
-      <div className={guided ? 'n-hfoot guided' : 'n-hfoot'}>
-        {agentLine ? <p className="n-hagent"><Icon name="spark" />{agentLine}</p> : null}
+      <div className="n-hfoot">
         <p className="n-hdue">
           <small>{dueLabel}</small>
           <b className={toneClass(tone)}>{dueMain}</b>
         </p>
-        {/* Droga samodzielna cicho obok terminu, główny przycisk na całą szerokość pod spodem. */}
-        {guided ? <button type="button" className="n-hself" onClick={onAction}>{tr(SELF_LABEL[action])}</button> : null}
         {guided ? (
           <button type="button" className="n-hbtn" onClick={() => nav.push({ name: 'assistant', start: caseId })}>
             <Icon name="spark" />{tr(AGENT_LABEL[action])}
           </button>
         ) : <button type="button" className="n-hbtn" onClick={onAction}>{tr(ACTION_LABEL[action as keyof typeof ACTION_LABEL])}</button>}
       </div>
+      {guided ? (
+        <details className="n-hmore">
+          <summary>{tr('Szczegóły i inne opcje')}<Icon name="chev" /></summary>
+          <div className="n-hmore-in">
+            {agentLine ? <p className="n-hagent"><Icon name="spark" />{agentLine}</p> : null}
+            <button type="button" className="n-hself" onClick={onAction}>{tr(SELF_LABEL[action])}</button>
+          </div>
+        </details>
+      ) : null}
     </section>
   );
 }
