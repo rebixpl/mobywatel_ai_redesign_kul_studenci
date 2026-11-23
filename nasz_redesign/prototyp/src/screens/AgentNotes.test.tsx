@@ -28,12 +28,12 @@ test('pismo Jana: streszczenie agenta nad treścią pisma', () => {
 test('mDowód Jana ma notatkę agenta, prawo jazdy bez notatki nie pokazuje nic', () => {
   renderWithApp(<Shell />, { persona: 'jan', now });
   act(() => dispatchForTest({ type: 'push', screen: { name: 'document', documentId: 'mdowod' } }));
-  // Pod kartą, przed okrągłymi przyciskami; bez obwódki i bez daty, którą karta już pokazuje w stopce.
+  // Okrągłe przyciski zawsze zaraz pod kartą; dopisek pod nimi, bez obwódki i bez daty, którą karta już pokazuje w stopce.
   const note = document.querySelector('.agent-note')!;
   expect(note).toHaveTextContent('Przypomnę Ci o wymianie dowodu pół roku przed końcem ważności.');
   expect(note.textContent).not.toMatch(/\d\d\.\d\d\.\d{4}/);
   expect(note).not.toHaveClass('ai-edge');
-  expect(note.compareDocumentPosition(document.querySelector('.n-short')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(note.compareDocumentPosition(document.querySelector('.n-short')!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   act(() => dispatchForTest({ type: 'pop' }));
   act(() => dispatchForTest({ type: 'push', screen: { name: 'document', documentId: 'prawo-jazdy' } }));
   expect(document.querySelector('.agent-note')).toBeNull();

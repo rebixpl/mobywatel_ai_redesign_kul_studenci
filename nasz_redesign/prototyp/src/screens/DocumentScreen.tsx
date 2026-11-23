@@ -120,11 +120,19 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
             </ul>
           </DocCard>
         )}
+      </div>
+      <Shortcuts doc={doc} items={circles}
+        onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined}>
+        {doc.kind === 'pojazd' ? <ShortcutButton icon="history" label={t('Historia pojazdu')} onClick={() => nav.push({ name: 'vehicleHistory', documentId: doc.id })} /> : null}
+        {doc.kind === 'legitymacja' ? <ShortcutButton icon="ticket" label={t('Ulgi studenckie')} onClick={() => nav.sheet({ name: 'discounts', documentId: doc.id })} /> : null}
+      </Shortcuts>
+      {/* Okrągłe przyciski zawsze zaraz pod kartą, jak na innych dokumentach; ostrzeżenie, przypomnienie i dopisek agenta pod nimi. */}
+      {(person && doc.status.tone !== 'ok') || reminders.length || doc.agentNote ? <div className="n-pad doc-notes">
         {/* Status stoi w stopce karty; osobny wiersz zostaje tylko dla ostrzeżeń dokumentu osobistego. */}
         {!person || doc.status.tone === 'ok' ? null : <Group>
           <StatusRow tone={doc.status.tone} title={status} />
         </Group>}
-        {/* Termin z ekranu Dziś stoi w stopce karty; pod nią tylko, co z nim zrobić (bez arkusza, który odsyłałby do tego samego ekranu). */}
+        {/* Termin z ekranu Dziś stoi w stopce karty; tu tylko, co z nim zrobić (bez arkusza, który odsyłałby do tego samego ekranu). */}
         {reminders.map((i) => (
           <div key={i.id} className="doc-reminder">
             <Callout kind="info">
@@ -132,14 +140,8 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
             </Callout>
           </div>
         ))}
-        {/* Dopisek agenta przy karcie, której dotyczy, a nie między przyciskami a danymi. */}
         {doc.agentNote ? <AgentNote quiet text={fillTemplate(t(doc.agentNote), now, t.lang)} /> : null}
-      </div>
-      <Shortcuts doc={doc} items={circles}
-        onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined}>
-        {doc.kind === 'pojazd' ? <ShortcutButton icon="history" label={t('Historia pojazdu')} onClick={() => nav.push({ name: 'vehicleHistory', documentId: doc.id })} /> : null}
-        {doc.kind === 'legitymacja' ? <ShortcutButton icon="ticket" label={t('Ulgi studenckie')} onClick={() => nav.sheet({ name: 'discounts', documentId: doc.id })} /> : null}
-      </Shortcuts>
+      </div> : null}
       {groups.map((g, n) => (
         <Group key={g.label} label={t(g.label)} action={n === 0 && hasSensitive ? (
           <Pill pressed={revealed} onClick={() => setRevealed((v) => !v)}>{revealed ? t('Ukryj dane') : t('Pokaż dane')}</Pill>

@@ -304,7 +304,10 @@ test('mDowód ma w stopce karty status z zegarem i skrót Kod QR; pojazd ma w st
   expect([...v.container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(
     ['Badanie techniczne', 'Ubezpieczenie OC', 'Dowód rejestracyjny', 'Dane pojazdu']);
   expect([...v.container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Historia pojazdu', 'Sprawdź OC', 'mStłuczka']);
-  expect(v.container.querySelector('.doc-reminder')).toHaveTextContent('Polisa w Warcie. Zwykle przedłuża się sama, jeśli jej nie wypowiesz.');
+  const reminder = v.container.querySelector('.doc-reminder')!;
+  expect(reminder).toHaveTextContent('Polisa w Warcie. Zwykle przedłuża się sama, jeśli jej nie wypowiesz.');
+  // Okrągłe przyciski zaraz pod kartą, przypomnienie pod nimi.
+  expect(reminder.compareDocumentPosition(v.container.querySelector('.n-short')!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
 });
 
 test('mDowód: data ważności tylko w stopce, 4 kółka skrótów, „Sprawdź PESEL” jako wiersz w Usługach', () => {
