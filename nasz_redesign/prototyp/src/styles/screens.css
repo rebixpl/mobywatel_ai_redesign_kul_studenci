@@ -223,6 +223,16 @@
 /* Odpowiedź asystenta: karta na całą szerokość z nagłówkiem „Asystent AI” (buźka z kuli). */
 .chat-msg.bot:not(.chat-thinking){width:100%;max-width:none;border-radius:var(--r-card);box-shadow:var(--sh-card)}
 .chat-who{display:flex;align-items:center;gap:8px;margin-bottom:-2px;font-size:var(--fs-11);font-weight:650;color:var(--n-mut)}
+.chat-stat{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:var(--n-infobg)}
+.chat-stat small{font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
+.chat-stat b{font-size:var(--fs-28);font-weight:700;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.chat-stat p span{font-size:var(--fs-13);color:var(--n-mut)}
+/* Kratka na każdy punkt limitu; zajęte w kolorze stanu (dużo zapasu zielone, połowa bursztynowe, blisko limitu czerwone). */
+.chat-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
+.chat-seg i{height:10px;border-radius:3px;background:var(--n-rest)}
+.chat-stat[data-tone="ok"] .chat-seg i.on{background:var(--n-ok)}
+.chat-stat[data-tone="warn"] .chat-seg i.on{background:var(--tint-amber-fg)}
+.chat-stat[data-tone="alert"] .chat-seg i.on{background:var(--n-alert)}
 .chat-av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;box-shadow:none}
 .chat-msg.bot:has(.chat-stream-part){animation:none}
 .chat-msg.bot:has(.chat-stream-part)>:is(.src-note,.chat-acts){animation:fade-in var(--dur-fast) var(--ease-out)}

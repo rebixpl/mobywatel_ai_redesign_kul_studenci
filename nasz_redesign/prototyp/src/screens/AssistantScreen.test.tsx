@@ -255,3 +255,18 @@ test('po angielsku chip „Pytasz o” pokazuje przetłumaczoną nazwę dokument
   await user.click(screen.getByRole('button', { name: 'Ask about the Large Family Card…' }));
   expect(screen.getByText('You are asking about: Large Family Card')).toBeInTheDocument();
 });
+
+test('punkty karne w odpowiedzi: duża liczba i pasek z kratką na każdy punkt limitu', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  await user.click(screen.getByRole('button', { name: 'Ile mam punktów karnych?' }));
+  const log = screen.getByRole('log');
+  await within(log).findByRole('list', { name: 'Na podstawie' });
+  const stat = log.querySelector('.chat-msg.bot .chat-stat')!;
+  // Liczby są też w tekście odpowiedzi, więc czytnik nie słyszy ich drugi raz.
+  expect(stat).toHaveAttribute('aria-hidden', 'true');
+  expect(stat.querySelector('b')).toHaveTextContent(/^3$/);
+  expect(stat).toHaveTextContent('z 20 punktów');
+  expect(stat.querySelectorAll('.chat-seg i')).toHaveLength(20);
+  expect(stat.querySelectorAll('.chat-seg i.on')).toHaveLength(3);
+});

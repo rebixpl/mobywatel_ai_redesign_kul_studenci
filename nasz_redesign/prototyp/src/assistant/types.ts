@@ -1,4 +1,4 @@
-import type { CaseState, Persona, Source } from '../domain/types';
+import type { CaseState, Persona, Source, Tone } from '../domain/types';
 import type { AssistantContext, ChatMessage, Tab } from '../state/types';
 import type { Lang } from '../i18n';
 
@@ -22,6 +22,11 @@ export type AgentRef =
   | { kind: 'paused'; caseId: string }
   | { kind: 'payment'; itemId: string };
 
+/** Liczba z odpowiedzi do pokazania wizualnie: licznik z limitem (punkty karne) albo duża wartość z podpisem (data, kwota). */
+export type AnswerStat =
+  | { kind: 'meter'; value: number; max: number; tone: Tone }
+  | { kind: 'figure'; label: string; value: string };
+
 export interface AssistantInput {
   persona: Persona; caseStates: Record<string, CaseState>;
   context?: AssistantContext; history: ChatMessage[]; text: string; now: Date;
@@ -33,6 +38,7 @@ export interface AssistantInput {
 export interface AssistantReply {
   text: string; sources: Source[]; actions: AssistantAction[]; mode: 'scripted' | 'model';
   agent?: AgentRef;
+  stat?: AnswerStat;
   simulatedThinkingMs?: number;
 }
 export interface AssistantProvider {

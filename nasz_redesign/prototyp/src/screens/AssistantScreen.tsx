@@ -3,7 +3,7 @@ import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { activeGuideId, guideCaseId, guideIntro, isGuideAnswer, nextGuideMessage } from '../assistant/guide';
 import { DOC_SUGGESTIONS, startCase } from '../assistant/rules';
 import { scriptedProvider } from '../assistant/scripted';
-import type { AssistantAction, AssistantProvider } from '../assistant/types';
+import type { AnswerStat, AssistantAction, AssistantProvider } from '../assistant/types';
 import { CASES } from '../domain/cases';
 import { initialCaseState } from '../domain/caseEngine';
 import { SERVICES } from '../domain/services';
@@ -122,6 +122,27 @@ function StreamedText({ id, text, active, onGrow, onDone }: {
   );
 }
 
+/** Liczba z odpowiedzi w karcie: punkty jako duża liczba i kratki limitu, data albo kwota jako duży napis. Tekst mówi to samo, więc czytnik to pomija. */
+function StatView({ stat }: { stat: AnswerStat }) {
+  const t = useT();
+  if (stat.kind === 'figure') {
+    return (
+      <div className="chat-stat" aria-hidden="true">
+        <small>{stat.label}</small>
+        <b>{stat.value}</b>
+      </div>
+    );
+  }
+  return (
+    <div className="chat-stat" data-tone={stat.tone} aria-hidden="true">
+      <p><b>{stat.value}</b> <span>{t('z {max} punktów', { max: stat.max })}</span></p>
+      <div className="chat-seg">
+        {Array.from({ length: stat.max }, (_, i) => <i key={i} className={i < stat.value ? 'on' : undefined} />)}
+      </div>
+    </div>
+  );
+}
+
 function Message({ m, stream, onGrow, onDone, onAction, onSource }: {
   m: ChatMessage; stream: boolean; onAction: (a: AssistantAction) => void; onSource: (l: SourceLink) => void;
   onGrow: () => void; onDone: (id: string) => void;
@@ -140,6 +161,7 @@ function Message({ m, stream, onGrow, onDone, onAction, onSource }: {
   return (
     <div className="chat-msg bot">
       <p className="chat-who" aria-hidden="true"><span className="ai-orb chat-av"><AssistantFace /></span>{t('Asystent AI')}</p>
+      {m.stat ? <StatView stat={m.stat} /> : null}
       <div className="chat-answer">
         <span className="sr-only">{t('Asystent:')} </span>
         {streamed ? <StreamedText id={m.id} text={m.text} active={stream} onGrow={onGrow} onDone={onDone} /> : <div className="chat-text"><AnswerBody text={m.text} /></div>}
@@ -267,7 +289,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
         if (r.agent?.kind === 'intro') openCase(r.agent.caseId);
         dispatch({
           type: 'chatAppend',
-          message: { id, role: 'assistant', text: r.text, at: now.toISOString(), sources: r.sources, actions: r.actions, mode: r.mode, agent: r.agent },
+          message: { id, role: 'assistant', text: r.text, at: now.toISOString(), sources: r.sources, actions: r.actions, mode: r.mode, agent: r.agent, stat: r.stat },
         });
       };
       if (r.simulatedThinkingMs) timer = setTimeout(publish, r.simulatedThinkingMs);

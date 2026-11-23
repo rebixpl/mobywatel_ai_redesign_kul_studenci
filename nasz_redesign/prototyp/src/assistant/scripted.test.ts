@@ -198,3 +198,14 @@ test('w rozmowie prowadzonej przez agenta „o co chodzi w tej sprawie?” dotyc
   expect(matchRule(input)).toBe('case-what');
   expect((await scriptedProvider.reply(input)).text).toMatch(/Termin: /);
 });
+
+test('odpowiedzi z liczbą albo datą niosą ją osobno, do pokazania wizualnie', async () => {
+  const stat = async (p: PersonaId, text: string) => (await scriptedProvider.reply(base(p, text))).stat;
+  // Kacper ma okres próbny (limit 20), Marta nie (limit 24).
+  expect(await stat('kacper', 'Ile mam punktów karnych?')).toEqual({ kind: 'meter', value: 3, max: 20, tone: 'ok' });
+  expect(await stat('marta', 'Ile mam punktów karnych?')).toEqual({ kind: 'meter', value: 5, max: 24, tone: 'ok' });
+  expect(await stat('kacper', 'Do kiedy ważna jest legitymacja?')).toEqual({ kind: 'figure', label: 'Ważna do', value: '31.03.2027' });
+  expect(await stat('marta', 'Do kiedy ważny jest mój dowód?')).toEqual({ kind: 'figure', label: 'Ważny do', value: '20.05.2031' });
+  expect(await stat('jan', 'Ile mam do zapłaty w ZUS?')).toMatchObject({ kind: 'figure', label: 'Do zapłaty', value: expect.stringMatching(/zł$/) });
+  expect(await stat('marta', 'Dzień dobry')).toBeUndefined();
+});

@@ -1,4 +1,4 @@
-import type { AgentRef, AssistantAction } from '../assistant/types';
+import type { AgentRef, AnswerStat, AssistantAction } from '../assistant/types';
 import type { Lang } from '../i18n';
 import type { CaseAction, CaseState, PersonaId, Source } from '../domain/types';
 
@@ -23,6 +23,7 @@ export interface ChatMessage {
   id: string; role: 'user' | 'assistant'; text: string; at: string;
   sources?: Source[]; actions?: AssistantAction[]; mode?: 'scripted' | 'model'; error?: boolean;
   agent?: AgentRef;
+  stat?: AnswerStat;
 }
 export interface PersonaState {
   cases: Record<string, CaseState>; readLetters: string[]; hiddenItems: string[]; chat: ChatMessage[];

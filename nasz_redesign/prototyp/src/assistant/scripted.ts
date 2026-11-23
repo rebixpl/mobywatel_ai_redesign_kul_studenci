@@ -100,7 +100,12 @@ function pointsReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
     ? tr('Nie masz punktów karnych.')
     : tr('Masz {n} {word}.', { n, word: plural(lang, n, POINT_FORMS[lang]) });
   const probation = field(licence, 'Okres próbny do') ? ` ${tr('W okresie próbnym limit to 20 punktów.')}` : '';
-  return { text: count + probation, sources: [{ label: 'mPrawo jazdy', icon: 'cards' }], actions: [showDocument(licence.id, tr)] };
+  const max = probation ? 20 : 24;
+  const tone = n >= max * 0.75 ? 'alert' : n >= max / 2 ? 'warn' : 'ok';
+  return {
+    text: count + probation, sources: [{ label: 'mPrawo jazdy', icon: 'cards' }], actions: [showDocument(licence.id, tr)],
+    stat: { kind: 'meter', value: n, max, tone },
+  };
 }
 
 /** „Toyota Corolla 1.8 Hybrid (WX 4521K)" */
@@ -143,6 +148,7 @@ function idReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   if (!id || !until) return { text: tr('Nie widzę dowodu osobistego w Twoich dokumentach.'), sources: [], actions: [] };
   return {
     text: tr('Twój dowód osobisty jest ważny do {date}.', { date: fillTemplate(until, input.now, lang) }),
+    stat: { kind: 'figure', label: tr('Ważny do'), value: fillTemplate(until, input.now, lang) },
     sources: [{ label: 'mDowód', icon: 'cards' }],
     actions: [showDocument(id.id, tr)],
   };
@@ -154,6 +160,7 @@ function studentReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   if (!card || !until) return { text: tr('Nie widzę legitymacji studenckiej w Twoich dokumentach.'), sources: [], actions: [] };
   return {
     text: tr('Twoja legitymacja studencka jest ważna do {date}.', { date: fillTemplate(until, input.now, lang) }),
+    stat: { kind: 'figure', label: tr('Ważna do'), value: fillTemplate(until, input.now, lang) },
     sources: [{ label: 'mLegitymacja', icon: 'cards' }],
     actions: [showDocument(card.id, tr)],
   };
@@ -240,6 +247,7 @@ function zusReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const fill = (s: string) => fillTemplate(tr(s), input.now, lang);
   return {
     text: `${fill(item.title)}: ${formatPLN(item.amount ?? 0)}. ${tr('Termin: {date}.', { date: when })}`,
+    stat: { kind: 'figure', label: tr('Do zapłaty'), value: formatPLN(item.amount ?? 0) },
     sources: formatSources(item.sources, fill),
     actions: [],
   };
