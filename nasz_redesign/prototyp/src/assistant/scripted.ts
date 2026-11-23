@@ -116,7 +116,7 @@ function vehicleName(d: DocumentDef): string {
   return `${model}${plate ? ` (${plate})` : ''}`;
 }
 
-/** Pojazd na liście w odpowiedzi; termin w ciągu 30 dni dostaje „zostało X dni” (do 7 dni czerwone). */
+/** Pojazd na liście w odpowiedzi: dni do końca; w ciągu 30 dni bursztynowo, do 7 dni czerwono. */
 function vehicleRow(v: DocumentDef, date: string, now: Date, lang: Lang): StatRow {
   const row: StatRow = { title: field(v, 'Marka i model') ?? '', detail: field(v, 'Numer rejestracyjny'), value: date };
   const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(date);
@@ -124,7 +124,7 @@ function vehicleRow(v: DocumentDef, date: string, now: Date, lang: Lang): StatRo
   if (!m) return row;
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const days = Math.round((new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime() - start.getTime()) / 864e5);
-  return days > 30 ? row : { ...row, due: relativeDue(days, lang), tone: days <= 7 ? 'alert' : 'warn' };
+  return { ...row, days, due: relativeDue(days, lang), tone: days <= 7 ? 'alert' : days <= 30 ? 'warn' : 'ok' };
 }
 
 /** Każdy pojazd osoby (przy pytaniu z ekranu pojazdu tylko ten). Etykiety i wartości z rejestru zostają po polsku. */
@@ -154,7 +154,7 @@ function vehicleReply(rule: 'oc' | 'inspection', input: AssistantInput, tr: Tr, 
   const source: Source = { label: tr(rule === 'oc' ? 'Rejestr pojazdów (UFG)' : 'Rejestr pojazdów'), icon: 'db' };
   return {
     text: lines.join('\n'), sources: [source], actions: [showDocument(target.id, tr)],
-    stat: { kind: 'list', label: tr(rule === 'oc' ? 'OC ważne do' : 'Badanie techniczne do'), rows },
+    stat: { kind: 'list', label: tr(rule === 'oc' ? 'Ubezpieczenie OC' : 'Badanie techniczne'), rows },
   };
 }
 

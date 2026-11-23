@@ -131,13 +131,15 @@ function StatView({ stat }: { stat: AnswerStat }) {
         <small>{stat.label}</small>
         <ul className="chat-rows">
           {stat.rows.map((r) => (
-            <li key={r.title + r.value}>
-              <span className="chat-rows-ic"><Icon name="car" /></span>
-              <span className="chat-rows-top">{r.title}</span>
+            <li key={r.title + r.value} data-tone={r.tone}>
+              <span className="chat-rows-top"><b>{r.title}</b>{r.due ? <em>{r.due}</em> : null}</span>
+              {r.days !== undefined ? (
+                // Pasek: ile zostało z roku ważności (OC i badanie są na rok).
+                <span className="chat-bar"><i style={{ width: `${Math.max(2, Math.min(100, r.days / 3.65))}%` }} /></span>
+              ) : null}
               <span className="chat-rows-sub">
                 {r.detail ? <span className="chat-plate">{r.detail}</span> : null}
-                {r.due ? <em data-tone={r.tone}>{r.due}</em> : null}
-                <span className="chat-rows-date">{r.value}</span>
+                <span>{t('ważne do {date}', { date: r.value })}</span>
               </span>
             </li>
           ))}

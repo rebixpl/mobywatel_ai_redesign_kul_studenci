@@ -27,8 +27,8 @@ export type AnswerStat =
   | { kind: 'meter'; value: number; max: number; tone: Tone }
   | { kind: 'figure'; label: string; value: string }
   | { kind: 'list'; label: string; rows: StatRow[] };
-/** Wiersz listy (pojazd): bliski termin ma `due` („zostało 16 dni”) i kolor. */
-export interface StatRow { title: string; detail?: string; value: string; due?: string; tone?: Tone }
+/** Wiersz listy (pojazd): data, dni do końca („zostało 16 dni”) i kolor (do 30 dni bursztynowy, do 7 czerwony). */
+export interface StatRow { title: string; detail?: string; value: string; days?: number; due?: string; tone?: Tone }
 
 export interface AssistantInput {
   persona: Persona; caseStates: Record<string, CaseState>;
