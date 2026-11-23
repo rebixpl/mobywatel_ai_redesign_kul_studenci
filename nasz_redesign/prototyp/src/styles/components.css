@@ -519,14 +519,16 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-hmore summary .ic{font-size:14px;transform:rotate(90deg);transition:transform var(--dur-fast) var(--ease-out)}
 .n-hmore[open] summary .ic{transform:rotate(-90deg)}
 .n-hmore summary:focus-visible{outline-offset:-3px;border-radius:0 0 var(--r-hero) var(--r-hero)}
-.n-hmore-in{display:flex;flex-direction:column;gap:12px;padding:0 20px 12px}
+.n-hmore-in{display:flex;flex-direction:column;gap:12px;padding:0 20px 8px}
 .n-hmore dl{display:grid;gap:10px;margin:0}
 .n-hmore dt{font-size:var(--fs-11);color:var(--n-mut)}
 .n-hmore dd{margin:0;font-size:var(--fs-12);line-height:1.35}
-.n-hself{align-self:stretch;min-height:44px;color:var(--n-pri);font-weight:600;font-size:var(--fs-12)}
-/* Linijka agenta: zwykły tekst z iskrą, bez ramki w ramce. */
-.n-hagent{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-12);line-height:1.4;color:var(--n-ink)}
-.n-hagent .ic{flex:none;font-size:14px;margin-top:2px}
+.n-hself{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:44px;color:var(--n-pri);font-weight:600;font-size:var(--fs-12)}
+.n-hself .ic{font-size:15px}
+.n-hnote{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;background:var(--n-infobg)}
+.n-hnote>p:not(.ai-who){font-size:var(--fs-12);line-height:1.4}
+.n-hmore .src-note{padding:0 2px}
+.n-hnote>.n-hagent{color:var(--n-mut)}
 /* Notatka agenta na ekranach: Dziś (w stopce karty sprawy), pismo, dokument. */
 .agent-note{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;background:var(--n-sf);color:var(--n-ink);font-size:var(--fs-12);line-height:1.4}
 .agent-note .ic{flex:none;font-size:16px;margin-top:1px}

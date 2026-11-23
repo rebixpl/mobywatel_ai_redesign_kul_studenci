@@ -4,9 +4,11 @@ import { dispatchForTest, renderWithApp, setLangForTest } from '../test/render';
 
 const now = new Date(2026, 10, 17, 9, 41);
 
-test('Dziś Jana: linijka agenta z iskrą AI', () => {
+test('Dziś Jana: streszczenie asystenta z iskrą AI i linijką agenta', () => {
   renderWithApp(<Shell />, { persona: 'jan', now });
-  expect(screen.getByText('Agent ma fakturę FV 114/2026 i szkic wyjaśnienia. Zostały 4 pytania.').querySelector('.ic')).not.toBeNull();
+  const note = screen.getByText('Agent ma fakturę FV 114/2026 i szkic wyjaśnienia. Zostały 4 pytania.').closest('.n-hnote')!;
+  expect(note.querySelector('.ai-who .ic')).not.toBeNull();
+  expect(note.textContent).toMatch(/Urząd prosi o wyjaśnienie/);
 });
 
 test('Dziś po angielsku: linijka agenta przetłumaczona', () => {
