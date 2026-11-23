@@ -498,8 +498,9 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .ai-ring::before{inset:-2px;padding:2px;background:var(--ai-ring);animation:ai-spin 6s linear infinite}
 .ai-edge::before{inset:0;padding:1.5px;background:var(--ai-grad)}
 .ai-ring{box-shadow:var(--ai-glow)}
-.ai-who{display:flex;align-items:center;gap:5px;font-size:var(--fs-11);font-weight:700;color:var(--ai-ink)}
-.ai-who .ic{font-size:14px}
+.ai-who{display:flex;align-items:center;gap:6px;font-size:var(--fs-11);font-weight:700;color:var(--ai-ink)}
+/* Iskra wysokości wielkich liter; duża gwiazdka (środek na 10/24 wysokości) na środku liter, nie całe pole ikony. */
+.ai-who .ic{font-size:1.2em;transform:translateY(.08em)}
 @media (prefers-reduced-motion:reduce){ .ai-ring::before{animation:none} }
 .app[data-contrast="on"] .ai-ring::before,.app[data-contrast="on"] .ai-edge::before{background:var(--n-ink);animation:none}
 /* Pole asystenta na ekranach szczegółów: jak pasek zakładek (z-index 20), pod paskiem stanu, komunikatami i arkuszami. */
