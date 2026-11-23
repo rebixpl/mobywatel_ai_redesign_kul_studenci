@@ -140,7 +140,12 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-cap.dragging .n-cap-lens{transition:none}
 .n-cap-lens i{transition:transform var(--dur-fast) var(--ease-out)}
 .n-cap.dragging .n-cap-lens i{transform:scale(1.08)}
-.n-fab{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:32px;color:var(--n-pri)}
+.n-fab{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#fff}
+/* Kula asystenta: wypełniona kolorami znaku AI, biała iskra; najmocniejszy punkt obok szklanego paska. */
+.ai-orb{--ai-fill:#fff;background:radial-gradient(120% 120% at 30% 20%,#5B6BFF 0%,#2F3CED 38%,#7C4DE8 72%,#C04BD9 100%);
+  box-shadow:0 12px 26px -10px rgba(76,52,230,.75),inset 0 1px 1px rgba(255,255,255,.45),inset 0 -6px 12px -6px rgba(20,10,90,.5)}
+.app[data-theme="dark"] .ai-orb{box-shadow:0 12px 26px -10px rgba(0,0,0,.8),0 0 22px -6px rgba(124,77,232,.6),inset 0 1px 1px rgba(255,255,255,.35),inset 0 -6px 12px -6px rgba(20,10,90,.5)}
+.app[data-contrast="on"] .ai-orb{background:var(--n-pri);box-shadow:0 0 0 2px var(--n-ink)}
 @media (max-width:359px){ .n-tabs{left:8px;right:8px;gap:6px} .n-fab{width:54px;height:54px} }
 /* Ikona asystenta (przycisk na pasku, „Zapytaj asystenta”, „Zapytaj”): kreski fali „oddychają” po kolei trzy razy po wejściu, potem stoją (ruch bez końca rozprasza). */
 .ic .w{transform-box:fill-box;transform-origin:center;animation:fab-wave 1.6s var(--ease-in-out) 3}

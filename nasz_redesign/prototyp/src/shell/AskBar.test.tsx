@@ -27,7 +27,7 @@ test('askTarget: bez pola w krokach sprawy, asystencie i ekranach pomocniczych',
 test('na mDowodzie jest pole „Zapytaj o mDowód…” zamiast kółka „Zapytaj”; otwiera asystenta z kontekstem', async () => {
   const { user, container } = renderWithApp(<Shell />, { persona: 'jan', now });
   expect(screen.queryByRole('button', { name: /^Zapytaj o/ })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Asystent' })).toHaveClass('ai-ring');
+  expect(screen.getByRole('button', { name: 'Asystent' })).toHaveClass('ai-orb');
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
   await user.click(within(container.querySelector<HTMLElement>('.n-card.front')!).getByRole('button', { name: 'Szczegóły' }));
   expect(within(container.querySelector<HTMLElement>('.n-short')!).queryByRole('button', { name: 'Zapytaj' })).toBeNull();
