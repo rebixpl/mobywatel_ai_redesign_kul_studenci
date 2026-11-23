@@ -52,24 +52,25 @@ function HeroTile({ caseId }: { caseId: string }) {
     nav.push(action === 'details' ? { name: 'case', caseId } : { name: 'flow', caseId });
   };
 
-  // Niebieska góra mówi, czego chce urząd; biały dół: termin i jeden przycisk. Reszta po rozwinięciu.
+  // Niebieska góra: czego chce urząd i jeden przycisk; biały dół: termin. Reszta po rozwinięciu.
   return (
     <section className="n-hero" aria-label={tr('Sprawa do załatwienia')}>
       <div className="n-htop">
         <p className="n-hlabel">{label}</p>
         <button type="button" className="n-ht" onClick={() => nav.push({ name: 'case', caseId })}>{t(def.title)}</button>
         <p className="n-hfrom">{def.authority}</p>
+        {/* Akcja na niebieskim jako biała pigułka; droga przez asystenta ma obwódkę AI. */}
+        {guided ? (
+          <button type="button" className="n-hbtn ai-edge" onClick={() => nav.push({ name: 'assistant', start: caseId })}>
+            <Icon name="spark" />{tr(AGENT_LABEL[action])}
+          </button>
+        ) : <button type="button" className="n-hbtn" onClick={onAction}>{tr(ACTION_LABEL[action as keyof typeof ACTION_LABEL])}</button>}
       </div>
       <div className="n-hfoot">
         <p className="n-hdue">
           <b className={toneClass(tone)}>{dueMain}</b>
           <small>{dueDate}</small>
         </p>
-        {guided ? (
-          <button type="button" className="n-hbtn" onClick={() => nav.push({ name: 'assistant', start: caseId })}>
-            <Icon name="spark" />{tr(AGENT_LABEL[action])}
-          </button>
-        ) : <button type="button" className="n-hbtn" onClick={onAction}>{tr(ACTION_LABEL[action as keyof typeof ACTION_LABEL])}</button>}
       </div>
       {guided ? (
         <details className="n-hmore">
