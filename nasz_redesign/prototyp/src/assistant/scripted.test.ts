@@ -135,3 +135,37 @@ test('pytanie „jak zapłacić mandat” to dalej wyjaśnienie, a fraza cudzej 
   expect(matchRule(base('kacper', 'Jak zapłacić mandat?'))).toBe('case-how');
   expect(matchRule(base('jan', 'Muszę wyrobić nowy dowód'))).not.toBe('case-start');
 });
+
+test.each([
+  ['ewa', 'Pokaż kod QR dowodu', 'qr'],
+  ['jan', 'Zapłać składkę ZUS', 'zus-pay'],
+  ['jan', 'Ile mam zapłacić ZUS?', 'zus'],
+  ['marta', 'Zapłać ZUS', 'zus-pay'],
+] as const)('czynność: %s „%s” → %s', (p, text, rule) => expect(matchRule(base(p, text))).toBe(rule));
+
+test('„Pokaż kod QR dowodu” daje przycisk otwierający kod QR mDowodu', async () => {
+  const r = await scriptedProvider.reply(base('ewa', 'Pokaż kod QR dowodu'));
+  expect(r.actions).toContainEqual({ kind: 'openQr', documentId: 'mdowod', label: 'Pokaż Kod QR' });
+});
+
+test('„Sprawdź OC Transportera” odpowiada o VW Transporter ze źródłem UFG', async () => {
+  const r = await scriptedProvider.reply(base('jan', 'Sprawdź OC Transportera'));
+  expect(r.text).toMatch(/VW Transporter/);
+  expect(r.sources.map((s) => s.label)).toContain('Rejestr pojazdów (UFG)');
+});
+
+test('„Zapłać składkę ZUS” u Jana wskazuje pozycję do zapłaty; zapłaconej już nie', async () => {
+  const r = await scriptedProvider.reply(base('jan', 'Zapłać składkę ZUS'));
+  expect(r.agent).toEqual({ kind: 'payment', itemId: 'jan-zus' });
+  const again = await scriptedProvider.reply({ ...base('jan', 'Zapłać składkę ZUS'), paid: ['jan-zus'] });
+  expect(again.agent).toBeUndefined();
+  expect(again.text).toBe('Składki są zapłacone.');
+  const asked = await scriptedProvider.reply({ ...base('jan', 'Ile mam zapłacić ZUS?'), paid: ['jan-zus'] });
+  expect(asked.text).toBe('Składki są zapłacone.');
+});
+
+test('„Zapłać ZUS” u osoby bez składek odpowiada bez karty płatności', async () => {
+  const r = await scriptedProvider.reply(base('marta', 'Zapłać ZUS'));
+  expect(r.agent).toBeUndefined();
+  expect(r.text).toMatch(/Nie widzę składek ZUS/);
+});

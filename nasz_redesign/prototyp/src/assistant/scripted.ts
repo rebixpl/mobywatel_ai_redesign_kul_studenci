@@ -1,11 +1,11 @@
 import { CASES } from '../domain/cases';
 import { SERVICES } from '../domain/services';
-import type { CaseDef, DocumentDef, Persona, Source } from '../domain/types';
+import type { CaseDef, DocKind, DocumentDef, Persona, Source } from '../domain/types';
 import { DICT, plural, translate, type Lang, type Vars } from '../i18n';
 import { addDays, formatShort, relativeDue } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
 import { formatPLN } from '../lib/text';
-import { matchRule, startCase, zusItem } from './rules';
+import { hasKeyword, matchRule, startCase, zusItem } from './rules';
 import { guideIntro } from './guide';
 import { initialCaseState } from '../domain/caseEngine';
 import { normalize } from '../lib/text';
@@ -198,8 +198,42 @@ function kdrReply(rule: 'kdr-valid' | 'kdr-extend' | 'kdr-discounts', input: Ass
   };
 }
 
+/** Słowa w prośbie o kod QR, po których poznajemy dokument; bez nich mDowód. */
+const QR_DOCS: [DocKind, string[]][] = [
+  ['prawo-jazdy', ['prawo jazdy', 'prawa jazdy', 'prawem jazdy']],
+  ['legitymacja', ['legitymacj']],
+  ['kdr', ['karta duzej', 'karty duzej', 'karte duzej', 'kdr']],
+  ['mdowod', ['dowod']],
+];
+
+function qrReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
+  const text = normalize(polishText(lang, input.text));
+  const kind = QR_DOCS.find(([, words]) => words.some((w) => hasKeyword(text, w)))?.[0];
+  const fromContext = doc(input.persona, input.context?.documentId ?? '');
+  const d = kind ? input.persona.documents.find((x) => x.kind === kind)
+    : fromContext?.kind !== 'pojazd' && fromContext ? fromContext : input.persona.documents.find((x) => x.kind === 'mdowod');
+  if (!d || d.kind === 'pojazd') return { text: tr('Nie widzę tego dokumentu w Twoich dokumentach.'), sources: [], actions: [] };
+  return {
+    text: tr('Kod QR: {name}. Pokaż go osobie, która sprawdza dokument.', { name: tr(d.title) }),
+    sources: [],
+    actions: [{ kind: 'openQr', documentId: d.id, label: tr('Pokaż Kod QR') }],
+  };
+}
+
+/** Prośba o zapłatę składek: karta zgody w czacie, chyba że już zapłacone albo nie ma czego płacić. */
+function zusPayReply(input: AssistantInput, tr: Tr): Draft {
+  const item = zusItem(input.persona);
+  if (!item) return { text: tr('Nie widzę składek ZUS do zapłacenia.'), sources: [], actions: [] };
+  if (input.paid?.includes(item.id)) return { text: tr('Składki są zapłacone.'), sources: [], actions: [] };
+  return {
+    text: tr('Przygotowałem przelew. Sprawdź kwotę i przytrzymaj przycisk, żeby zapłacić.'),
+    sources: [], actions: [], agent: { kind: 'payment', itemId: item.id },
+  };
+}
+
 function zusReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const item = zusItem(input.persona)!;
+  if (input.paid?.includes(item.id)) return { text: tr('Składki są zapłacone.'), sources: [], actions: [] };
   const days = item.dueInDays ?? 0;
   const when = `${day(input.now, days, lang)}, ${relativeDue(days, lang)}`;
   const fill = (s: string) => fillTemplate(tr(s), input.now, lang);
@@ -235,6 +269,10 @@ function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
     case 'kdr-extend':
     case 'kdr-discounts':
       return kdrReply(rule, input, tr, lang);
+    case 'qr':
+      return qrReply(input, tr, lang);
+    case 'zus-pay':
+      return zusPayReply(input, tr);
     case 'zus':
       return zusReply(input, tr, lang);
     case 'lost':

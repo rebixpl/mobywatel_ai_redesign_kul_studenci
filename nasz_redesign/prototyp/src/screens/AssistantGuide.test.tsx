@@ -161,3 +161,39 @@ test('„Nie” na kroku potwierdzenia kończy sprawę i czat mówi, co dalej', 
   await user.click(within(document.querySelector<HTMLElement>('.chat-step')!).getByRole('button', { name: confirm.no }));
   expect(log().getByText(confirm.exit.title)).toBeInTheDocument();
 });
+
+const ask = async (user: ReturnType<typeof renderWithApp>['user'], text: string) => {
+  act(() => dispatchForTest({ type: 'push', screen: { name: 'assistant' } }));
+  await user.type(screen.getByRole('textbox', { name: 'Twoje pytanie' }), `${text}{Enter}`);
+};
+
+test('„Pokaż kod QR dowodu”: przycisk w odpowiedzi otwiera arkusz z kodem', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'ewa', now });
+  await ask(user, 'Pokaż kod QR dowodu');
+  await user.click(await screen.findByRole('button', { name: 'Pokaż Kod QR' }, { timeout: 3000 }));
+  expect(screen.getByRole('dialog', { name: 'Kod QR' })).toBeInTheDocument();
+});
+
+test('składka ZUS z czatu: karta zgody, przytrzymanie, „Zapłacone”, pozycja znika z Dziś', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  expect(screen.getByText(/Składki ZUS za/)).toBeInTheDocument();
+  await ask(user, 'Zapłać składkę ZUS');
+  const card = await screen.findByRole('group', { name: 'Gotowe do zapłaty' }, { timeout: 3000 });
+  expect(card).toHaveTextContent(/1\s926,76\szł/);
+  expect(card).toHaveTextContent('Zakład Ubezpieczeń Społecznych');
+  expect(card).toHaveTextContent(/Składki ZUS za/);
+  expect(card).toHaveTextContent('przelew natychmiastowy z Twojego banku');
+  expect(card).toHaveTextContent('Przytrzymaj, żeby zapłacić');
+  vi.useFakeTimers();
+  try {
+    await holdConfirm();
+  } finally {
+    vi.useRealTimers();
+  }
+  expect(card).toHaveTextContent('Zapłacone');
+  expect(card.querySelector('.hold-btn')).toBeNull();
+  await user.type(screen.getByRole('textbox', { name: 'Twoje pytanie' }), 'Ile mam zapłacić ZUS?{Enter}');
+  expect(await screen.findByText('Składki są zapłacone.', undefined, { timeout: 3000 })).toBeInTheDocument();
+  act(() => dispatchForTest({ type: 'pop' }));
+  expect(screen.queryByText(/Składki ZUS za/)).toBeNull();
+});

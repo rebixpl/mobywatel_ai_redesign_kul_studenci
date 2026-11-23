@@ -1,10 +1,12 @@
+import { useEffect, useRef, useState } from 'react';
 import type { Answer, StepDef } from '../../domain/types';
 import { canSubmit, reviewRows } from '../../domain/caseSelectors';
 import { useT } from '../../i18n/useT';
 import type { T } from '../../i18n/useT';
 import { fillTemplate } from '../../lib/template';
+import { formatPLN } from '../../lib/text';
 import { useApp, useCase } from '../../state/AppProvider';
-import { makeId, useSubmitCase } from '../../state/effects';
+import { SEND_DELAY_MS, makeId, useSubmitCase } from '../../state/effects';
 import type { ChatMessage } from '../../state/types';
 import { Button } from '../../ui/Button';
 import { ConsentCard } from '../../ui/ConsentCard';
@@ -121,6 +123,46 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
         attempt={state.attempts}
         onConfirm={sender.submit}
         onEdit={(i) => { const id = def.review[i]?.editStepId; if (id) send({ type: 'edit', stepId: id }); }}
+      />
+    </div>
+  );
+}
+
+/**
+ * Karta zapłaty pozycji z Dziś (składki ZUS). Zapłacona pozycja trafia do `paid`: karta pokazuje „Zapłacone”,
+ * a pozycja znika z Dziś. Wyjście z czatu w trakcie płacenia nic nie płaci, karta wraca do przytrzymania.
+ */
+export function PaymentMessage({ m }: { m: ChatMessage }) {
+  const { persona, personaState, now, dispatch } = useApp();
+  const t = useT();
+  const [paying, setPaying] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const item = persona.today.find((i) => m.agent?.kind === 'payment' && i.id === m.agent.itemId);
+  if (!item || item.amount === undefined) return null;
+  const paid = personaState.paid.includes(item.id);
+  const amount = formatPLN(item.amount);
+  const pay = () => {
+    setPaying(true);
+    timer.current = setTimeout(() => { setPaying(false); dispatch({ type: 'payItem', itemId: item.id }); }, SEND_DELAY_MS);
+  };
+  return (
+    <div className="chat-msg bot chat-guide">
+      <ConsentCard
+        heading={t('Gotowe do zapłaty')}
+        title={fillTemplate(t(item.title), now, t.lang)}
+        to="Zakład Ubezpieczeń Społecznych"
+        rows={[
+          { label: t('Kwota'), source: t('z rozliczenia składek w ZUS'), value: amount, editable: false },
+          // Wartości kart zgody zostają po polsku jak dane spraw (`lang="pl"`).
+          { label: t('Płatność'), source: t('domyślnie'), value: 'przelew natychmiastowy z Twojego banku', editable: false },
+        ]}
+        confirmLabel={t('Zapłać {amount}', { amount })}
+        holdLabel={t('Przytrzymaj, żeby zapłacić')}
+        note={t('Z Twojego konta zejdzie {amount}. Przelewu nie da się cofnąć.', { amount })}
+        status={paying ? t('Płacę…') : paid ? <p><Icon name="check" /> <b>{t('Zapłacone')}</b></p> : null}
+        canConfirm={!paid && !paying}
+        onConfirm={pay}
       />
     </div>
   );

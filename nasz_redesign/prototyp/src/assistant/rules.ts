@@ -5,7 +5,7 @@ import type { AssistantInput } from './types';
 
 export type RuleId =
   | 'case-start' | 'case-what' | 'case-ignore' | 'case-how' | 'points' | 'oc' | 'inspection' | 'id-valid'
-  | 'service' | 'student' | 'kdr-valid' | 'kdr-extend' | 'kdr-discounts' | 'zus' | 'lost' | 'sms' | 'hello' | 'fallback';
+  | 'service' | 'student' | 'kdr-valid' | 'kdr-extend' | 'kdr-discounts' | 'qr' | 'zus-pay' | 'zus' | 'lost' | 'sms' | 'hello' | 'fallback';
 
 /**
  * Słowo kluczowe w tekście po `normalize`. Krótkie słowa („oc", „sms", „zus") tylko jako
@@ -51,6 +51,8 @@ const RULES: Rule[] = [
   },
   { id: 'case-ignore', test: (t) => any(t, ['jesli nie', 'nie odpowiem', 'nie zaplace', 'co bedzie']) },
   { id: 'case-how', test: (t) => any(t, ['jak zaplacic', 'co mam zrobic', 'jak odpowiedziec', 'zlozyc wniosek']) },
+  // Kod QR dokumentu: przed regułami dokumentów, bo „kod QR dowodu” to nie pytanie o ważność.
+  { id: 'qr', test: (t) => any(t, ['qr']) },
   // przed regułami dokumentów: „zgubię legitymację” to pytanie o zgubienie, nie o ważność
   { id: 'lost', test: (t) => any(t, ['zgubi', 'portfel', 'ukradl']) },
   { id: 'points', test: (t) => any(t, ['punkt']) },
@@ -61,6 +63,8 @@ const RULES: Rule[] = [
   { id: 'kdr-extend', test: (t, i) => aboutKdr(t, i) && any(t, ['przedluz']) },
   { id: 'kdr-discounts', test: (t, i) => aboutKdr(t, i) && any(t, ['znizk', 'ulg', 'ulgi', 'ulga', 'ulgam']) },
   { id: 'kdr-valid', test: (t, i) => aboutKdr(t, i) && any(t, ['wazn', 'kiedy']) },
+  // Prośba o zapłatę (nie pytanie „ile”, „kiedy”, „jak”): agent przygotowuje przelew na karcie zgody.
+  { id: 'zus-pay', test: (t) => any(t, ['zaplac', 'oplac']) && any(t, ['zus', 'skladk']) && !any(t, ['ile', 'kiedy', 'jak']) },
   { id: 'zus', test: (t, i) => any(t, ['zus', 'skladk']) && zusItem(i.persona) !== undefined },
   { id: 'sms', test: (t) => any(t, ['sms', 'oszust', 'dziwn']) },
   { id: 'hello', test: (t) => any(t, ['czesc', 'dzien dobry', 'pomoz', 'w czym']) },

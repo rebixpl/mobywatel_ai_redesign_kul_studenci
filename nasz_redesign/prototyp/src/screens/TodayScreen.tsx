@@ -116,7 +116,8 @@ export function TodayScreen() {
   const def = CASES[persona.heroCaseId]!;
   const caseState = personaState.cases[def.id];
   const decide = caseState ? needsDecision(def, caseState) : true;
-  const visible = persona.today.filter((i) => !personaState.hiddenItems.includes(i.id));
+  // Zapłacone przez asystenta znikają tak jak schowane.
+  const visible = persona.today.filter((i) => !personaState.hiddenItems.includes(i.id) && !personaState.paid.includes(i.id));
   const upcoming = visible
     .filter((i) => i.section === 'upcoming')
     .sort((a, b) => (a.dueInDays ?? Infinity) - (b.dueInDays ?? Infinity));

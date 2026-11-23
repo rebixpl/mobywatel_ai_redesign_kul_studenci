@@ -19,7 +19,7 @@ import { SourceNote } from '../ui/SourceNote';
 import { NavBar } from '../ui/NavBar';
 import { EXIT_MS, animates } from '../ui/Sheet';
 import { useNav } from './useNav';
-import { GuideMessage } from './chat/GuideMessage';
+import { GuideMessage, PaymentMessage } from './chat/GuideMessage';
 
 const FOLLOW_DISTANCE = 24;
 const MAX_LENGTH = 500;
@@ -245,7 +245,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   useEffect(() => {
     if (!last || last.role !== 'user' || isGuideAnswer(last)) return;
     const ctrl = new AbortController();
-    const input = { persona, caseStates: personaState.cases, context, history: chat.slice(0, -1), text: last.text, now, lang: t.lang };
+    const input = { persona, caseStates: personaState.cases, paid: personaState.paid, context, history: chat.slice(0, -1), text: last.text, now, lang: t.lang };
     let timer: ReturnType<typeof setTimeout> | undefined;
     void provider.reply(input, ctrl.signal).then((r) => {
       if (ctrl.signal.aborted) return;
@@ -337,6 +337,10 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
         return;
       case 'openTab':
         nav.tab(a.tab);
+        return;
+      case 'openQr':
+        if (below?.name !== 'document' || below.documentId !== a.documentId) nav.push({ name: 'document', documentId: a.documentId });
+        nav.sheet({ name: 'documentQr', documentId: a.documentId });
     }
   };
 
@@ -396,6 +400,8 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
           {chat.map((m) => m.agent && (m.agent.kind === 'step' || m.agent.kind === 'consent') ? (
             <GuideMessage key={m.id} m={m} latest={activeGuideId(chat, m.agent.caseId) === m.id}
               onOpenCase={(caseId) => act({ kind: 'openCase', caseId, label: '' })} />
+          ) : m.agent?.kind === 'payment' ? (
+            <PaymentMessage key={m.id} m={m} />
           ) : (
             <Message key={m.id} m={m} stream={m.id === fresh} onGrow={scrollToEnd} onDone={finishStream}
               onAction={act} onSource={(l) => { nav.pop(); nav.openSource(l); }} />

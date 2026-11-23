@@ -6,7 +6,8 @@ export type AssistantAction =
   | { kind: 'openCase'; caseId: string; label: string }
   | { kind: 'openDocument'; documentId: string; label: string; discounts?: true }
   | { kind: 'openService'; serviceId: string; label: string }
-  | { kind: 'openTab'; tab: Tab; label: string };
+  | { kind: 'openTab'; tab: Tab; label: string }
+  | { kind: 'openQr'; documentId: string; label: string };
 
 /**
  * Wiadomość czatu wskazująca na sprawę (nie kopiuje jej: treść dymka liczy się ze stanu sprawy).
