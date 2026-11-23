@@ -1,5 +1,6 @@
 import { CASES } from '../domain/cases';
 import { normalize } from '../lib/text';
+import { guideCaseId } from './guide';
 import type { DocKind, Persona, TodayItem } from '../domain/types';
 import type { AssistantInput } from './types';
 
@@ -47,7 +48,8 @@ const RULES: Rule[] = [
     id: 'case-what',
     test: (t, i) =>
       any(t, ['co to za', 'co jest w', 'czego chce', 'o co chodzi', 'czy musze'])
-      && (Boolean(i.context?.caseId) || any(t, ['pism', 'urzad', 'urzed', 'mandat', 'dowod traci'])),
+      // Kontekst sprawy: ekran sprawy albo sprawa, którą agent prowadzi w tej rozmowie.
+      && (Boolean(i.context?.caseId ?? guideCaseId(i.history)) || any(t, ['pism', 'urzad', 'urzed', 'mandat', 'dowod traci'])),
   },
   { id: 'case-ignore', test: (t) => any(t, ['jesli nie', 'nie odpowiem', 'nie zaplace', 'co bedzie']) },
   { id: 'case-how', test: (t) => any(t, ['jak zaplacic', 'co mam zrobic', 'jak odpowiedziec', 'zlozyc wniosek']) },

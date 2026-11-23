@@ -6,7 +6,7 @@ import { addDays, formatShort, relativeDue } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
 import { formatPLN } from '../lib/text';
 import { hasKeyword, matchRule, startCase, zusItem } from './rules';
-import { guideIntro } from './guide';
+import { guideCaseId, guideIntro } from './guide';
 import { initialCaseState } from '../domain/caseEngine';
 import { normalize } from '../lib/text';
 import type { RuleId } from './rules';
@@ -48,7 +48,8 @@ function field(d: DocumentDef | undefined, label: string): string | undefined {
 
 /** Sprawa z kontekstu rozmowy, a bez niego sprawa główna osoby. */
 function caseFor(input: AssistantInput): CaseDef {
-  const fromContext = input.context?.caseId ? CASES[input.context.caseId] : undefined;
+  const id = input.context?.caseId ?? guideCaseId(input.history);
+  const fromContext = id ? CASES[id] : undefined;
   return fromContext?.personaId === input.persona.id ? fromContext : CASES[input.persona.heroCaseId]!;
 }
 

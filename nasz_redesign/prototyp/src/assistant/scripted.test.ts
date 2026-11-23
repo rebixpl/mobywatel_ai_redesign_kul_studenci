@@ -189,3 +189,12 @@ test('prośba o załatwienie wysłanej sprawy mówi, co dalej, zamiast odpowiada
   expect(r.text).toMatch(/Wysłane/);
   expect(r.actions).toEqual([{ kind: 'openCase', caseId: 'marta-us', label: 'Otwórz sprawę' }]);
 });
+
+test('w rozmowie prowadzonej przez agenta „o co chodzi w tej sprawie?” dotyczy prowadzonej sprawy', async () => {
+  const input: AssistantInput = {
+    ...base('jan', 'O co chodzi w tej sprawie?'),
+    history: [{ id: 'g1', role: 'assistant', text: '', at: '', agent: { kind: 'step', caseId: 'jan-vat', stepId: 'firma' } }],
+  };
+  expect(matchRule(input)).toBe('case-what');
+  expect((await scriptedProvider.reply(input)).text).toMatch(/Termin: /);
+});

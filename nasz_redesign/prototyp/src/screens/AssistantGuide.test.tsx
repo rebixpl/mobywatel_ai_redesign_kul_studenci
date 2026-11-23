@@ -136,7 +136,8 @@ test('pytanie wpisane w trakcie: odpowiedź dostawcy, potem znów bieżący krok
   const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
   openGuide(jan.id);
   await user.type(screen.getByRole('textbox', { name: 'Twoje pytanie' }), 'O co chodzi w tej sprawie?{Enter}');
-  await screen.findAllByText(/Termin/, undefined, { timeout: 3000 });
+  // Odpowiedź o prowadzonej sprawie, nie „nie mam przygotowanej odpowiedzi”.
+  await screen.findByText(/Termin: /, undefined, { timeout: 3000 });
   await vi.waitFor(() => expect(document.querySelectorAll('.chat-log .chat-msg.bot').length).toBeGreaterThanOrEqual(4));
   expect(activeSteps()).toHaveLength(1);
 });
