@@ -249,6 +249,10 @@ test('„Moi bliscy”: wiersz otwiera kartę członka rodziny, którą można o
   expect(card.querySelector('.n-av.photo img')).not.toBeNull();
   // Na karcie bliskiego nie ma znowu listy bliskich.
   expect(screen.queryByRole('group', { name: 'Moi bliscy' })).toBeNull();
+  // Nagłówek mówi, jaki to dokument (imię jest już na karcie): kasjer widzi, że to KDR.
+  expect(container.querySelector('.app-body .n-nav-title')?.textContent).toBe('Karta Dużej Rodziny');
+  // Bez kółka „Rodzina”: prowadziło do listy, która odsyłała z powrotem na tę kartę.
+  expect(screen.queryByRole('button', { name: 'Rodzina' })).toBeNull();
 });
 
 test('kółko „Zapytaj” przy dokumencie otwiera asystenta z pytaniami o ten dokument', async () => {

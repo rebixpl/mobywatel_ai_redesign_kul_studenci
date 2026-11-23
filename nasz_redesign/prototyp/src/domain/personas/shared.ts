@@ -20,10 +20,6 @@ export const VEHICLE_SHORTCUTS: DocShortcut[] = [
   { icon: 'crash', label: 'mStłuczka', serviceId: 'mstluczka' },
 ];
 
-export const FAMILY_SHORTCUTS: DocShortcut[] = [
-  { icon: 'fam', label: 'Rodzina', serviceId: 'rodzina' },
-];
-
 interface VehicleInput {
   /** `title`: przy kilku autach nazwa karty, żeby dało się je odróżnić w stosie */
   id?: string; title?: string; photo?: string; holder: string; status: { tone: Tone; text: string };

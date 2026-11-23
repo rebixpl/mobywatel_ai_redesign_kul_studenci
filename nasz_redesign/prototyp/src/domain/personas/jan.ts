@@ -6,7 +6,7 @@ import annaPhoto from '../../assets/osoby/anna.jpg';
 import igorPhoto from '../../assets/osoby/igor.jpg';
 import majaPhoto from '../../assets/osoby/maja.jpg';
 import jakubPhoto from '../../assets/osoby/jakub.jpg';
-import { FAMILY_SHORTCUTS, mPojazd, mDowod, mPrawoJazdy } from './shared';
+import { mPojazd, mDowod, mPrawoJazdy } from './shared';
 
 const holder = 'Jan Wiśniewski';
 const pesel = '83051203455';
@@ -79,7 +79,7 @@ export const jan: Persona = {
         { name: 'Maja Wiśniewska', number: '0000000 00002 04 001', pesel: '17260427651', photo: majaPhoto, relation: 'Córka', validUntil: '{D+3300:num}' },
         { name: 'Jakub Wiśniewski', number: '0000000 00002 05 001', pesel: '21310215434', photo: jakubPhoto, relation: 'Syn', validUntil: '{D+4700:num}' },
       ],
-      shortcuts: FAMILY_SHORTCUTS,
+      shortcuts: [], // bez kółka „Rodzina”: lista Usług → Rodzina odsyłała z powrotem na tę kartę
       relatedCaseIds: [],
     },
   ],

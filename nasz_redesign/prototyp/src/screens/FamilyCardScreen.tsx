@@ -26,13 +26,14 @@ export function FamilyCardScreen({ doc: own, relative }: { doc: DocumentDef; rel
     relatives: undefined,
     shortcuts: [],
   } : own;
-  const title = r ? r.name : t(doc.title);
+  // Nagłówek zawsze nazywa dokument; imię bliskiego stoi na karcie.
+  const title = t(doc.title);
 
   return (
     <div className="screen document">
       <NavBar title={title} onBack={nav.pop} />
       <div className="n-pad">
-        <h1 className="sr-only" tabIndex={-1}>{r ? `${t(doc.title)}: ${r.name}` : title}</h1>
+        <h1 className="sr-only" tabIndex={-1}>{r ? `${title}: ${r.name}` : title}</h1>
         <DocFace doc={doc} name={doc.holder} rows={doc.fields.filter((f) => f.label === 'Numer karty' || f.label === 'PESEL')} person={r ? { initials: initialsOf(r.name), photo: r.photo } : undefined} />
       </div>
       <Shortcuts doc={doc} onQr={() => nav.sheet({ name: 'documentQr', documentId: doc.id, relative })}

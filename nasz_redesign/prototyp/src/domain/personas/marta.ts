@@ -5,7 +5,7 @@ import tomaszPhoto from '../../assets/osoby/tomasz.jpg';
 import zofiaPhoto from '../../assets/osoby/zofia.jpg';
 import antoniPhoto from '../../assets/osoby/antoni.jpg';
 import helenaPhoto from '../../assets/osoby/helena.jpg';
-import { FAMILY_SHORTCUTS, mPojazd, mDowod, mPrawoJazdy } from './shared';
+import { mPojazd, mDowod, mPrawoJazdy } from './shared';
 
 const holder = 'Marta Kowalska';
 const pesel = '91071427765';
@@ -48,7 +48,7 @@ export const marta: Persona = {
         { name: 'Antoni Kowalski', number: '0000000 00001 04 001', pesel: '19250318716', photo: antoniPhoto, relation: 'Syn', validUntil: '{D+4000:num}' },
         { name: 'Helena Kowalska', number: '0000000 00001 05 001', pesel: '26290812345', photo: helenaPhoto, relation: 'Córka', validUntil: '{D+6500:num}' },
       ],
-      shortcuts: FAMILY_SHORTCUTS,
+      shortcuts: [], // bez kółka „Rodzina”: lista Usług → Rodzina odsyłała z powrotem na tę kartę
       relatedCaseIds: [],
     },
     mPojazd({
