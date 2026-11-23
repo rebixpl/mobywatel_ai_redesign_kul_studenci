@@ -61,8 +61,9 @@
 .n-hero>*{position:relative}
 .n-htop{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px}
 .n-hfoot{display:flex;flex-direction:column;gap:14px;padding:14px 18px 18px;background:var(--n-sf);color:var(--n-ink)}
-.n-hdue small{display:block;font-size:var(--fs-11);color:var(--n-mut)}
-.n-hdue b{display:block;font-size:var(--fs-15);font-weight:700;line-height:1.25}
+.n-hdue{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.n-hdue small{flex:none;font-size:var(--fs-12);color:var(--n-mut)}
+.n-hdue b{min-width:0;font-size:var(--fs-15);font-weight:700;line-height:1.25}
 .n-hdue b.hot{color:var(--n-alert)}
 .n-hdue b.warm{color:var(--n-warnfg)}
 .n-hero :is(.n-hfoot,.n-hmore) :focus-visible{outline-color:var(--n-pri)}

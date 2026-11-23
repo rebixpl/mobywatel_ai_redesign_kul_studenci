@@ -40,8 +40,9 @@ function HeroTile({ caseId }: { caseId: string }) {
   const sentDate = state.sentAt ? new Date(state.sentAt) : now;
   const details = action === 'details';
   const label = statusLine(state, tr) ?? tr(details ? 'Wysłano' : HERO_LABEL[def.kind]);
-  const dueLabel = details ? tr(stageLabel(stage, 'now')) : tr('Termin {date}', { date: formatShort(addDays(now, def.deadlineInDays), tr.lang) });
-  const dueMain = details ? tr('do {date}', { date: formatShort(addDays(sentDate, 30), tr.lang) }) : capitalize(relativeDue(def.deadlineInDays, tr.lang));
+  // Jedna linijka: z lewej ile zostało (po wysłaniu: etap), z prawej data.
+  const dueMain = details ? tr(stageLabel(stage, 'now')) : capitalize(relativeDue(def.deadlineInDays, tr.lang));
+  const dueDate = details ? tr('do {date}', { date: formatShort(addDays(sentDate, 30), tr.lang) }) : formatShort(addDays(now, def.deadlineInDays), tr.lang);
   const tone = details ? undefined : dueTone(def.deadlineInDays);
 
   const guided = action === 'start' || action === 'resume';
@@ -61,8 +62,8 @@ function HeroTile({ caseId }: { caseId: string }) {
       </div>
       <div className="n-hfoot">
         <p className="n-hdue">
-          <small>{dueLabel}</small>
           <b className={toneClass(tone)}>{dueMain}</b>
+          <small>{dueDate}</small>
         </p>
         {guided ? (
           <button type="button" className="n-hbtn" onClick={() => nav.push({ name: 'assistant', start: caseId })}>
