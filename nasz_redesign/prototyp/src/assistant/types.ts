@@ -25,7 +25,10 @@ export type AgentRef =
 /** Liczba z odpowiedzi do pokazania wizualnie: licznik z limitem (punkty karne) albo duża wartość z podpisem (data, kwota). */
 export type AnswerStat =
   | { kind: 'meter'; value: number; max: number; tone: Tone }
-  | { kind: 'figure'; label: string; value: string };
+  | { kind: 'figure'; label: string; value: string }
+  | { kind: 'list'; label: string; rows: StatRow[] };
+/** Wiersz listy (pojazd): bliski termin ma `due` („zostało 16 dni”) i kolor. */
+export interface StatRow { title: string; detail?: string; value: string; due?: string; tone?: Tone }
 
 export interface AssistantInput {
   persona: Persona; caseStates: Record<string, CaseState>;

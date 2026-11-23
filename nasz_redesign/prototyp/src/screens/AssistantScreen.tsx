@@ -125,6 +125,22 @@ function StreamedText({ id, text, active, onGrow, onDone }: {
 /** Liczba z odpowiedzi w karcie: punkty jako duża liczba i kratki limitu, data albo kwota jako duży napis. Tekst mówi to samo, więc czytnik to pomija. */
 function StatView({ stat }: { stat: AnswerStat }) {
   const t = useT();
+  if (stat.kind === 'list') {
+    return (
+      <div className="chat-stat" aria-hidden="true">
+        <small>{stat.label}</small>
+        <ul className="chat-rows">
+          {stat.rows.map((r) => (
+            <li key={r.title + r.value}>
+              <span className="chat-rows-ic"><Icon name="car" /></span>
+              <span className="chat-rows-tx"><b>{r.title}</b>{r.detail ? <small>{r.detail}</small> : null}</span>
+              <span className="chat-rows-val"><b>{r.value}</b>{r.due ? <small data-tone={r.tone}>{r.due}</small> : null}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
   if (stat.kind === 'figure') {
     return (
       <div className="chat-stat" aria-hidden="true">

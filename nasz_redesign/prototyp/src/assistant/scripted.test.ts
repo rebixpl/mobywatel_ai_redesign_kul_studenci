@@ -209,3 +209,14 @@ test('odpowiedzi z liczbą albo datą niosą ją osobno, do pokazania wizualnie'
   expect(await stat('jan', 'Ile mam do zapłaty w ZUS?')).toMatchObject({ kind: 'figure', label: 'Do zapłaty', value: expect.stringMatching(/zł$/) });
   expect(await stat('marta', 'Dzień dobry')).toBeUndefined();
 });
+
+test('OC i badanie techniczne: lista pojazdów z datą, bliski termin z „zostało X dni” i kolorem', async () => {
+  const stat = async (p: PersonaId, text: string) => (await scriptedProvider.reply(base(p, text))).stat;
+  expect(await stat('jan', 'Kiedy kończy się OC?')).toEqual({ kind: 'list', label: 'OC ważne do', rows: [
+    { title: 'Skoda Octavia Combi 1.5 TSI', detail: 'KR 7G210', value: '02.03.2027' },
+    { title: 'VW Transporter 2.0 TDI', detail: 'KR 2M884', value: '03.12.2026', due: 'zostało 16 dni', tone: 'warn' },
+  ] });
+  expect(await stat('ewa', 'Kiedy mam badanie techniczne?')).toEqual({ kind: 'list', label: 'Badanie techniczne do', rows: [
+    { title: 'Fiat Panda 1.2', detail: 'LU 5521P', value: '08.12.2026', due: 'zostało 21 dni', tone: 'warn' },
+  ] });
+});

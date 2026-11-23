@@ -6,6 +6,7 @@ import { addDays, formatShort, relativeDue } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
 import { formatPLN } from '../lib/text';
 import { hasKeyword, matchRule, startCase, zusItem } from './rules';
+import type { StatRow } from './types';
 import { guideCaseId, guideIntro } from './guide';
 import { initialCaseState } from '../domain/caseEngine';
 import { normalize } from '../lib/text';
@@ -115,20 +116,32 @@ function vehicleName(d: DocumentDef): string {
   return `${model}${plate ? ` (${plate})` : ''}`;
 }
 
+/** Pojazd na liście w odpowiedzi; termin w ciągu 30 dni dostaje „zostało X dni” (do 7 dni czerwone). */
+function vehicleRow(v: DocumentDef, date: string, now: Date, lang: Lang): StatRow {
+  const row: StatRow = { title: field(v, 'Marka i model') ?? '', detail: field(v, 'Numer rejestracyjny'), value: date };
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(date);
+  if (!row.detail) delete row.detail;
+  if (!m) return row;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime() - start.getTime()) / 864e5);
+  return days > 30 ? row : { ...row, due: relativeDue(days, lang), tone: days <= 7 ? 'alert' : 'warn' };
+}
+
 /** Każdy pojazd osoby (przy pytaniu z ekranu pojazdu tylko ten). Etykiety i wartości z rejestru zostają po polsku. */
 function vehicleReply(rule: 'oc' | 'inspection', input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const all = input.persona.documents.filter((d) => d.kind === 'pojazd');
   const here = all.find((d) => d.id === input.context?.documentId);
   const vehicles = here ? [here] : all;
   const fill = (s: string) => fillTemplate(s, input.now, lang);
+  const rows: StatRow[] = [];
   const lines = vehicles.flatMap((v) => {
     const name = vehicleName(v);
-    if (rule === 'inspection') {
-      const date = field(v, 'Badanie techniczne do');
-      return date ? [tr('Badanie techniczne pojazdu {name} jest ważne do {date}.', { name, date: fill(date) })] : [];
-    }
-    const until = field(v, 'OC ważne do');
-    return until ? [tr('OC pojazdu {name}: {value}.', { name, value: `${field(v, 'Ubezpieczyciel') ?? ''}, do ${fill(until)}` })] : [];
+    const date = field(v, rule === 'inspection' ? 'Badanie techniczne do' : 'OC ważne do');
+    if (!date) return [];
+    rows.push(vehicleRow(v, fill(date), input.now, lang));
+    return rule === 'inspection'
+      ? [tr('Badanie techniczne pojazdu {name} jest ważne do {date}.', { name, date: fill(date) })]
+      : [tr('OC pojazdu {name}: {value}.', { name, value: `${field(v, 'Ubezpieczyciel') ?? ''}, do ${fill(date)}` })];
   });
   if (lines.length === 0) {
     const text = rule === 'oc'
@@ -139,7 +152,10 @@ function vehicleReply(rule: 'oc' | 'inspection', input: AssistantInput, tr: Tr, 
   // Przycisk prowadzi do pojazdu, który wymaga uwagi.
   const target = vehicles.find((v) => v.status.tone !== 'ok') ?? vehicles[0]!;
   const source: Source = { label: tr(rule === 'oc' ? 'Rejestr pojazdów (UFG)' : 'Rejestr pojazdów'), icon: 'db' };
-  return { text: lines.join('\n'), sources: [source], actions: [showDocument(target.id, tr)] };
+  return {
+    text: lines.join('\n'), sources: [source], actions: [showDocument(target.id, tr)],
+    stat: { kind: 'list', label: tr(rule === 'oc' ? 'OC ważne do' : 'Badanie techniczne do'), rows },
+  };
 }
 
 function idReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
