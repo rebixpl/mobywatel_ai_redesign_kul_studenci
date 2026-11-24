@@ -21,7 +21,7 @@ export const kacper: Persona = {
     {
       id: 'legitymacja',
       kind: 'legitymacja',
-      title: 'mLegitymacja studencka',
+      title: 'mLegitymacja',
       holder,
       status: { tone: 'ok', text: 'Ważna do 31.03.2027' },
       fields: [

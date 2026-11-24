@@ -3,7 +3,8 @@ export type Tone = 'ok' | 'warn' | 'alert';
 export type IconName = 'back' | 'chev' | 'check' | 'vol' | 'mail' | 'info' | 'cal' | 'cards' | 'grid'
   | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send'
   | 'lock' | 'userlock' | 'usercheck' | 'globe' | 'passport' | 'house' | 'gauge' | 'wheel' | 'crash' | 'pill' | 'heart'
-  | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history' | 'db' | 'train' | 'tree' | 'ticket' | 'stroller' | 'spark';
+  | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history' | 'db' | 'train' | 'tree' | 'ticket' | 'stroller' | 'spark'
+  | 'copy' | 'up' | 'down' | 'phone' | 'bang' | 'reorder' | 'docAdd';
 export type Tint = 'violet' | 'blue' | 'green' | 'red' | 'amber' | 'teal';
 
 /** Teksty mogą zawierać znaczniki szablonu ({D+6}, {M-3}, {rok}). */

@@ -49,6 +49,10 @@ test('data-nav opisuje ostatnią zmianę widoku (dla animacji przejść)', async
   expect(app).toHaveAttribute('data-nav', 'pop');
   await user.click(screen.getByRole('button', { name: /^Dokumenty/ }));
   expect(app).toHaveAttribute('data-nav', 'tab');
+  // Kierunek wsunięcia: zakładka dalej na pasku wjeżdża z prawej, wcześniejsza z lewej.
+  expect(app).toHaveAttribute('data-dir', 'next');
+  await user.click(screen.getByRole('button', { name: /^Dziś/ }));
+  expect(app).toHaveAttribute('data-dir', 'prev');
   await user.click(screen.getByRole('button', { name: /^Profil/ }));
   expect(app).toHaveAttribute('data-nav', 'none');
 });

@@ -20,6 +20,9 @@ import { Icon } from '../ui/Icon';
 import { SourceNote } from '../ui/SourceNote';
 import { NavBar } from '../ui/NavBar';
 import { EXIT_MS, animates } from '../ui/Sheet';
+import { CopyButton } from '../ui/CopyButton';
+import { Group } from '../ui/Group';
+import { Row } from '../ui/Row';
 import { useNav } from './useNav';
 import { GuideMessage, PaymentMessage, PlanMessage } from './chat/GuideMessage';
 
@@ -176,6 +179,8 @@ function Message({ m, stream, onGrow, onDone, onAction, onSource }: {
   const t = useT();
   // Raz ustalone: dymek, który się pisał, zostaje w tej samej budowie (czytnik nie słyszy go drugi raz).
   const [streamed] = useState(stream);
+  // shortcut: ocena żyje tylko do zamknięcia rozmowy, nigdzie nie jest wysyłana; z prawdziwym modelem trafi do zgłoszeń.
+  const [rate, setRate] = useState<'up' | 'down' | null>(null);
   if (m.role === 'user') {
     return (
       <p className="chat-msg me">
@@ -200,6 +205,14 @@ function Message({ m, stream, onGrow, onDone, onAction, onSource }: {
           {m.actions.map((a) => (
             <button key={a.label} type="button" className="n-btn tint" onClick={() => onAction(a)}>{a.label}</button>
           ))}
+        </div>
+      ) : null}
+      {!stream ? (
+        <div className="chat-rate">
+          <button type="button" aria-label={t('Pomocna odpowiedź')} aria-pressed={rate === 'up'} onClick={() => setRate(rate === 'up' ? null : 'up')}><Icon name="up" /></button>
+          <button type="button" aria-label={t('Niepomocna odpowiedź')} aria-pressed={rate === 'down'} onClick={() => setRate(rate === 'down' ? null : 'down')}><Icon name="down" /></button>
+          <CopyButton value={m.text} label={t('Skopiuj odpowiedź')} />
+          <span role="status">{rate ? t('Dziękujemy za ocenę.') : ''}</span>
         </div>
       ) : null}
     </div>
@@ -227,6 +240,8 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
 
   const chat = personaState.chat;
   const last = chat[chat.length - 1];
+  // To, co już poszło do urzędu: widać na starcie rozmowy, żeby dało się do tego wrócić.
+  const done = Object.values(CASES).filter((c) => c.personaId === persona.id && ['sent', 'delivered'].includes(personaState.cases[c.id]?.status ?? ''));
   // Ostatnie pytanie bez odpowiedzi: pokazujemy „Myślę…” i przygotowujemy odpowiedź.
   const waiting = last?.role === 'user' && !isGuideAnswer(last);
   // Sprawa prowadzona w rozmowie (z ostatniej wiadomości, która na nią wskazuje).
@@ -485,6 +500,15 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
             <h2>{t('W czym pomóc?')}</h2>
             <p>{t(AI_NOTE)}</p>
           </div>
+        ) : null}
+        {chat.length === 0 && done.length ? (
+          <Group label={t('Załatwione z asystentem')}>
+            {done.map((c) => (
+              <Row key={c.id} icon={{ name: 'check', tint: 'green' }} title={fillTemplate(t(c.title), now, t.lang)}
+                subtitle={`${t(c.sentTitle)} · ${personaState.cases[c.id]!.reference}`} chevron
+                onClick={() => act({ kind: 'openCase', caseId: c.id, label: '' })} />
+            ))}
+          </Group>
         ) : null}
 
         <div className="chat-log" role="log" aria-live="polite" aria-label={t('Rozmowa z asystentem')}>

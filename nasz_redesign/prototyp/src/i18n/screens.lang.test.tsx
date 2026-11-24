@@ -11,9 +11,9 @@ test('po angielsku Dokumenty mają przetłumaczony nagłówek, przyciski karty i
   act(() => setLangForTest('en'));
   await user.click(screen.getByRole('button', { name: 'Documents' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Documents' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Show data' })).toBeInTheDocument();
-  const attention = screen.getByRole('group', { name: 'Needs attention' });
-  expect(within(attention).getByRole('button', { name: /Vehicle/ })).toHaveTextContent('Insurance until Sun 29.11');
+  expect(screen.queryByRole('button', { name: 'Show data' })).toBeNull();
+  expect(screen.getByRole('button', { name: /^More: / })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /My vehicles/ })).toHaveAccessibleName(/Insurance until Sun 29\.11/);
 });
 
 test('po angielsku Usługi mają nagłówek, wyszukiwarkę i nazwy usług', async () => {

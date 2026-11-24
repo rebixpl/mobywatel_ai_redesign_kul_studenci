@@ -1,54 +1,76 @@
 import type { IconName } from '../domain/types';
 
+/**
+ * Jeden krój ikon: siatka 24, pole rysunku 3–21, kreska 1,8 z okrągłymi końcami (z CSS), narożniki brył 2,5–3,5.
+ * Główna bryła ma miękkie wypełnienie w kolorze kreski (F), więc ikona trzyma się i na kolorowym kaflu, i w pasku.
+ * Znaki nawigacji (strzałki, ptaszek, krzyżyk) są samą kreską.
+ */
+const F = ' fill="currentColor" fill-opacity=".16"';
+const DOT = ' fill="currentColor" stroke="none"';
+const PERSON = `<circle cx="9.5" cy="8" r="3.5"${F}/>`;
+const FRAME = '<path d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H8M16 4h1.5A2.5 2.5 0 0 1 20 6.500V8M20 16v1.500a2.500 2.500 0 0 1-2.500 2.500H16M8 20H6.500A2.500 2.500 0 0 1 4 17.500V16"/>';
+const THUMB = `<path d="M8.5 10.500l3.200-6c1.600.1 2.600 1.500 2.300 3.100l-.500 2.400h4.100a2 2 0 0 1 2 2.500l-1.300 5.500a2 2 0 0 1-2 1.500H8.500z"${F}/><rect x="3.500" y="10.500" width="5" height="9" rx="1.500"/>`;
+
 const PATHS: Record<IconName, string> = {
   back: '<path d="M15 5l-7 7 7 7"/>',
   chev: '<path d="M9 5l7 7-7 7"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  vol: '<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
-  mail: '<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M4.5 8l7.5 5.5L19.5 8"/>',
-  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.2"/>',
-  cal: '<rect x="4" y="5" width="16" height="15" rx="3.5"/><path d="M8 3v4M16 3v4M4 10h16"/><circle cx="12" cy="15" r="1.2"/>',
-  cards: '<rect x="4" y="9" width="16" height="11" rx="2.5"/><path d="M6.5 6h11M8.5 3.2h7"/>',
-  grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
-  qr: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v6M12 10v4M15 9v6"/>',
+  close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  // wykrzyknik do kółka statusu (kółko rysuje wiersz, więc znak nie ma własnego)
+  bang: '<path d="M12 6v7.5M12 17.4v.1"/>',
+  // kolejność dokumentów: dwie karty jedna nad drugą i strzałka góra-dół
+  reorder: `<rect x="3" y="4" width="11" height="7" rx="2.500"${F}/><rect x="3" y="13" width="11" height="7" rx="2.500"/><path d="M18.500 5v14M16.500 7l2-2 2 2M16.500 17l2 2 2-2"/>`,
+  // dodanie dokumentu: karta stojąca jak w Dokumentach, z plusem
+  docAdd: `<rect x="4.500" y="3" width="15" height="18" rx="3.500"${F}/><path d="M12 8.500v7M8.500 12h7"/>`,
+  dots: `<circle cx="5.500" cy="12" r="1.600"${DOT}/><circle cx="12" cy="12" r="1.600"${DOT}/><circle cx="18.500" cy="12" r="1.600"${DOT}/>`,
+  search: `<circle cx="11" cy="11" r="6.500"${F}/><path d="M16 16l4 4"/>`,
+  copy: `<path d="M15.5 8.5V7A2.5 2.5 0 0 0 13 4.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5"/><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"${F}/>`,
+  up: THUMB,
+  down: `<g transform="rotate(180 12 12)">${THUMB}</g>`,
+  phone: `<rect x="6.500" y="3" width="11" height="18" rx="3"${F}/><path d="M10.500 17.500h3"/>`,
+  vol: `<path d="M4 9.500v5h3.500L12 18V6L7.500 9.500z"${F}/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>`,
+  mail: `<rect x="3.500" y="5.500" width="17" height="13" rx="3"${F}/><path d="M4.500 8.500l6.300 4.400a2.100 2.100 0 0 0 2.400 0l6.300-4.400"/>`,
+  info: `<circle cx="12" cy="12" r="8.500"${F}/><path d="M12 11.200v5M12 7.800v.100"/>`,
+  cal: `<rect x="3.500" y="5" width="17" height="15.500" rx="3.500"${F}/><path d="M8 3v4M16 3v4M3.500 10.500h17"/><circle cx="8.300" cy="15.300" r="1.300"${DOT}/>`,
+  cards: `<rect x="3.500" y="9" width="17" height="11.500" rx="3"${F}/><path d="M6.500 5.800h11M9 2.800h6"/>`,
+  grid: `<rect x="4" y="4" width="6.500" height="6.500" rx="2"${F}/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><circle cx="16.750" cy="16.750" r="3.250"${F}/>`,
+  qr: `${FRAME}<rect x="7.800" y="7.800" width="3.400" height="3.400" rx="1"${DOT}/><rect x="12.800" y="7.800" width="3.400" height="3.400" rx="1"${DOT}/><rect x="7.800" y="12.800" width="3.400" height="3.400" rx="1"${DOT}/><circle cx="14.500" cy="14.500" r="1.300"${DOT}/>`,
+  scan: `${FRAME}<path d="M8.500 12.500l2.300 2.300 4.700-5"/>`,
   // asystent: dymek rozmowy z falą głosu (mówi i słucha), zamiast ogólnych gwiazdek „AI”
-  assistant: '<path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-4.5 3.5V18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><path class="w" d="M8.5 10v2"/><path class="w" d="M10.8 8.5v5"/><path class="w" d="M13.2 9.3v3.4"/><path class="w" d="M15.5 10.3v1.4"/>',
-  car: '<path d="M5.3 10.7 6.7 7.3A2.5 2.5 0 0 1 9 5.8h6a2.5 2.5 0 0 1 2.3 1.5l1.4 3.4"/><rect x="3.5" y="10.7" width="17" height="6.8" rx="2"/><path d="M6.5 14h1.7m7.6 0h1.7M6.5 17.5v1.7m11-1.7v1.7"/>',
-  fam: '<circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="6.5" r="2.5"/><circle cx="12" cy="12.2" r="2"/><path d="M2.5 17.5v-1a4 4 0 0 1 4-4M21.5 17.5v-1a4 4 0 0 0-4-4M8.5 20v-.5a3.5 3.5 0 0 1 7 0v.5"/>',
-  shield: '<path d="M12 3.5l7 2.5v5.5c0 4.3-2.9 7.3-7 9-4.1-1.7-7-4.7-7-9V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/>',
-  scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8.5 12.5l2.3 2.3 4.7-5"/>',
+  assistant: `<path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-4.500 3.500V18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"${F}/><path class="w" d="M8.500 10v2"/><path class="w" d="M10.800 8.500v5"/><path class="w" d="M13.200 9.300v3.400"/><path class="w" d="M15.500 10.300v1.400"/>`,
+  car: `<path d="M5 11l1.600-3.900A2.500 2.500 0 0 1 8.900 5.500h6.200a2.500 2.500 0 0 1 2.300 1.600L19 11"/><rect x="3.500" y="11" width="17" height="6.500" rx="2.500"${F}/><path d="M7 14.200h1.500M15.500 14.200H17M6.500 17.500v1.800M17.500 17.500v1.800"/>`,
+  fam: `<circle cx="6.500" cy="6.500" r="2.500"${F}/><circle cx="17.500" cy="6.500" r="2.500"${F}/><circle cx="12" cy="12.200" r="2"${F}/><path d="M2.500 17.500v-1a4 4 0 0 1 4-4M21.500 17.500v-1a4 4 0 0 0-4-4M8.500 20v-.500a3.500 3.500 0 0 1 7 0v.500"/>`,
+  shield: `<path d="M12 3l7.500 2.700v5.600c0 4.400-3 7.600-7.500 9.400-4.500-1.800-7.500-5-7.500-9.400V5.700z"${F}/><path d="M9 12l2.100 2.100 3.900-4.200"/>`,
   // iskra AI: znak wszystkiego, co przygotował asystent; wypełnienie z tokenu (gradient, w wysokim kontraście kolor tekstu)
   spark: '<g style="fill:var(--ai-fill);stroke:none"><path d="M12 2c.6 4.8 3.2 7.4 8 8-4.8.6-7.4 3.2-8 8-.6-4.8-3.2-7.4-8-8 4.8-.6 7.4-3.2 8-8Z"/><path d="M19 15c.25 2 1.3 3 3 3.2-1.7.3-2.75 1.3-3 3.3-.25-2-1.3-3-3-3.3 1.7-.2 2.75-1.2 3-3.2Z"/></g>',
-  dots: '<circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>',
-  doc: '<path d="M7.5 3.5h6L18 8v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M13.5 3.5V8H18M9 12.5h6M9 16h6"/>',
-  coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.9-1.4-1.4-2.5-1.4-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2.1c1.5.4 2.6.9 2.6 2.2s-1.1 2-2.6 2c-1.2 0-2.1-.5-2.6-1.4M12 6.3v1.5M12 16.2v1.5"/>',
-  id: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><circle cx="9" cy="10.7" r="1.7"/><path d="M6.3 15.4a2.9 2.9 0 0 1 5.4 0M14.5 12h3"/>',
-  close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
-  search: '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>',
-  send: '<path d="M4.5 12L19.5 5l-4.2 14-3.6-5.6z"/><path d="M11.7 13.4L19.5 5"/>',
+  doc: `<path d="M7.500 3h6l5 5v10.500a2.500 2.500 0 0 1-2.500 2.500h-8.500A2.500 2.500 0 0 1 5 18.500v-13A2.500 2.500 0 0 1 7.500 3z"${F}/><path d="M13.500 3v3.500A1.500 1.500 0 0 0 15 8h3.500M9 13h6M9 16.500h4"/>`,
+  // moneta ze „zł” zamiast znaku dolara
+  coin: `<circle cx="12" cy="12" r="8.500"${F}/><path d="M7.800 10h3.300l-3.300 4.500h3.300M14.600 8.300v6.200M13.300 12.300l2.700-1.700"/>`,
+  id: `<rect x="3" y="5" width="18" height="14" rx="3"${F}/><circle cx="8.800" cy="10.500" r="1.900"/><path d="M5.800 15.800a3.100 3.100 0 0 1 6 0M14.500 10H18M14.500 13.500H17"/>`,
+  send: `<path d="M20 4L3.500 10.800l6.700 2.900 2.900 6.800z"${F}/><path d="M10.200 13.700L20 4"/>`,
   // Usługi i dokumenty: jeden znak na jedno znaczenie (test w domain/services.test.ts).
-  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2.5"/>',
-  userlock: '<circle cx="9.5" cy="8" r="3.5"/><path d="M3.5 19.5c.5-3.6 2.8-5.5 6-5.5.9 0 1.8.2 2.6.5"/><rect x="14" y="14.5" width="7" height="6" rx="1.5"/><path d="M15.5 14.5v-1.3a2 2 0 0 1 4 0v1.3"/>',
-  usercheck: '<circle cx="9.5" cy="8" r="3.5"/><path d="M3.5 19.5c.5-3.6 2.8-5.5 6-5.5 1.2 0 2.3.3 3.2.8"/><path d="M14.5 17l2 2 4-4.5"/>',
-  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5S9.7 5.9 12 3.5z"/>',
-  passport: '<rect x="5.5" y="3.5" width="13" height="17" rx="2"/><circle cx="12" cy="10.5" r="3"/><path d="M9.5 16.5h5"/>',
-  house: '<path d="M4 11l8-6.5 8 6.5M6 9.5v10h12v-10M10 19.5v-5h4v5"/>',
-  gauge: '<path d="M4.6 17.5a8.5 8.5 0 1 1 14.8 0"/><path d="M12 13.3l3.5-4"/><circle cx="12" cy="13.5" r="1.2"/>',
-  wheel: '<circle cx="12" cy="12" r="8.5" stroke-width="1.6"/><circle cx="12" cy="12" r="1.7"/><path d="M10.5 11.2 4.5 8.2M13.5 11.2l6-3M12 13.7v6.8"/>',
-  crash: '<path d="M4 12.5l1.5-4.1A2 2 0 0 1 7.4 7h5.1M4 12.5h11v4.5H4zM6.5 17v2M12.5 17v2"/><path d="M19 3.5l-1.6 3.2h3.2L19 10"/>',
-  pill: '<path d="M9.62 18.62A3 3 0 0 1 5.38 14.38L14.38 5.38A3 3 0 0 1 18.62 9.62Z"/><path d="M9.88 9.88l4.24 4.24"/>',
-  heart: '<path d="M12 19.5s-7-4.2-7-9.6A4 4 0 0 1 12 7.6a4 4 0 0 1 7 2.3c0 5.4-7 9.6-7 9.6z"/><path d="M7.5 12.5h2.5l1.2-2.2 2 4 1.1-1.8h2.2"/>',
-  alert: '<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10.5v4M12 17v.2"/>',
-  train: '<rect x="5" y="3" width="14" height="14" rx="3.5"/><path d="M5 10.5h14M8.8 13.8h.01M15.2 13.8h.01M8.5 21l2-4M15.5 21l-2-4"/>',
-  tree: '<path d="M12 3 6.2 10.2h3.3L5 16.5h14l-4.5-6.3h3.3z"/><path d="M12 16.5V21"/>',
-  ticket: '<path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h14a1.5 1.5 0 0 1 1.5 1.5V10a2 2 0 0 0 0 4v2.5A1.5 1.5 0 0 1 19 18H5a1.5 1.5 0 0 1-1.5-1.5V14a2 2 0 0 0 0-4z"/><path d="M9.5 10h5M9.5 14h3"/>',
-  stroller: '<path d="M6.5 10.5h14a7 6 0 0 1-14 0z"/><path d="M13.5 10.5V4A6.5 6.5 0 0 1 20 10.5"/><path d="M6.5 10.5 5.5 7.5H4"/><circle cx="10" cy="19.5" r="1.6"/><circle cx="17" cy="19.5" r="1.6"/>',
-  book: '<path d="M5 5.5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2zM5 19.5a2 2 0 0 0 2 2h12v-4"/>',
-  flag: '<path d="M6 21V4M6 4.5h11l-2 4 2 4H6"/>',
-  cap: '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c1.4 1.4 3.3 2.2 5.5 2.2s4.1-.8 5.5-2.2v-4.2M21.5 9.5v5"/>',
-  tune: '<path d="M4.5 7h8M17 7h2.5M4.5 17h2M11 17h8.5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
-  db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
-  history: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4.5v3.8h3.8"/><path d="M12 8v4.5l3 1.8"/>',
+  lock: `<rect x="4.500" y="10.500" width="15" height="10" rx="3"${F}/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2"/>`,
+  userlock: `${PERSON}<path d="M3.500 19.500c.5-3.600 2.800-5.500 6-5.500.9 0 1.800.2 2.600.5"/><rect x="14" y="15" width="7" height="5.500" rx="1.500"${F}/><path d="M15.500 15v-1.300a2 2 0 0 1 4 0V15"/>`,
+  usercheck: `${PERSON}<path d="M3.500 19.500c.5-3.600 2.800-5.500 6-5.500 1.200 0 2.300.3 3.200.8M14.500 17l2 2 4-4.500"/>`,
+  globe: `<circle cx="12" cy="12" r="8.500"${F}/><path d="M3.500 12h17M12 3.500c2.300 2.400 3.500 5.200 3.500 8.500s-1.200 6.100-3.500 8.500c-2.300-2.400-3.500-5.200-3.500-8.500S9.700 5.900 12 3.500z"/>`,
+  passport: `<rect x="5" y="3" width="14" height="18" rx="3"${F}/><circle cx="12" cy="10" r="3"/><path d="M9.500 16.500h5"/>`,
+  house: `<path d="M4.500 10.500L12 4l7.500 6.500V18a2.500 2.500 0 0 1-2.500 2.500H7A2.500 2.500 0 0 1 4.500 18z"${F}/><path d="M10 20.500V15h4v5.500"/>`,
+  gauge: `<path d="M4.600 17.500a8.500 8.500 0 1 1 14.800 0z"${F}/><path d="M12 13.500l3.500-4.200"/><circle cx="12" cy="13.500" r="1.300"${DOT}/>`,
+  wheel: `<circle cx="12" cy="12" r="8.500"${F}/><circle cx="12" cy="12" r="1.900"/><path d="M10.300 11.200L4.300 9M13.700 11.200l6-2.200M12 13.900v6.600"/>`,
+  crash: `<path d="M4.5 12.5l1.100-3.200A2 2 0 0 1 7.500 8h4a2 2 0 0 1 1.900 1.300l1.100 3.200"/><rect x="3" y="12.500" width="13" height="5" rx="2"${F}/><path d="M6 17.500v1.700M13 17.500v1.700M19.500 3l-1.800 3.400h3.400l-1.800 3.400"/>`,
+  pill: `<path d="M9.620 18.620A3 3 0 0 1 5.380 14.380L14.380 5.380A3 3 0 0 1 18.620 9.620Z"/><path d="M9.880 9.880l4.240 4.240-4.500 4.500A3 3 0 0 1 5.380 14.380z"${F}/>`,
+  heart: `<path d="M12 19.500s-7-4.200-7-9.600A4 4 0 0 1 12 7.600a4 4 0 0 1 7 2.300c0 5.400-7 9.600-7 9.600z"${F}/><path d="M7.500 12.500H10l1.200-2.200 2 4 1.100-1.800h2.200"/>`,
+  alert: `<path d="M10.300 5.200a2 2 0 0 1 3.400 0l6.600 11.300a2 2 0 0 1-1.700 3H5.400a2 2 0 0 1-1.700-3z"${F}/><path d="M12 10v4M12 16.800v.100"/>`,
+  train: `<rect x="5" y="3" width="14" height="14" rx="3.500"${F}/><path d="M5 10.500h14M8.500 21l2-4M15.500 21l-2-4"/><circle cx="8.800" cy="13.800" r="1.100"${DOT}/><circle cx="15.200" cy="13.800" r="1.100"${DOT}/>`,
+  tree: `<path d="M12 3 6.200 10.200h3.300L5 16.500h14l-4.500-6.300h3.300z"${F}/><path d="M12 16.500V21"/>`,
+  ticket: `<path d="M3.500 7.500A1.500 1.500 0 0 1 5 6h14a1.500 1.500 0 0 1 1.500 1.500V10a2 2 0 0 0 0 4v2.500A1.500 1.500 0 0 1 19 18H5a1.500 1.500 0 0 1-1.500-1.500V14a2 2 0 0 0 0-4z"${F}/><path d="M9.500 10h5M9.500 14h3"/>`,
+  stroller: `<path d="M6.500 10.500h14a7 6 0 0 1-14 0z"${F}/><path d="M13.500 10.500V4A6.500 6.500 0 0 1 20 10.500M6.500 10.500 5.500 7.500H4"/><circle cx="10" cy="19.500" r="1.600"/><circle cx="17" cy="19.500" r="1.600"/>`,
+  book: `<path d="M5 5.500a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0-2 2z"${F}/><path d="M5 19.500a2 2 0 0 0 2 2h12v-4M9 8h6"/>`,
+  flag: `<path d="M6 4.500h11l-2 4 2 4H6z"${F}/><path d="M6 21V4"/>`,
+  cap: `<path d="M2.500 9.500L12 5l9.500 4.500L12 14z"${F}/><path d="M6.500 11.600v4.200c1.400 1.400 3.300 2.200 5.500 2.200s4.100-.8 5.500-2.200v-4.200M21.500 9.500v5"/>`,
+  tune: `<path d="M4.500 7h8M17 7h2.500M4.500 17h2M11 17h8.500"/><circle cx="15" cy="7" r="2"${F}/><circle cx="9" cy="17" r="2"${F}/>`,
+  db: `<ellipse cx="12" cy="6" rx="7" ry="2.800"${F}/><path d="M5 6v12c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V6M5 12c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800"/>`,
+  history: '<path d="M4 12a8 8 0 1 0 2.400-5.700M4 4.500v3.800h3.800"/><path d="M12 8v4.500l3 1.800"/>',
 };
 
 /** Jeden ukryty zestaw symboli, wstawiany raz w powłoce. */

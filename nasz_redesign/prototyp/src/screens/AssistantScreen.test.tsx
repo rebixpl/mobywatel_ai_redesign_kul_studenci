@@ -251,7 +251,8 @@ test('po angielsku chip „Pytasz o” pokazuje przetłumaczoną nazwę dokument
   act(() => setLangForTest('en'));
   await user.click(screen.getByRole('button', { name: 'Documents' }));
   await user.click(screen.getByRole('button', { name: /^Large Family Card/ }));
-  await user.click(screen.getByRole('button', { name: 'Details' }));
+  await user.click(screen.getByRole('button', { name: /^More: / }));
+  await user.click(screen.getByRole('button', { name: /Full information/ }));
   await user.click(screen.getByRole('button', { name: 'Ask about the Large Family Card…' }));
   expect(screen.getByText('You are asking about: Large Family Card')).toBeInTheDocument();
 });

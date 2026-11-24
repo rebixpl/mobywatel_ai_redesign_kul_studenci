@@ -36,6 +36,10 @@ export function ProfileSheet() {
         <Row lead={<span className="lang-flag"><Flag lang={t.lang} /></span>} title={t('Język')}
           trailing={LANGS.find((l) => l.id === t.lang)!.native} chevron onClick={() => nav.sheet({ name: 'language', fromProfile: true, via: 'push' })} />
       </Group>
+      <Group label={t('Bezpieczeństwo')}>
+        <Row icon={{ name: 'phone', tint: 'blue' }} title={t('Urządzenia')} subtitle={t('Gdzie Twoje konto jest zalogowane')} chevron
+          onClick={() => nav.sheet({ name: 'devices', via: 'push' })} />
+      </Group>
       <Group>
         <div className="only-phone">
           <Row icon={{ name: 'tune', tint: 'violet' }} title={t('Panel demonstracji')} subtitle={t('Zmiana osoby i sterowanie pokazem')} chevron

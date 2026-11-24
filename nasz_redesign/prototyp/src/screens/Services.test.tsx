@@ -69,9 +69,9 @@ describe('Kod QR', () => {
     expect(screen.getByLabelText(/^Kod: /)).toHaveFocus();
   });
 
-  test('skanowanie mówi wprost, że kamera nie jest używana', () => {
+  test('zakładka otwiera się na skanerze, który mówi wprost, że kamera nie jest używana', () => {
     renderWithApp(<QrScreen />, { persona: 'marta', now });
-    fireEvent.click(screen.getByRole('button', { name: /Zeskanuj kod/ }));
+    // Zakładka otwiera się od razu na skanerze; własny kod jest pod przyciskiem.
     expect(screen.getByText('Skanowanie jest niedostępne. Aplikacja nie używa kamery.')).toBeInTheDocument();
   });
 });

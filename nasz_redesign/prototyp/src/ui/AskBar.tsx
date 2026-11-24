@@ -6,7 +6,7 @@ import { Icon } from './Icon';
 /** Nazwa dokumentu w bierniku („Zapytaj o …”), gdy różni się od tytułu. */
 const ACCUSATIVE: Record<string, string> = {
   'Karta Dużej Rodziny': 'Zapytaj o Kartę Dużej Rodziny…',
-  'mLegitymacja studencka': 'Zapytaj o mLegitymację…',
+  mLegitymacja: 'Zapytaj o mLegitymację…',
 };
 
 /**

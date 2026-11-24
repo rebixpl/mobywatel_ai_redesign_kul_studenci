@@ -2,6 +2,10 @@ import type { ReactNode } from 'react';
 import type { Screen, SheetState, Tab } from '../state/types';
 import { TodayScreen } from '../screens/TodayScreen';
 import { SentSheet } from '../screens/sheets/SentSheet';
+import { DevicesSheet } from '../screens/sheets/DevicesSheet';
+import { DocMenuSheet } from '../screens/sheets/DocMenuSheet';
+import { AddDocSheet } from '../screens/sheets/AddDocSheet';
+import { DocOrderSheet } from '../screens/sheets/DocOrderSheet';
 import { SheetVia } from '../ui/Sheet';
 import { SourcesSheet } from '../screens/sheets/SourcesSheet';
 import { CaseScreen } from '../screens/CaseScreen';
@@ -81,6 +85,14 @@ function sheetBody(sheet: Exclude<SheetState, null>): ReactNode {
       return <DocumentQrSheet documentId={sheet.documentId} relative={sheet.relative} back={sheet.back} />;
     case 'discounts':
       return <DiscountsSheet documentId={sheet.documentId} relative={sheet.relative} />;
+    case 'devices':
+      return <DevicesSheet />;
+    case 'docMenu':
+      return <DocMenuSheet documentId={sheet.documentId} />;
+    case 'docOrder':
+      return <DocOrderSheet documentId={sheet.documentId} />;
+    case 'addDoc':
+      return <AddDocSheet />;
     case 'profile':
       return <ProfileSheet />;
     case 'language':

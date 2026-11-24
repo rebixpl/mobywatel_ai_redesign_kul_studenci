@@ -4,7 +4,7 @@ import { useApp } from '../state/AppProvider';
 import { translate } from '../i18n';
 import { PhoneFrame } from './PhoneFrame';
 import { IconSprite } from '../ui/Icon';
-import { TabBar } from '../ui/TabBar';
+import { TAB_ORDER, TabBar } from '../ui/TabBar';
 import { AskBar, askTarget } from '../ui/AskBar';
 import { useT } from '../i18n/useT';
 import { renderScreen, renderSheet, renderTab, viewKey } from './routes';
@@ -81,14 +81,16 @@ export function Shell({ children }: { children?: ReactNode }) {
   const inert = overlay && !children ? { inert: '' } : {};
 
   // Liczone w renderze (wzorzec „stan z poprzedniego renderu”), żeby atrybut był już przy montowaniu nowego ekranu.
-  const [view, setView] = useState<{ key: string; depth: number; sheet: typeof sheet; nav: NavChange }>(
-    { key, depth: base.length, sheet, nav: 'none' });
+  const [view, setView] = useState<{ key: string; depth: number; sheet: typeof sheet; nav: NavChange; tab: typeof tab; dir: 'next' | 'prev' }>(
+    { key, depth: base.length, sheet, nav: 'none', tab, dir: 'next' });
   if (view.key !== key || view.sheet !== sheet) {
     const nav: NavChange = view.key === key ? 'none'
       : base.length > view.depth ? 'push'
       : base.length < view.depth ? 'pop'
       : base.length === 0 ? 'tab' : 'push';
-    setView({ key, depth: base.length, sheet, nav });
+    // Zakładka dalej na pasku wsuwa się z prawej, wcześniejsza z lewej.
+    const dir = TAB_ORDER.indexOf(tab) < TAB_ORDER.indexOf(view.tab) ? 'prev' : 'next';
+    setView({ key, depth: base.length, sheet, nav, tab, dir });
   }
 
   // Po zmianie ekranu: przewinięcie do góry i fokus na tytuł (nie przy pierwszym renderze).
@@ -111,11 +113,20 @@ export function Shell({ children }: { children?: ReactNode }) {
     heading?.focus({ preventScroll: true });
   }, [key]);
 
+  // Safari barwi swoje paski (i pasek stanu aplikacji z ekranu początkowego) kolorem theme-color i tłem strony:
+  // oba biorą tło aplikacji, więc w ciemnym motywie nie zostają jasne pasy u góry i na dole.
+  useEffect(() => {
+    const bg = appRef.current ? getComputedStyle(appRef.current).getPropertyValue('--n-bg').trim() : '';
+    if (!bg) return;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
+    document.documentElement.style.setProperty('--app-bg', bg);
+  }, [dark, contrast]);
+
   return (
     <AnnounceContext.Provider value={announce}>
       <IconSprite />
       <PhoneFrame>
-        <div className={`app${showTabs ? ' has-tabs' : ''}${ask ? ' has-ask' : ''}`} ref={appRef} data-nav={view.nav}
+        <div className={`app${showTabs ? ' has-tabs' : ''}${ask ? ' has-ask' : ''}`} ref={appRef} data-nav={view.nav} data-dir={view.dir}
           data-contrast={contrast ? 'on' : 'off'} data-large={largeText ? 'on' : 'off'} data-theme={dark ? 'dark' : 'light'}>
           <StatusBar now={now} />
           {/* Poza paskiem stanu, bo ten widać tylko w ramce na komputerze. */}

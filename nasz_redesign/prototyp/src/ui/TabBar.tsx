@@ -12,6 +12,8 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'services', label: 'Usługi', icon: 'grid' },
   { id: 'qr', label: 'Kod QR', icon: 'qr' },
 ];
+/** Kolejność zakładek na pasku (kierunek animacji przy zmianie zakładki). */
+export const TAB_ORDER = TABS.map((t) => t.id);
 
 export function TabBar(p: { tab: Tab; onTab: (t: Tab) => void; onAssistant: () => void }) {
   const tr = useT();

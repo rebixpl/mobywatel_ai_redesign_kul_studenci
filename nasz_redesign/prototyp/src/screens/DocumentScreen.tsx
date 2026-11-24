@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import type { Field } from '../domain/types';
 import { CASES } from '../domain/cases';
 import { serviceWorks } from '../domain/services';
 import { useT } from '../i18n/useT';
 import { fillTemplate } from '../lib/template';
-import { maskSensitive } from '../lib/text';
 import { useApp } from '../state/AppProvider';
 import { Avatar } from '../ui/Avatar';
 import { DocCard } from '../ui/DocCard';
@@ -15,12 +13,12 @@ import { NavBar } from '../ui/NavBar';
 import { Row } from '../ui/Row';
 import { StatusRow } from '../ui/StatusRow';
 import { FamilyCardScreen } from './FamilyCardScreen';
-import { ShortcutButton, Shortcuts, statusText } from './docParts';
+import { ShortcutButton, Shortcuts, statusText, vehicleDates } from './docParts';
 import { DocFace } from './DocFace';
 import { useNav } from './useNav';
 import { useOpenService } from '../state/effects';
 import { InfoRow } from '../ui/InfoRow';
-import { Pill } from '../ui/Pill';
+import { CopyButton } from '../ui/CopyButton';
 import { relativeDue } from '../lib/dates';
 import { Callout } from '../ui/Callout';
 import { AgentNote } from '../ui/AgentNote';
@@ -38,22 +36,14 @@ const FACE: Partial<Record<string, [string, string][]>> = {
 };
 /** Punkty karne to osobna usługa (kółko „Punkty karne”), nie dana z dokumentu; zostają w danych dla asystenta. */
 const HIDDEN = ['Punkty karne'];
-/** Stopka karty pojazdu: dwa terminy, jak dwa wskaźniki na kafelku w „Moich pojazdach”. */
-const VEHICLE_DATES: [string, string][] = [['OC do {date}', 'OC ważne do'], ['Badanie do {date}', 'Badanie techniczne do']];
+const COPYABLE = /^(PESEL|VIN|Numer |Seria i numer)/;
 
-/** Dni do daty „dd.mm.rrrr” liczone od dziś. */
-function daysUntil(value: string, now: Date): number {
-  const [d, m, y] = value.split('.').map(Number);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((new Date(y!, m! - 1, d!).getTime() - today.getTime()) / 86_400_000);
-}
-
-export function DocumentScreen({ documentId, reveal, relative }: { documentId: string; reveal?: boolean; relative?: number }) {
+/** Dane dokumentu są widoczne od razu, jak na karcie; `reveal` zostaje w adresie ekranu dla starych zapisów nawigacji. */
+export function DocumentScreen({ documentId, relative }: { documentId: string; reveal?: boolean; relative?: number }) {
   const { persona, now } = useApp();
   const nav = useNav();
   const openService = useOpenService();
   const t = useT();
-  const [revealed, setRevealed] = useState(Boolean(reveal));
   const doc = persona.documents.find((d) => d.id === documentId);
   if (!doc) {
     return (
@@ -80,20 +70,14 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
   // Sekcje pod kartą w kolejności pierwszego pola; pola bez sekcji idą do „Dane dokumentu”.
   const groups = [...new Set(rest.map((f) => f.group ?? 'Dane dokumentu'))].map((label) => ({ label, fields: rest.filter((f) => (f.group ?? 'Dane dokumentu') === label) }));
   const reminders = persona.today.filter((i) => i.documentId === doc.id && i.dueInDays !== undefined);
-  const vehicleDates = VEHICLE_DATES.flatMap(([text, label]) => {
-    const value = doc.fields.find((f) => f.label === label)?.value;
-    if (person || !value) return [];
-    const date = fillTemplate(value, now);
-    const days = daysUntil(date, now);
-    const tone = days < 0 ? 'alert' : days <= 30 ? 'warn' : 'ok';
-    return [{ key: label, tone, text: t(text, { date }) + (tone === 'ok' ? '' : `, ${relativeDue(days, t.lang)}`) }];
-  });
+  // Stopka karty pojazdu: dwa terminy (te same co na karcie w Dokumentach).
+  const terms = vehicleDates(doc, now).map(({ field, text, date, days, tone }) => (
+    { key: field, tone, text: t(text, { date }) + (tone === 'ok' ? '' : `, ${relativeDue(days, t.lang)}`) }));
   // Kod QR, skrót ekranu i usługi: najwyżej 3 kółka usług (jak przy KDR); reszta idzie jako wiersze pod danymi.
   const room = 4 - (person ? 1 : 0) - 1;
   const services = doc.shortcuts.filter((s) => s.serviceId && serviceWorks(s.serviceId, persona));
   const circles = services.slice(0, room);
   const more = services.slice(room);
-  const hasSensitive = rest.some((f) => f.sensitive);
 
   return (
     <div className="screen document">
@@ -116,7 +100,7 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
               </dl>
             </div>
             <ul className="n-face-foot n-face-dates">
-              {vehicleDates.map((d) => (
+              {terms.map((d) => (
                 <li key={d.key} className={`n-face-valid ${d.tone}`}><Icon name={d.tone === 'ok' ? 'check' : 'info'} />{d.text}</li>
               ))}
             </ul>
@@ -144,12 +128,13 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
         ))}
         {doc.agentNote ? <AgentNote quiet text={fillTemplate(t(doc.agentNote), now, t.lang)} /> : null}
       </div> : null}
-      {groups.map((g, n) => (
-        <Group key={g.label} label={t(g.label)} action={n === 0 && hasSensitive ? (
-          <Pill pressed={revealed} onClick={() => setRevealed((v) => !v)}>{revealed ? t('Ukryj dane') : t('Pokaż dane')}</Pill>
-        ) : null}>
+      {groups.map((g) => (
+        <Group key={g.label} label={t(g.label)}>
           {g.fields.map((f) => (
-            <InfoRow key={f.label} label={t(f.label)} lang="pl" value={f.sensitive && !revealed ? maskSensitive(f.value) : fillTemplate(f.value, now)} />
+            <InfoRow key={f.label} label={t(f.label)} lang="pl" value={fillTemplate(f.value, now)}
+              // Numery, które przepisuje się do formularzy.
+              action={COPYABLE.test(f.label)
+                ? <CopyButton value={f.value} label={t('Skopiuj: {label}', { label: t(f.label) })} /> : undefined} />
           ))}
         </Group>
       ))}

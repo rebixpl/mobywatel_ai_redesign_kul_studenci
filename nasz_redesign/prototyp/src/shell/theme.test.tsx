@@ -31,3 +31,20 @@ test('wysoki kontrast zawsze jest jasny', () => {
   act(() => setSettingForTest('contrast', true));
   expect(container.querySelector('.app')).toHaveAttribute('data-theme', 'light');
 });
+
+test('kolor pasków przeglądarki (theme-color i tło strony) idzie za motywem aplikacji', async () => {
+  dark(true);
+  const meta = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'theme-color', content: '#F2F3F8' }));
+  const style = document.head.appendChild(Object.assign(document.createElement('style'), {
+    textContent: '.app{--n-bg:#F1F3FA}.app[data-theme="dark"]{--n-bg:#0F1020}',
+  }));
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  expect(meta.content).toBe('#0F1020');
+  expect(document.documentElement.style.getPropertyValue('--app-bg')).toBe('#0F1020');
+  await user.click(screen.getByRole('button', { name: 'Profil: Marta Kowalska' }));
+  await user.click(screen.getByRole('radio', { name: 'Jasny' }));
+  expect(meta.content).toBe('#F1F3FA');
+  expect(document.documentElement.style.getPropertyValue('--app-bg')).toBe('#F1F3FA');
+  meta.remove();
+  style.remove();
+});

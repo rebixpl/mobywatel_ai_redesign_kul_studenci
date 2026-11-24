@@ -25,7 +25,7 @@ export function DocFace({ doc, name, rows, person }: {
   return (
     <DocCard doc={doc} front face>
       {HEADING[doc.kind] ? <p className="n-face-rp" lang="pl">{HEADING[doc.kind]}</p> : null}
-      {/* W prawdziwym dokumencie jest tu hologram z orłem; w prototypie bez godła, tylko mieniący się znak. */}
+      {/* Mieniący się znak jak hologram na dokumencie: sylwetka Orła Białego z godła. */}
       <span className="n-holo" aria-hidden="true" />
       <div className="n-face">
         <div className="n-face-id">

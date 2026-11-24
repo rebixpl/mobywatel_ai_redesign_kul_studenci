@@ -30,7 +30,8 @@ test('na mDowodzie jest pole „Zapytaj o mDowód…” zamiast kółka „Zapyt
   expect(screen.queryByRole('button', { name: /^Zapytaj o/ })).toBeNull();
   expect(screen.getByRole('button', { name: 'Asystent' })).toHaveClass('ai-orb');
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
-  await user.click(within(container.querySelector<HTMLElement>('.n-card.front')!).getByRole('button', { name: 'Szczegóły' }));
+  await user.click(screen.getByRole('button', { name: /^Więcej: / }));
+  await user.click(screen.getByRole('button', { name: /Pełna informacja/ }));
   expect(within(container.querySelector<HTMLElement>('.n-short')!).queryByRole('button', { name: 'Zapytaj' })).toBeNull();
   const bar = screen.getByRole('button', { name: 'Zapytaj o mDowód…' });
   expect(bar).toHaveClass('ai-ring');

@@ -16,6 +16,7 @@ export function initialPersonaState(id: PersonaId): PersonaState {
     hiddenItems: [],
     chat: [],
     paid: [],
+    docOrder: [],
   };
 }
 
@@ -74,6 +75,9 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, settings: { ...state.settings, lang: action.lang } };
     case 'setTheme':
       return { ...state, settings: { ...state.settings, theme: action.theme } };
+
+    case 'setDocOrder':
+      return updatePersona(state, (p) => ({ ...p, docOrder: action.order }));
 
     case 'markLetterRead':
       return updatePersona(state, (p) =>

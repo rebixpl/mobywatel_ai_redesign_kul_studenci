@@ -98,6 +98,7 @@ function readPersona(id: PersonaId, raw: unknown): PersonaState | null {
     hiddenItems: strings(raw.hiddenItems),
     chat: readChat(raw.chat),
     paid: strings(raw.paid),
+    docOrder: strings(raw.docOrder),
   };
 }
 

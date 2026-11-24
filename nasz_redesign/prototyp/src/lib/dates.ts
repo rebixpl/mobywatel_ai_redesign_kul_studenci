@@ -47,6 +47,19 @@ const NEAR = {
   en: { over: 'overdue', today: 'today', tomorrow: 'tomorrow', yesterday: 'yesterday' },
 } as const;
 const days = (lang: Lang, n: number) => `${n} ${plural(lang, n, DAY_FORMS[lang])}`;
+const YEAR_FORMS = { pl: ['rok', 'lata', 'lat'], uk: ['рік', 'роки', 'років'], en: ['year', 'years', 'years'] } as const;
+
+/** "35 lat", "43 lata", "1 rok" */
+export function yearsText(n: number, lang: Lang = 'pl'): string {
+  return `${n} ${plural(lang, n, YEAR_FORMS[lang])}`;
+}
+
+/** Wiek w pełnych latach w dniu `now`; data urodzenia jak w dokumencie: dd.mm.rrrr. */
+export function ageOn(birth: string, now: Date): number {
+  const [d = 1, m = 1, y = now.getFullYear()] = birth.split('.').map(Number);
+  const beforeBirthday = now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d);
+  return now.getFullYear() - y - (beforeBirthday ? 1 : 0);
+}
 
 /** "dziś", "jutro", "za 12 dni", "po terminie" */
 export function countdown(n: number, lang: Lang = 'pl'): string {

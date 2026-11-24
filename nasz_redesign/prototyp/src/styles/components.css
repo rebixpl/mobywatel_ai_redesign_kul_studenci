@@ -104,13 +104,14 @@
 .n-cal.warm{color:var(--n-warnfg);background:var(--n-warnbg)}
 .app[data-contrast="on"] .n-cal{background:#fff;box-shadow:inset 0 0 0 2px currentColor}
 .n-chev{flex:none;color:var(--n-chev);font-size:16px;display:grid}
-.n-ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:26px}
-.n-ic.violet{background:var(--tint-violet-bg);color:var(--tint-violet-fg)}
-.n-ic.blue{background:var(--tint-blue-bg);color:var(--tint-blue-fg)}
-.n-ic.green{background:var(--tint-green-bg);color:var(--tint-green-fg)}
-.n-ic.red{background:var(--tint-red-bg);color:var(--tint-red-fg)}
-.n-ic.amber{background:var(--tint-amber-bg);color:var(--tint-amber-fg)}
-.n-ic.teal{background:var(--tint-teal-bg);color:var(--tint-teal-fg)}
+/* Ikona wiersza: sam znak w kolorze kategorii, bez kafla pod spodem. */
+.n-ic{flex:none;width:30px;height:30px;display:grid;place-items:center;font-size:28px}
+.n-ic.violet{color:var(--tint-violet-fg)}
+.n-ic.blue{color:var(--tint-blue-fg)}
+.n-ic.green{color:var(--tint-green-fg)}
+.n-ic.red{color:var(--tint-red-fg)}
+.n-ic.amber{color:var(--tint-amber-fg)}
+.n-ic.teal{color:var(--tint-teal-fg)}
 .n-pill{flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:var(--fs-11);font-weight:600;color:var(--n-pri);background:var(--n-tint-btn);border-radius:var(--r-pill);padding:0 14px;min-height:36px;position:relative}
 button.n-pill{min-height:var(--btn-h-s);padding:0 16px}
 button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
@@ -120,7 +121,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-kv .tx b.long{font-weight:400;line-height:1.42}
 
 /* ---------- pasek zakładek ---------- */
-.n-tabs{position:absolute;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px}
+.n-tabs{position:absolute;left:12px;right:12px;bottom:var(--bar-bottom);z-index:20;display:flex;align-items:center;gap:8px}
 .n-cap{position:relative;flex:1;min-width:0;display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr;padding:5px;border-radius:var(--r-pill)}
 .n-cap button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;padding:4px 0;border-radius:var(--r-pill);font-size:12px;font-weight:600;color:var(--n-tab-ink);min-width:0;
   text-shadow:0 0 4px var(--n-tab-glow)}
@@ -266,7 +267,8 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 
 /* ---------- arkusz ---------- */
 .sheet-layer{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end}
-.sheet-scrim{position:absolute;inset:0;background:var(--scrim);animation:fade-in var(--dur-sheet-in) var(--ease-out)}
+/* Tło pod arkuszem: rozmyte i tylko lekko przyciemnione, żeby dalej było widać, skąd się przyszło. */
+.sheet-scrim{position:absolute;inset:0;background:var(--scrim);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);animation:fade-in var(--dur-sheet-in) var(--ease-out)}
 .sheet{position:relative;max-height:88%;display:flex;flex-direction:column;background:var(--n-bg);border-radius:28px 28px 0 0;
   box-shadow:0 -12px 40px -12px rgba(8,16,36,.4);animation:sheet-up var(--dur-sheet-in) var(--ease-std);padding-bottom:env(safe-area-inset-bottom,0px)}
 .sheet-grip{display:block;width:40px;height:5px;border-radius:3px;background:var(--n-off);margin:8px auto 0}
@@ -276,9 +278,8 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .sheet-head .n-circ{width:36px;height:36px;font-size:19px}
 .sheet-head .n-circ::after{content:"";position:absolute;inset:-4px}
 .sheet-head:not(.paged) .n-circ{margin-block:-1px}
-.sheet-head.paged{flex-wrap:wrap;padding-left:16px;row-gap:6px}
-/* Strona w arkuszu: ‹ i × w jednym rzędzie, tytuł pod nimi na całą szerokość. */
-.sheet-head.paged h2{order:3;flex-basis:100%;padding:0 6px}
+/* Strona w arkuszu: ‹, tytuł i × w jednym rzędzie (tytuł nie schodzi pod przyciski); długi tytuł łamie się między nimi. */
+.sheet-head.paged{padding-left:16px}
 .sheet-head h2{flex:1;min-width:0;font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.2;outline:none}
 .sheet-body{overflow-y:auto;padding:4px 16px 24px;display:flex;flex-direction:column;gap:16px}
 .sheet-body .n-grp{margin:0}
@@ -295,13 +296,62 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 @keyframes fade-out{from{opacity:1}to{opacity:0}}
 
 /* ---------- dokumenty ---------- */
-/* Stos jak portfel: każda karta ma zawsze pełną wysokość i treść, z tyłu wystaje jej pasek (--strip).
-   Zmiana karty to tylko przesunięcie (transform), więc nic nie zmienia rozmiaru ani nie pojawia się od nowa. */
-.n-stack{--strip:62px;margin:0 16px;display:grid;padding-top:calc(var(--n)*var(--strip))}
-.app[data-large="on"] .n-stack{--strip:72px}
+/* Karuzela: każda karta ma pełną szerokość i treść, sąsiednie wystają z boków. Przewija się palcem (scroll-snap);
+   karta pośrodku jest „na wierzchu”, pozostałe są przygaszone i wyłączone (inert), dotknięcie je przywołuje. */
+.n-stack{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:4px 16px 8px;scrollbar-width:none}
+.n-stack::-webkit-scrollbar{display:none}
+.n-stack.free{scroll-snap-type:none}
+.n-stack.drag{cursor:grabbing;user-select:none}
+.n-stack .n-card{flex:0 0 calc(100% - 26px);min-height:214px;scroll-snap-align:center;scroll-snap-stop:always;box-shadow:0 -1px 0 rgba(255,255,255,.35) inset;
+  opacity:calc(1 - var(--d,0)*.5);transform:scale(calc(1 - var(--d,0)*.07));transform-origin:center}
+.n-stack .n-card.back{--d:1;cursor:pointer}
+.n-stack img{-webkit-user-drag:none;user-select:none}
+/* Koniec karuzeli: dwa kafle jeden nad drugim w miejscu karty (3:4 jak karta), gasną z odległością jak karty.
+   Margines z prawej (połowa z 26 px) daje przewijaniu miejsce, żeby ostatni slajd stanął na środku. */
+.n-tail{flex:0 0 calc(100% - 26px);aspect-ratio:3/4;margin-inline-end:13px;display:flex;flex-direction:column;gap:10px;scroll-snap-align:center;scroll-snap-stop:always;
+  opacity:calc(1 - var(--d,0)*.5);transform:scale(calc(1 - var(--d,0)*.07))}
+.n-tail.back{--d:1;cursor:pointer}
+/* Kolejność: wachlarz twoich kart (jak w dłoni), pod nim nazwa i strzałka jak w wierszu listy. */
+.n-tail-order{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:18px;border-radius:var(--r-doc);
+  background:var(--n-sf);color:var(--n-ink);box-shadow:var(--sh-card);text-align:left}
+.n-tail-order:active{background:var(--n-press)}
+.n-tail-fan{position:relative;flex:1;min-height:150px}
+/* --o: miejsce w wachlarzu od środka (-1,5 … 1,5 przy czterech kartach) */
+.n-tail-fan i{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:92px;height:122px;margin:-66px 0 0 -46px;border-radius:12px;overflow:hidden;
+  color:#fff;font-size:34px;transform-origin:50% 140%;transform:translateX(calc(var(--o) * 33px)) rotate(calc(var(--o) * 14deg));
+  box-shadow:0 8px 18px -8px rgba(21,23,60,.45);--tx:var(--tx-contour)}
+.n-tail-fan i::before{content:"";position:absolute;inset:0;background:var(--tx) center/cover no-repeat}
+.n-tail-fan i>*{position:relative}
+.n-tail-fan [data-kind="prawo-jazdy"]{--tx:var(--tx-hatch)}
+.n-tail-fan :is([data-kind="kdr"],[data-kind="legitymacja"]){--tx:var(--tx-rosette)}
+.n-tail-fan [data-kind="pojazd"]{--tx:var(--tx-vertical)}
+.n-tail-row{display:flex;align-items:center;gap:12px}
+.n-tail-row>span:first-child{flex:1}
+.n-tail b{display:block;font-size:var(--fs-17);font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.n-tail small{display:block;margin-top:4px;font-size:var(--fs-12);color:var(--n-mut)}
+.n-tail .n-chev{font-size:20px}
+/* Dodaj: niski przerywany wiersz z giloszką, miejsce na kolejną kartę; ikona bez tła jak w wierszach list. */
+.n-tail-add{position:relative;overflow:hidden;flex:none;display:flex;align-items:center;gap:12px;min-height:72px;padding:0 18px;border-radius:var(--r-doc);
+  border:1.5px dashed color-mix(in srgb,var(--n-pri) 45%,transparent);color:var(--n-ink);text-align:left}
+.n-tail-add::before{content:"";position:absolute;inset:0;background:var(--n-pri);opacity:.08;-webkit-mask:var(--tx-contour) center/cover no-repeat;mask:var(--tx-contour) center/cover no-repeat;pointer-events:none}
+.n-tail-add>*{position:relative}
+.n-tail-add b{font-size:var(--fs-15)}
+.n-tail-add:active{background:var(--n-press)}
+.app[data-contrast="on"] .n-tail-order{box-shadow:0 0 0 2px var(--n-ink)}
+.app[data-contrast="on"] .n-tail-add{border:2px dashed var(--n-ink)}
+.app[data-contrast="on"] :is(.n-tail-add,.n-tail-fan i)::before{display:none}
+.n-dots{display:flex;justify-content:center;gap:6px;padding:4px 0 2px}
+.n-dots i{width:6px;height:6px;border-radius:50%;background:var(--n-dot);transition:width var(--dur-in) var(--ease-out),background-color var(--dur-fast) var(--ease-out)}
+.n-dots i.on{width:18px;border-radius:3px;background:var(--n-pri)}
+/* Pasek aktualności: przesuwa się, więc widać, że to żywy dokument, a nie zrzut ekranu. */
+.n-fresh{overflow:hidden;margin-inline:-18px;padding:5px 0;background:rgba(255,255,255,.2);font-size:var(--fs-10);font-weight:600;white-space:nowrap}
+.n-fresh>span{display:inline-block;animation:fresh-run 18s linear infinite}
+.n-fresh b{font-weight:inherit;padding-inline:14px}
+.n-card.back .n-fresh>span,.app[data-contrast="on"] .n-fresh>span{animation:none}
+@keyframes fresh-run{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.n-fresh>span{animation:none}}
 .n-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;width:100%;border-radius:var(--r-doc);color:#fff;padding:16px 18px;text-align:left;
-  box-shadow:0 -1px 0 rgba(255,255,255,.35) inset,0 -8px 18px -10px rgba(21,23,60,.5);background:var(--doc-mdowod);
-  grid-area:1/1;transform:translateY(calc((var(--i) - var(--n))*var(--strip)));transition:transform var(--dur-stack) var(--ease-stack)}
+  box-shadow:0 -1px 0 rgba(255,255,255,.35) inset,0 -8px 18px -10px rgba(21,23,60,.5);background:var(--doc-mdowod)}
 .n-card::before{content:"";position:absolute;inset:0;background:var(--tx,var(--tx-contour)) center/cover no-repeat;pointer-events:none}
 .n-card>*{position:relative}
 .n-stack .n-card.front{cursor:pointer}
@@ -309,7 +359,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card[data-kind="prawo-jazdy"]{background:var(--doc-prawo-jazdy);--tx:var(--tx-hatch)}
 .n-card[data-kind="kdr"]{background:var(--doc-kdr);--tx:var(--tx-rosette)}
 .n-card[data-kind="pojazd"]{background:var(--doc-pojazd);--tx:var(--tx-vertical)}
-.n-stack .n-card[data-kind="pojazd"]{gap:7px;padding-block-end:8px}
+.n-stack .n-card[data-kind="pojazd"]{gap:7px}
 .n-card[data-kind="legitymacja"]{background:var(--doc-legitymacja);--tx:var(--tx-rosette)}
 .n-card.face{box-shadow:var(--sh-card),0 10px 28px -18px rgba(21,23,60,.35)}
 /* Lico dokumentu osobistego na ekranie szczegółów: kolor dokumentu jak w stosie, biały tekst (wzór karty KDR). */
@@ -320,7 +370,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card.face .n-av{width:96px;height:120px;border-radius:14px;background:rgba(255,255,255,.2);color:#fff;font-size:var(--fs-19)}
 .n-card.face .n-face-ic{font-size:44px}
 /* zdjęcie auta jest poziome (4:3) i w kolorze */
-.n-card.face .n-av.photo img{filter:grayscale(1)}
 /* auto to wycięta ilustracja: stoi wprost na karcie, bez ramki i w kolorze */
 .n-card .n-av.car{width:96px;height:72px;background:none;border-radius:0}
 .n-card .n-av.car img{object-fit:contain;object-position:center;filter:none}
@@ -402,10 +451,10 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .app[data-contrast="on"] .n-card.face[data-kind="mdowod"] .n-face-row dt{color:#000}
 /* na 320 px numer (162 px) nie mieści się obok zdjęcia 88 px, więc zdjęcie robi się węższe */
 @media (max-width:359px){ .n-card.face:not([data-kind="pojazd"]) .n-face{gap:12px} .n-card.face:not([data-kind="pojazd"]) .n-face-id .n-av{width:76px;height:95px} }
-.n-card.face .n-cbody>.n-holo{position:absolute;top:0;right:0;width:40px;height:40px}
-/* Znak zamiast hologramu z orłem: cienka rozeta jak na banknocie, po której co kilka sekund przechodzi połysk z lekką tęczą. */
+.n-card.face .n-cbody>.n-holo{position:absolute;top:-4px;right:-2px;width:52px;height:52px}
+/* Hologram jak na dokumencie: sylwetka Orła Białego z godła (uproszczony kontur z wektora z Wikimedia Commons), po której co kilka sekund przechodzi połysk. */
 .n-holo{flex:none;width:44px;height:44px;margin-left:auto;
-  -webkit-mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="%23000" stroke-width=".8"><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%280 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2815 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2830 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2845 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2860 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2875 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2890 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28105 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28120 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28135 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28150 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28165 24 24%29"/><circle cx="24" cy="24" r="23" stroke-width="1.2"/><circle cx="24" cy="24" r="5"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="%23000" stroke-width=".8"><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%280 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2815 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2830 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2845 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2860 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2875 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%2890 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28105 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28120 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28135 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28150 24 24%29"/><ellipse cx="24" cy="24" rx="21" ry="7.5" transform="rotate%28165 24 24%29"/><circle cx="24" cy="24" r="23" stroke-width="1.2"/><circle cx="24" cy="24" r="5"/></svg>') center/contain no-repeat;
+  -webkit-mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23000" fill-rule="evenodd" d="M49.9 94.9q-2-3.5-1.4-6.9l.2-1.2 -1.3 1.4q-3.2 3.5-6.8 2.5c-3.2-.9-4.2-3.8-2-5.8l.5-.6 -.5-.6q-2.1-3.4 .9-5.3 1.9-1 1.5 .5 -.1 2.2 1.9 2.1l-1.6 .8q6-.9 7.3-6.6 -.8 1.5-1.9 2.8l-.4-.1q-3.7 .9-3.8-2.1 0-1.4 .9-.8l.1 0 -.2 .2 .4-.2c1.7 .4 4-2.2 4-4.6l.7-3.1 -1.3 3.1 -.2 .1q-2.4 1.7-1-1.3 1.4-3 1.7-6.6l.1-1.8 -.6 .7q-2 2.5-2.2 6l0 2.2 -.5-.2q-.7-.6-.2 1.2l.1 .9q-.8 .1-2.4-1.1l-.6-.4 .7-1.3q-3.6 3.1-5.3 6.2l-.2 .3c-3.3 4-3.4 4.3-1.6 4.4q2.8 .5 2 2.7l-.8 1.5q-.6 1.5-2.1 1.4l-.7-.1 .3-.8 0-.1q.5-.8-.1-1.2 -.5-.5-.4-1 .4-.7-.9-.6c-1.5 0-3.8 2.2-3.8 3.6q0 .9-.5 1.4l-.4 .5 .7 .8q1.2 1.2-.8 1.2c-2.5 0-4.2-5.2-1.7-5.3q.4 0 .9-.8l.3-.6q1.5-.9 3.1-2.5 -3.1 2-5.7 2.6 -.6 .4-.7 .9 -.2 .5 .2 1.1 -.4 .7 .1 1.8 .4 .6-.5 .3c-3.3-.7-3.6-5.6-.3-5.6q.8-.1 1.4-.5l.8-.4q.3 0 .2-.2 2.4 0 4.5-1.5 -4.4 .6-7.3 0 -1.3 .6-1.5 1.9 .9-.8 2-.6l.4 .1 -.1 .1L22.2 80q-1.4 .2-1.7 1.4 0 .7-.7 0c-1.9-2.2 2.2-6.5 4.3-4.5q.5 .5 1.3 .5l2.3 .2q3.2 .5 2.4-.7 -.6-.4 .2-.5 2.6-.9 1.4-1.2 -1.1 0 .7-1.1 1.5-.9 .8-1.2 -.1-.2 .5-.6 2-1.2 1.4-1.6 -.6-.2 .4-.7 2.5-1.8 .7-2 -1.9-.3-2.5-.9l.1-.2c.6 0 1.9-1.4 1.5-1.7q-.6-.2 .6-1.1 .8-.8 .7-1.1l.5-1.1q.6-.8 .4-.9 -.8-.1 .6-1.3 1.8-1.9 2.3-4.6l.1-1 -.8 1.5q-1.5 3-2.7 3.4 -.4-.1-.8 1.2 -1.5 4.5-3.3 4.7 -.7 .2-.2-.9c.3-.9 1.4-5.7 1.4-6.1q-.1-.2-.7 1.5c-1.9 4.9-5.6 10.3-6.9 10.3q-.3 0-.4-.6l1-.7 5.2-21 .9 .2 -.8-.6 .2-.9 -.4 .8q-1.1-.8-1.6-1.9 1.3 1.1 4 .6 -6.2-1.3-6.8-7.6 -2 1.9-5 2.6l2.1-1.8q-7.8 3.9-15.6 7.5 -.5-1.7 4.8-5.1L16 40l-1.9-.1 -1-.1q5-1.4 9.6-3.4 -3.8 .2-7.3 .9l-1.2-.4q-2.9-1.2-4.9-2.8 6.4-1.1 14.3 .1 -6.4-2.8-11.2-2.6l.5-.1q.3-.1-.5-.8 -1.6-1.4-1.7-3.2l0-.7 1.4 1q2.2 1.4 4.4 2 .6 .1-1-1c-1.7-1.1-4-3.4-4.2-4q5.7 1.3 13.8 4 -6-4.5-12.9-4.7l2.6-.3 2-.1 -.7-.8q-1.1-1.2-1-2.6 -.2-1.5 1.2-.1c.9 .9 4.1 3.1 4.5 3.1l-1.3-1.5q-2.3-2.6-2.7-4.4 -.1-.4 .4-.5 6.3 6.2 12.8 7.9 -7.5-6-12.7-8 1.5-.4 4 .4l1.7 .6 -.7-1.1Q21 15 20.4 13.3c-.5-1.8 7.8 .8 12.4 3.9 7.5 5 10.8 13.7 7.1 16.6q.6-.8 .8-2.2c1.1-5.7-10.1-14.9-18.4-17.7q4.8 2.6 7.9 5.2c7.2 4.6 11.8 12.1 6.5 15.6l1 0q-.7 .9 0 2.3 1.2 1.1 3.4 1.4l1 .1 .1-1 .6-1.7q.3-.7 .1-1.1 -.8-1.7 .6-1.6c1.2 .1 4.5-2.9 3.8-3.5q-.7-.9 .6-1.8c3-2 2.8-6.5-.4-6.5l-.8-.3q0-.4-1.9 .1 -3.9 .8-4.1-1 -.1-.7 .4-.3c.9 .4 4.4-.3 4.4-.9q-.2-.7-1.6-.6 2.1-1 3.8-.3 -3.5-2.4-5.9-.1 -.3-2.2 1.7-2.9 .8 0 1.1-1l.5-.8q.7 0 .5-1.2 3.3-.4 7.6 .5 1.3 0 1.9-.8 -.4 1.7 .4 1.1 .5-.5 .7-.4 .5 .8 0 1.8l-.1 .5q.7 .5 1.4 0 .5-.3 .7 .8l-.2 .7q-.8 .6-.3 1.8 .6 1.2 .1 6.5 -.4 2.8 0 3.5 .5 1.1 0 1 -.7 .2-.7 3 -.1 2.1 1.2 2.3 .7 .3-.1 .8 -.5 .2-.1 1l.3 1.6 0 .9 1 0c3 0 5.5-3.4 2.7-3.8 -4.9-.6-3.8-8.3 2.1-14.4 3.8-3.9 10.9-7.2 15.5-7.2q.5 .7-.7 3.2l-.6 1.3 1.1-.3q2-.7 3.3-.6 -5.2 2-12.8 8 6.6-1.7 12.9-8l.3 .2q-.2 1.6-1.4 4 -1.4 2.6 1.2-.3 1.3-1.6 1.4-.8 .7 1.6-.9 3.9 -.8 .4 1.2 .4l1.5 0q-6 .6-11.3 4.6 7.6-2.5 13.1-3.9l0 .1c0 .6-1.7 2.8-3.1 4l-1.2 1.1 1.1-.4 2.5-1.3q2.1-1.6 1.8 .3 .1 1.4-2.3 2.5l-.8 .4q-4.2 .3-9.6 2.6Q84 33.1 90.1 34q.5 .4 .3 .7 -1 1.3-3.5 2.3l-1.4 .5 2.2-.1 2.5-.2q.8-.2 .1 1.2l-.2 .4q-6-2-12.8-2.4 4.9 2.1 10.2 3.6l-1.1 .1 -1.7 .1 1.3 .7q2.5 1.5 4.3 3.8 1.1 1.4 .5 1.6L75.1 38.8l2.1 1.8q-3-.7-5-2.6 -.6 6.3-6.8 7.6 2.7 .5 4-.6 -.5 1.1-1.6 1.9l-.4-.8 .2 .9 -.8 .6 .9-.2L72.8 68l-.4 .9c-.9 1.3-3.8-4.3-5.1-9.8l-.5-2.2 .1 1.8 .5 3.1 .4 1.3 -.5 0q-2-.1-3.1-4.4 -.3-1.7-.5-1.6l-.4 .1 0 .1c-1.1 .6-3-2.4-3.7-6l-.4-1.7 -.7 .1q-1.1 .3-2.4 0 -1-.4-1.4 .5 -.9 1.3 .5 .6 3.4-1.9 5.2 4.1 1.1 3.4 2.2 4.4 .7 .6 .3 .6 -.7 0 .3 1 .6 .6 .3 .7 -.4 .6 1 1.7 .5 .3 .3 .5 -.6 .6 1.3 1.6l1.1 .6q-.5 .6-2.9 .7L63 66.9c0 .2 1.8 2 2.5 2.5q.8 .5 .4 .8 -.2 .8 1.3 1.4 .5 .1 .4 .6 -.2 .4 .8 1.4l1 1.2q.2 .7 1.2 .8 1 .2 .6 .6 -.6 .3 .2 .8 .4 .5 1.8 0l2.6-.6q1.2-.2 1.4-.5c.6-1.5 4.5 .4 4.5 2.4q-.2 2.3-1.1 1.1 -.6-.7-2.9-.9l-.4-.2q-2.9 .6-7.3 0 3 2.1 6.5 1.3l1.3 .2 .5 0 .5 .4 -.1-.4q2.5 .5 1 4.2 -1.5 2.5-1.8 .4 .1-.8-.4-1.2l-.4-.7 -.6-.5c-.9-.4-3-1.1-3.2-1.1q-.3 .1 .7 1 -1.9-.8-4-2.1 2.7 2.8 5.3 3.3 .9 .6 .7 1.7l.3-.6q.3 2.3-1.2 3.5 -2.5 .7-1.8-.4 .9-.5-.4-2 -.4-.5-.4-1.2 0-.7-1.2-1.9l-1.2-1.1 -1.2 .3q-2.8 .6-1.2 2 .9 1-.8 .9 -1.9-.2-2.1-1.6l-.3-1q-1.2-2.4 1.8-2.5 3 .8-.6-3l-4-4.8L59.9 69l-.7 .7 -.1 .1 -1.1-1 .7 1.3q-2.8 1.6-1.9-.3l.3-1.3 0-.8 -.5 .4q-.8 1.2-.9-.7 -.5-2.8-2.1-5.7l-.7-1.1 .1 1.9q.3 3.8 1.8 6.8 1.5 2.3-.4 1.6 -1.4-.6-.8 .6 -1.3-2-2-4.2 .7 6.1 5.1 7.9l-.6-.6 .9-.2q1.3-.8 1.1 .9 -.1 2.4-2.7 2.3 -1.9-.4-.6 1.1c1.7 2.6 6.6 2 5.7-.6q-.1-1.1 1.6 .2 1.8 2.2 .1 4.7l-.7 .9 1 1c2.4 2.4 .3 5.8-3.5 5.8q-2.5 .2-4.9-2.4L52.8 87l.1 1.6q.2 2.7-1 5.3 -1.2 3.2-2 1ZM32.1 47.3q-4.7 10.8-6.3 19.8c-.3-2.6-.2-6.5 .4-8.3q.3-1-1.6 2.2 -3.2 5.6-6.6 5.6 -2 .3 .1-1.4 2.1-1.8 4.9-7.6 2.3-4.9 .7-2.6c-2.7 3.6-7.8 7.7-9.7 7.7l-.3 0 2-1.3q7.5-7.9 11.8-18.8Q20 53.8 13.5 62.3l.1-1.3q.4-4.9 3.7-9.7 2-2.4-.5-.8 -5.7 3-7.4 .4 -.5-.7 .6-.7c.9 0 8.1-3.8 7.8-4.1L16 46.4l-3 .3q5-2.3 9.2-5.5 2.2 .1 4-.4 -1.9 1.5-3.9 2.6 2.8-.2 5.5-1.9 0 4.4 4.3 5.8Zm45.7-6.1q4.5 3.4 9.8 5.7l1.6-.1q-2.8 .7-6.7-.5 -3-1.1 .6 1 4 2.6 6.1 2.7l1.5 .1 -.5 .6q-1.7 2.5-7.4 0l-1.5-.5 1.3 2.6q1.9 3.9 2.1 7.1 -5.8-7.6-12.2-17.3 4.3 10.9 11.8 18.8l.4 .3 0 .8 -.7-.1c-1.5-.3-4.7-2.7-6.8-5.3q-2-2.4 .3 1.9 1.9 3.5 3.5 4.9l.9 .7 -.9 .5q-2.6 2.1-7-5.6l-.4-.8 -.1 3.4 -.1 1.2q-1.8-7.5-5.5-16 4.3-1.4 4.3-5.8 2.7 1.7 5.5 1.9 -2-1.1-3.9-2.6 1.8 .5 4 .4ZM45.4 11.1l0-.3 -.1 0 0-.3 -.2-.5 .1 0q-.4-2.2-1.9-4.5Q45.9 6 47 8.2q1.6-.9 .9-2.2 1.6 .2 2.4-2 1.1 1.8 2.4 2 -.6 1.1 .7 2.2 2-2 4.4-2.9Q56.3 7.5 55.6 10l0 .1 -.1 .2 -.1 .7 -.1 0 -.2 .7q-5.8-1.5-9.7-.6ZM67 30.3q1.7-1.8 .6-4.4 -2.4 1.1-1.7 3.7 -1.6-1.1-2.9 .5 .7 1.5 2.9 1.5 -1.6 1.8-.5 3.5 1.6-.9 1.8-2.8 .9 2.4 3.1 2.6 0-2.2-1.8-3.5 2 .2 3.1-1.8 -2.7-.2-4.6 .7Zm-34 0q-1.9-.9-4.6-.7 1.1 2 3.1 1.8 -1.8 1.3-1.8 3.5 2.2-.2 3.1-2.6 .2 1.9 1.8 2.8 1.1-1.7-.5-3.5 2.2 0 2.9-1.5 -1.3-1.6-2.9-.5 .7-2.6-1.7-3.7 -1.1 2.6 .6 4.4ZM77.7 13.9c-8.3 2.8-19.5 12-18.4 17.7q.4 3.5 4 3.1c-5.3-3.5-.7-11 6.5-15.6q3.1-2.6 7.9-5.2ZM29.3 33.8C27.1 40.4 36.1 43 42 41.7q-12-2.4-12.7-7.9Zm41.4 0Q70 39.3 58 41.7c5.9 1.3 14.9-1.3 12.7-7.9ZM50.3 51.5q1.1 5.7 0 10.5l-1.9-5q.4 5.5 1.9 8.3 2.9-8.1 0-13.8Zm2.2-28.4q-1.3 4.8-4.1 7.6 -3.1 3.7-5.5 2.7 .4 .9 1.1 1.2 1.1 .4 3-1.2 5.7-4.2 5.5-10.3ZM50.8 78.7q.6 7.9-.3 13.6 1.6-4 1.2-8.4 1.7 4.2 7.2 5.1 -4.7-2.2-7.3-6.3l-.8-4Zm3-50.6q-1.7 3.5-3.9 5.9 -1.5 1.3-2.2 2.9 1.3 1.7 .4 3.7 2-2 1.1-4 3.5-3.5 4.6-8.5ZM44.6 45.4q1 2.4 2.3 2.5 .7 .1 1.5-.5 4.8 .8 6.1-2.7 -3.5 3.1-6.6 .7 -.9 1-1.8 1 -.7-.1-1.5-1ZM47 52.2l-6.5 5.5q2.4-.5 4.4-2.4 -1.1 1.7-4 4.3 5.3-2.4 6.1-7.4Zm6 0q.8 5 6.1 7.4 -2.9-2.6-4-4.3 2 1.9 4.4 2.4L53 52.2Zm6.6 34.1q1.3-.9 1.1-1.9l-1.9-.1q-1.8 .1-3.3-.8 -2.3-1.5-.8 .4 2.5 3.2 4.9 2.4Zm-16.2 .3c.9-.4 3.2-2.6 3.2-3.1q0-.2-.6 .2 -1.8 1.2-4.4 1.1L40 84.6l0 .7q.4 2.4 3.4 1.3Zm2.1-72.1q1.8 .7 2.2 1.8 .5 .7 1.2 .8 1.2 .2 2.7-1.5 -3.5-2-6.1-1.1ZM48.8 82q-2.6 4.6-7.7 7 6.6-1.1 7.7-7ZM44.9 60.7q-3.6 3.3-6.2 7 4.2-2.1 6.2-7Zm10.2 0q2 4.9 6.2 7 -2.6-3.7-6.2-7ZM45.9 42.3q1 1.4 2.1 1.4 .8 .1 1.7-.7 1.5 .9 2.8-.2 -2.2-.2-2.4-1.8 -2.2 2.6-4.2 1.3ZM55.4 16q.8 4.2-1.3 10.6Q58 20.4 55.4 16ZM43.1 41q-.9 1.6-.9 3.1 .9-1.5 2-2.2 2-1.3 1.7-4.4 -1.3 3.1-2.8 3.5Zm-.4 10.1q1.5-.8 2.9-.1 1.1 .7 .7-.5 -.2-1.4-1.4-.6 -.8 .4-2.3 .4l-1.4-.1 -.1 1 -.3 1.6q-.3 .8 .4-.3l1.5-1.4Zm-8.6 3.7q2.9-2.2 4-6.3 -2.2 1.7-4 6.3Zm31.8 0q-1.8-4.6-4-6.3 1.1 4.1 4 6.3ZM55.4 30.1q-2 2.8-1.3 4.1 1 1.3 2.6 1.6 -2.2-2-1.3-5.7Zm-4 45.1q1.3 5.7 7.3 6.6 -5.1-2.2-7.3-6.6ZM10.1 38.7q-1.5-1.7 0-1.8 3 .7 4.6 .6l.1 0 -4.7 1.2ZM50.3 67.3q.9 4.2-.2 8.5 2-4.6 .2-8.5ZM24.7 83.1l-.6 .8 -.1 .2q.2-.6 .7-1Z"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23000" fill-rule="evenodd" d="M49.9 94.9q-2-3.5-1.4-6.9l.2-1.2 -1.3 1.4q-3.2 3.5-6.8 2.5c-3.2-.9-4.2-3.8-2-5.8l.5-.6 -.5-.6q-2.1-3.4 .9-5.3 1.9-1 1.5 .5 -.1 2.2 1.9 2.1l-1.6 .8q6-.9 7.3-6.6 -.8 1.5-1.9 2.8l-.4-.1q-3.7 .9-3.8-2.1 0-1.4 .9-.8l.1 0 -.2 .2 .4-.2c1.7 .4 4-2.2 4-4.6l.7-3.1 -1.3 3.1 -.2 .1q-2.4 1.7-1-1.3 1.4-3 1.7-6.6l.1-1.8 -.6 .7q-2 2.5-2.2 6l0 2.2 -.5-.2q-.7-.6-.2 1.2l.1 .9q-.8 .1-2.4-1.1l-.6-.4 .7-1.3q-3.6 3.1-5.3 6.2l-.2 .3c-3.3 4-3.4 4.3-1.6 4.4q2.8 .5 2 2.7l-.8 1.5q-.6 1.5-2.1 1.4l-.7-.1 .3-.8 0-.1q.5-.8-.1-1.2 -.5-.5-.4-1 .4-.7-.9-.6c-1.5 0-3.8 2.2-3.8 3.6q0 .9-.5 1.4l-.4 .5 .7 .8q1.2 1.2-.8 1.2c-2.5 0-4.2-5.2-1.7-5.3q.4 0 .9-.8l.3-.6q1.5-.9 3.1-2.5 -3.1 2-5.7 2.6 -.6 .4-.7 .9 -.2 .5 .2 1.1 -.4 .7 .1 1.8 .4 .6-.5 .3c-3.3-.7-3.6-5.6-.3-5.6q.8-.1 1.4-.5l.8-.4q.3 0 .2-.2 2.4 0 4.5-1.5 -4.4 .6-7.3 0 -1.3 .6-1.5 1.9 .9-.8 2-.6l.4 .1 -.1 .1L22.2 80q-1.4 .2-1.7 1.4 0 .7-.7 0c-1.9-2.2 2.2-6.5 4.3-4.5q.5 .5 1.3 .5l2.3 .2q3.2 .5 2.4-.7 -.6-.4 .2-.5 2.6-.9 1.4-1.2 -1.1 0 .7-1.1 1.5-.9 .8-1.2 -.1-.2 .5-.6 2-1.2 1.4-1.6 -.6-.2 .4-.7 2.5-1.8 .7-2 -1.9-.3-2.5-.9l.1-.2c.6 0 1.9-1.4 1.5-1.7q-.6-.2 .6-1.1 .8-.8 .7-1.1l.5-1.1q.6-.8 .4-.9 -.8-.1 .6-1.3 1.8-1.9 2.3-4.6l.1-1 -.8 1.5q-1.5 3-2.7 3.4 -.4-.1-.8 1.2 -1.5 4.5-3.3 4.7 -.7 .2-.2-.9c.3-.9 1.4-5.7 1.4-6.1q-.1-.2-.7 1.5c-1.9 4.9-5.6 10.3-6.9 10.3q-.3 0-.4-.6l1-.7 5.2-21 .9 .2 -.8-.6 .2-.9 -.4 .8q-1.1-.8-1.6-1.9 1.3 1.1 4 .6 -6.2-1.3-6.8-7.6 -2 1.9-5 2.6l2.1-1.8q-7.8 3.9-15.6 7.5 -.5-1.7 4.8-5.1L16 40l-1.9-.1 -1-.1q5-1.4 9.6-3.4 -3.8 .2-7.3 .9l-1.2-.4q-2.9-1.2-4.9-2.8 6.4-1.1 14.3 .1 -6.4-2.8-11.2-2.6l.5-.1q.3-.1-.5-.8 -1.6-1.4-1.7-3.2l0-.7 1.4 1q2.2 1.4 4.4 2 .6 .1-1-1c-1.7-1.1-4-3.4-4.2-4q5.7 1.3 13.8 4 -6-4.5-12.9-4.7l2.6-.3 2-.1 -.7-.8q-1.1-1.2-1-2.6 -.2-1.5 1.2-.1c.9 .9 4.1 3.1 4.5 3.1l-1.3-1.5q-2.3-2.6-2.7-4.4 -.1-.4 .4-.5 6.3 6.2 12.8 7.9 -7.5-6-12.7-8 1.5-.4 4 .4l1.7 .6 -.7-1.1Q21 15 20.4 13.3c-.5-1.8 7.8 .8 12.4 3.9 7.5 5 10.8 13.7 7.1 16.6q.6-.8 .8-2.2c1.1-5.7-10.1-14.9-18.4-17.7q4.8 2.6 7.9 5.2c7.2 4.6 11.8 12.1 6.5 15.6l1 0q-.7 .9 0 2.3 1.2 1.1 3.4 1.4l1 .1 .1-1 .6-1.7q.3-.7 .1-1.1 -.8-1.7 .6-1.6c1.2 .1 4.5-2.9 3.8-3.5q-.7-.9 .6-1.8c3-2 2.8-6.5-.4-6.5l-.8-.3q0-.4-1.9 .1 -3.9 .8-4.1-1 -.1-.7 .4-.3c.9 .4 4.4-.3 4.4-.9q-.2-.7-1.6-.6 2.1-1 3.8-.3 -3.5-2.4-5.9-.1 -.3-2.2 1.7-2.9 .8 0 1.1-1l.5-.8q.7 0 .5-1.2 3.3-.4 7.6 .5 1.3 0 1.9-.8 -.4 1.7 .4 1.1 .5-.5 .7-.4 .5 .8 0 1.8l-.1 .5q.7 .5 1.4 0 .5-.3 .7 .8l-.2 .7q-.8 .6-.3 1.8 .6 1.2 .1 6.5 -.4 2.8 0 3.5 .5 1.1 0 1 -.7 .2-.7 3 -.1 2.1 1.2 2.3 .7 .3-.1 .8 -.5 .2-.1 1l.3 1.6 0 .9 1 0c3 0 5.5-3.4 2.7-3.8 -4.9-.6-3.8-8.3 2.1-14.4 3.8-3.9 10.9-7.2 15.5-7.2q.5 .7-.7 3.2l-.6 1.3 1.1-.3q2-.7 3.3-.6 -5.2 2-12.8 8 6.6-1.7 12.9-8l.3 .2q-.2 1.6-1.4 4 -1.4 2.6 1.2-.3 1.3-1.6 1.4-.8 .7 1.6-.9 3.9 -.8 .4 1.2 .4l1.5 0q-6 .6-11.3 4.6 7.6-2.5 13.1-3.9l0 .1c0 .6-1.7 2.8-3.1 4l-1.2 1.1 1.1-.4 2.5-1.3q2.1-1.6 1.8 .3 .1 1.4-2.3 2.5l-.8 .4q-4.2 .3-9.6 2.6Q84 33.1 90.1 34q.5 .4 .3 .7 -1 1.3-3.5 2.3l-1.4 .5 2.2-.1 2.5-.2q.8-.2 .1 1.2l-.2 .4q-6-2-12.8-2.4 4.9 2.1 10.2 3.6l-1.1 .1 -1.7 .1 1.3 .7q2.5 1.5 4.3 3.8 1.1 1.4 .5 1.6L75.1 38.8l2.1 1.8q-3-.7-5-2.6 -.6 6.3-6.8 7.6 2.7 .5 4-.6 -.5 1.1-1.6 1.9l-.4-.8 .2 .9 -.8 .6 .9-.2L72.8 68l-.4 .9c-.9 1.3-3.8-4.3-5.1-9.8l-.5-2.2 .1 1.8 .5 3.1 .4 1.3 -.5 0q-2-.1-3.1-4.4 -.3-1.7-.5-1.6l-.4 .1 0 .1c-1.1 .6-3-2.4-3.7-6l-.4-1.7 -.7 .1q-1.1 .3-2.4 0 -1-.4-1.4 .5 -.9 1.3 .5 .6 3.4-1.9 5.2 4.1 1.1 3.4 2.2 4.4 .7 .6 .3 .6 -.7 0 .3 1 .6 .6 .3 .7 -.4 .6 1 1.7 .5 .3 .3 .5 -.6 .6 1.3 1.6l1.1 .6q-.5 .6-2.9 .7L63 66.9c0 .2 1.8 2 2.5 2.5q.8 .5 .4 .8 -.2 .8 1.3 1.4 .5 .1 .4 .6 -.2 .4 .8 1.4l1 1.2q.2 .7 1.2 .8 1 .2 .6 .6 -.6 .3 .2 .8 .4 .5 1.8 0l2.6-.6q1.2-.2 1.4-.5c.6-1.5 4.5 .4 4.5 2.4q-.2 2.3-1.1 1.1 -.6-.7-2.9-.9l-.4-.2q-2.9 .6-7.3 0 3 2.1 6.5 1.3l1.3 .2 .5 0 .5 .4 -.1-.4q2.5 .5 1 4.2 -1.5 2.5-1.8 .4 .1-.8-.4-1.2l-.4-.7 -.6-.5c-.9-.4-3-1.1-3.2-1.1q-.3 .1 .7 1 -1.9-.8-4-2.1 2.7 2.8 5.3 3.3 .9 .6 .7 1.7l.3-.6q.3 2.3-1.2 3.5 -2.5 .7-1.8-.4 .9-.5-.4-2 -.4-.5-.4-1.2 0-.7-1.2-1.9l-1.2-1.1 -1.2 .3q-2.8 .6-1.2 2 .9 1-.8 .9 -1.9-.2-2.1-1.6l-.3-1q-1.2-2.4 1.8-2.5 3 .8-.6-3l-4-4.8L59.9 69l-.7 .7 -.1 .1 -1.1-1 .7 1.3q-2.8 1.6-1.9-.3l.3-1.3 0-.8 -.5 .4q-.8 1.2-.9-.7 -.5-2.8-2.1-5.7l-.7-1.1 .1 1.9q.3 3.8 1.8 6.8 1.5 2.3-.4 1.6 -1.4-.6-.8 .6 -1.3-2-2-4.2 .7 6.1 5.1 7.9l-.6-.6 .9-.2q1.3-.8 1.1 .9 -.1 2.4-2.7 2.3 -1.9-.4-.6 1.1c1.7 2.6 6.6 2 5.7-.6q-.1-1.1 1.6 .2 1.8 2.2 .1 4.7l-.7 .9 1 1c2.4 2.4 .3 5.8-3.5 5.8q-2.5 .2-4.9-2.4L52.8 87l.1 1.6q.2 2.7-1 5.3 -1.2 3.2-2 1ZM32.1 47.3q-4.7 10.8-6.3 19.8c-.3-2.6-.2-6.5 .4-8.3q.3-1-1.6 2.2 -3.2 5.6-6.6 5.6 -2 .3 .1-1.4 2.1-1.8 4.9-7.6 2.3-4.9 .7-2.6c-2.7 3.6-7.8 7.7-9.7 7.7l-.3 0 2-1.3q7.5-7.9 11.8-18.8Q20 53.8 13.5 62.3l.1-1.3q.4-4.9 3.7-9.7 2-2.4-.5-.8 -5.7 3-7.4 .4 -.5-.7 .6-.7c.9 0 8.1-3.8 7.8-4.1L16 46.4l-3 .3q5-2.3 9.2-5.5 2.2 .1 4-.4 -1.9 1.5-3.9 2.6 2.8-.2 5.5-1.9 0 4.4 4.3 5.8Zm45.7-6.1q4.5 3.4 9.8 5.7l1.6-.1q-2.8 .7-6.7-.5 -3-1.1 .6 1 4 2.6 6.1 2.7l1.5 .1 -.5 .6q-1.7 2.5-7.4 0l-1.5-.5 1.3 2.6q1.9 3.9 2.1 7.1 -5.8-7.6-12.2-17.3 4.3 10.9 11.8 18.8l.4 .3 0 .8 -.7-.1c-1.5-.3-4.7-2.7-6.8-5.3q-2-2.4 .3 1.9 1.9 3.5 3.5 4.9l.9 .7 -.9 .5q-2.6 2.1-7-5.6l-.4-.8 -.1 3.4 -.1 1.2q-1.8-7.5-5.5-16 4.3-1.4 4.3-5.8 2.7 1.7 5.5 1.9 -2-1.1-3.9-2.6 1.8 .5 4 .4ZM45.4 11.1l0-.3 -.1 0 0-.3 -.2-.5 .1 0q-.4-2.2-1.9-4.5Q45.9 6 47 8.2q1.6-.9 .9-2.2 1.6 .2 2.4-2 1.1 1.8 2.4 2 -.6 1.1 .7 2.2 2-2 4.4-2.9Q56.3 7.5 55.6 10l0 .1 -.1 .2 -.1 .7 -.1 0 -.2 .7q-5.8-1.5-9.7-.6ZM67 30.3q1.7-1.8 .6-4.4 -2.4 1.1-1.7 3.7 -1.6-1.1-2.9 .5 .7 1.5 2.9 1.5 -1.6 1.8-.5 3.5 1.6-.9 1.8-2.8 .9 2.4 3.1 2.6 0-2.2-1.8-3.5 2 .2 3.1-1.8 -2.7-.2-4.6 .7Zm-34 0q-1.9-.9-4.6-.7 1.1 2 3.1 1.8 -1.8 1.3-1.8 3.5 2.2-.2 3.1-2.6 .2 1.9 1.8 2.8 1.1-1.7-.5-3.5 2.2 0 2.9-1.5 -1.3-1.6-2.9-.5 .7-2.6-1.7-3.7 -1.1 2.6 .6 4.4ZM77.7 13.9c-8.3 2.8-19.5 12-18.4 17.7q.4 3.5 4 3.1c-5.3-3.5-.7-11 6.5-15.6q3.1-2.6 7.9-5.2ZM29.3 33.8C27.1 40.4 36.1 43 42 41.7q-12-2.4-12.7-7.9Zm41.4 0Q70 39.3 58 41.7c5.9 1.3 14.9-1.3 12.7-7.9ZM50.3 51.5q1.1 5.7 0 10.5l-1.9-5q.4 5.5 1.9 8.3 2.9-8.1 0-13.8Zm2.2-28.4q-1.3 4.8-4.1 7.6 -3.1 3.7-5.5 2.7 .4 .9 1.1 1.2 1.1 .4 3-1.2 5.7-4.2 5.5-10.3ZM50.8 78.7q.6 7.9-.3 13.6 1.6-4 1.2-8.4 1.7 4.2 7.2 5.1 -4.7-2.2-7.3-6.3l-.8-4Zm3-50.6q-1.7 3.5-3.9 5.9 -1.5 1.3-2.2 2.9 1.3 1.7 .4 3.7 2-2 1.1-4 3.5-3.5 4.6-8.5ZM44.6 45.4q1 2.4 2.3 2.5 .7 .1 1.5-.5 4.8 .8 6.1-2.7 -3.5 3.1-6.6 .7 -.9 1-1.8 1 -.7-.1-1.5-1ZM47 52.2l-6.5 5.5q2.4-.5 4.4-2.4 -1.1 1.7-4 4.3 5.3-2.4 6.1-7.4Zm6 0q.8 5 6.1 7.4 -2.9-2.6-4-4.3 2 1.9 4.4 2.4L53 52.2Zm6.6 34.1q1.3-.9 1.1-1.9l-1.9-.1q-1.8 .1-3.3-.8 -2.3-1.5-.8 .4 2.5 3.2 4.9 2.4Zm-16.2 .3c.9-.4 3.2-2.6 3.2-3.1q0-.2-.6 .2 -1.8 1.2-4.4 1.1L40 84.6l0 .7q.4 2.4 3.4 1.3Zm2.1-72.1q1.8 .7 2.2 1.8 .5 .7 1.2 .8 1.2 .2 2.7-1.5 -3.5-2-6.1-1.1ZM48.8 82q-2.6 4.6-7.7 7 6.6-1.1 7.7-7ZM44.9 60.7q-3.6 3.3-6.2 7 4.2-2.1 6.2-7Zm10.2 0q2 4.9 6.2 7 -2.6-3.7-6.2-7ZM45.9 42.3q1 1.4 2.1 1.4 .8 .1 1.7-.7 1.5 .9 2.8-.2 -2.2-.2-2.4-1.8 -2.2 2.6-4.2 1.3ZM55.4 16q.8 4.2-1.3 10.6Q58 20.4 55.4 16ZM43.1 41q-.9 1.6-.9 3.1 .9-1.5 2-2.2 2-1.3 1.7-4.4 -1.3 3.1-2.8 3.5Zm-.4 10.1q1.5-.8 2.9-.1 1.1 .7 .7-.5 -.2-1.4-1.4-.6 -.8 .4-2.3 .4l-1.4-.1 -.1 1 -.3 1.6q-.3 .8 .4-.3l1.5-1.4Zm-8.6 3.7q2.9-2.2 4-6.3 -2.2 1.7-4 6.3Zm31.8 0q-1.8-4.6-4-6.3 1.1 4.1 4 6.3ZM55.4 30.1q-2 2.8-1.3 4.1 1 1.3 2.6 1.6 -2.2-2-1.3-5.7Zm-4 45.1q1.3 5.7 7.3 6.6 -5.1-2.2-7.3-6.6ZM10.1 38.7q-1.5-1.7 0-1.8 3 .7 4.6 .6l.1 0 -4.7 1.2ZM50.3 67.3q.9 4.2-.2 8.5 2-4.6 .2-8.5ZM24.7 83.1l-.6 .8 -.1 .2q.2-.6 .7-1Z"/></svg>') center/contain no-repeat;
   background:linear-gradient(115deg,#ffffff70 0 38%,#ffd9f4 44%,#fff 49%,#cdf1ff 54%,#e9ffd9 58%,#ffffff70 64% 100%) 100% 0/300% 100% no-repeat;
   animation:holo-sheen 5s ease-in-out infinite}
 @keyframes holo-sheen{0%,35%{background-position:100% 0}75%,100%{background-position:0 0}}
@@ -414,25 +463,21 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-qr-generated{color:var(--n-mut);font-size:var(--fs-11)}
 .n-face-valid .ic{font-size:16px;stroke-width:2.4}
 /* Z tyłu pasek z nazwą jest przyciskiem na całą szerokość karty, wysoki na pasek stosu. */
-.n-card .n-ctop{margin:-16px -18px 0;padding:0 18px;min-height:var(--strip);width:calc(100% + 36px);text-align:left;color:inherit}
-.n-card.back .n-ctop{height:var(--strip)}
+.n-card .n-ctop{padding:2px 0 0;width:100%;text-align:left;color:inherit}
 .n-cbody{display:flex;flex-direction:column;gap:14px}
 .n-ctop{display:flex;align-items:center;gap:10px;font-size:var(--fs-17);font-weight:600;letter-spacing:-.005em}
 /* długa nazwa na wąskim ekranie przechodzi do drugiej linii (pasek 62 px mieści dwie), ze statusem pod spodem ma jedną */
 .n-ctitle{max-width:100%;overflow:hidden;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
-.n-cname:has(.n-chip) .n-ctitle{-webkit-line-clamp:1}
-/* nazwa, a pod nią status wymagający uwagi (obok nazwy ucinał ją); znaczek przy prawej krawędzi */
 .n-cname{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.n-cname .n-chip{max-width:100%;padding:2px 9px}
 /* znaczek rodzaju: półprzezroczysty biały kwadrat z ikoną, jak znaczek wydawcy w mObywatelu */
 .n-badge{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#fff;font-size:24px}
 .n-stack .n-badge{width:36px;height:36px;border-radius:10px}
 :is(.n-stack,.n-face-foot) .n-badge{background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff26;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-.n-cvalid{display:flex;font-size:var(--fs-11);font-weight:600;color:rgba(255,255,255,.92);margin:-8px 0 -6px}
-.n-chip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-10);font-weight:600;padding:4px 10px;border-radius:var(--r-pill);background:rgba(255,255,255,.2)}
-.n-chip.warn{background:#FFE08A;color:#4A3600;border-color:#FFE08A}
-:where(.n-card.back[data-kind="pojazd"]) .n-ctop .n-chip.warn{padding:2px 6px;border-radius:6px;background:#4a190b66;color:#fff7e2;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
-.n-chip.alert{background:#fff;color:#C21E3A;border-color:#fff}
+.n-cvalid{display:flex;align-items:center;gap:6px;font-size:var(--fs-11);font-weight:600;color:rgba(255,255,255,.92);margin:-8px 0 -6px}
+/* Termin, który wymaga uwagi: ta sama linijka co „Ważny do…”, ze znakiem i w żółci z karty sprawy; bez białej pigułki. */
+.n-cvalid.warn{color:var(--h-note);font-weight:700}
+.n-cvalid.warn .ic{font-size:16px;stroke-width:2}
+.app[data-contrast="on"] .n-cvalid.warn{color:#FFE600}
 .n-cid{display:flex;gap:14px;align-items:center}
 .n-stack .n-card[data-kind="pojazd"] .n-cbody{flex:1;gap:10px}
 /* Karta bez wiersza ważności (np. KDR) ma tę samą wysokość: przycisk zostaje przy dole, wolne miejsce dzieli się nad i pod osobą. */
@@ -446,10 +491,14 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-cid b{display:block;font-size:var(--fs-17);font-weight:700;letter-spacing:0}
 .n-cid small{display:block;font-size:var(--fs-11)}
 /* Tablica jak prawdziwa: płaska, cienki czarny rant, pasek UE #003399 z gwiazdami, wąskie pismo; szersza przerwa po wyróżniku (tam jest nalepka). */
-.n-plate{display:inline-flex;align-items:stretch;margin-top:6px;border-radius:5px;overflow:hidden;background:#fff;color:#111;box-shadow:inset 0 0 0 1px #111}
+/* Krój jak na polskiej tablicy: DIN 1451 Mittelschrift (licencja OFL, źródło w assets/fonty/README.md). */
+@font-face{font-family:"DIN 1451 Mittelschrift";src:url("../assets/fonty/din1451-mittelschrift.ttf") format("truetype");font-display:swap}
+.n-plate{position:relative;display:inline-flex;align-items:stretch;margin-top:6px;border-radius:5px;overflow:hidden;background:#fff;color:#111;box-shadow:0 1px 2px rgba(0,0,0,.22)}
+/* Ramka leży nad niebieskim paskiem, więc obiega całą tablicę jak na prawdziwej. */
+.n-plate::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #111;pointer-events:none}
 .n-plate i{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:17px;padding:3px 0 2px;background:#003399;color:#fff;font-style:normal;font-size:8px;line-height:1;font-weight:700;letter-spacing:0}
 .n-plate svg{width:11px;height:11px}
-.n-plate b{padding:5px 9px 2px 8px;font-family:"DIN Condensed","Arial Narrow","Roboto Condensed",var(--font);font-stretch:condensed;font-size:var(--fs-19);line-height:1;font-weight:700;letter-spacing:.04em;word-spacing:.25em;white-space:nowrap}
+.n-plate b{padding:3px 8px 4px 7px;font-family:"DIN 1451 Mittelschrift","DIN Condensed","Arial Narrow",var(--font);font-size:var(--fs-19);line-height:1;font-weight:400;letter-spacing:.02em;word-spacing:.2em;white-space:nowrap}
 .n-face-data .n-plate{margin-top:3px}
 .n-cacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .n-cacts.one{grid-template-columns:1fr}
@@ -457,9 +506,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-cacts .fill{background:#fff;color:var(--h-btnfg);border-color:#fff}
 .n-card[data-kind="pojazd"] .n-cacts{border-top:1px solid #ffffff42}
 .n-card[data-kind="pojazd"] .n-cacts.one{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px}
-.n-vehicle-status{grid-column:1/-1;display:flex;align-items:flex-start;flex:1 1 10em;min-width:0;gap:4px;font-size:var(--fs-11);font-weight:600;line-height:1.26;overflow-wrap:anywhere}
-/* Kalendarz trzyma się pierwszej linii, także gdy termin się zawija. */
-.n-vehicle-status .ic{width:1.18em;height:1lh;stroke-width:1.9;transform:translateY(.035em)}
 .n-cacts .n-vehicle-details{display:flex;align-items:center;margin-inline-start:auto;padding-inline:0;border-radius:8px;background:transparent;text-align:left;-webkit-tap-highlight-color:transparent}
 .n-vehicle-details>span{display:flex;align-items:center;gap:4px}
 .n-vehicle-details .ic{font-size:.82em;stroke-width:2.6;transform:translateY(.08em)}
@@ -509,8 +555,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .app[data-contrast="on"] .n-switch[aria-checked="true"] .knob{background:#fff}
 .app[data-contrast="on"] ::placeholder{color:#2B2B2B}
 .app[data-contrast="on"] .search input{background:#fff;box-shadow:inset 0 0 0 2px #000}
-.app[data-contrast="on"] :is(.n-chip:not(.warn):not(.alert),.n-cacts button:not(.fill),.n-badge){background:transparent;border:2px solid #fff;box-shadow:none}
-.app[data-contrast="on"] .n-chip.warn{background:#FFE600;border-color:#FFE600;color:#000}
+.app[data-contrast="on"] :is(.n-cacts button:not(.fill),.n-badge){background:transparent;border:2px solid #fff;box-shadow:none}
 .app[data-contrast="on"] .n-card .n-av:not(.car){background:transparent;border:2px solid #fff;box-shadow:none}
 /* wysoki kontrast: obwódka na kropli, nie na całej kolumnie */
 .app[data-contrast="on"] .n-cap .on{box-shadow:none}
@@ -534,7 +579,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 @media (prefers-reduced-motion:reduce){ .ai-ring::before{animation:none} }
 .app[data-contrast="on"] .ai-ring::before,.app[data-contrast="on"] .ai-edge::before{background:var(--n-ink);animation:none}
 /* Pole asystenta na ekranach szczegółów: jak pasek zakładek (z-index 20), pod paskiem stanu, komunikatami i arkuszami. */
-.ask-bar{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;
+.ask-bar{position:absolute;left:16px;right:16px;bottom:var(--bar-bottom);z-index:20;
   display:flex;align-items:center;gap:10px;height:54px;padding:0 18px;border-radius:27px;border:0;
   background:var(--n-sf);color:var(--n-mut);font:inherit;font-size:var(--fs-15);text-align:left;cursor:pointer}
 .ask-bar .ic{font-size:20px;flex:none}
@@ -564,3 +609,148 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .agent-note .ic{flex:none;font-size:16px;margin-top:1px}
 .agent-note.quiet{padding:0 4px;background:none;color:var(--n-mut)}
 .agent-note.quiet .ic{font-size:14px;margin-top:2px}
+/* Kopiowanie numeru i ocena odpowiedzi: ciche ikony z polem dotyku 44 px. */
+.n-copy{position:relative;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:19px;color:var(--n-mut);transition:color var(--dur-fast) var(--ease-out),background-color var(--dur-fast) var(--ease-out)}
+.n-copy::after{content:"";position:absolute;inset:-4px}
+.n-copy:active{background:var(--n-press)}
+.n-copy.done{color:var(--n-ok)}
+.chat-rate{display:flex;align-items:center;gap:2px;margin:-4px 0 -6px -8px;color:var(--n-mut)}
+.chat-rate>button:not(.n-copy){position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:19px;transition:color var(--dur-fast) var(--ease-out)}
+.chat-rate>button:not(.n-copy)::after{content:"";position:absolute;inset:-4px}
+.chat-rate>button[aria-pressed="true"]{color:var(--n-pri);background:var(--n-tint)}
+.chat-rate [role=status]{margin-left:6px;font-size:var(--fs-11)}
+
+.app[data-contrast="on"] .sheet-scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
+.n-pill.caps{text-transform:uppercase;letter-spacing:.06em;font-size:var(--fs-10);font-weight:700}
+/* Wylogowanie cudzego urządzenia to działanie ostrzegawcze: czerwień z palety (tekst na tle co najmniej 4,5:1 w obu motywach). */
+.n-pill.danger{color:var(--tint-red-fg);background:var(--tint-red-bg)}
+.dev .tx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-note:empty{display:none}
+/* Wartość stoi pod etykietą; za długi numer (Karta Dużej Rodziny) łamie się, zamiast wychodzić poza kartę. */
+.n-stack .n-cid small span[lang]{overflow-wrap:anywhere}
+
+/* ---------- Dokumenty: karta w proporcji dokumentu (ok. 3:4), wyśrodkowana między tytułem a paskiem zakładek ---------- */
+.documents .n-stack{flex:1;align-items:center;padding-bottom:6px}
+.n-stack .n-card{min-height:0;aspect-ratio:3/4;padding:20px 20px 16px}
+.n-stack .n-card .n-ctop{font-size:var(--fs-22)}
+.n-stack .n-cvalid{font-size:var(--fs-12)}
+.n-stack .n-fresh{font-size:var(--fs-11)}
+.n-stack .n-card .n-cbody{flex:1}
+.n-stack .n-card .n-cbody>.n-cid,.n-stack .n-card.front .n-cbody>.n-cid:first-child{margin-block:6px auto}
+/* Osoba: zdjęcie z lewej, obok data urodzenia i numer; nazwisko stoi na dole przy menu. */
+.n-stack .n-card:not([data-kind="pojazd"]) .n-cid{align-items:flex-start;gap:14px}
+.n-stack .n-card:not([data-kind="pojazd"]) .n-av{width:132px;height:165px;border-radius:18px;font-size:var(--fs-28)}
+.n-stack .n-cid>span{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;max-width:100%}
+.n-cfield{color:rgba(255,255,255,.85);font-size:var(--fs-11)!important;line-height:1.25}
+.n-cfield span{display:block;margin-top:1px;font-size:var(--fs-15);font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.n-stack .n-card[data-kind="pojazd"] .n-cid{flex-direction:column;align-items:stretch;flex:0 1 auto;gap:12px}
+.n-stack .n-card[data-kind="pojazd"] .n-cid>.n-av.car.photo{max-width:none;width:100%;flex:none}
+.n-stack .n-card[data-kind="pojazd"] .n-cid>.n-av+span{flex:none}
+.n-cfoot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.n-cwho{min-width:0;font-size:var(--fs-22);font-weight:700;line-height:1.15;letter-spacing:var(--ls-title);text-wrap:balance}
+/* Menu karty („⋯”): ciemne kółko jak na dokumencie, pole dotyku 44 px. */
+.n-cmenu{position:relative;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(21,23,43,.72);color:#fff;font-size:20px}
+.n-cmenu::after{content:"";position:absolute;inset:-4px}
+.app[data-contrast="on"] .n-cmenu{background:#000;border:2px solid #fff}
+.order-row .n-copy{color:var(--n-ink);background:var(--n-bg)}
+.order-row .n-copy .ic{transform:rotate(-90deg)}
+.order-row .n-copy.down .ic{transform:rotate(90deg)}
+.order-row .n-copy:disabled{opacity:.35}
+/* Odwrócenie: karta obraca się wokół pionowej osi, a treść zmienia się w połowie obrotu, gdy widać ją z boku. */
+.n-card>.n-cqr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 20px 18px;animation:fade-in 0s .25s backwards}
+.n-card.flipped>:is(.n-ctop,.n-cbody){visibility:hidden;transition:visibility 0s .25s}
+.n-card.unflipped>:is(.n-ctop,.n-cbody){animation:fade-in 0s .25s backwards}
+.n-stack .n-card.flipped{animation:card-flip-a .5s var(--ease-in-out)}
+.n-stack .n-card.unflipped{animation:card-flip-b .5s var(--ease-in-out)}
+@keyframes card-flip-a{0%{transform:perspective(1100px) rotateY(0)}50%{transform:perspective(1100px) rotateY(90deg)}50.01%{transform:perspective(1100px) rotateY(-90deg)}100%{transform:perspective(1100px) rotateY(0)}}
+@keyframes card-flip-b{0%{transform:perspective(1100px) rotateY(0)}50%{transform:perspective(1100px) rotateY(-90deg)}50.01%{transform:perspective(1100px) rotateY(90deg)}100%{transform:perspective(1100px) rotateY(0)}}
+.n-cqr-title{align-self:flex-start;font-size:var(--fs-19);font-weight:600}
+.n-cqr-code{margin-top:auto;width:min(100%,204px);padding:12px;border-radius:20px;background:#fff}
+.n-cqr-code .qr-code{display:block;width:100%;height:auto}
+.n-cqr-time{font-size:var(--fs-12);font-weight:600;color:rgba(255,255,255,.92)}
+.n-cqr-time span{font-variant-numeric:tabular-nums;color:#fff}
+.n-cqr-back{margin-top:auto;align-self:stretch;min-height:44px;border-radius:var(--r-pill);background:rgba(255,255,255,.18);color:#fff;font-size:var(--fs-12);font-weight:600;text-align:center}
+.app[data-contrast="on"] .n-cqr-back{background:transparent;border:2px solid #fff}
+
+/* „Moje pojazdy” z kilkoma autami: wiersze dzielą między siebie miejsce na karcie (dwa są wysokie, trzy ciaśniejsze). */
+.n-cars{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;margin-block:4px 2px}
+.n-cars li{flex:1 1 0;min-height:0;display:flex}
+/* Wiersz ma jasne tło jak lico pojazdu na jego ekranie: zdjęcia aut są wycięte i na pomarańczowym wzorze wyglądały na doklejone. */
+.n-cars button{display:flex;align-items:center;gap:14px;width:100%;padding:8px 12px;border-radius:16px;background:linear-gradient(160deg,#FFF7F0 0%,#FDE6D3 55%,#F9D2B4 100%);color:#3A1A05;text-align:left;
+  box-shadow:0 0 0 1px rgba(200,90,20,.18),0 8px 18px -10px rgba(90,30,0,.55)}
+.n-cars .n-av.car{flex:none;width:46%;height:auto}
+.n-cars .n-av.car img{height:auto;aspect-ratio:208/116;object-fit:cover}
+.n-cars button>span{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.n-cars-meta{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.n-cars .n-plate{margin-top:0}
+.n-cars button>span>b{font-size:var(--fs-15);font-weight:700;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.n-cars small{font-size:var(--fs-11);color:#7A4A2A}
+.n-cars.tight{gap:8px}
+.n-cars.tight button{padding:6px 10px;gap:12px}
+.n-cars.tight .n-av.car{width:28%}
+.n-cars.tight button>span>b{font-size:var(--fs-13);-webkit-line-clamp:1}
+.n-cars-due{padding:1px 7px;border-radius:6px;background:#FFD45C;color:#4A3600;box-shadow:inset 0 0 0 1px rgba(150,95,0,.28);font-size:var(--fs-11);font-style:normal;font-weight:700}
+.app[data-contrast="on"] .n-cars button{background:#fff;color:#000;box-shadow:0 0 0 2px #000}
+.app[data-contrast="on"] .n-cars small{color:#000}
+.app[data-contrast="on"] .n-cars-due{background:#FFE600;color:#000;box-shadow:inset 0 0 0 1.5px #000}
+.n-cars-all{min-height:36px;padding:0 14px;border-radius:var(--r-pill);background:rgba(255,255,255,.18);color:#fff;font-size:var(--fs-11);font-weight:600}
+/* Grubość karty: osiem warstw za licem co 1 px, z tymi samymi zaokrąglonymi rogami, więc z boku widać pełną krawędź
+   (dwie ścianki boczne kończyły się przed rogami i nad nimi sterczało samo lico). Nad warstwami leży kopia lica (tło i wzór),
+   bo własne tło karty Chromium rysuje pod nimi. Wszystko to widać tylko w trakcie obrotu: poza nim karta bywa spłaszczona
+   (przezroczystość w karuzeli) i warstwy przykryłyby jej treść. */
+.n-card>:is(.n-cedge,.n-cface){display:none}
+.n-stack .n-card>.n-cface{display:block;position:absolute;inset:0;border-radius:inherit;background:inherit;visibility:hidden;pointer-events:none}
+.n-stack .n-card>.n-cface::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--tx,var(--tx-contour)) center/cover no-repeat}
+.app[data-contrast="on"] .n-stack .n-card>.n-cface::before{display:none}
+.n-stack .n-card{overflow:visible;transform-style:preserve-3d}
+.n-stack .n-card::before{border-radius:inherit}
+.n-stack .n-card>.n-cedge{display:block;position:absolute;inset:0;border-radius:inherit;background:inherit;filter:brightness(.6);
+  transform:translateZ(calc(var(--z) * -1px));visibility:hidden;pointer-events:none}
+/* Dwie nazwy, żeby animacja ruszyła od nowa także przy powrocie (zmiana klasy z tą samą animacją jej nie restartuje). */
+.n-stack .n-card.flipped>:is(.n-cedge,.n-cface){animation:edge-show-a .5s}
+.n-stack .n-card.unflipped>:is(.n-cedge,.n-cface){animation:edge-show-b .5s}
+@keyframes edge-show-a{from,to{visibility:visible}}
+@keyframes edge-show-b{from,to{visibility:visible}}
+/* Powrót na przód: kod znika dopiero w połowie obrotu, gdy karta stoi bokiem (jak treść przy odwracaniu na tył). */
+.n-card.unflipped>.n-cqr{visibility:hidden;transition:visibility 0s .25s}
+
+.n-stack .n-card .n-cbody>.n-holo{position:absolute;top:-46px;right:-4px;width:54px;height:54px}
+
+/* Blok pod zdjęciem (kategorie prawa jazdy, pełnoletność, rodzina na KDR, ulgi na legitymacji). Karta z nim może urosnąć ponad 3:4,
+   gdy treść się nie mieści (wąski telefon, większy tekst), zamiast wychodzić poza krawędź. */
+.n-stack .n-card:has(.n-use){min-height:auto}
+.n-stack .n-card .n-cbody:has(.n-use){gap:12px}
+.n-stack .n-card .n-cbody:has(.n-use)>.n-cid{margin-block:6px 0}
+.n-card[data-kind="mdowod"]{--n-card-ink:#2A36E4}
+.n-card[data-kind="prawo-jazdy"]{--n-card-ink:#7A2FC0}
+.n-card[data-kind="kdr"]{--n-card-ink:#5B2FD6}
+.n-card[data-kind="legitymacja"]{--n-card-ink:#0B6B5A}
+.app[data-contrast="on"] .n-card{--n-card-ink:#000}
+.n-use{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.28);margin-bottom:auto}
+.n-use-l{font-size:var(--fs-11);color:rgba(255,255,255,.85)}
+.n-cats{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.n-cats span{display:grid;place-items:center;min-height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.32);font-size:var(--fs-11);font-weight:700;color:rgba(255,255,255,.55)}
+.n-cats .on{background:#fff;border-color:#fff;color:var(--n-card-ink)}
+.app[data-contrast="on"] .n-cats span:not(.on){color:#fff;border:1px dashed #fff}
+.n-use-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:var(--fs-11);color:rgba(255,255,255,.85)}
+.n-use-row b{color:#fff;font-weight:700}
+.n-tile{display:flex;align-items:center;gap:12px}
+.n-tile>i{flex:none;display:grid;place-items:center;min-width:54px;height:54px;padding-inline:8px;box-sizing:border-box;border-radius:15px;background:#fff;color:var(--n-card-ink);font-style:normal;font-size:var(--fs-19);font-weight:800;letter-spacing:-.02em}
+.n-tile b{display:block;font-size:var(--fs-17);font-weight:700;line-height:1.2}
+.n-tile small{display:block;font-size:var(--fs-11);color:rgba(255,255,255,.88)}
+/* Pojazd: dwa terminy obok siebie (OC, badanie); blisko terminu dni w żółtej plakietce (żółty tekst ginie na pomarańczowej karcie). */
+.n-terms{flex-direction:row;gap:8px;padding-top:10px}
+/* Z terminami zdjęcie auta jest mniejsze (70% szerokości), żeby karta została przy 3:4. */
+.n-stack .n-card[data-kind="pojazd"] .n-cbody:has(.n-terms) .n-cid>.n-av.car.photo{width:70%;margin-inline:auto}
+.n-term{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:8px 12px 9px;border-radius:12px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.n-term span{font-size:var(--fs-11);color:rgba(255,255,255,.85)}
+.n-term b{font-size:var(--fs-15);font-weight:700;font-variant-numeric:tabular-nums}
+.n-term small{font-size:var(--fs-11);font-weight:600;color:rgba(255,255,255,.92)}
+.n-term.warn small{align-self:flex-start;padding:0 7px;border-radius:6px;background:#FFE08A;color:#4A3600;font-weight:700}
+.app[data-contrast="on"] .n-term{background:transparent;box-shadow:inset 0 0 0 2px #fff}
+.app[data-contrast="on"] .n-term.warn small{background:#FFE600;color:#000}
+.n-fam{display:flex;align-items:center;gap:10px}
+.n-fam>span{display:flex}
+.n-fam img{width:36px;height:36px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.n-fam img+img{margin-left:-9px}
+.n-fam b{font-size:var(--fs-13);font-weight:700}

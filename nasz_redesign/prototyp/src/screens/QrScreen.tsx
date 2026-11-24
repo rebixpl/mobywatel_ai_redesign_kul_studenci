@@ -3,7 +3,6 @@ import type { CSSProperties } from 'react';
 import { useT } from '../i18n/useT';
 import { useApp } from '../state/AppProvider';
 import { Button } from '../ui/Button';
-import { Callout } from '../ui/Callout';
 import { Icon } from '../ui/Icon';
 import { rng, SampleCode } from '../ui/SampleCode';
 import { TopBar } from './TopBar';
@@ -43,27 +42,23 @@ function ShowCode() {
   );
 }
 
+/** Zakładka otwiera się od razu na skanerze (najczęstsze użycie); kod do okazania jest pod jednym przyciskiem. */
 export function QrScreen() {
   const t = useT();
-  const [mode, setMode] = useState<'show' | 'scan' | null>(null);
+  const [mode, setMode] = useState<'scan' | 'show'>('scan');
   return (
     <div className="screen qr">
-      <TopBar title={t('Kod QR')} subtitle={t('Potwierdź swoje dane albo sprawdź dane innej osoby.')} />
-      <div className="qr-tiles">
-        <button type="button" className={`qr-tile${mode === 'show' ? ' on' : ''}`} aria-pressed={mode === 'show'} onClick={() => setMode('show')}>
-          <span className="n-ic violet"><Icon name="qr" /></span>
-          <b>{t('Pokaż kod')}</b>
-          <small>{t('Druga osoba zeskanuje go swoim telefonem')}</small>
-        </button>
-        <button type="button" className={`qr-tile${mode === 'scan' ? ' on' : ''}`} aria-pressed={mode === 'scan'} onClick={() => setMode('scan')}>
-          <span className="n-ic blue"><Icon name="scan" /></span>
-          <b>{t('Zeskanuj kod')}</b>
-          <small>{t('Sprawdzisz dane z kodu innej osoby')}</small>
-        </button>
-      </div>
-      <div className="n-pad">
-        {mode === 'show' ? <ShowCode /> : null}
-        {mode === 'scan' ? <Callout kind="info"><p>{t('Skanowanie jest niedostępne. Aplikacja nie używa kamery.')}</p></Callout> : null}
+      <TopBar title={t('Kod QR')} subtitle={t(mode === 'scan' ? 'Sprawdzisz dane z kodu innej osoby' : 'Druga osoba zeskanuje go swoim telefonem')} />
+      <div className="n-pad qr-body">
+        {mode === 'scan' ? (
+          <div className="qr-finder">
+            <Icon name="scan" />
+            <p>{t('Skanowanie jest niedostępne. Aplikacja nie używa kamery.')}</p>
+          </div>
+        ) : <ShowCode />}
+        <Button variant="secondary" onClick={() => setMode(mode === 'scan' ? 'show' : 'scan')}>
+          {t(mode === 'scan' ? 'Pokaż kod QR' : 'Zeskanuj kod')}
+        </Button>
       </div>
     </div>
   );
