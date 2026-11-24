@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { activeGuideId, guideCaseId, guideIntro, isGuideAnswer, nextGuideMessage } from '../assistant/guide';
-import { DOC_SUGGESTIONS, startCase } from '../assistant/rules';
+import { DOC_SUGGESTIONS, matchRule, startCase, zusItem } from '../assistant/rules';
 import { scriptedProvider } from '../assistant/scripted';
 import type { AnswerStat, AssistantAction, AssistantProvider } from '../assistant/types';
 import { CASES } from '../domain/cases';
@@ -21,7 +21,7 @@ import { SourceNote } from '../ui/SourceNote';
 import { NavBar } from '../ui/NavBar';
 import { EXIT_MS, animates } from '../ui/Sheet';
 import { useNav } from './useNav';
-import { GuideMessage, PaymentMessage } from './chat/GuideMessage';
+import { GuideMessage, PaymentMessage, PlanMessage } from './chat/GuideMessage';
 
 const FOLLOW_DISTANCE = 24;
 /** Odstęp nad początkiem nowej wymiany, gdy staje na górze widoku (pod cieniem paska). */
@@ -122,8 +122,11 @@ function StreamedText({ id, text, active, onGrow, onDone }: {
   );
 }
 
-/** Liczba z odpowiedzi w karcie: punkty jako duża liczba i kratki limitu, data albo kwota jako duży napis. Tekst mówi to samo, więc czytnik to pomija. */
-function StatView({ stat }: { stat: AnswerStat }) {
+/**
+ * Liczba z odpowiedzi w karcie: punkty jako duża liczba i kratki limitu, data albo kwota jako duży napis.
+ * Gdy tekst pod kartą podaje tę samą wartość, czytnik kartę pomija; gdy nie (termin sprawy, kwota składek), czyta ją.
+ */
+function StatView({ stat, text }: { stat: AnswerStat; text: string }) {
   const t = useT();
   if (stat.kind === 'list') {
     return (
@@ -150,7 +153,7 @@ function StatView({ stat }: { stat: AnswerStat }) {
   }
   if (stat.kind === 'figure') {
     return (
-      <div className="chat-stat" data-tone={stat.tone} aria-hidden="true">
+      <div className="chat-stat" data-tone={stat.tone} aria-hidden={text.includes(stat.value) || undefined}>
         <small>{stat.label}</small>
         <p className="chat-fig"><b>{stat.value}</b>{stat.due ? <em>{stat.due}</em> : null}</p>
       </div>
@@ -184,7 +187,7 @@ function Message({ m, stream, onGrow, onDone, onAction, onSource }: {
   return (
     <div className="chat-msg bot">
       <p className="chat-who" aria-hidden="true"><span className="ai-orb chat-av"><AssistantFace /></span>{t('Asystent AI')}</p>
-      {m.stat ? <StatView stat={m.stat} /> : null}
+      {m.stat ? <StatView stat={m.stat} text={m.text} /> : null}
       <div className="chat-answer">
         <span className="sr-only">{t('Asystent:')} </span>
         {streamed ? <StreamedText id={m.id} text={m.text} active={stream} onGrow={onGrow} onDone={onDone} /> : <div className="chat-text"><AnswerBody text={m.text} /></div>}
@@ -233,7 +236,19 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   const guiding = guidedState?.status === 'draft';
   const title = contextTitle(context, persona, now, t);
   const docKind = context?.documentId ? persona.documents.find((d) => d.id === context.documentId)?.kind : undefined;
-  const suggestions = context?.caseId ? CASE_SUGGESTIONS : docKind ? DOC_SUGGESTIONS[docKind] : persona.assistantSuggestions;
+  // Sprawy wysłanej albo zapłaconej nie proponujemy drugi raz: ani jej załatwienia, ani pytań o termin i sposób.
+  const settled = (caseId: string | undefined) => {
+    const status = caseId ? personaState.cases[caseId]?.status : undefined;
+    return status === 'sent' || status === 'delivered';
+  };
+  const stale = (s: string) => {
+    const input = { persona, caseStates: personaState.cases, context, history: chat, text: s, now };
+    const rule = matchRule(input);
+    if (rule === 'case-start') return settled(startCase(normalize(s), input));
+    if (rule === 'zus' || rule === 'zus-pay') return personaState.paid.includes(zusItem(persona)?.id ?? '');
+    return (rule === 'case-ignore' || rule === 'case-how') && settled(context?.caseId ?? guided ?? persona.heroCaseId);
+  };
+  const suggestions = (context?.caseId ? CASE_SUGGESTIONS : docKind ? DOC_SUGGESTIONS[docKind] : persona.assistantSuggestions).filter((s) => !stale(s));
   const askedTexts = new Set(chat.filter((m) => m.role === 'user' && !m.agent).map((m) => m.text));
   const followUps = !fresh && !guiding && last?.role === 'assistant' ? suggestions.filter((s) => !askedTexts.has(t(s))).slice(0, 2) : [];
   // Na starcie wszystkie podpowiedzi, w rozmowie dwa dopytania; oba rzędy stoją nad polem, pod kciukiem.
@@ -307,7 +322,9 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
       if (ctrl.signal.aborted) return;
       const publish = () => {
         const id = makeId(Math.random);
-        if (animates()) setFresh(id);
+        // Dopisuje się tylko zwykła odpowiedź. Plan agenta i karta płatności stoją od razu w całości,
+        // a `fresh` bez dymka, który by je zakończył, blokowałby dopytania pod rozmową.
+        if (animates() && !r.agent) setFresh(id);
         // Prośba o załatwienie sprawy: sprawa zaczyna się (albo wraca po wyjściu), zanim agent zada pierwsze pytanie.
         if (r.agent?.kind === 'intro') openCase(r.agent.caseId);
         dispatch({
@@ -387,8 +404,9 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
     }
     if (!followEnd.current) return;
     const end = scroll.scrollHeight - scroll.clientHeight;
-    const start = scroll.querySelector('.chat-log')?.children[turn.current];
-    const top = start ? start.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop - TURN_GAP : end;
+    const start = scroll.querySelector<HTMLElement>('.chat-log')?.children[turn.current] as HTMLElement | undefined;
+    // offsetTop (od góry przewijanej treści), nie pozycja na ekranie: dymek, który wjeżdża, jest chwilowo przesunięty animacją.
+    const top = start ? start.offsetTop - TURN_GAP : end;
     scroll.scrollTop = autoTop.current = Math.max(0, Math.min(end, top));
   }, []);
   const finishStream = useCallback((id: string) => {
@@ -475,6 +493,8 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
               onOpenCase={(caseId) => act({ kind: 'openCase', caseId, label: '' })} />
           ) : m.agent?.kind === 'payment' ? (
             <PaymentMessage key={m.id} m={m} latest={m.id === last?.id} />
+          ) : m.agent?.kind === 'intro' ? (
+            <PlanMessage key={m.id} m={m} />
           ) : (
             <Message key={m.id} m={m} stream={m.id === fresh} onGrow={scrollToEnd} onDone={finishStream}
               onAction={act} onSource={(l) => { nav.pop(); nav.openSource(l); }} />

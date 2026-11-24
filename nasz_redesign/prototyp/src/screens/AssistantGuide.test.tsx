@@ -137,7 +137,7 @@ test('pytanie wpisane w trakcie: odpowiedź dostawcy, potem znów bieżący krok
   openGuide(jan.id);
   await user.type(screen.getByRole('textbox', { name: 'Twoje pytanie' }), 'O co chodzi w tej sprawie?{Enter}');
   // Odpowiedź o prowadzonej sprawie, nie „nie mam przygotowanej odpowiedzi”.
-  await screen.findByText(/Termin: /, undefined, { timeout: 3000 });
+  await screen.findByText(/Urząd Skarbowy|urząd/i, { selector: '.chat-text p' }, { timeout: 3000 });
   await vi.waitFor(() => expect(document.querySelectorAll('.chat-log .chat-msg.bot').length).toBeGreaterThanOrEqual(4));
   expect(activeSteps()).toHaveLength(1);
 });
@@ -191,8 +191,12 @@ test('składka ZUS z czatu: karta zgody, przytrzymanie, „Zapłacone”, pozycj
   } finally {
     vi.useRealTimers();
   }
-  expect(card).toHaveTextContent('Zapłacone');
+  // Krótka karta: „Zapłacone” raz, w nagłówku. Dopytania wracają i nie proponują już składek.
+  expect(card).toHaveAccessibleName('Zapłacone');
+  expect(card.textContent!.match(/Zapłacone/g)).toHaveLength(1);
   expect(card.querySelector('.hold-btn')).toBeNull();
+  const more = within(screen.getByRole('group', { name: 'Możesz też zapytać' })).getAllByRole('button').map((b) => b.textContent);
+  expect(more).not.toContain('Ile mam do zapłaty w ZUS?');
   await user.type(screen.getByRole('textbox', { name: 'Twoje pytanie' }), 'Ile mam zapłacić ZUS?{Enter}');
   expect(await screen.findByText('Składki są zapłacone.', undefined, { timeout: 3000 })).toBeInTheDocument();
   act(() => dispatchForTest({ type: 'pop' }));
@@ -251,4 +255,53 @@ test('po odpowiedzi w rozmowie fokus przechodzi na nowy dymek, nie na początek 
   await answerSteps(user, jan.id, 1);
   const active = document.querySelector('.chat-step')!.closest('.chat-guide');
   expect(document.activeElement).toBe(active);
+});
+
+const mandat = Object.values(CASES).find((d) => d.personaId === 'kacper')!;
+
+test('po zapłaceniu mandatu karta mówi „Zapłacone”, wynik wjeżdża na widok, a podpowiedzi nie proponują już tej sprawy', async () => {
+  const into = vi.fn();
+  Element.prototype.scrollIntoView = into;
+  try {
+    const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
+    openGuide(mandat.id);
+    await answerSteps(user, mandat.id, mandat.steps.length);
+    const card = screen.getByRole('group', { name: 'Gotowe do zapłaty' });
+    // Pieniądze idą do urzędu skarbowego (wiersz „Odbiorca płatności”), więc karta nie pisze „Do: komenda”.
+    expect(card).not.toHaveTextContent('Do: Komenda');
+    expect(into).not.toHaveBeenCalled();
+    vi.useFakeTimers();
+    try {
+      await holdConfirm();
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(card).toHaveAccessibleName('Zapłacone');
+    // Wynik stoi też na dole karty, tam gdzie był przycisk.
+    expect(card.querySelector('.consent-status')).toHaveTextContent('Zapłacone');
+    expect(card).toHaveClass('done');
+    expect(into).toHaveBeenCalled();
+    const more = within(screen.getByRole('group', { name: 'Możesz też zapytać' })).getAllByRole('button').map((b) => b.textContent);
+    expect(more).toEqual(['Ile mam punktów karnych?', 'Do kiedy ważna jest legitymacja?']);
+    await user.click(screen.getByRole('button', { name: 'Nowa rozmowa' }));
+    const start = within(screen.getByRole('group', { name: 'Przykładowe pytania' }));
+    expect(start.queryByRole('button', { name: 'Przygotuj płatność mandatu' })).toBeNull();
+    expect(start.queryByRole('button', { name: 'Jak zapłacić mandat?' })).toBeNull();
+  } finally {
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  }
+});
+
+test('wstęp agenta to plan: co już ma, ze źródłem, i pytania, które odhaczają się po odpowiedzi', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
+  openGuide(mandat.id);
+  const have = [...document.querySelectorAll('.chat-have li')].map((li) => li.textContent!.replace(/\s/gu, ' '));
+  expect(have).toContain('Kwota200,00 zł · z mandatu');
+  expect(have).toHaveLength(mandat.review.filter((r) => !r.editStepId).length);
+  const need = () => [...document.querySelectorAll('.chat-need li')].map((li) => [li.textContent, li.className]);
+  expect(need()).toEqual([['Czy to Twój mandat?', 'now'], ['Jak chcesz zapłacić?', '']]);
+  // Bez znaków „✓” i „○” wpisanych w tekst.
+  expect(document.querySelector('.chat-plan')!.textContent).not.toMatch(/[✓○]/);
+  await answerSteps(user, mandat.id, 1);
+  expect(need()).toEqual([['Czy to Twój mandat?', 'done'], ['Jak chcesz zapłacić?', 'now']]);
 });

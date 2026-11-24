@@ -220,10 +220,10 @@ test('nowe pytanie staje na górze widoku (odpowiedź czyta się od początku), 
     const log = screen.getByRole('log');
     const scroll = log.closest<HTMLElement>('.assistant-scroll, .assistant-layer')!;
     Object.defineProperties(scroll, { scrollHeight: { value: 1200 }, clientHeight: { value: 400 } });
-    // Ostatnie pytanie leży 500 px w głąb rozmowy; dno jest na 800.
-    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-      const top = this.matches('.chat-msg.me') ? 500 - scroll.scrollTop : 0;
-      return { top, bottom: top, left: 0, right: 0, width: 0, height: 0, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+    // Ostatnie pytanie leży 500 px w głąb rozmowy; dno jest na 800. Liczy się miejsce w układzie (offsetTop),
+    // nie na ekranie: dymek, który właśnie wjeżdża, jest chwilowo przesunięty animacją.
+    const rect = vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.matches('.chat-msg.me') ? 500 : 0;
     });
     fireEvent.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
     await act(async () => { await vi.advanceTimersByTimeAsync(20); });
@@ -279,4 +279,19 @@ test('lista pojazdów w odpowiedzi jest czytelna dla czytnika (nazwa, dni, ubezp
   const rows = within(list).getAllByRole('listitem');
   expect(rows).toHaveLength(2);
   expect(rows[1]).toHaveTextContent(/VW Transporter 2\.0 TDI.*zostało 16 dni.*KR 2M884.*Allianz.*ważne do/);
+});
+
+test('karta z liczbą: czytnik słyszy ją, gdy tekst jej nie powtarza, a pomija, gdy tekst mówi to samo', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  await user.click(screen.getByRole('button', { name: 'Do kiedy ważna jest legitymacja?' }));
+  const log = screen.getByRole('log');
+  // Ważność: zdanie pod kartą podaje tę samą datę.
+  await vi.waitFor(() => expect(log.querySelector('.chat-stat')).toHaveAttribute('aria-hidden', 'true'), { timeout: 3000 });
+  await user.type(screen.getByRole('textbox', { name: 'Twoje pytanie' }), 'O co chodzi z tym mandatem?{Enter}');
+  // Termin sprawy: tylko na karcie.
+  await vi.waitFor(() => expect(log.querySelectorAll('.chat-stat')).toHaveLength(2), { timeout: 3000 });
+  const deadline = log.querySelectorAll('.chat-stat')[1]!;
+  expect(deadline).not.toHaveAttribute('aria-hidden');
+  expect(deadline).toHaveTextContent(/Termin.*zostało 5 dni/);
 });

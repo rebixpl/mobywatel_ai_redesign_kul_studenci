@@ -61,7 +61,8 @@ test('po ukraińsku ekran sprawy i podpowiedź asystenta', async () => {
   await user.click(screen.getByRole('button', { name: 'Асистент' }));
   await user.click(screen.getByRole('button', { name: 'Що це за лист з податкової?' }));
   const log = screen.getByRole('log');
-  expect(await within(log).findByText(/Термін: пн\s23\.11/)).toBeInTheDocument();
+  // Termin stoi na karcie nad odpowiedzią (podpis i data po ukraińsku), nie w zdaniu.
+  await vi.waitFor(() => expect(log.querySelector('.chat-stat')).toHaveTextContent(/Термін\s*пн\s23\.11/), { timeout: 3000 });
   await user.click(within(log).getByRole('button', { name: 'Відкрити справу' }));
   expect(screen.getByRole('button', { name: 'Запитати про цю справу…' })).toBeInTheDocument();
   expect(screen.getByText('Термін')).toBeInTheDocument();

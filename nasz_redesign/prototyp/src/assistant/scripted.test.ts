@@ -55,10 +55,11 @@ test('odpowiedź zastępcza nie udaje wiedzy', async () => {
   expect(r.actions).toContainEqual({ kind: 'openTab', tab: 'services', label: 'Otwórz Usługi' });
 });
 
-test('skrót sprawy zawiera termin i źródła', async () => {
+test('skrót sprawy: termin stoi na karcie nad tekstem, więc tekst go nie powtarza; są źródła', async () => {
   const r = await scriptedProvider.reply(base('marta', 'Co to za pismo z Urzędu Skarbowego?'));
   expect(r.text).toMatch(/faktury za docieplenie domu/);
-  expect(r.text).toMatch(/Termin: pon\.\u00a023\.11, zostało 6 dni\./);
+  expect(r.stat).toEqual({ kind: 'figure', label: 'Termin', value: 'pon.\u00a023.11', due: 'zostało 6 dni', tone: 'warn' });
+  expect(r.text).not.toMatch(/Termin|23\.11|6 dni/);
   expect(r.sources).toContainEqual({
     label: 'Pismo z e‑Doręczeń',
     detail: 'Odebrano pon. 16.11',
@@ -196,7 +197,7 @@ test('w rozmowie prowadzonej przez agenta „o co chodzi w tej sprawie?” dotyc
     history: [{ id: 'g1', role: 'assistant', text: '', at: '', agent: { kind: 'step', caseId: 'jan-vat', stepId: 'firma' } }],
   };
   expect(matchRule(input)).toBe('case-what');
-  expect((await scriptedProvider.reply(input)).text).toMatch(/Termin: /);
+  expect((await scriptedProvider.reply(input)).stat).toMatchObject({ label: 'Termin' });
 });
 
 test('odpowiedzi z liczbą albo datą niosą ją osobno, do pokazania wizualnie', async () => {
@@ -208,6 +209,8 @@ test('odpowiedzi z liczbą albo datą niosą ją osobno, do pokazania wizualnie'
   expect(await stat('kacper', 'Do kiedy ważna jest legitymacja?')).toEqual({ kind: 'figure', label: 'Ważna do', value: '31.03.2027', due: 'zostały 134 dni', tone: 'ok' });
   expect(await stat('marta', 'Do kiedy ważny jest mój dowód?')).toEqual({ kind: 'figure', label: 'Ważny do', value: '20.05.2031', tone: 'ok' });
   expect(await stat('jan', 'Ile mam do zapłaty w ZUS?')).toMatchObject({ kind: 'figure', label: 'Do zapłaty', value: expect.stringMatching(/zł$/), due: 'zostały 3 dni', tone: 'warn' });
+  // Kwota i dni są na karcie; tekst dodaje tylko, za co i do kiedy.
+  expect((await scriptedProvider.reply(base('jan', 'Ile mam do zapłaty w ZUS?'))).text).toBe('Składki ZUS za październik. Termin: pt.\u00a020.11.');
   expect(await stat('marta', 'Dzień dobry')).toBeUndefined();
 });
 

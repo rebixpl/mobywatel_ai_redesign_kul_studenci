@@ -67,10 +67,6 @@ function day(now: Date, days: number, lang: Lang): string {
   return formatShort(addDays(now, days), lang).replace(' ', ' ');
 }
 
-function deadline(def: CaseDef, now: Date, lang: Lang): string {
-  return `${day(now, def.deadlineInDays, lang)}, ${relativeDue(def.deadlineInDays, lang)}`;
-}
-
 function formatSources(sources: Source[], fill: (text: string) => string): Source[] {
   return sources.map((s) => ({ ...s, label: fill(s.label), detail: s.detail && fill(s.detail) }));
 }
@@ -82,9 +78,9 @@ function caseReply(rule: 'case-what' | 'case-ignore' | 'case-how', input: Assist
   const sources = formatSources(def.sources, fill);
   const done = afterSend(def, input, tr);
   if (rule === 'case-what') {
-    const status = done ?? tr('Termin: {date}.', { date: deadline(def, input.now, lang) });
-    const stat = done ? undefined : deadlineFigure(tr('Termin'), input.now, def.deadlineInDays, lang);
-    return { text: `${fill(def.summary)} ${status}`, sources, actions: open, ...(stat ? { stat } : {}) };
+    // Termin stoi na karcie nad tekstem (data, dni, kolor), więc zdanie go nie powtarza; po wysłaniu mówimy, co dalej.
+    if (done) return { text: `${fill(def.summary)} ${done}`, sources, actions: open };
+    return { text: fill(def.summary), sources, actions: open, stat: deadlineFigure(tr('Termin'), input.now, def.deadlineInDays, lang) };
   }
   if (rule === 'case-ignore') {
     const text = done
@@ -295,10 +291,10 @@ function zusReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const item = zusItem(input.persona)!;
   if (input.paid?.includes(item.id)) return { text: tr('Składki są zapłacone.'), sources: [], actions: [] };
   const days = item.dueInDays ?? 0;
-  const when = `${day(input.now, days, lang)}, ${relativeDue(days, lang)}`;
   const fill = (s: string) => fillTemplate(tr(s), input.now, lang);
   return {
-    text: `${fill(item.title)}: ${formatPLN(item.amount ?? 0)}. ${tr('Termin: {date}.', { date: when })}`,
+    // Kwota i dni do terminu są na karcie; tekst mówi, za co i do kiedy.
+    text: `${fill(item.title)}. ${tr('Termin: {date}.', { date: day(input.now, days, lang) })}`,
     stat: { kind: 'figure', label: tr('Do zapłaty'), value: formatPLN(item.amount ?? 0), due: relativeDue(days, lang), tone: dueTone(days) ?? 'ok' },
     sources: formatSources(item.sources, fill),
     actions: [],

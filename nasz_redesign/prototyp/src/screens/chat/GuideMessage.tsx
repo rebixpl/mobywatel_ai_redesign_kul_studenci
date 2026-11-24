@@ -9,6 +9,7 @@ import { useApp, useCase } from '../../state/AppProvider';
 import { SEND_DELAY_MS, makeId, useSubmitCase } from '../../state/effects';
 import type { ChatMessage } from '../../state/types';
 import { Button } from '../../ui/Button';
+import { AssistantFace } from '../../ui/AssistantFace';
 import { ConsentCard } from '../../ui/ConsentCard';
 import { Icon } from '../../ui/Icon';
 import { StepView } from '../FlowScreen';
@@ -48,6 +49,48 @@ function useCatchFocus(enabled: boolean) {
     if (enabled && lost) ref.current?.focus({ preventScroll: true });
   });
   return ref;
+}
+
+/**
+ * Pierwsza wiadomość agenta jako plan: co już ma (z jakiego źródła) i o co zapyta. Pytania liczą się ze stanu sprawy,
+ * więc odhaczają się po odpowiedzi, a bieżące jest zaznaczone. Tekst wiadomości (`m.text`) zostaje dla historii rozmowy.
+ */
+export function PlanMessage({ m }: { m: ChatMessage }) {
+  const caseId = m.agent && 'caseId' in m.agent ? m.agent.caseId : '';
+  const { persona, now } = useApp();
+  const { def, state } = useCase(caseId);
+  const t = useT();
+  const have = reviewRows(def, state, persona, now, t.lang).filter((r) => !r.editStepId);
+  const current = state.status === 'draft' ? def.steps[state.stepIndex]?.id : undefined;
+  const label = (key: string) => t(key).replace(/:$/u, '');
+  return (
+    <div className="chat-msg bot">
+      <p className="chat-who" aria-hidden="true"><span className="ai-orb chat-av"><AssistantFace /></span>{t('Asystent AI')}</p>
+      <div className="chat-plan">
+        <span className="sr-only">{t('Asystent:')} </span>
+        <p>{t('Przygotuję to za Ciebie. Na końcu wszystko sprawdzisz i zatwierdzisz.')}</p>
+        {have.length ? (
+          <>
+            <p className="chat-plan-h">{label('Mam już:')}</p>
+            <ul className="chat-have">
+              {have.map((r) => (
+                <li key={r.label}><Icon name="check" /><small>{r.label}</small><span><span lang="pl">{r.value}</span><i> · {r.source}</i></span></li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        {/* Nagłówek pasuje też po odpowiedziach, gdy wszystkie pytania są odhaczone. */}
+        <p className="chat-plan-h">{t('Pytania do Ciebie')}</p>
+        <ol className="chat-need">
+          {def.steps.map((s) => (
+            <li key={s.id} lang="pl" className={state.answers[s.id] ? 'done' : s.id === current ? 'now' : ''}>
+              {state.answers[s.id] ? <Icon name="check" /> : <i aria-hidden="true" />}{fillTemplate(s.question, now)}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
 }
 
 /** Ramka kroku w czacie: bez nagłówka, linków i „Zapisz i wyjdź” (rozmowa sama jest zapisem). */
@@ -111,7 +154,7 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
   const status = sender.sending ? t('Wysyłam…')
     : sent ? (
       <>
-        <p><Icon name="check" /> <b>{fillTemplate(t(def.sentTitle), now, t.lang)}</b></p>
+        <p className="consent-ok"><Icon name="check" /> <b>{fillTemplate(t(def.sentTitle), now, t.lang)}</b></p>
         {state.reference ? <p>{t(def.refLabel)}: <span lang="pl">{state.reference}</span></p> : null}
         <Button variant="tint" onClick={() => onOpenCase(caseId)}>{t('Otwórz sprawę')}</Button>
       </>
@@ -129,9 +172,12 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
   return (
     <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
       <ConsentCard
-        heading={t(def.kind === 'payment' ? 'Gotowe do zapłaty' : 'Gotowe do wysłania')}
+        // Po wysłaniu nagłówek mówi, co się stało („Wysłane”, „Zapłacone”), a nie że karta czeka.
+        heading={sent ? fillTemplate(t(def.sentTitle), now, t.lang) : t(def.kind === 'payment' ? 'Gotowe do zapłaty' : 'Gotowe do wysłania')}
+        done={sent}
         title={fillTemplate(t(def.title), now, t.lang)}
-        to={def.authority}
+        // Przy płatności pieniądze idą do odbiorcy z wiersza niżej, nie do urzędu, który wystawił mandat.
+        to={def.kind === 'payment' ? undefined : def.authority}
         rows={reviewRows(def, state, persona, now, t.lang).map((r) => ({ ...r, editable: Boolean(r.editStepId) && latest && state.status === 'draft' }))}
         confirmLabel={t(state.status === 'notSent' ? 'Wyślij ponownie' : def.confirmLabel)}
         holdLabel={t(def.holdLabel)}
@@ -176,7 +222,8 @@ export function PaymentMessage({ m, latest }: { m: ChatMessage; latest: boolean 
   return (
     <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={-1}>
       <ConsentCard
-        heading={t('Gotowe do zapłaty')}
+        heading={t(paid ? 'Zapłacone' : 'Gotowe do zapłaty')}
+        done={paid}
         title={fillTemplate(t(item.title), now, t.lang)}
         to="Zakład Ubezpieczeń Społecznych"
         rows={[
@@ -187,7 +234,8 @@ export function PaymentMessage({ m, latest }: { m: ChatMessage; latest: boolean 
         confirmLabel={t('Zapłać {amount}', { amount })}
         holdLabel={t('Przytrzymaj, żeby zapłacić')}
         note={t('Z Twojego konta zejdzie {amount}. Przelewu nie da się cofnąć.', { amount })}
-        status={paying ? t('Płacę…') : paid ? <p><Icon name="check" /> <b>{t('Zapłacone')}</b></p>
+        // Krótka karta: po zapłacie wystarcza nagłówek „Zapłacone”, który cały czas widać.
+        status={paying ? t('Płacę…') : paid ? null
           : failed ? t('Brak połączenia. Przelew nie wyszedł, pieniądze są na Twoim koncie.') : null}
         canConfirm={!paid && !paying}
         attempt={failed}

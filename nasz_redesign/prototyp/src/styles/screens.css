@@ -300,7 +300,7 @@
   box-shadow:0 -12px 40px -12px rgba(8,16,36,.4);animation:sheet-up var(--dur-sheet-in) var(--ease-std)}
 .assistant-layer.closing{animation:sheet-down var(--dur-sheet-out) var(--ease-in) forwards}
 .assistant-layer>.screen{flex:1;min-height:0}
-.assistant-scroll{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;
+.assistant-scroll{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;
   padding-block:8px 28px;scroll-padding-block:8px 28px}
 .assistant-scroll>*{flex:none}
 @media (min-width:900px) and (min-height:620px){
@@ -396,3 +396,29 @@
 .consent-status{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-12);padding:8px 0;border-top:1px solid var(--n-line)}
 .consent .hold-btn{margin-top:6px}
 .consent-note{font-size:var(--fs-11);color:var(--n-mut)}
+/* Po wysłaniu albo zapłacie: zielony nagłówek i wynik; wynik nie chowa się pod cieniem pola pytania. */
+.consent.done>.ai-who,.consent-ok{color:var(--tint-green-fg)}
+.consent-ok{display:flex;align-items:center;gap:6px;font-size:var(--fs-13)}
+.consent-ok b{color:var(--n-ink)}
+.consent-status{scroll-margin-bottom:24px}
+.consent-status .n-btn{margin-top:6px}
+/* Plan agenta: co już ma (zielony znak, podpis, wartość ze źródłem) i pytania (kółko; bieżące w kolorze, odpowiedziane ze znakiem). */
+.chat-plan{display:flex;flex-direction:column;gap:10px}
+.chat-plan-h{margin-top:2px;font-size:var(--fs-11);font-weight:650;color:var(--n-mut)}
+.chat-have,.chat-need{display:flex;flex-direction:column;gap:10px}
+.chat-have li{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px}
+.chat-have .ic,.chat-need .ic{grid-row:1 / span 2;width:20px;height:20px;border-radius:50%;padding:3px;background:var(--tint-green-bg);color:var(--tint-green-fg)}
+.chat-have small{font-size:var(--fs-11);color:var(--n-mut)}
+.chat-have li>span{grid-column:2;font-size:var(--fs-12)}
+.chat-have i{font-style:normal;color:var(--n-mut)}
+.chat-need li{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px;align-items:start;font-size:var(--fs-12)}
+/* Numer kroku, nie kółko: puste kółko wyglądało jak pole wyboru do kliknięcia. */
+.chat-need{counter-reset:q}
+.chat-need li{counter-increment:q}
+.chat-need li>i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--n-rest);color:var(--n-mut);
+  font-style:normal;font-size:var(--fs-10);font-weight:700;font-variant-numeric:tabular-nums}
+.chat-need li>i::before{content:counter(q)}
+.chat-need li.now>i{background:var(--n-pri);color:var(--n-on-pri)}
+.chat-need li.now{font-weight:600}
+.chat-need li.done{color:var(--n-mut)}
+.app[data-contrast="on"] :is(.chat-have .ic,.chat-need .ic,.chat-need li>i){box-shadow:inset 0 0 0 1.5px currentColor}
