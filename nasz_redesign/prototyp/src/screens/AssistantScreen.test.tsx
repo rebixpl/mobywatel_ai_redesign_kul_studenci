@@ -48,7 +48,7 @@ test('„Zapytaj asystenta” z Usług wysyła wpisany tekst', async () => {
   await user.click(screen.getByRole('button', { name: 'Zapytaj asystenta' }));
   const log = screen.getByRole('log');
   expect(within(log).getByText('zgubiłam portfel')).toBeInTheDocument();
-  expect(await within(log).findByText(/zastrzec dokument i PESEL/)).toBeInTheDocument();
+  expect(await within(log).findByText(/zastrzeż dokument i PESEL/)).toBeInTheDocument();
 });
 
 test('podpowiedź nie otwiera klawiatury, a asystent pokazuje „Myślę…”', async () => {

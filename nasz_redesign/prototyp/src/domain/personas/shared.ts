@@ -90,6 +90,13 @@ interface DrivingInput {
   extra?: Field[]; status?: { tone: Tone; text: string }; relatedCaseIds?: string[];
 }
 
+/** Punkty karne z prawa jazdy i limit: w okresie próbnym 20, potem 24 (jedna reguła dla asystenta i usługi). */
+export function penaltyPoints(licence: DocumentDef): { points: number; max: number; probation: boolean } {
+  const value = (label: string) => licence.fields.find((f) => f.label === label)?.value;
+  const probation = Boolean(value('Okres próbny do'));
+  return { points: Number(value('Punkty karne') ?? 0), max: probation ? 20 : 24, probation };
+}
+
 export function mPrawoJazdy(i: DrivingInput): DocumentDef {
   return {
     id: 'prawo-jazdy',

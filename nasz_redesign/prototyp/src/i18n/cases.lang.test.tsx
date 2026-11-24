@@ -44,7 +44,7 @@ test('podpowiedź asystenta po angielsku daje tę samą regułę i angielską od
   await user.click(screen.getByRole('button', { name: 'How many penalty points do I have?' }));
   const log = screen.getByRole('log');
   expect(await within(log).findByText(/You have 3 penalty points\. During the probation period the limit is 20 points\./)).toBeInTheDocument();
-  expect(within(log).getByRole('button', { name: 'Show document' })).toBeInTheDocument();
+  expect(within(log).getByRole('button', { name: 'Go to the service: Penalty points' })).toBeInTheDocument();
 });
 
 test('niepasujące pytanie po angielsku dostaje angielską odpowiedź zastępczą', async () => {
@@ -52,7 +52,7 @@ test('niepasujące pytanie po angielsku dostaje angielską odpowiedź zastępcz�
   act(() => setLangForTest('en'));
   await user.click(screen.getByRole('button', { name: 'Assistant' }));
   await user.type(screen.getByRole('textbox', { name: 'Your question' }), 'What is the weather like?{Enter}');
-  expect(await within(screen.getByRole('log')).findByText(/I don't have a prepared answer/)).toBeInTheDocument();
+  expect(await within(screen.getByRole('log')).findByText(/I can't answer this question/)).toBeInTheDocument();
 });
 
 test('po ukraińsku ekran sprawy i podpowiedź asystenta', async () => {

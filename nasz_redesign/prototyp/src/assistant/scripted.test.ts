@@ -37,7 +37,9 @@ test('kontekst sprawy wystarcza do pytania o sprawę', () =>
 test('odpowiedź o punktach bierze dane właściwej osoby', async () => {
   const k = await scriptedProvider.reply(base('kacper', 'ile mam punktów?'));
   expect(k.text).toMatch(/3/); expect(k.text).toMatch(/20/);
-  expect(k.actions).toContainEqual({ kind: 'openDocument', documentId: 'prawo-jazdy', label: 'Pokaż dokument' });
+  // Punkty są w ewidencji kierowców i w usłudze „Punkty karne”, nie na karcie prawa jazdy.
+  expect(k.actions).toEqual([{ kind: 'openService', serviceId: 'punkty-karne', label: 'Przejdź do usługi: Punkty karne' }]);
+  expect(k.sources).toEqual([{ label: 'Ewidencja kierowców', icon: 'db' }]);
   const m = await scriptedProvider.reply(base('marta', 'ile mam punktów?'));
   expect(m.text).toMatch(/5/); expect(m.text).not.toMatch(/20/);
 });
@@ -50,7 +52,7 @@ test('pytanie o legitymację u osoby bez legitymacji', async () => {
 
 test('odpowiedź zastępcza nie udaje wiedzy', async () => {
   const r = await scriptedProvider.reply(base('marta', 'jaka będzie pogoda'));
-  expect(r.text).toMatch(/nie mam przygotowanej odpowiedzi/);
+  expect(r.text).toBe('Na to pytanie nie umiem odpowiedzieć. Zapytaj o swoją sprawę, dokumenty lub terminy albo poszukaj w Usługach.');
   expect(r.mode).toBe('scripted');
   expect(r.actions).toContainEqual({ kind: 'openTab', tab: 'services', label: 'Otwórz Usługi' });
 });
@@ -243,4 +245,23 @@ test('pytanie o sprawę pokazuje termin z dniami i kolorem; karty bliskich KDR j
   // Daty kart są na liście; tekst mówi o własnej karcie i o tej, która kończy się najwcześniej.
   expect(kdr.text).not.toMatch(/•/);
   expect(kdr.text).toMatch(/Najwcześniej kończy się karta: Zofia/);
+});
+
+test('rady o zgubionym dokumencie i podejrzanym SMS-ie mówią, gdzie to załatwić, bez przycisku do niedostępnej usługi', async () => {
+  const lost = await scriptedProvider.reply(base('jan', 'Zgubiłem portfel'));
+  expect(lost.text).toBe('Najpierw zastrzeż dokument i PESEL. Zrobisz to w każdym urzędzie gminy albo w swoim banku.');
+  expect(lost.actions).toEqual([]);
+  const sms = await scriptedProvider.reply(base('ewa', 'Dostałam dziwnego SMS-a'));
+  expect(sms.text).toBe('Nie klikaj linków z wiadomości. Podejrzany SMS przekaż bezpłatnie na numer 8080, do zespołu CERT Polska.');
+  expect(sms.actions).toEqual([]);
+});
+
+test('pytanie z działającego ekranu usługi (Rodzina, Historia pojazdu) nie mówi, że usługa jest niedostępna', async () => {
+  for (const serviceId of ['rodzina', 'historia-pojazdu']) {
+    const r = await scriptedProvider.reply(base('marta', 'Co mogę tu załatwić?', { serviceId }));
+    expect(r.text).not.toMatch(/niedostępna/);
+    expect(r.actions).toEqual([]);
+  }
+  const r = await scriptedProvider.reply(base('marta', 'Co mogę tu załatwić?', { serviceId: 'paszport' }));
+  expect(r.text).toMatch(/Ta usługa jest teraz niedostępna/);
 });

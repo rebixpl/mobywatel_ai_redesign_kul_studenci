@@ -130,3 +130,40 @@ test('pole „Zapytaj o tę usługę…” na ekranie usługi od razu pyta o tę
   await user.click(await within(log).findByRole('button', { name: 'Otwórz sprawę' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Urząd prosi o 3 faktury do ulgi w PIT-37' })).toBeInTheDocument();
 });
+
+test('Punkty karne pokazują liczbę z ewidencji kierowców, a nie „niedostępna”', async () => {
+  const m = renderWithApp(<Shell />, { persona: 'marta', now });
+  await m.user.click(screen.getByRole('button', { name: 'Usługi' }));
+  await m.user.click(screen.getByRole('button', { name: /^Punkty karne/ }));
+  expect(screen.getByText('5 z 24 punktów')).toBeInTheDocument();
+  expect(screen.queryByText(/niedostępna/)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Przejdź do sprawy' })).toBeNull();
+  m.unmount();
+
+  const k = renderWithApp(<Shell />, { persona: 'kacper', now });
+  await k.user.click(screen.getByRole('button', { name: 'Usługi' }));
+  await k.user.click(screen.getByRole('button', { name: /^Punkty karne/ }));
+  expect(screen.getByText('3 z 20 punktów')).toBeInTheDocument();
+  expect(screen.getByText('W okresie próbnym limit to 20 punktów.')).toBeInTheDocument();
+});
+
+test('Sprawdź OC pokazuje auta z datą OC i otwiera dokument pojazdu', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  await user.click(screen.getByRole('button', { name: 'Usługi' }));
+  await user.click(screen.getByRole('button', { name: /^Sprawdź OC/ }));
+  expect(screen.queryByText(/niedostępna/)).toBeNull();
+  const list = screen.getByRole('group', { name: 'Twoje pojazdy' });
+  expect(within(list).getByRole('button', { name: /Skoda Octavia.*OC do 02\.03\.2027/ })).toBeInTheDocument();
+  await user.click(within(list).getByRole('button', { name: /VW Transporter/ }));
+  expect(screen.getByText('OC ważne do')).toBeInTheDocument();
+});
+
+test('pytanie z ekranu Punktów karnych dostaje liczbę punktów, nie „niedostępna”', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Usługi' }));
+  await user.click(screen.getByRole('button', { name: /^Punkty karne/ }));
+  await user.click(screen.getByRole('button', { name: 'Zapytaj o tę usługę…' }));
+  const log = screen.getByRole('log');
+  await waitFor(() => expect(log).toHaveTextContent('Masz 5 punktów karnych.'));
+  expect(log).not.toHaveTextContent(/niedostępna/);
+});

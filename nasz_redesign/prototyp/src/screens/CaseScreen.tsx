@@ -119,7 +119,8 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
         <Group className="case-acts">
           <Row icon={{ name: 'doc', tint: 'blue' }} title={tr(def.sourceLinkLabel)} chevron onClick={openSource} />
           {isSent && !showSent ? <Row icon={{ name: 'send', tint: 'blue' }} title={sentLabel} chevron onClick={() => setShowSent(true)} /> : null}
-          <Row icon={{ name: 'history', tint: 'blue' }} title={tr('Historia działań')} chevron onClick={() => nav.sheet({ name: 'history', caseId })} />
+          {/* Pusta historia przeczyłaby osi („Pismo odebrane”), więc wiersz jest dopiero po pierwszym działaniu. */}
+          {state.log.length ? <Row icon={{ name: 'history', tint: 'blue' }} title={tr('Historia działań')} chevron onClick={() => nav.sheet({ name: 'history', caseId })} /> : null}
         </Group>
       </div>
     </div>

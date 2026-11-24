@@ -300,7 +300,6 @@ const uk: Record<string, string> = {
 
   // Historia działań
   'Historia działań': 'Історія дій',
-  'Jeszcze nic się nie wydarzyło.': 'Поки що нічого не сталося.',
   'Rozpoczęto': 'Розпочато',
   'Zapisano szkic': 'Чернетку збережено',
   'Przerwano na pytaniu potwierdzającym': 'Перервано на запитанні-підтвердженні',
@@ -657,7 +656,6 @@ const en: Record<string, string> = {
 
   // Historia działań
   'Historia działań': 'Activity history',
-  'Jeszcze nic się nie wydarzyło.': 'Nothing has happened yet.',
   'Rozpoczęto': 'Started',
   'Zapisano szkic': 'Draft saved',
   'Przerwano na pytaniu potwierdzającym': 'Stopped at the confirmation question',

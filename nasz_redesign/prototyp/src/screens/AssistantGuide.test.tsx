@@ -21,7 +21,7 @@ describe.each(Object.values(CASES).map((d) => [d.id, d] as const))('%s z czatu',
     expect(activeSteps()).toHaveLength(1);
     await answerSteps(user, def.id, def.steps.length);
     // Odpowiedzi w rozmowie nie trafiają do dostawcy odpowiedzi.
-    expect(log().queryByText(/nie mam przygotowanej odpowiedzi/)).toBeNull();
+    expect(log().queryByText(/nie umiem odpowiedzieć/)).toBeNull();
     expect(log().queryByText('Myślę…')).toBeNull();
     const card = screen.getByRole('group', { name: /Gotowe do/ });
     for (const row of def.review) expect(card).toHaveTextContent(row.label);
@@ -138,7 +138,7 @@ test('pytanie wpisane w trakcie: odpowiedź dostawcy, potem znów bieżący krok
   const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
   openGuide(jan.id);
   await user.type(screen.getByRole('textbox', { name: 'Twoje pytanie' }), 'O co chodzi w tej sprawie?{Enter}');
-  // Odpowiedź o prowadzonej sprawie, nie „nie mam przygotowanej odpowiedzi”.
+  // Odpowiedź o prowadzonej sprawie, nie „nie umiem odpowiedzieć”.
   await screen.findByText(/Urząd Skarbowy|urząd/i, { selector: '.chat-text p' }, { timeout: 3000 });
   await vi.waitFor(() => expect(document.querySelectorAll('.chat-log .chat-msg.bot').length).toBeGreaterThanOrEqual(4));
   expect(activeSteps()).toHaveLength(1);

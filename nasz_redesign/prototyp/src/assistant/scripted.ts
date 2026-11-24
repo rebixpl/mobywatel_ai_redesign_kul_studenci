@@ -10,6 +10,7 @@ import { hasKeyword, matchRule, startCase, zusItem } from './rules';
 import type { AnswerStat, StatRow } from './types';
 import { guideCaseId, guideIntro } from './guide';
 import { initialCaseState } from '../domain/caseEngine';
+import { penaltyPoints } from '../domain/personas/shared';
 import { normalize } from '../lib/text';
 import type { RuleId } from './rules';
 import type { AssistantAction, AssistantInput, AssistantProvider, AssistantReply } from './types';
@@ -18,8 +19,7 @@ type Draft = Omit<AssistantReply, 'mode' | 'simulatedThinkingMs'>;
 /** Tłumaczy szablon odpowiedzi na język rozmowy. */
 type Tr = (key: string, vars?: Vars) => string;
 
-const NO_ANSWER =
-  'Na to pytanie nie mam przygotowanej odpowiedzi w tej wersji. Zobacz Usługi albo zapytaj o swoją sprawę, dokumenty lub terminy.';
+const NO_ANSWER = 'Na to pytanie nie umiem odpowiedzieć. Zapytaj o swoją sprawę, dokumenty lub terminy albo poszukaj w Usługach.';
 
 const POINT_FORMS: Record<Lang, readonly [string, string, string]> = {
   pl: ['punkt karny', 'punkty karne', 'punktów karnych'],
@@ -95,15 +95,16 @@ function caseReply(rule: 'case-what' | 'case-ignore' | 'case-how', input: Assist
 function pointsReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   const licence = doc(input.persona, 'prawo-jazdy');
   if (!licence) return { text: tr('Nie widzę prawa jazdy w Twoich dokumentach.'), sources: [], actions: [] };
-  const n = Number(field(licence, 'Punkty karne') ?? 0);
+  const { points: n, max, probation: onProbation } = penaltyPoints(licence);
   const count = n === 0
     ? tr('Nie masz punktów karnych.')
     : tr('Masz {n} {word}.', { n, word: plural(lang, n, POINT_FORMS[lang]) });
-  const probation = field(licence, 'Okres próbny do') ? ` ${tr('W okresie próbnym limit to 20 punktów.')}` : '';
-  const max = probation ? 20 : 24;
+  const probation = onProbation ? ` ${tr('W okresie próbnym limit to 20 punktów.')}` : '';
   const tone = n >= max * 0.75 ? 'alert' : n >= max / 2 ? 'warn' : 'ok';
   return {
-    text: count + probation, sources: [{ label: 'mPrawo jazdy', icon: 'cards' }], actions: [showDocument(licence.id, tr)],
+    // Liczba jest w ewidencji kierowców i w usłudze „Punkty karne”; karta prawa jazdy jej nie pokazuje.
+    text: count + probation, sources: [{ label: tr('Ewidencja kierowców'), icon: 'db' }],
+    actions: [{ kind: 'openService', serviceId: 'punkty-karne', label: tr('Przejdź do usługi: Punkty karne') }],
     stat: { kind: 'meter', value: n, max, tone },
   };
 }
@@ -342,17 +343,9 @@ function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
           actions: [],
         };
       }
-      return {
-        text: tr('Najpierw warto zastrzec dokument i PESEL.'),
-        sources: [],
-        actions: [{ kind: 'openService', serviceId: 'zastrzez-dokument', label: tr('Przejdź do usługi: Zastrzeż dokument') }],
-      };
+      return { text: tr('Najpierw zastrzeż dokument i PESEL. Zrobisz to w każdym urzędzie gminy albo w swoim banku.'), sources: [], actions: [] };
     case 'sms':
-      return {
-        text: tr('Nie klikaj linków z wiadomości. Podejrzany SMS możesz zgłosić w usłudze Bezpiecznie w sieci.'),
-        sources: [],
-        actions: [{ kind: 'openService', serviceId: 'bezpiecznie-w-sieci', label: tr('Przejdź do usługi: Bezpiecznie w sieci') }],
-      };
+      return { text: tr('Nie klikaj linków z wiadomości. Podejrzany SMS przekaż bezpłatnie na numer 8080, do zespołu CERT Polska.'), sources: [], actions: [] };
     case 'hello':
       return {
         text: [tr('Mogę pomóc na przykład w takich sprawach:'), ...input.persona.assistantSuggestions.map((s) => `• ${tr(s)}`)].join('\n'),
@@ -360,9 +353,14 @@ function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
         actions: [],
       };
     case 'service': {
+      // Usługi, które pokazują dane osoby, odpowiadają tymi danymi.
+      if (input.context?.serviceId === 'punkty-karne') return pointsReply(input, tr, lang);
+      if (input.context?.serviceId === 'sprawdz-oc') return vehicleReply('oc', input, tr, lang);
       const service = SERVICES.find((x) => x.id === input.context?.serviceId);
       const hero = CASES[input.persona.heroCaseId];
       if (!service || !hero) return { text: tr(NO_ANSWER), sources: [], actions: [] };
+      // Ekran tych usług sam pokazuje listę (sprawy rodzinne, auta osoby), więc wystarczy opis.
+      if (service.id === 'rodzina' || service.id === 'historia-pojazdu') return { text: `${tr(service.title)}: ${tr(service.description)}`, sources: [], actions: [] };
       const works = tr('Możesz przejść do swojej sprawy „{title}”.', { title: fillTemplate(tr(hero.title), input.now, lang) });
       return {
         text: `${tr(service.title)}: ${tr(service.description)} ${tr('Ta usługa jest teraz niedostępna.')} ${works}`,

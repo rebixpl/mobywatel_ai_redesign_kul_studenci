@@ -39,7 +39,12 @@ test('pismo otwiera się i znika z nieprzeczytanych', async () => {
   expect(screen.getByRole('button', { name: 'Skrzynka, brak nieprzeczytanych' })).toBeInTheDocument();
 });
 
-test('historia działań: pusta, potem z wpisami od najnowszego', async () => {
+test('bez żadnego działania nie ma wiersza „Historia działań” (oś już mówi, że pismo odebrane)', () => {
+  renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now });
+  expect(screen.queryByRole('button', { name: 'Historia działań' })).toBeNull();
+});
+
+test('historia działań: wpisy od najnowszego', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'kacper', now, storage: storageWithSentCase('kacper', 'kacper-mandat') });
   await user.click(screen.getByRole('button', { name: /Mandat 200 zł/ }));
   await user.click(screen.getByRole('button', { name: 'Historia działań' }));

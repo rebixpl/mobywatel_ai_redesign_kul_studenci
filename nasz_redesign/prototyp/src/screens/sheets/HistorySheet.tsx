@@ -36,19 +36,16 @@ export function HistorySheet({ caseId }: { caseId: string }) {
   if (!def) return null;
   return (
     <Sheet title={t('Historia działań')} onClose={nav.closeSheet}>
-      {log.length === 0 ? (
-        <p className="n-note">{t('Jeszcze nic się nie wydarzyło.')}</p>
-      ) : (
-        <Group>
-          <ul className="history">
-            {[...log].reverse().map((e, i) => (
-              <li key={i} className="n-r">
-                <span className="tx"><b>{t(e.type === 'delivered' ? def.deliveredLabel : TEXT[e.type])}</b><small>{when(e.at, now, t.lang)}</small></span>
-              </li>
-            ))}
-          </ul>
-        </Group>
-      )}
+      {/* Arkusz otwiera się tylko z wiersza, który jest dopiero po pierwszym działaniu, więc log nie jest pusty. */}
+      <Group>
+        <ul className="history">
+          {[...log].reverse().map((e, i) => (
+            <li key={i} className="n-r">
+              <span className="tx"><b>{t(e.type === 'delivered' ? def.deliveredLabel : TEXT[e.type])}</b><small>{when(e.at, now, t.lang)}</small></span>
+            </li>
+          ))}
+        </ul>
+      </Group>
     </Sheet>
   );
 }
