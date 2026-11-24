@@ -50,8 +50,8 @@ export const kacperMandat: CaseDef = {
       yes: 'Tak, mój',
       no: 'Nie zgadzam się',
       exit: {
-        title: 'Tego nie załatwisz w prototypie',
-        body: 'Jeśli nie zgadzasz się z mandatem, sprawę rozpatruje sąd. Prototyp nie pokazuje tej ścieżki. Nic nie zostało zapłacone.',
+        title: 'Tego tutaj nie załatwisz',
+        body: 'Jeśli nie zgadzasz się z mandatem, sprawę rozpatruje sąd. Tej ścieżki nie przejdziesz w aplikacji. Nic nie zostało zapłacone.',
       },
     },
     platnosc,

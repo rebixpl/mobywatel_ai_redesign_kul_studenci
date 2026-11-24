@@ -343,7 +343,7 @@ function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
         };
       }
       return {
-        text: tr('Najpierw warto zastrzec dokument i PESEL. W prototypie te usługi są tylko pokazane.'),
+        text: tr('Najpierw warto zastrzec dokument i PESEL.'),
         sources: [],
         actions: [{ kind: 'openService', serviceId: 'zastrzez-dokument', label: tr('Przejdź do usługi: Zastrzeż dokument') }],
       };

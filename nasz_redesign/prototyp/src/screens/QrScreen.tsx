@@ -63,7 +63,7 @@ export function QrScreen() {
       </div>
       <div className="n-pad">
         {mode === 'show' ? <ShowCode /> : null}
-        {mode === 'scan' ? <Callout kind="info"><p>{t('Skanowanie nie działa w prototypie, bo prototyp nie używa kamery.')}</p></Callout> : null}
+        {mode === 'scan' ? <Callout kind="info"><p>{t('Skanowanie jest niedostępne. Aplikacja nie używa kamery.')}</p></Callout> : null}
       </div>
     </div>
   );

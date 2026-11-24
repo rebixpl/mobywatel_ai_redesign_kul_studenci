@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { plural } from '../i18n';
+import { CASES } from '../domain/cases';
 import { SERVICES, SERVICE_GROUPS } from '../domain/services';
 import type { ServiceDef } from '../domain/types';
 import { useT } from '../i18n/useT';
+import { relativeDue } from '../lib/dates';
 import { normalize } from '../lib/text';
 import { useApp } from '../state/AppProvider';
 import { useOpenService } from '../state/effects';
@@ -23,7 +25,7 @@ const SUGGEST = ['dowod-osobisty', 'zastrzez-pesel', 'mandaty'];
 const OUT_MS = 180;
 
 export function ServicesScreen() {
-  const { persona } = useApp();
+  const { persona, personaState } = useApp();
   const nav = useNav();
   const t = useT();
   const open = useOpenService();
@@ -39,6 +41,12 @@ export function ServicesScreen() {
   const matcher = (qq: string) => (s: ServiceDef) => qq === '' || [s.title, t(s.title)].some((x) => normalize(x).includes(qq));
   const match = matcher(q);
   const mine = (s: ServiceDef) => s.caseIds.includes(persona.heroCaseId);
+  // Usługa ze sprawą tej osoby mówi, co ze sprawą: ile zostało dni albo że już wysłana.
+  const hero = CASES[persona.heroCaseId];
+  const heroStatus = personaState.cases[persona.heroCaseId]?.status;
+  const heroLine = !hero ? undefined
+    : heroStatus === 'sent' || heroStatus === 'delivered' ? t(hero.sentTitle)
+    : relativeDue(hero.deadlineInDays, t.lang).replace(/^./, (c) => c.toUpperCase());
   const FOR_YOU = 'Dla Ciebie';
   const keys = (m: (s: ServiceDef) => boolean) => new Set([
     ...SERVICES.filter((s) => mine(s) && m(s)).map((s) => `${FOR_YOU}/${s.id}`),
@@ -64,7 +72,7 @@ export function ServicesScreen() {
 
   const row = (g: string) => (s: ServiceDef) => (
     <Row key={s.id} entering={entering.has(`${g}/${s.id}`)} icon={{ name: s.icon, tint: s.tint }} title={t(s.title)} chevron onClick={() => open(s.id)}
-      leaving={!match(s)} subtitle={mine(s) ? t('Działa w prototypie') : undefined} />
+      leaving={!match(s)} subtitle={mine(s) ? heroLine : undefined} />
   );
 
   return (

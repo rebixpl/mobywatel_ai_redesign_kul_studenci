@@ -48,7 +48,7 @@ export const ewaDowod: CaseDef = {
       no: 'Coś się zmieniło',
       exit: {
         title: 'Najpierw trzeba zaktualizować dane',
-        body: 'Zmianę nazwiska lub innych danych zgłasza się przed złożeniem wniosku. Tego kroku prototyp nie pokazuje. Wniosek nie został wysłany.',
+        body: 'Zmianę nazwiska lub innych danych zgłasza się przed złożeniem wniosku. Tego nie załatwisz w aplikacji. Wniosek nie został wysłany.',
       },
     },
     {

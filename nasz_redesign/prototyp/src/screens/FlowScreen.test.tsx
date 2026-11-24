@@ -21,7 +21,7 @@ test('Marta przechodzi trzy pytania i trafia na sprawdzenie', async () => {
 test('„nie” pokazuje wyjście bez wysyłki i pozwala wrócić', async () => {
   const { user } = renderWithApp(<FlowScreen caseId="kacper-mandat" />, { persona: 'kacper', now, storage: storageWithDraft('kacper', 'kacper-mandat', 0) });
   await user.click(screen.getByRole('button', { name: 'Nie zgadzam się' }));
-  expect(screen.getByRole('heading', { level: 1, name: 'Tego nie załatwisz w prototypie' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Tego tutaj nie załatwisz' })).toBeInTheDocument();
   expect(screen.getByText(/Nic nie zostało zapłacone/)).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Wróć do pytania' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Czy to Twój mandat?' })).toBeInTheDocument();

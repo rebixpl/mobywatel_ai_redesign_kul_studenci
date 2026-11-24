@@ -71,15 +71,16 @@ describe('Kod QR', () => {
   test('skanowanie mówi wprost, że kamera nie jest używana', () => {
     renderWithApp(<QrScreen />, { persona: 'marta', now });
     fireEvent.click(screen.getByRole('button', { name: /Zeskanuj kod/ }));
-    expect(screen.getByText('Skanowanie nie działa w prototypie, bo prototyp nie używa kamery.')).toBeInTheDocument();
+    expect(screen.getByText('Skanowanie jest niedostępne. Aplikacja nie używa kamery.')).toBeInTheDocument();
   });
 });
 
-test('usługi, które działają w prototypie, są oznaczone', () => {
+test('usługa ze sprawą osoby pokazuje stan tej sprawy, bez dopisku o prototypie', () => {
   renderWithApp(<ServicesScreen />, { persona: 'marta', now });
   const working = screen.getAllByRole('button', { name: /Odpowiedz na pismo/ });
-  working.forEach((b) => expect(b).toHaveTextContent('Działa w prototypie'));
-  expect(screen.getByRole('button', { name: /Zastrzeż PESEL/ })).not.toHaveTextContent('Działa w prototypie');
+  working.forEach((b) => expect(b).toHaveTextContent('Zostało 6 dni'));
+  expect(screen.queryByText(/prototyp/i)).toBeNull();
+  expect(screen.getByRole('button', { name: /Zastrzeż PESEL/ })).not.toHaveTextContent('Zostało');
 });
 
 test('przy pisaniu wiersze, które odpadają, chwilę się zwijają i nie da się ich kliknąć', async () => {
