@@ -147,3 +147,10 @@ describe('źródło prowadzi do siebie', () => {
     expect(await screen.findByRole('heading', { level: 1, name: /Toyota Corolla|Pojazd/ })).toBeInTheDocument();
   });
 });
+
+test('w „Nie musisz nic robić” czas mówi, od kiedy trwa stan („ZUS rozpatruje”, „od 7 dni”)', () => {
+  renderWithApp(<Shell />, { persona: 'marta', now });
+  const row = within(screen.getByRole('group', { name: 'Nie musisz nic robić' })).getByRole('button', { name: /800\+ dla Heleny/ });
+  expect(row).toHaveTextContent('od 7 dni');
+  expect(row).not.toHaveTextContent('dni temu');
+});

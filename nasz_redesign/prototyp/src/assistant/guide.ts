@@ -88,7 +88,7 @@ const LEFT: readonly [string, string, string] = ['Zostało {n} pytanie.', 'Zosta
 export function heroAgentLine(def: CaseDef, state: CaseState, lang: Lang): string | null {
   if (state.status !== 'new' && state.status !== 'draft') return null;
   const left = def.steps.filter((s) => !state.answers[s.id]).length;
-  const has = translate(lang, 'Agent ma {what}.', { what: translate(lang, def.agentHas) });
+  const has = translate(lang, 'Asystent ma {what}.', { what: translate(lang, def.agentHas) });
   const rest = left ? translate(lang, plural(lang, left, LEFT), { n: left }) : translate(lang, 'Zostało sprawdzenie i wysłanie.');
   return `${has} ${rest}`;
 }

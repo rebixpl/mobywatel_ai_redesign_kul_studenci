@@ -82,6 +82,13 @@ export function relativeAgo(n: number, lang: Lang = 'pl'): string {
   return lang === 'pl' ? `${n} dni temu` : lang === 'uk' ? `${days(lang, n)} тому` : `${days(lang, n)} ago`;
 }
 
+/** Od kiedy trwa stan, np. „ZUS rozpatruje” → „od 7 dni”. */
+export function relativeSince(n: number, lang: Lang = 'pl'): string {
+  if (lang === 'pl') return n <= 0 ? 'od dziś' : n === 1 ? 'od wczoraj' : `od ${n} dni`;
+  if (lang === 'uk') return n <= 0 ? 'від сьогодні' : n === 1 ? 'від учора' : `уже ${days(lang, n)}`;
+  return n <= 0 ? 'since today' : n === 1 ? 'since yesterday' : `for ${days(lang, n)}`;
+}
+
 /** Nazwa miesiąca w mianowniku, małą literą, przesunięta o `offset` miesięcy. */
 export function monthName(base: Date, offset: number, lang: Lang = 'pl'): string {
   const index = (((base.getMonth() + offset) % 12) + 12) % 12;

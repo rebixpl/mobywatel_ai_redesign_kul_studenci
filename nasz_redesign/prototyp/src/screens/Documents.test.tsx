@@ -303,19 +303,20 @@ test('mDowód ma w stopce karty status z zegarem i skrót Kod QR; pojazd ma w st
   // Sekcje jak w „Moich pojazdach”, a termin OC prowadzi do przypomnienia z ekranu Dziś.
   expect([...v.container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(
     ['Badanie techniczne', 'Ubezpieczenie OC', 'Dowód rejestracyjny', 'Dane pojazdu']);
-  expect([...v.container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Historia pojazdu', 'Sprawdź OC', 'mStłuczka']);
+  // Kółko jest tylko wtedy, gdy prowadzi dokądś („mStłuczka” kończyła się na „niedostępna”).
+  expect([...v.container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Historia pojazdu', 'Sprawdź OC']);
   const reminder = v.container.querySelector('.doc-reminder')!;
   expect(reminder).toHaveTextContent('Polisa w Warcie. Zwykle przedłuża się sama, jeśli jej nie wypowiesz.');
   // Okrągłe przyciski zaraz pod kartą, przypomnienie pod nimi.
   expect(reminder.compareDocumentPosition(v.container.querySelector('.n-short')!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
 });
 
-test('mDowód: data ważności tylko w stopce, 4 kółka skrótów, „Sprawdź PESEL” jako wiersz w Usługach', () => {
+test('mDowód: data ważności tylko w stopce, bez kółek i wierszy prowadzących do „niedostępna”', () => {
   const { container, unmount } = renderWithApp(<DocumentScreen documentId="mdowod" />, { persona: 'marta', now });
   expect(screen.queryByText('Dowód ważny do')).toBeNull();
   expect(screen.getAllByText(/20\.05\.2031/)).toHaveLength(1);
-  expect([...container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Kod QR', 'Zastrzeż dokument', 'Nowy dowód']);
-  expect(within(screen.getByRole('group', { name: 'Usługi' })).getByRole('button', { name: /Sprawdź PESEL/ })).toBeInTheDocument();
+  expect([...container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Kod QR']);
+  expect(screen.queryByRole('group', { name: 'Usługi' })).toBeNull();
   unmount();
   // U Kacpra w stopce prawa jazdy są punkty, więc „Ważne do” zostaje w danych.
   renderWithApp(<DocumentScreen documentId="prawo-jazdy" />, { persona: 'kacper', now });
@@ -363,4 +364,13 @@ test('historia pojazdu z Usług: lista aut osoby zamiast „usługa nie działa�
   const list = within(screen.getByRole('group', { name: 'Twoje pojazdy' }));
   await user.click(list.getByRole('button', { name: /VW Transporter/ }));
   expect(screen.getByRole('heading', { name: 'VW Transporter 2.0 TDI' })).toBeInTheDocument();
+});
+
+test('w stosie Dokumentów pod kartą nie ma kółek, które kończą się na „niedostępna”', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  expect(screen.queryByRole('button', { name: 'Zastrzeż dokument' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Sprawdź PESEL' })).toBeNull();
+  expect(container.querySelector('.n-short')).toBeNull();
+  // Ewa ma sprawę nowego dowodu, więc jej kółko „Nowy dowód” zostaje (osobny test wyżej je klika).
 });

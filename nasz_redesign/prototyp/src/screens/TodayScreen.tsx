@@ -2,7 +2,7 @@ import { CASES } from '../domain/cases';
 import { heroAgentLine } from '../assistant/guide';
 import { currentStage, dueTone, heroAction, needsDecision, stageLabel } from '../domain/caseSelectors';
 import type { CaseState, TodayItem } from '../domain/types';
-import { addDays, countdown, formatLong, formatShort, monthShort, relativeAgo, relativeDue } from '../lib/dates';
+import { addDays, countdown, formatLong, formatShort, monthShort, relativeDue, relativeSince } from '../lib/dates';
 import { formatPLN } from '../lib/text';
 import { fillTemplate } from '../lib/template';
 import type { T } from '../i18n/useT';
@@ -181,7 +181,7 @@ export function TodayScreen() {
               lead={quietDot}
               title={tt(item.title)}
               subtitle={tt(item.subtitle)}
-              trailing={item.agoDays !== undefined ? relativeAgo(item.agoDays, t.lang) : undefined}
+              trailing={item.agoDays !== undefined ? relativeSince(item.agoDays, t.lang) : undefined}
               onClick={() => nav.sheet({ name: 'sources', itemId: item.id })}
             />
           ))}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Field } from '../domain/types';
 import { CASES } from '../domain/cases';
+import { serviceWorks } from '../domain/services';
 import { useT } from '../i18n/useT';
 import { fillTemplate } from '../lib/template';
 import { maskSensitive } from '../lib/text';
@@ -89,8 +90,9 @@ export function DocumentScreen({ documentId, reveal, relative }: { documentId: s
   });
   // Kod QR, skrót ekranu i usługi: najwyżej 3 kółka usług (jak przy KDR); reszta idzie jako wiersze pod danymi.
   const room = 4 - (person ? 1 : 0) - 1;
-  const circles = doc.shortcuts.slice(0, room);
-  const more = doc.shortcuts.slice(room).filter((s) => s.serviceId);
+  const services = doc.shortcuts.filter((s) => s.serviceId && serviceWorks(s.serviceId, persona));
+  const circles = services.slice(0, room);
+  const more = services.slice(room);
   const hasSensitive = rest.some((f) => f.sensitive);
 
   return (

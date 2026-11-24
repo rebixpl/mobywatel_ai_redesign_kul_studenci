@@ -106,7 +106,7 @@ test('activeGuideId: po odłożeniu sprawy żaden dymek nie jest aktywny', () =>
 });
 
 describe('heroAgentLine', () => {
-  const JAN_HAS = 'Agent ma fakturę FV 114/2026 i szkic wyjaśnienia.';
+  const JAN_HAS = 'Asystent ma fakturę FV 114/2026 i szkic wyjaśnienia.';
   test('Jan przed startem: co agent ma i ile pytań zostało', () =>
     expect(heroAgentLine(jan, initialCaseState(jan), 'pl')).toBe(`${JAN_HAS} Zostały 4 pytania.`));
   test('po odpowiedzi liczba pytań spada, odmiana też', () => {
@@ -119,7 +119,7 @@ describe('heroAgentLine', () => {
     expect(heroAgentLine(jan, sent, 'pl')).toBeNull();
   });
   test('po angielsku przetłumaczona', () =>
-    expect(heroAgentLine(jan, initialCaseState(jan), 'en')).toBe('The agent has invoice FV 114/2026 and a draft explanation. 4 questions left.'));
+    expect(heroAgentLine(jan, initialCaseState(jan), 'en')).toBe('The assistant has invoice FV 114/2026 and a draft explanation. 4 questions left.'));
   test.each(Object.values(CASES).map((d) => [d.id, d] as const))('%s ma linijkę przed startem', (_id, def) =>
-    expect(heroAgentLine(def, initialCaseState(def), 'pl')).toMatch(/^Agent ma .+\. Zosta(ło|ły) \d+ pyta/));
+    expect(heroAgentLine(def, initialCaseState(def), 'pl')).toMatch(/^Asystent ma .+\. Zosta(ło|ły) \d+ pyta/));
 });

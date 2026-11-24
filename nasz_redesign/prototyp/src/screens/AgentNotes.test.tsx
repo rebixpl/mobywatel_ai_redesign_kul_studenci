@@ -6,7 +6,7 @@ const now = new Date(2026, 10, 17, 9, 41);
 
 test('Dziś Jana: streszczenie asystenta z iskrą AI i linijką agenta', () => {
   renderWithApp(<Shell />, { persona: 'jan', now });
-  const note = screen.getByText('Agent ma fakturę FV 114/2026 i szkic wyjaśnienia. Zostały 4 pytania.').closest('.n-hnote')!;
+  const note = screen.getByText('Asystent ma fakturę FV 114/2026 i szkic wyjaśnienia. Zostały 4 pytania.').closest('.n-hnote')!;
   expect(note.querySelector('.ai-who .ic')).not.toBeNull();
   expect(note.textContent).toMatch(/Urząd prosi o wyjaśnienie/);
 });
@@ -14,7 +14,7 @@ test('Dziś Jana: streszczenie asystenta z iskrą AI i linijką agenta', () => {
 test('Dziś po angielsku: linijka agenta przetłumaczona', () => {
   renderWithApp(<Shell />, { persona: 'jan', now });
   act(() => setLangForTest('en'));
-  expect(screen.getByText('The agent has invoice FV 114/2026 and a draft explanation. 4 questions left.')).toBeInTheDocument();
+  expect(screen.getByText('The assistant has invoice FV 114/2026 and a draft explanation. 4 questions left.')).toBeInTheDocument();
 });
 
 test('pismo Jana: streszczenie agenta nad treścią pisma', () => {

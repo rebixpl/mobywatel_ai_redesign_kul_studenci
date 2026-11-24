@@ -1,4 +1,4 @@
-import { addDays, formatShort, formatLong, formatNumeric, relativeDue, relativeAgo, monthName, countdown, monthShort } from './dates';
+import { addDays, formatShort, formatLong, formatNumeric, relativeDue, relativeAgo, relativeSince, monthName, countdown, monthShort } from './dates';
 
 const now = new Date(2026, 10, 17, 9, 41); // wt. 17.11.2026
 
@@ -34,6 +34,14 @@ test('ile dni temu', () => {
   expect(relativeAgo(0)).toBe('dziś');
   expect(relativeAgo(1)).toBe('wczoraj');
   expect(relativeAgo(7)).toBe('7 dni temu');
+});
+
+test('od ilu dni trwa stan („ZUS rozpatruje od 7 dni”)', () => {
+  expect(relativeSince(0)).toBe('od dziś');
+  expect(relativeSince(1)).toBe('od wczoraj');
+  expect(relativeSince(7)).toBe('od 7 dni');
+  expect(relativeSince(7, 'en')).toBe('for 7 days');
+  expect(relativeSince(1, 'en')).toBe('since yesterday');
 });
 
 test('miesiące', () => {

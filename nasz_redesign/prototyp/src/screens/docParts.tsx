@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Children, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { DocShortcut, DocumentDef, IconName, Persona } from '../domain/types';
 import { localeOf } from '../i18n';
@@ -6,6 +6,8 @@ import type { T } from '../i18n/useT';
 import { useT } from '../i18n/useT';
 import { fillTemplate } from '../lib/template';
 import { useOpenService } from '../state/effects';
+import { useApp } from '../state/AppProvider';
+import { serviceWorks } from '../domain/services';
 import { Icon } from '../ui/Icon';
 
 /** Główna linia przedniej karty: osoba albo (dla pojazdu) model i numer rejestracyjny. */
@@ -61,13 +63,18 @@ export function Shortcuts({ doc, items = doc.shortcuts, onQr, children }: {
   doc: DocumentDef; items?: DocShortcut[]; onQr?: () => void; children?: ReactNode;
 }) {
   const open = useOpenService();
+  const { persona } = useApp();
   const t = useT();
+  // Bez kółek, które kończą się na „Ta usługa jest teraz niedostępna”.
+  const services = items.filter((s) => s.serviceId && serviceWorks(s.serviceId, persona));
+  const screenShortcuts = Children.toArray(children);
+  if (!onQr && !screenShortcuts.length && !services.length) return null;
   return (
     <div className="n-short">
       {onQr ? <ShortcutButton icon="qr" label={t('Kod QR')} onClick={onQr} /> : null}
-      {children}
-      {items.map((s) => (
-        <ShortcutButton key={s.label} icon={s.icon} label={t(s.label)} onClick={s.serviceId ? () => open(s.serviceId!) : undefined} />
+      {screenShortcuts}
+      {services.map((s) => (
+        <ShortcutButton key={s.label} icon={s.icon} label={t(s.label)} onClick={() => open(s.serviceId!)} />
       ))}
     </div>
   );

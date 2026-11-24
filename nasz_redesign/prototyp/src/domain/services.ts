@@ -1,4 +1,4 @@
-import type { ServiceDef } from './types';
+import type { Persona, ServiceDef } from './types';
 
 /** Kolor ikony = grupa (fiolet ochrona danych, niebieski urzędowe, bursztyn kierowcy, zieleń zdrowie,
  * morski bezpieczeństwo); czerwień tylko dla alarmu. */
@@ -54,3 +54,11 @@ export const SERVICES: ServiceDef[] = [
   { id: 'szkolenia-obronne', group: 'Bezpieczeństwo', title: 'Szkolenia obronne', icon: 'flag', tint: 'teal', caseIds: [],
     description: 'Informacje o szkoleniach z zakresu obronności i zapisach na nie.' },
 ];
+
+/** Usługi z własnym ekranem (ServiceScreen); pozostałe mówią „Ta usługa jest teraz niedostępna”. */
+const OWN_SCREEN = ['rodzina', 'historia-pojazdu', 'punkty-karne', 'sprawdz-oc'];
+
+/** Usługa prowadzi dokądś: ma własny ekran albo sprawę tej osoby. Kółka pod dokumentem są tylko dla takich usług. */
+export function serviceWorks(serviceId: string, persona: Persona): boolean {
+  return OWN_SCREEN.includes(serviceId) || Boolean(SERVICES.find((s) => s.id === serviceId)?.caseIds.includes(persona.heroCaseId));
+}
