@@ -66,8 +66,8 @@ export function ServiceScreen({ serviceId }: { serviceId: string }) {
         {service ? <p className="svc-lead">{t(service.description)}</p> : null}
         {serviceId === 'rodzina' ? <FamilyServices /> : serviceId === 'historia-pojazdu' ? <VehicleList /> : (
           <p className="svc-note">
-            {t('W tym pokazie tej usługi nie da się otworzyć.')}
-            {hero ? ` ${t('Działa sprawa „{title}”.', { title: fillTemplate(t(hero.title), now, t.lang) })}` : null}
+            {t('Ta usługa jest teraz niedostępna.')}
+            {hero ? ` ${t('Możesz przejść do swojej sprawy „{title}”.', { title: fillTemplate(t(hero.title), now, t.lang) })}` : null}
           </p>
         )}
       </div>

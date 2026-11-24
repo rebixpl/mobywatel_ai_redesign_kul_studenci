@@ -28,7 +28,8 @@ test('usługa bez sprawy otwiera ekran poza zakresem, ze sprawą – sprawę', a
   expect(screen.getByRole('heading', { level: 1, name: 'Zastrzeż PESEL' })).toBeInTheDocument();
   expect(screen.getByText('Blokuje użycie Twojego numeru PESEL, na przykład przy zaciąganiu kredytu.')).toBeInTheDocument();
   // Pusty stan z drogą dalej: zamiast powrotu (jest strzałka) działająca sprawa tej osoby i asystent.
-  expect(screen.getByText('W tym pokazie tej usługi nie da się otworzyć. Działa sprawa „Mandat 200 zł”.')).toBeInTheDocument();
+  expect(screen.getByText('Ta usługa jest teraz niedostępna. Możesz przejść do swojej sprawy „Mandat 200 zł”.')).toBeInTheDocument();
+  expect(screen.queryByText(/pokaz|prototyp/i)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Wróć do usług' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Zapytaj o tę usługę…' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Przejdź do sprawy' }));
@@ -100,7 +101,7 @@ test('Rodzina to lista usług jak w aplikacji: zgłoszenie urodzenia, paszport d
   expect(screen.queryByRole('button', { name: /Zgłoś urodzenie dziecka/ })).toBeNull();
   await m.user.click(screen.getByRole('button', { name: /^Rodzina/ }));
   expect(screen.getByRole('heading', { name: 'Rodzina' })).toBeInTheDocument();
-  expect(screen.queryByText(/nie da się otworzyć/)).toBeNull();
+  expect(screen.queryByText(/Ta usługa jest teraz niedostępna/)).toBeNull();
   const list = screen.getByRole('group', { name: 'Załatw sprawę' });
   expect(within(list).getAllByRole('button').map((b) => b.querySelector('b')?.textContent))
     .toEqual(['Zgłoś urodzenie dziecka', 'Paszport dla dziecka', 'Karta Dużej Rodziny']);
@@ -114,7 +115,7 @@ test('Rodzina to lista usług jak w aplikacji: zgłoszenie urodzenia, paszport d
   const kList = screen.getByRole('group', { name: 'Załatw sprawę' });
   expect(within(kList).queryByRole('button', { name: /Karta Dużej Rodziny/ })).toBeNull();
   await k.user.click(within(kList).getByRole('button', { name: /Zgłoś urodzenie dziecka/ }));
-  expect(screen.getByText(/nie da się otworzyć/)).toBeInTheDocument();
+  expect(screen.getByText(/Ta usługa jest teraz niedostępna/)).toBeInTheDocument();
 });
 
 test('pole „Zapytaj o tę usługę…” na ekranie usługi od razu pyta o tę usługę', async () => {
@@ -125,7 +126,7 @@ test('pole „Zapytaj o tę usługę…” na ekranie usługi od razu pyta o tę
   expect(screen.getByText('Pytasz o: Paszport')).toBeInTheDocument();
   const log = screen.getByRole('log');
   expect(within(log).getByText('Co mogę tu załatwić?')).toBeInTheDocument();
-  await waitFor(() => expect(log).toHaveTextContent('Paszport: Informacje o paszporcie i o stanie złożonego wniosku. W tym pokazie tej usługi nie da się otworzyć.'));
+  await waitFor(() => expect(log).toHaveTextContent('Paszport: Informacje o paszporcie i o stanie złożonego wniosku. Ta usługa jest teraz niedostępna. Możesz przejść do swojej sprawy „Urząd prosi o 3 faktury do ulgi w PIT-37”.'));
   await user.click(await within(log).findByRole('button', { name: 'Otwórz sprawę' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Urząd prosi o 3 faktury do ulgi w PIT-37' })).toBeInTheDocument();
 });

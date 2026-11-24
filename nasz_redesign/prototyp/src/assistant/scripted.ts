@@ -363,9 +363,9 @@ function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
       const service = SERVICES.find((x) => x.id === input.context?.serviceId);
       const hero = CASES[input.persona.heroCaseId];
       if (!service || !hero) return { text: tr(NO_ANSWER), sources: [], actions: [] };
-      const works = tr('Działa sprawa „{title}”.', { title: fillTemplate(tr(hero.title), input.now, lang) });
+      const works = tr('Możesz przejść do swojej sprawy „{title}”.', { title: fillTemplate(tr(hero.title), input.now, lang) });
       return {
-        text: `${tr(service.title)}: ${tr(service.description)} ${tr('W tym pokazie tej usługi nie da się otworzyć.')} ${works}`,
+        text: `${tr(service.title)}: ${tr(service.description)} ${tr('Ta usługa jest teraz niedostępna.')} ${works}`,
         sources: [],
         actions: [{ kind: 'openCase', caseId: hero.id, label: tr('Otwórz sprawę') }],
       };
