@@ -33,7 +33,7 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="crash" role="alert" lang={lang}>
           <h1>{t('Coś poszło nie tak')}</h1>
-          <p>{t('Prototyp nie mógł pokazać tego ekranu. Możesz zacząć pokaz od nowa. Postęp wszystkich osób zostanie wyczyszczony.')}</p>
+          <p>{t('Aplikacja nie mogła pokazać tego ekranu. Możesz zacząć od nowa. Postęp wszystkich osób zostanie wyczyszczony.')}</p>
           <button type="button" onClick={this.reset}>{t('Zacznij od nowa')}</button>
         </div>
       );
