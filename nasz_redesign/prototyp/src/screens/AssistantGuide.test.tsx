@@ -25,6 +25,8 @@ describe.each(Object.values(CASES).map((d) => [d.id, d] as const))('%s z czatu',
     expect(log().queryByText('Myślę…')).toBeNull();
     const card = screen.getByRole('group', { name: /Gotowe do/ });
     for (const row of def.review) expect(card).toHaveTextContent(row.label);
+    // Odbiorca raz: gdy jest wiersz „Do kogo”, karta nie dopisuje „Do: …” pod tytułem.
+    expect(card.textContent!.split(def.authority).length - 1).toBeLessThanOrEqual(1);
     vi.useFakeTimers();
     try {
       await holdConfirm();

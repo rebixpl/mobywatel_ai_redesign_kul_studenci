@@ -173,6 +173,7 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
       </>
     )
     : null;
+  const rows = reviewRows(def, state, persona, now, t.lang);
   return (
     <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
       <ConsentCard
@@ -181,8 +182,9 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
         done={sent}
         title={fillTemplate(t(def.title), now, t.lang)}
         // Przy płatności pieniądze idą do odbiorcy z wiersza niżej, nie do urzędu, który wystawił mandat.
-        to={def.kind === 'payment' ? undefined : def.authority}
-        rows={reviewRows(def, state, persona, now, t.lang).map((r) => ({ ...r, editable: Boolean(r.editStepId) && latest && state.status === 'draft' }))}
+        // Gdy urząd stoi już w wierszu („Do kogo”), linijka „Do: …” tylko by go powtórzyła.
+        to={def.kind === 'payment' || rows.some((r) => r.value === def.authority) ? undefined : def.authority}
+        rows={rows.map((r) => ({ ...r, editable: Boolean(r.editStepId) && latest && state.status === 'draft' }))}
         confirmLabel={t(state.status === 'notSent' ? 'Wyślij ponownie' : def.confirmLabel)}
         holdLabel={t(def.holdLabel)}
         note={fillTemplate(t(def.effect), now, t.lang)}

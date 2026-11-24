@@ -94,7 +94,8 @@
 .n-r em{flex:none;font-style:normal;font-size:var(--fs-11);color:var(--n-mut);white-space:nowrap;text-align:right}
 .n-r em.hot{color:var(--n-alert);font-weight:700}
 .n-r em.warm{color:var(--n-warnfg);font-weight:600}
-.n-cal{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:38px;height:44px;border-radius:11px;color:var(--n-pri);background:var(--n-tint)}
+.n-cal{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:calc(38px * var(--ts,1));height:calc(44px * var(--ts,1));border-radius:11px;color:var(--n-pri);background:var(--n-tint)}
+/* Kafel rośnie z większym tekstem, inaczej „gru” wchodzi na ramkę wysokiego kontrastu. */
 .n-cal b{font-size:var(--fs-15);font-weight:700;line-height:1.05}
 .n-cal span{font-size:var(--fs-10);font-weight:600;line-height:1.2}
 .n-cal.hot{color:var(--n-alert);background:color-mix(in srgb,var(--n-alert) 10%,var(--n-sf))}
