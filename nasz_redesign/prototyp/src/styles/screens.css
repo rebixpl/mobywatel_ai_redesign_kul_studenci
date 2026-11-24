@@ -154,11 +154,20 @@
 .qr-timer span{font-weight:700;color:var(--n-ink);font-variant-numeric:tabular-nums}
 
 /* skrzynka */
-.letter-row{padding-left:22px}
-.letter-row .unread-dot{position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:transparent}
-.letter-row.unread .unread-dot{background:var(--n-pri)}
-.letter-row:not(.unread) b{font-weight:500}
-.inbox li+li .n-r::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--n-line)}
+/* Pismo: nadawca i data w jednej linii, temat na całą szerokość; kropka przy nadawcy znaczy „nieprzeczytane”. */
+.lt-card{display:block;width:100%;text-align:left}
+.lt{align-items:stretch;padding:13px 16px}
+.lt .tx{display:flex;flex-direction:column;gap:3px}
+.lt-top{display:flex;align-items:baseline;gap:10px}
+.lt-top small{flex:1;min-width:0;margin:0}
+.lt.unread .lt-top small::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--n-pri);vertical-align:1px}
+.lt:not(.unread) b{font-weight:500}
+/* Termin pod pismem do odpowiedzi: ta sama linijka co na karcie sprawy na Dziś, mniejsza. */
+.lt-due{margin:0 16px;padding:11px 0 13px;border-top:1px solid var(--n-line)}
+.lt-due b{font-size:var(--fs-12)}
+.lt-due small{font-size:var(--fs-11)}
+.inbox .n-grp-wrap:first-of-type .n-sec{padding-top:8px}
+.inbox li+li .n-r::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--n-line)}
 
 /* profil */
 .theme-row{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px}

@@ -117,11 +117,11 @@ export function storageWithDraft(persona: PersonaId, caseId: string, answered: n
   return storageFrom(stateWith(persona, caseId, caseActions(caseId, answered), settings));
 }
 
-/** Sprawa przeprowadzona ścieżką sukcesu i wysłana. */
-export function storageWithSentCase(persona: PersonaId, caseId: string): Storage {
+/** Sprawa przeprowadzona ścieżką sukcesu i wysłana; `online: false` to wysyłka bez sieci („Nie wiemy, czy dotarło”). */
+export function storageWithSentCase(persona: PersonaId, caseId: string, online = true): Storage {
   const def = CASES[caseId]!;
   const actions = caseActions(caseId, def.steps.length);
-  actions.push({ type: 'submit', at: AT, online: true, submissionId: 'test-submission', reference: `${def.refPrefix}-${TEST_NOW.getFullYear()}-4471` });
+  actions.push({ type: 'submit', at: AT, online, submissionId: 'test-submission', reference: `${def.refPrefix}-${TEST_NOW.getFullYear()}-4471` });
   return storageFrom(stateWith(persona, caseId, actions));
 }
 

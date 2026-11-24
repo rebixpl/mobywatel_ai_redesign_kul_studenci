@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { useT } from '../i18n/useT';
 import { Icon } from './Icon';
 
-export function NavBar(p: { title: string; onBack?: () => void; onClose?: () => void; trailing?: ReactNode }) {
+/** `large`: tytuł ekranu jako duży nagłówek obok przycisku wstecz (ekrany bez własnego nagłówka niżej). */
+export function NavBar(p: { title: string; large?: boolean; onBack?: () => void; onClose?: () => void; trailing?: ReactNode }) {
   const t = useT();
   return (
-    <div className="n-nav">
+    <div className={p.large ? 'n-nav big' : 'n-nav'}>
       {p.onBack ? (
         <button type="button" className="n-circ glass" aria-label={t('Wstecz')} onClick={p.onBack}>
           <Icon name="back" />
@@ -17,8 +18,12 @@ export function NavBar(p: { title: string; onBack?: () => void; onClose?: () => 
       ) : (
         <span />
       )}
-      <p className="n-nav-title">{p.title}</p>
-      <span className="n-nav-trail">{p.trailing}</span>
+      {p.large ? <h1 className="n-lt" tabIndex={-1}>{p.title}</h1> : (
+        <>
+          <p className="n-nav-title">{p.title}</p>
+          <span className="n-nav-trail">{p.trailing}</span>
+        </>
+      )}
     </div>
   );
 }

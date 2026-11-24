@@ -1,7 +1,6 @@
 import pkg from '../../package.json';
 import { useT } from '../i18n/useT';
 import { Callout } from '../ui/Callout';
-import { LargeTitle } from '../ui/LargeTitle';
 import { NavBar } from '../ui/NavBar';
 import { useNav } from './useNav';
 
@@ -22,8 +21,7 @@ export function AboutScreen() {
   const repo = typeof pkg.repository === 'object' ? pkg.repository.url : undefined;
   return (
     <div className="screen about">
-      <NavBar title="" onBack={nav.pop} />
-      <LargeTitle title={t('O prototypie')} />
+      <NavBar large title={t('O prototypie')} onBack={nav.pop} />
       <div className="n-pad">
         <Callout kind="info">
           <p>{t('Niezależna koncepcja konkursowa zespołu studentów KUL. To nie jest aplikacja mObywatel ani usługa administracji publicznej. Osoby, pisma i numery są fikcyjne. Nic nie jest wysyłane do urzędów.')}</p>

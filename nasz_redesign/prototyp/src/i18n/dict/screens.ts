@@ -269,7 +269,7 @@ const uk: Record<string, string> = {
 
   // Skrzynka i pismo
   'Skrzynka': 'Скринька',
-  'Wszystko przeczytane.': 'Усе прочитано.',
+  'Pozostałe pisma': 'Інші листи',
   'nieprzeczytane': 'не прочитано',
   'Pismo z dnia {date}, odebrane {received}': 'Лист від {date}, отримано {received}',
   'Przejdź do sprawy': 'Перейти до справи',
@@ -625,7 +625,7 @@ const en: Record<string, string> = {
 
   // Skrzynka i pismo
   'Skrzynka': 'Inbox',
-  'Wszystko przeczytane.': 'All read.',
+  'Pozostałe pisma': 'Other letters',
   'nieprzeczytane': 'unread',
   'Pismo z dnia {date}, odebrane {received}': 'Letter dated {date}, received {received}',
   'Przejdź do sprawy': 'Go to the case',

@@ -49,6 +49,8 @@
 /* Kółka w pasku nawigacji: 36 px jak w arkuszach i asystencie, obszar dotyku 44 px. */
 .n-nav>.n-circ{width:36px;height:36px;font-size:19px}
 .n-nav>.n-circ::after{content:"";position:absolute;inset:-4px}
+/* Duży tytuł obok przycisku wstecz (Skrzynka, O prototypie): bez pustego miejsca po prawej od przycisku. */
+.n-nav.big{grid-template-columns:auto 1fr;gap:12px;padding-bottom:14px}
 .n-nav-title{text-align:center;font-size:var(--fs-13);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n-nav-trail{min-width:44px;text-align:right;font-size:var(--fs-11);color:var(--n-mut);white-space:nowrap}
 .n-pad{padding:0 16px;display:flex;flex-direction:column;gap:14px}

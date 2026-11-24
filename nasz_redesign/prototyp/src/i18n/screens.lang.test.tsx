@@ -46,9 +46,10 @@ test('po ukraińsku dokument ma przetłumaczone etykiety, a dane z rejestru zost
   expect(screen.getByRole('button', { name: 'Назад' })).toBeInTheDocument();
 });
 
-test('po ukraińsku Skrzynka liczy nieprzeczytane pisma w ukraińskiej odmianie', () => {
+test('po ukraińsku Skrzynka ma tytuł, nagłówki grup i termin po ukraińsku', () => {
   renderWithApp(<InboxScreen />, { persona: 'marta', now });
   act(() => setLangForTest('uk'));
   expect(screen.getByRole('heading', { level: 1, name: 'Скринька' })).toBeInTheDocument();
-  expect(screen.getByText(/^1 непрочитаний лист$/)).toBeInTheDocument();
+  expect(screen.getByRole('group', { name: 'Потрібна відповідь' })).toHaveTextContent('Залишилося 6 днів');
+  expect(screen.getByRole('group', { name: 'Інші листи' })).toBeInTheDocument();
 });
