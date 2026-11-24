@@ -277,8 +277,13 @@ test('po zapłaceniu mandatu karta mówi „Zapłacone”, wynik wjeżdża na wi
       vi.useRealTimers();
     }
     expect(card).toHaveAccessibleName('Zapłacone');
-    // Wynik stoi też na dole karty, tam gdzie był przycisk.
-    expect(card.querySelector('.consent-status')).toHaveTextContent('Zapłacone');
+    // Tytuł nie mówi „do zapłaty” pod „Zapłacone”; „do zapłaty” niesie etykieta na Dziś.
+    expect(within(card).getByRole('heading', { level: 3 })).toHaveTextContent(/^Mandat 200 zł$/);
+    // Na dole, gdzie był przycisk: znak i numer płatności. „Zapłacone” widać raz (w nagłówku), czytnik słyszy je też tu.
+    const result = card.querySelector('.consent-ok')!;
+    expect(result).toHaveTextContent('Numer płatności');
+    expect(result.querySelector('.sr-only')).toHaveTextContent('Zapłacone');
+    expect([...result.childNodes].filter((n) => !(n instanceof Element && n.classList.contains('sr-only'))).map((n) => n.textContent).join('')).not.toContain('Zapłacone');
     expect(card).toHaveClass('done');
     expect(into).toHaveBeenCalled();
     const more = within(screen.getByRole('group', { name: 'Możesz też zapytać' })).getAllByRole('button').map((b) => b.textContent);

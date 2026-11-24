@@ -41,7 +41,7 @@ test('pismo otwiera się i znika z nieprzeczytanych', async () => {
 
 test('historia działań: pusta, potem z wpisami od najnowszego', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'kacper', now, storage: storageWithSentCase('kacper', 'kacper-mandat') });
-  await user.click(screen.getByRole('button', { name: /Mandat 200 zł do zapłaty/ }));
+  await user.click(screen.getByRole('button', { name: /Mandat 200 zł/ }));
   await user.click(screen.getByRole('button', { name: 'Historia działań' }));
   const items = within(screen.getByRole('dialog', { name: 'Historia działań' })).getAllByRole('listitem');
   expect(items[0]).toHaveTextContent('Wysłano');

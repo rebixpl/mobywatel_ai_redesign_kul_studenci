@@ -9,7 +9,7 @@ const app = () => <><Shell /><DemoPanel variant="side" /></>;
 test('zmiana osoby podmienia całą aplikację i wskazówki', async () => {
   const { user } = renderWithApp(app(), { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: /Kacper/ }));
-  expect(screen.getByRole('button', { name: 'Mandat 200 zł do zapłaty' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Mandat 200 zł' })).toBeInTheDocument();
   expect(screen.queryByText(/Marto|Kowalska|PIT-37/)).not.toBeInTheDocument();
   expect(screen.getByText(/Zapłać mandat i zobacz różnicę/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /^Kacper/ })).toHaveAttribute('aria-pressed', 'true');

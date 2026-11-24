@@ -20,7 +20,8 @@ export const kacperMandat: CaseDef = {
   personaId: 'kacper',
   kind: 'payment',
   authority: 'Komenda Miejska Policji w Gdańsku',
-  title: 'Mandat 200 zł do zapłaty',
+  // „Do zapłaty” mówi etykieta karty na Dziś; po zapłacie tytuł nie może temu przeczyć.
+  title: 'Mandat 200 zł',
   summary: 'Dostałeś mandat za przekroczenie prędkości o 18 km/h. Do zapłaty jest 200 zł. Dopisano 3 punkty karne.',
   sourceLinkLabel: 'Pokaż mandat',
   deadlineInDays: 5,

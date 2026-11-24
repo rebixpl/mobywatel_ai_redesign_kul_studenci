@@ -28,11 +28,11 @@ test('usługa bez sprawy otwiera ekran poza zakresem, ze sprawą – sprawę', a
   expect(screen.getByRole('heading', { level: 1, name: 'Zastrzeż PESEL' })).toBeInTheDocument();
   expect(screen.getByText('Blokuje użycie Twojego numeru PESEL, na przykład przy zaciąganiu kredytu.')).toBeInTheDocument();
   // Pusty stan z drogą dalej: zamiast powrotu (jest strzałka) działająca sprawa tej osoby i asystent.
-  expect(screen.getByText('W tym pokazie tej usługi nie da się otworzyć. Działa sprawa „Mandat 200 zł do zapłaty”.')).toBeInTheDocument();
+  expect(screen.getByText('W tym pokazie tej usługi nie da się otworzyć. Działa sprawa „Mandat 200 zł”.')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Wróć do usług' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Zapytaj o tę usługę…' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Przejdź do sprawy' }));
-  expect(screen.getByRole('heading', { level: 1, name: 'Mandat 200 zł do zapłaty' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Mandat 200 zł' })).toBeInTheDocument();
 });
 
 test('brak wyników proponuje asystenta', async () => {

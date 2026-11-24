@@ -27,9 +27,9 @@ test('rozmowa jednej osoby nie przechodzi do drugiej', async () => {
 
 test('pytanie wpisane ręcznie, kontekst sprawy i czyszczenie rozmowy', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
-  await user.click(screen.getByRole('button', { name: /Mandat 200 zł do zapłaty/ }));
+  await user.click(screen.getByRole('button', { name: /Mandat 200 zł/ }));
   await user.click(screen.getByRole('button', { name: 'Zapytaj o tę sprawę…' }));
-  expect(screen.getByText('Pytasz o: Mandat 200 zł do zapłaty')).toBeInTheDocument();
+  expect(screen.getByText('Pytasz o: Mandat 200 zł')).toBeInTheDocument();
   const field = screen.getByRole('textbox', { name: 'Twoje pytanie' });
   expect(screen.getByRole('button', { name: 'Wyślij' })).toBeDisabled();
   await user.type(field, 'o co chodzi?{Enter}');
@@ -115,7 +115,7 @@ test('przycisk „Nowa” zaczyna rozmowę od nowa i pozwala cofnąć zmianę', 
 
 test('przy sprawie podpowiedzi dotyczą tej sprawy', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
-  await user.click(screen.getByRole('button', { name: /Mandat 200 zł do zapłaty/ }));
+  await user.click(screen.getByRole('button', { name: /Mandat 200 zł/ }));
   await user.click(screen.getByRole('button', { name: 'Zapytaj o tę sprawę…' }));
   const sugg = screen.getByRole('group', { name: 'Przykładowe pytania' });
   expect(within(sugg).getAllByRole('button').map((b) => b.textContent))

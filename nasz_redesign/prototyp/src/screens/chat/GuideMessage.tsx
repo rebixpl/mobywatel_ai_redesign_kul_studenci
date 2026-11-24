@@ -154,8 +154,12 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
   const status = sender.sending ? t('Wysyłam…')
     : sent ? (
       <>
-        <p className="consent-ok"><Icon name="check" /> <b>{fillTemplate(t(def.sentTitle), now, t.lang)}</b></p>
-        {state.reference ? <p>{t(def.refLabel)}: <span lang="pl">{state.reference}</span></p> : null}
+        {/* „Zapłacone”/„Wysłane” widać w nagłówku karty; tu znak i numer, a czytnik słyszy wynik w ogłoszeniu statusu. */}
+        <p className="consent-ok"><Icon name="check" />{' '}
+          {state.reference
+            ? <><span className="sr-only">{fillTemplate(t(def.sentTitle), now, t.lang)}. </span>{t(def.refLabel)}: <b lang="pl">{state.reference}</b></>
+            : <b>{fillTemplate(t(def.sentTitle), now, t.lang)}</b>}
+        </p>
         <Button variant="tint" onClick={() => onOpenCase(caseId)}>{t('Otwórz sprawę')}</Button>
       </>
     )
