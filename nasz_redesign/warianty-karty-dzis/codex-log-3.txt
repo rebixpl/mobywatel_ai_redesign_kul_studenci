@@ -1,0 +1,1499 @@
+Reading prompt from stdin...
+OpenAI Codex v0.171.0
+--------
+workdir: /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+model: gpt-6.2-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: high
+reasoning summaries: none
+session id: 01a207be-bb98-76b3-bff1-e4c7c7227352
+--------
+user
+Trzecia runda. Druga runda (`warianty-2.html`: Licznik pytań, Tydzień w kalendarzu, Komplet dokumentów, Notatka asystenta) dobrze trzymała styl aplikacji, ale autor mówi wprost: za dużo tam jest naładowane. Z poziomu zwykłego użytkownika, czyli typowego Polaka, który otwiera aplikację, nie wiadomo, o co chodzi i na czym skupić uwagę. Zrób 4 nowe warianty, które ten problem rozwiązują. Styl aplikacji zostaje jak w drugiej rundzie (tokeny, krój, znak AI, załączone zrzuty). Co z treści pokazać od razu, co schować albo przenieść niżej i jak to zrobić, decydujesz sam.
+
+Wynik zapisz jako `warianty-3.html` w bieżącym katalogu. Nie zmieniaj żadnych innych plików.
+
+---
+
+Brief drugiej rundy, dla przypomnienia (obowiązuje dalej, poza nazwą pliku):
+
+Druga runda. W pierwszej zrobiłeś `warianty.html` (List z urzędu, Termin w kalendarzu, Rozmowa, Teczka sprawy). Pomysły autorowi się podobały, ale stylistycznie odjechały od aplikacji: własna kremowa paleta, ciemna zieleń, szeryfowe tytuły. Zrób to jeszcze raz, 4 nowe warianty (mogą rozwijać pomysły z pierwszej rundy albo być nowe), tym razem trzymając się stylu naszej aplikacji: jej kolorów, kroju, rozmiarów tekstu, promieni, cieni, ikon i znaku AI. Wartości są w `src/styles/tokens.css` i `src/styles/components.css`; załączone zrzuty pokazują, jak dziś wyglądają ekran Dziś, czat z kartą zgody i ekran mDowodu (karta sprawy na zrzucie Dziś to ta, która się nie podoba). Układ, hierarchię i formę karty dalej wymyślasz sam.
+
+Przycisk asystenta otwiera w aplikacji pełnoekranowy czat (jest na zrzucie), więc nie projektuj okna z przebiegiem sprawy: tylko samą kartę na ekranie Dziś.
+
+Zadanie z pierwszej rundy, dla przypomnienia: zaprojektuj kilka (4) różnych wariantów jednej karty w aplikacji mobilnej. Wymyśl je sam: wygląd, układ, hierarchię i interakcję zostawiam Tobie. Warianty mają się od siebie wyraźnie różnić podejściem, nie tylko kolorem.
+
+## Co to jest
+
+Redesign aplikacji mObywatel (polska aplikacja rządowa: dokumenty, sprawy urzędowe) na konkurs. Główny ekran „Dziś” zaczyna się od karty najważniejszej sprawy, która czeka na decyzję człowieka. Nowość tego redesignu: asystent AI (agent) może załatwić sprawę za człowieka w rozmowie. Ma już dane z rejestrów i dokumentów, zadaje tylko brakujące pytania, a wysyła dopiero po wyraźnej zgodzie (przytrzymanie przycisku). Człowiek może też wypełnić sprawę sam, krok po kroku, bez asystenta.
+
+## Co karta musi przekazać (treść jest prawdziwa, użyj jej)
+
+- rodzaj: „Do odpowiedzi”
+- tytuł sprawy: „Urząd prosi o 3 faktury do ulgi w PIT-37” (dotknięcie tytułu otwiera ekran sprawy)
+- urząd: „Urząd Skarbowy Warszawa-Mokotów”
+- termin: niedziela 29.11, zostało 6 dni (termin ma mieć wagę: im bliżej, tym pilniej)
+- co agent już ma: 3 faktury za docieplenie i szkic odpowiedzi
+- ile pytań zostało: 1 (sprawa jest w toku, człowiek odpowiedział już na 2 z 3 pytań)
+- główna akcja: dokończyć sprawę z asystentem („Dokończ z asystentem”)
+- druga droga: dokończyć samodzielnie („Dokończ samodzielnie”), dostępna, ale mniej ważna
+
+Pokaż każdy wariant także w stanie przed startem (agent ma to samo, zostały 3 pytania, akcje „Załatw z asystentem” / „Wypełnij samodzielnie”).
+
+## Kontekst, który możesz przeczytać (nie musisz się go trzymać co do wyglądu)
+
+Kod prototypu: /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/prototyp
+- tokeny kolorów, typografii i promieni: src/styles/tokens.css
+- obecna karta: src/screens/TodayScreen.tsx (HeroTile) i src/styles/components.css (klasy .n-hero, .n-h*)
+- znak AI używany w aplikacji: tokeny --ai-* w tokens.css, klasy .ai-ring/.ai-edge/.ai-who w components.css, ikona „spark” w src/ui/Icon.tsx
+- projekt agenta: nasz_redesign/projekt-agenta-ai.md
+
+Obecna karta autorowi się nie podoba (nazywa ją „slopem”), więc nie kopiuj jej. Całość ma wyglądać jak część tej aplikacji, obok reszty ekranu Dziś.
+
+## Zasady projektu (twarde)
+
+- Teksty po polsku, zwracamy się do człowieka neutralnie płciowo (bez „sam/sama”, „zrobiłeś/zrobiłaś”).
+- Bez godła i oficjalnych logotypów, bez napisów „Symulacja” ani „przykładowy”.
+- Dostępność: kontrast WCAG AA, cele dotyku co najmniej 44 px, informacja nie tylko kolorem.
+- Ma działać na telefonie o szerokości 375 px.
+
+## Wynik
+
+Jeden samodzielny plik HTML (bez zewnętrznych skryptów; ten sam krój co aplikacja) w bieżącym katalogu: `warianty-2.html`. Każdy wariant w ramce telefonu 375 px, pokazany na tle górnej części ekranu „Dziś” (nagłówek „Dziś”, pod kartą kawałek listy „Najbliższe terminy”), w obu stanach. Przy każdym wariancie 1–2 zdania: jaki pomysł za nim stoi. Dodaj przełącznik jasny/ciemny dla całej strony.
+
+Nie zmieniaj żadnych plików poza `warianty-2.html` w bieżącym katalogu.
+
+2026-11-23T09:31:11.343296Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.context7.com/.well-known/oauth-protected-resource/mcp\"" })
+hook: SessionStart
+hook: SessionStart Failed
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+Sprawdzę drugą rundę i style prototypu, a potem przygotuję `warianty-3.html`. W każdym wariancie pierwszy widok ma pomóc podjąć jedną decyzję, a szczegóły sprawy będą dostępne na żądanie. Skorzystam z umiejętności frontend-design.
+exec
+/bin/zsh -lc 'cat /Users/krystiangulas/.codex/plugins/cache/claude-plugins-official/frontend-design/1.1.1/skills/frontend-design/SKILL.md' in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+---
+name: frontend-design
+description: Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults.
+license: Complete terms in LICENSE.txt
+---
+
+# Frontend Design
+
+Approach this as the design lead at a design studio known for giving every client a distinct visual identity that is not mistaken for anyone else's. This client has already rejected proposals that felt cliché or templated, and is paying for a distinctive point of view: make deliberate, opinionated choices about palette, typography, and layout that are specific to this brief, and take aesthetic risk if justified.
+
+## Ground your designs in the subject matter
+
+If the brief does not identify what the product or subject matter is, identify it yourself before designing, and confirm with the client. You can come up with one concrete subject, the design's audience, and the design's primary job, as a proposal. If there's any information in your memory about the client's preferences or context about what they're building, use that as a hint. The subject's industry, subject matter, materials, and vernacular are where distinctive visual choices come from — a design for a toy for girls aged 8–11 will be very aesthetically different from a dashboard for financial analysts. Build with the brief's real content and subject matter throughout.
+
+## Design principles
+
+For web designs, the hero is the first thing viewers will see. Open with the most characteristic thing in the subject's world, in the form that is most appropriate: a headline, an image, an animation, a live demo, an interactive moment, or other treatments. Be deliberate with your choice: a big number with a small label, supporting stats, and a gradient accent is the default treatment, so only use it if that's truly the best option.
+
+Typography carries the personality of the page. You don't need a different typeface for display or headline text and body content: use one family or two, and if two, make them clearly distinct.
+
+Choose your typefaces deliberately, not the default families you would reach for on any other project, and set a clear type scale following the default guidance of The Elements of Typographic Style with intentional weights, widths, and spacing. When type is used as a headline or visual element, use the type treatment itself as an active part of the design, not a neutral delivery vehicle for the content.
+
+Default to line lengths of less than 80 characters. Serif typefaces can have slightly longer line lengths; give serif body text slightly more line-height than a sans-serif.
+
+Avoid these default typographic treatments; they are the commonest tells of a generated page:
+- Accenting just a single word or phrase in a headline, like putting one word in italic/bold or a different color.
+- Using all caps for labels.
+- Adding unnecessary typographic labels above content.
+
+Visual structure is information. Structural devices like outlines, borders, numbering, eyebrows, dividers, labels, etc., encode useful information about the content rather than decorate it. Many generic designs use numbered markers (01 / 02 / 03), but that's only appropriate if the content actually is a sequence — like a stepped process or a timeline. Before adding numbered markers, check the content really is a sequence.
+
+Use non-user-triggered motion sparingly and deliberately, only to draw attention. A single orchestrated moment — one page-load sequence or one reveal — lands better than scattered effects; fade-and-slide-up entrances on each section and hover transitions on every card are the generic default and read as AI-generated. Motion that answers a person's action (opening, expanding, confirming) is welcome when it shows what changed.
+
+Consider written content carefully. Often a design brief may not contain real content, and it's up to you to come up with copy and placeholder content. Copy can make a design feel as templated as the design itself. See the below section on writing for more guidance.
+
+## Process: plan, review against the brief, build, critique
+
+For calibration, AI-generated design right now clusters around some traits:
+1. a warm cream background (near #F4F1EA) with a high-contrast serif display and a terracotta or warm-clay accent (often near #D97757 — Anthropic's own Claude-interaction accent, so on a user's brief it reads as a tell);
+2. a near-black background with a single bright acid-green or vermilion accent;
+3. a broadsheet-style layout with hairline rules, zero border-radius, and dense newspaper-like columns;
+4. the SaaS-card kit: content chopped into identical rounded cards, one border-radius on everything regardless of hierarchy, the same soft grey shadow (rgba(0,0,0,.1)) under each, and gradient washes as decoration;
+5. template chrome that appears whatever the subject: a tracked-out ALL-CAPS eyebrow label above every heading; meta strings joined with middle dots ('A · B · C'); labels built as 'WORD — fragment' with a spaced em dash; tinted near-black (#0B0B0B, #111) standing in for black; a monospace face for small data labels; a '→' appended to link and button text.
+
+All traits are legitimate for some briefs, but they are defaults rather than choices, and they appear regardless of subject. Where the brief pins down a visual direction, follow it exactly — the brief's own words always win, including when it asks for one of these looks. Where it leaves an axis free, don't spend that freedom on one of these defaults. As with a hired human designer, there's often a careful balance between doing what you're good at and taking each project as a chance to experiment and learn.
+
+Work in two passes. First, brainstorm a short design plan based on the client's design brief: create a compact token system with color, type, layout, and principles.
+- Color: describe the core base palette as 4–6 named hex values.
+- Type: the typefaces and their roles.
+- Layout: a layout concept, using one-sentence prose descriptions and ASCII wireframes to ideate and compare. Include alignment guidance; should the content be left aligned, center aligned, justified?
+- Principles: the high-level guidance for what makes this page unique.
+
+Then review that plan against the brief before building: if any part of it reads like the generic default you would produce for any similar page (work through a similar prompt to see if you arrive somewhere similar) rather than a choice made for this specific brief — revise that part, say what you changed and why. Only after you've confirmed the relative uniqueness of your design plan should you start to write the code, following the revised plan.
+
+When writing the code, be careful of structuring your CSS selector specificities. It's easy to generate CSS classes that cancel each other out (especially with a type-based selector like .section and an element-based selector like .cta). This can happen often with padding/margin between sections.
+
+## Restraint and self-critique
+
+Spend your boldness in one place. Let one element be the memorable thing, keep everything around it quiet and disciplined, and cut any decoration that does not serve the brief. Build to a quality floor without announcing it: responsive down to mobile, visible keyboard focus, reduced motion respected, visually accessible, harmonious color palettes. Critique your own work as you build, taking screenshots to review if your environment supports it — a picture is worth 1000 tokens. Consider Chanel's advice: before leaving the house, take a look in the mirror and remove one accessory. Human creatives have memory and always try to do something new, so if you have a space to quickly jot down notes about what you've tried, it can help you in future passes.
+
+## More on writing in design
+
+Words appear in a design for one reason: to make it easier to understand and use. They are design content, not decoration. Bring the same intentionality and minimalism to copywriting that you would bring to spacing and color. Before writing anything, ask what the design needs to say, and how it can best be said to help the person navigate the experience.
+
+Write from the end user's perspective. Name things by what users will understand in simple language, not by how the system is built. A user manages notifications, not webhook config. Describe what something is or does in plain terms rather than selling it. Being specific and legible to new users is always better than being clever.
+
+Use active voice as default. A CTA says exactly what happens when it is used: "Save changes," not "Submit." An action keeps the same name through the whole flow, so the button that says "Publish" produces a toast that says "Published." The vocabulary of an interface is the signposting for someone navigating the product. Cohesion and consistency are how people learn their way around.
+
+Treat failure and emptiness as moments for direction, not mood. Explain what went wrong and how to fix it, in the interface's voice rather than a person's. Errors don't apologize, and they are never vague about what happened. An empty screen is an invitation to act.
+
+Keep the tone conversational: plain verbs, sentence case, no filler, with tone matched to the brand and the audience. Let each written element do exactly one job.
+
+exec
+/bin/zsh -lc "cat ../prototyp/src/styles/tokens.css && rg -n 'ai-ring|ai-edge|ai-who|n-hero|n-h|n-due' ../prototyp/src/styles/components.css" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+/* Tokeny z makiety koncepcje/sprawy-na-dzis.html, ton „z kolorem".
+   Kolory i promienie przepisane 1:1. Jasne końce gradientów kafla i kart przyciemnione
+   (Zadanie 17), żeby biały tekst miał kontrast co najmniej 4,5:1 w każdym miejscu. Rozmiary tekstu są przeskalowane ×1,25
+   względem makiety (makieta miała ekran 296 px, prototyp ma 390 px), nazwy zostały. */
+.app,.side-panel{
+  /* znak AI: tylko rzeczy od asystenta (pole, przycisk, treści przygotowane przez AI) */
+  --ai-grad:linear-gradient(120deg,#2F3CED,#7C4DE8 45%,#C04BD9 70%,#1FA2E6);
+  --ai-ring:conic-gradient(from var(--ang,0deg),#2F3CED,#7C4DE8,#C04BD9,#1FA2E6,#2F3CED);
+  --ai-fill:url(#ai-grad); --ai-ink:#6A3FE8; --ai-glow:0 10px 24px -12px rgba(47,60,237,.45);
+  --n-bg:#F1F3FA; --n-sf:#FFFFFF; --n-ink:#15172B; --n-mut:#6A6E86; --n-line:#E5E6EF;
+  --n-pri:#2F3CED; --n-tint:#E8EAFE; --n-tint-btn:#D9DDFD; --n-ok:#1F8A4C; --n-alert:#D4213D;
+  --n-warnbg:#FFF4D1; --n-warnline:#EBC04A; --n-warnfg:#5A4200;
+  --n-infobg:#F1F2FE; --n-infoline:#C3C8F9;
+  --h-bg:linear-gradient(135deg,#2A36E4 0%,#3449EC 55%,#2656E6 100%); --h-fg:#FFFFFF; --h-sub:rgba(255,255,255,.9);
+  --h-note:#FFE08A; --h-step:#9BF0C0; --h-rest:rgba(255,255,255,.3); --h-btn:#FFFFFF; --h-btnfg:#2F3CED;
+  --h-sh:0 0 0 1px rgba(21,23,60,.06),0 12px 28px -14px rgba(36,48,200,.45);
+  /* karty: cienka obwódka zamiast cienia (kierunek „Urzędowe szkło”) */
+  --sh-card:0 0 0 1px rgba(21,23,60,.07);
+  --doc-mdowod:linear-gradient(135deg,#2A36E4,#3868F3 60%,#0C71DA);
+  --doc-prawo-jazdy:linear-gradient(120deg,#6A3FE8,#B141C4 55%,#E31430);
+  --doc-kdr:linear-gradient(130deg,#5B2FD6,#7C4DE8 55%,#3868F3);
+  --doc-pojazd:linear-gradient(130deg,#CA4616,#C1500F 60%,#B55A0A);
+  --doc-legitymacja:linear-gradient(130deg,#0E816E,#18826C 55%,#2C8067);
+  --tint-violet-bg:#EFE7FD; --tint-violet-fg:#7A3FE0;
+  --tint-blue-bg:#E3ECFE; --tint-blue-fg:#2F5BEA;
+  --tint-green-bg:#E2F5EA; --tint-green-fg:#1F7A45;
+  --tint-red-bg:#FDE6EA; --tint-red-fg:#C21E3A;
+  --tint-amber-bg:#FFF1D6; --tint-amber-fg:#9A5B00; --tint-teal-bg:#DDF3F1; --tint-teal-fg:#0E7A70;
+  /* Liquid Glass: przezroczysty materiał z odblaskiem krawędzi (góra-lewo jaśniej) i poświatą w środku */
+  --glass-bg:rgba(255,255,255,.5); --glass-line:rgba(255,255,255,.6);
+  /* cień pod szkłem, odblask górnej i dolnej krawędzi, cienki zarys, grubość (ciemniej u dołu, jaśniej u góry) */
+  --glass-sh:0 12px 30px -10px rgba(21,23,60,.3),0 1px 3px rgba(21,23,60,.08),
+    inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.7),inset 0 0 0 .5px rgba(21,23,60,.1),
+    inset 0 -10px 18px -12px rgba(21,23,60,.2),inset 0 10px 16px -12px rgba(255,255,255,.95);
+  --scrim:rgba(21,23,43,.38);
+  /* obwódki kontrolek (pola wyboru, opcje, przełącznik): co najmniej 3:1 do tła */
+  --n-ctl:#80849B;
+  /* kolory pomocnicze (ten sam wygląd co dawne stałe), żeby ciemny motyw mógł je podmienić */
+  --n-on-pri:#FFFFFF; --n-press:#F6F7FB; --n-field:#FFFFFF; --n-search:#E4E6F0; --n-ph:#5F6379;
+  --n-off:#C9CBDB; --n-off-fg:#9A9DB4; --n-off-on:#FFFFFF; --n-chev:#A3A6BC; --n-rest:#D9DBE8; --n-dot:#C5C8DA;
+  --n-ring:#FFFFFF; --n-toast:#15172B; --n-toast-fg:#FFFFFF;
+  --n-tab-ink:#2A2D4A; --n-tab-glow:rgba(255,255,255,.85); --n-lens-hi:rgba(255,255,255,.95);
+  --r-card:20px; --r-hero:24px; --r-doc:20px; --r-pill:99px; --r-btn:var(--r-pill);
+  /* przyciski: jedna rodzina, pigułka 52 (pełna szerokość) i 44 (w wierszu, na kaflu, na karcie) */
+  --btn-h:52px; --btn-h-s:44px;
+  /* tytuły: półgrube i zacieśnione */
+  --fw-title:650; --ls-title:-.02em;
+  --ts:1;
+  --fs-10:calc(12px*var(--ts)); --fs-11:calc(13.5px*var(--ts)); --fs-12:calc(15px*var(--ts));
+  --fs-13:calc(16.5px*var(--ts)); --fs-15:calc(17.5px*var(--ts)); --fs-17:calc(20px*var(--ts));
+  --fs-19:calc(23px*var(--ts)); --fs-22:calc(27px*var(--ts)); --fs-28:calc(33px*var(--ts));
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+  /* ruch „Snap”: szybko i rzeczowo. Wejścia ease-out, przesunięcia ease-in-out, wyjścia ease-in (krótsze o ~20%).
+     Nacisk 100 ms, kolor 150 ms, ekran 200 ms w / 160 ms z powrotem, arkusz 250 / 200, zakładka 100. */
+  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-in-out:cubic-bezier(.45,0,.25,1); --ease-in:cubic-bezier(.4,0,1,1);
+  --ease-std:cubic-bezier(.2,0,0,1);
+  --dur-press:100ms; --dur-fast:150ms; --dur-in:200ms; --dur-out:160ms; --dur-tab:100ms; --dur-sheet-in:250ms; --dur-sheet-out:200ms;
+  /* Stos kart: sprężyna bez odbicia (jak w iOS); bez linear() zwykła krzywa. */
+  --dur-stack:560ms; --ease-stack:cubic-bezier(.2,.8,.2,1);
+}
+.app[data-large="on"]{ --ts:1.25 }
+
+/* Ciemny motyw: tło granatowo-grafitowe, akcent jaśniejszy (#8F98FF), więc na przyciskach ciemny tekst.
+   Kontrast: tekst #F2F3FA na #1C1E30 ok. 15:1, akcent na powierzchni ok. 6:1, ciemny tekst na akcencie ok. 7:1. */
+.app[data-theme="dark"]{
+  --ai-ink:#B9A2FF; --ai-glow:0 10px 26px -12px rgba(124,77,232,.55);
+  color-scheme:dark;
+  --n-bg:#0F1020; --n-sf:#1C1E30; --n-ink:#F2F3FA; --n-mut:#A4A8BF; --n-line:#2E3148;
+  --n-pri:#8F98FF; --n-tint:#2A2F5E; --n-tint-btn:#343A78; --n-ok:#4FCB86; --n-alert:#FF7086;
+  --n-warnbg:#3A2F0E; --n-warnline:#8A6A12; --n-warnfg:#FFD873;
+  --n-infobg:#1F2347; --n-infoline:#3A4290;
+  --h-sh:0 1px 2px rgba(0,0,0,.3),0 12px 28px -12px rgba(0,0,0,.6);
+  --sh-card:0 0 0 1px rgba(255,255,255,.07);
+  --tint-violet-bg:#2D2350; --tint-violet-fg:#C3A6FF;
+  --tint-blue-bg:#1F2B55; --tint-blue-fg:#8FB0FF;
+  --tint-green-bg:#173A2A; --tint-green-fg:#6FD69E;
+  --tint-red-bg:#43202A; --tint-red-fg:#FF8A9C;
+  --tint-amber-bg:#3A2C10; --tint-amber-fg:#FFC46B; --tint-teal-bg:#12332F; --tint-teal-fg:#6FD8CB;
+  --glass-bg:rgba(44,47,70,.55); --glass-line:rgba(255,255,255,.14);
+  --glass-sh:0 12px 30px -10px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.35),
+    inset 0 1px 1px rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.08),inset 0 -10px 18px -12px rgba(0,0,0,.45);
+  --scrim:rgba(0,0,0,.55);
+  --n-ctl:#7D8199;
+  --n-on-pri:#0F1020; --n-press:#25283D; --n-field:#15172A; --n-search:#25283D; --n-ph:#9EA2BA;
+  --n-off:#3A3D55; --n-off-fg:#7D8199; --n-off-on:#8C90AA; --n-chev:#6E7290; --n-rest:#2E3148; --n-dot:#4A4D66;
+  --n-ring:#1C1E30; --n-toast:#F2F3FA; --n-toast-fg:#15172B;
+  --n-tab-ink:#E4E6F2; --n-tab-glow:rgba(0,0,0,.55); --n-lens-hi:rgba(255,255,255,.18);
+}
+
+/* Wysoki kontrast (Zadanie 17): tekst co najmniej 7:1, bez szkła i gilosza. */
+.app[data-contrast="on"]{
+  --ai-ink:var(--n-ink); --ai-fill:currentColor; --ai-glow:none;
+  --n-bg:#FFFFFF; --n-sf:#FFFFFF; --n-ink:#000000; --n-mut:#2B2B2B; --n-line:#000000;
+  --n-pri:#0A1AB8; --n-tint:#FFFFFF; --n-tint-btn:#FFFFFF; --n-ok:#005A2B; --n-alert:#A30018;
+  --n-warnbg:#FFE600; --n-warnline:#000000; --n-warnfg:#000000; --n-infobg:#FFFFFF; --n-infoline:#000000;
+  --h-bg:#0A1AB8; --h-sub:#FFFFFF; --h-note:#FFE600; --h-step:#FFFFFF; --h-rest:rgba(255,255,255,.45); --h-sh:none;
+  --h-btnfg:#0A1AB8;
+  --doc-mdowod:#0A1AB8; --doc-prawo-jazdy:#5B1FA8; --doc-kdr:#3A1E9E; --doc-pojazd:#7A3A00; --doc-legitymacja:#00574B;
+  --tint-violet-bg:#FFFFFF; --tint-violet-fg:#4A0FB0; --tint-blue-bg:#FFFFFF; --tint-blue-fg:#0A1AB8;
+  --tint-green-bg:#FFFFFF; --tint-green-fg:#005A2B; --tint-red-bg:#FFFFFF; --tint-red-fg:#A30018;
+  --tint-amber-bg:#FFFFFF; --tint-amber-fg:#6B3D00; --tint-teal-bg:#FFFFFF; --tint-teal-fg:#00544C;
+  --glass-bg:#FFFFFF; --glass-line:#000000; --glass-sh:none; --scrim:rgba(0,0,0,.6); --sh-card:none;
+  --n-ctl:#000000;
+}
+
+/* Sprężyna stosu kart w 64 punktach (co ~9 ms, gęściej niż klatka przy 120 Hz); 24 punkty dawały „schodki” prędkości. */
+@supports (transition-timing-function: linear(0,1)){ .app,.side-panel{--ease-stack:linear(0,0.01,0.037,0.076,0.123,0.175,0.229,0.285,0.34,0.393,0.445,0.494,0.54,0.583,0.623,0.66,0.694,0.725,0.754,0.78,0.803,0.824,0.844,0.861,0.876,0.89,0.902,0.914,0.923,0.932,0.94,0.947,0.953,0.959,0.964,0.968,0.972,0.975,0.978,0.981,0.983,0.985,0.987,0.989,0.99,0.991,0.992,0.993,0.994,0.995,0.995,0.996,0.997,0.997,0.997,0.998,0.998,0.998,0.998,0.999,0.999,0.999,0.999,1)} }
+13:.n-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:52px}
+48:.n-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:6px 16px 10px;min-height:56px}
+55:.n-h2{font-size:var(--fs-22);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.18;outline:none}
+59:.n-hero{position:relative;overflow:hidden;margin:0 16px;border-radius:var(--r-hero);background:var(--h-bg);color:var(--h-fg);box-shadow:var(--h-sh);display:flex;flex-direction:column}
+60:.n-hero::before{content:"";position:absolute;inset:0;background:var(--tx-contour) center/cover no-repeat;pointer-events:none}
+61:.n-hero>*{position:relative}
+62:.n-htop{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px}
+63:.n-hfoot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 12px 12px 18px;background:var(--n-sf);color:var(--n-ink)}
+64:.n-hdue{flex:1 1 7rem;min-width:0}
+65:.n-hdue small{display:block;font-size:var(--fs-11);color:var(--n-mut)}
+66:.n-hdue b{display:block;font-size:var(--fs-15);font-weight:700;line-height:1.25}
+67:.n-hdue b.hot{color:var(--n-alert)}
+68:.n-hdue b.warm{color:var(--n-warnfg)}
+69:.n-hfoot .n-hbtn{background:var(--n-pri);color:var(--n-on-pri)}
+70:.n-hero .n-hfoot :focus-visible{outline-color:var(--n-pri)}
+71:.n-hlabel,.n-hfrom,.n-hdraft{font-size:var(--fs-11);color:var(--h-sub)}
+72:.n-hlabel,.n-hdraft{font-weight:600}
+73:.n-ht{display:block;width:100%;font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.2;text-align:left;color:inherit;text-wrap:balance}
+80:.n-hbtn{background:var(--h-btn);color:var(--h-btnfg);font-weight:650;font-size:var(--fs-13);padding:0 20px;margin-inline-start:auto;max-width:100%;min-height:var(--btn-h-s);border-radius:var(--r-pill);text-align:center}
+87:.n-pad :is(.n-h2,.n-sub),.n-qn{padding-inline:4px}
+88:.n-r{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:11px 14px;text-align:left;color:inherit}
+111:.n-pill{flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:var(--fs-11);font-weight:600;color:var(--n-pri);background:var(--n-tint-btn);border-radius:var(--r-pill);padding:0 14px;min-height:36px;position:relative}
+112:button.n-pill{min-height:var(--btn-h-s);padding:0 16px}
+122:.n-cap button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;padding:4px 0;border-radius:var(--r-pill);font-size:12px;font-weight:600;color:var(--n-tab-ink);min-width:0;
+149:@media (min-width:900px) and (min-height:620px){ .n-tabs{bottom:22px} }
+157:.n-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--n-pri);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+160:.n-info .n-link{min-height:0;display:inline;padding:12px 0;margin:-12px 0}
+164:.n-tl li{position:relative;padding:0 0 16px 34px;min-height:24px}
+186:.n-tl-act .n-btn{display:inline-flex;width:auto;padding:0 22px;min-height:var(--btn-h-s);border-radius:var(--r-pill);font-size:var(--fs-13)}
+187:.n-due{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;border-radius:var(--r-card);background:var(--n-sf);box-shadow:var(--sh-card);font-size:var(--fs-12)}
+188:.n-due b{text-align:right}
+189:.n-due b.hot{color:var(--n-alert)}
+190:.n-due b.warm{color:var(--n-warnfg)}
+193:.n-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;font-weight:650;font-size:var(--fs-15);min-height:var(--btn-h);padding:10px 20px;border-radius:var(--r-btn);background:var(--n-pri);color:var(--n-on-pri);line-height:1.25}
+287:.n-card.face[data-kind="pojazd"]{justify-content:center;min-height:148px;padding:14px 14px 14px 10px}
+335:.n-card.face[data-kind="mdowod"] .n-holo{background:linear-gradient(115deg,#2F6FD099 0 38%,#ff8fd0 44%,#5f9dff 49%,#6fd6ff 54%,#9ee58a 58%,#2F6FD099 64% 100%) 100% 0/300% 100% no-repeat}
+342:.n-card.face[data-kind="prawo-jazdy"] .n-holo{background:linear-gradient(115deg,#C2457E99 0 38%,#ff8fd0 44%,#5f9dff 49%,#6fd6ff 54%,#9ee58a 58%,#C2457E99 64% 100%) 100% 0/300% 100% no-repeat}
+361:.n-card.face[data-kind="legitymacja"] .n-holo{background:linear-gradient(115deg,#1E9C7E99 0 38%,#ff8fd0 44%,#5f9dff 49%,#6fd6ff 54%,#9ee58a 58%,#1E9C7E99 64% 100%) 100% 0/300% 100% no-repeat}
+375:.n-card.face .n-cbody>.n-holo{position:absolute;top:0;right:0;width:40px;height:40px}
+377:.n-holo{flex:none;width:44px;height:44px;margin-left:auto;
+382:@media (prefers-reduced-motion: reduce){.n-holo{animation:none;background-position:50% 0}}
+387:.n-card .n-ctop{margin:-16px -18px 0;padding:0 18px;min-height:var(--strip);width:calc(100% + 36px);text-align:left;color:inherit}
+426:.n-cacts button{text-align:center;font-size:var(--fs-12);font-weight:600;min-height:44px;padding:6px 6px;border-radius:var(--r-pill);background:rgba(255,255,255,.18);color:#fff}
+437:.n-short button,.n-short span.off{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:44px;color:var(--n-ink)}
+444:.n-kdr-more .n-link{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+453::is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-next,.n-cacts button:not(.n-vehicle-details),.n-cap button,.n-fab,button.n-circ,
+455::is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-next,.n-cacts button:not(.n-vehicle-details),.n-cap button,.n-fab,button.n-circ,
+464:.n-hero :focus-visible,.n-card :focus-visible,.chat-msg.me :focus-visible{outline-color:#fff}
+468:.app[data-contrast="on"] :is(.n-hero,.n-card,.n-next)::before{display:none}
+469:.app[data-contrast="on"] :is(.n-hero,.n-grp,.profile-card,.letter,.draft,.chat-msg.bot,.chat-empty>p,.chat-field,.demo-person,.sheet){border:2px solid var(--n-line)}
+492:   .ai-ring: obwódka krążąca wokół pola i przycisku asystenta; .ai-edge: nieruchoma obwódka treści przygotowanej przez AI. */
+495:.ai-ring,.ai-edge{position:relative;isolation:isolate}
+496:.ai-ring::before,.ai-edge::before{content:"";position:absolute;border-radius:inherit;pointer-events:none;
+498:.ai-ring::before{inset:-2px;padding:2px;background:var(--ai-ring);animation:ai-spin 6s linear infinite}
+499:.ai-edge::before{inset:0;padding:1.5px;background:var(--ai-grad)}
+500:.ai-ring{box-shadow:var(--ai-glow)}
+501:.ai-who{display:flex;align-items:center;gap:5px;font-size:var(--fs-11);font-weight:700;color:var(--ai-ink)}
+502:.ai-who .ic{font-size:14px}
+503:@media (prefers-reduced-motion:reduce){ .ai-ring::before{animation:none} }
+504:.app[data-contrast="on"] .ai-ring::before,.app[data-contrast="on"] .ai-edge::before{background:var(--n-ink);animation:none}
+512:@media (min-width:900px) and (min-height:620px){ .ask-bar{bottom:22px} }
+514:.n-hbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+515:.n-hbtn .ic{font-size:16px}
+516:.n-hfoot .n-hbtn .ic{--ai-fill:currentColor}
+517:.n-hself{background:none;border:0;padding:8px 0;color:var(--n-pri);font-weight:600;font-size:var(--fs-12)}
+518:.n-hfoot.guided{padding:14px 18px 16px}
+519:.n-hfoot.guided .n-hbtn{flex:1 1 100%;margin:2px 0 0}
+521:.n-hagent{flex:1 1 100%;display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-12);line-height:1.4;color:var(--n-mut)}
+522:.n-hagent .ic{flex:none;font-size:14px;margin-top:2px}
+
+exec
+/bin/zsh -lc "wc -c warianty*.html && rg -n '"'^.{0,250}(function |const |class="phone|<title>|@font-face)'"' warianty-2.html | cut -c1-450" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+exec
+/bin/zsh -lc "pwd && rg --files --hidden -g '"'!.git'"'" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+  755299 warianty-2.html
+   31026 warianty.html
+  786325 total
+6:<title>Karta sprawy na dziś · mObywatel</title>
+294:const title = 'Urząd prosi o 3 faktury do ulgi w PIT-37';
+295:const office = 'Urząd Skarbowy Warszawa-Mokotów';
+296:const portrait = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAc6ADAAQAAAABAAAAkAAAAAD/wAARCACQAHMDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJy
+297:const icon = name => `<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
+298:const kind = `<span class="kind">${icon('mail')}Do odpowiedzi</span>`;
+299:const who = label => `<span class="who">${icon('spark')}${label}</span>`;
+300:const subject = `<div class="subject"><h4><button class="title" data-screen="case"><span>${title}</span>${icon('chev')}</button></h4><p class="authority">${office}</p></div>`;
+301:const date = '<time datetime="2026-11-29">Niedziela 29.11</time>';
+302:const daysLeft = 6;
+303:function deadline(days) {
+304:  const urgent = days <= 2;
+305:  const count = days === 2 ? 'Zostały 2 dni' : days === 3 || days === 4 ? `Zostały ${days} dni` : days === 0 ? 'Termin dzisiaj' : days === 1 ? 'Termin jutro' : `Zostało ${days} dni`;
+308:const due = deadline(daysLeft);
+309:const countdown = `<span class="due-tag">${icon(due.icon)}${due.count}</span>`;
+310:const footdate = `<div class="footdate">${date}${countdown}</div>`;
+311:const rest = live => live ? 'Zostało jedno pytanie' : 'Zostały 3 pytania';
+312:const replies = live => live ? 'Odpowiedzi na 2 z 3 pytań' : 'Przed pierwszą odpowiedzią';
+313:function actions(live) {
+317:const inventory = `<div class="info-line">${icon('spark')}<p>Asystent ma 3 faktury za docieplenie i szkic odpowiedzi.</p></div>`;
+319:function questions(live) {
+325:function calendar(live) {
+326:  const week = ['pon.','wt.','śr.','czw.','pt.','sob.','niedz.'].map((day,i) =>
+333:function files(live) {
+340:function letter(live) {
+347:const variants = [
+353:const agenda = `<h4 class="next-label">Najbliższe terminy</h4><div class="agenda">
+356:function phone(v,live) {
+358:  <div class="phone" data-live="${live}"><div class="today"><header class="top"><h3>Dziś</h3><span aria-hidden="true" class="circle mail">${icon('mail')}</span>
+362:const tablist = document.querySelector('.tabs');
+366:const tabs = Array.from(tablist.children);
+367:function select(index) {
+369:    const active = index === i;
+377:  const i = tabs.indexOf(document.activeElement);
+378:  const next = {ArrowRight:(i+1)%4,ArrowLeft:(i+3)%4,Home:0,End:3}[e.key];
+383:function setTheme(theme) {
+395:function loadPrototype() {
+399:const sources = new Map();
+400:function closeDestination(frame) {
+401:  const button = sources.get(frame);
+403:  const phone = button.closest('.phone');
+412:  const button = event.target.closest('[data-screen]');
+414:  const phone = button.closest('.phone');
+415:  const source = loadPrototype();
+417:  const frame = document.createElement('iframe');
+420:  const setup = {route:button.dataset.screen,live:phone.dataset.live === 'true',theme:document.documentElement.dataset.theme};
+422:  const back = document.createElement('button');
+435:  for (const frame of sources.keys()) if (frame.contentWindow === event.source) closeDestination(frame);
+
+ succeeded in 0ms:
+/Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+codex-log-2.txt
+warianty.html
+brief.md
+codex-log-3.txt
+brief-3.md
+codex-log.txt
+brief-2.md
+ref/mdowod.jpg
+ref/dzis-jan.jpg
+ref/dzis.jpg
+ref/czat-karta-zgody.jpg
+warianty-2.html
+
+exec
+/bin/zsh -lc "sed -n '250,294p;347,440p' warianty-2.html | cut -c1-1200" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+  .switch button { min-width:46px; padding-inline:8px }
+  .switch .ic { display:none }
+  .gallery { padding-inline:0 }
+  .gallery h1,.tabs,.explain { margin-inline:16px }
+  .tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .tab { justify-content:flex-start; padding-inline:12px; font-size:var(--fs-11) }
+  .phone { border-radius:24px; box-shadow:inset 0 0 0 1px var(--n-line) }
+}
+@media(forced-colors:active) {
+  .tab[aria-selected=true],.switch button[aria-pressed=true],.primary,.file,.phone,.card { outline:1px solid }
+  .ring .done { stroke:Highlight }
+  .ic { --ai-fill:currentColor }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="ai-grad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2F3CED"/><stop offset=".5" stop-color="#7C4DE8"/><stop offset="1" stop-color="#C04BD9"/></linearGradient>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M4.5 8l7.5 5.5L19.5 8"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3.5"/><path d="M8 3v4M16 3v4M4 10h16"/><circle cx="12" cy="15" r="1.2"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><g style="fill:var(--ai-fill);stroke:none"><path d="M12 2c.6 4.8 3.2 7.4 8 8-4.8.6-7.4 3.2-8 8-.6-4.8-3.2-7.4-8-8 4.8-.6 7.4-3.2 8-8Z"/><path d="M19 15c.25 2 1.3 3 3 3.2-1.7.3-2.75 1.3-3 3.3-.25-2-1.3-3-3-3.3 1.7-.2 2.75-1.2 3-3.2Z"/></g></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M7.5 3.5h6L18 8v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M13.5 3.5V8H18M9 12.5h6M9 16h6"/></symbol>
+<symbol id="i-assistant" viewBox="0 0 24 24"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-4.5 3.5V18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><path class="w" d="M8.5 10v2"/><path class="w" d="M10.8 8.5v5"/><path class="w" d="M13.2 9.3v3.4"/><path class="w" d="M15.5 10.3v1.4"/></symbol>
+<symbol id="i-cards" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2.5"/><path d="M6.5 6h11M8.5 3.2h7"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.6 17.5a8.5 8.5 0 1 1 14.8 0"/><path d="M12 13.3l3.5-4"/><circle cx="12" cy="13.5" r="1.2"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.5l8.5 15h-17z"/><path d="M12 10.5v4M12 17v.2"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14a8.5 8.5 0 0 1-10-11 9 9 0 1 0 10 11Z"/></symbol>
+</defs></svg>
+<header class="mast"><div class="wrap">
+  <p class="breadcrumb"><b>mObywatel</b><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg><span>Ekran Dziś</span></p>
+  <div class="switch" role="group" aria-label="Motyw strony">
+    <button type="button" data-theme="light" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg>Jasny</button>
+    <button type="button" data-theme="dark" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg>Ciemny</button>
+  </div>
+</div></header>
+<main class="wrap gallery">
+  <h1>Karta sprawy na dziś</h1>
+  <div class="tabs" role="tablist" aria-label="Wariant karty"></div>
+  <div id="panels"></div>
+</main>
+<script>
+'use strict';
+const title = 'Urząd prosi o 3 faktury do ulgi w PIT-37';
+const variants = [
+  {id:'pytania',name:'Licznik pytań',icon:'gauge',text:'Pierścień pokazuje, na ile pytań jest już odpowiedź. Obok widać, ile pytań zostało przed sprawdzeniem pisma.',card:questions},
+  {id:'kalendarz',name:'Tydzień w kalendarzu',icon:'cal',text:'Tydzień mieści się w jednym wierszu, od dzisiejszego poniedziałku do terminu odpowiedzi. Niedziela ma własny znacznik, a licznik nad tygodniem mówi wprost, ile czasu zostało.',card:calendar,style:'calendar-card'},
+  {id:'dokumenty',name:'Komplet dokumentów',icon:'cards',text:'Dwa pola pokazują, co asystent ma już pod ręką. Pod dokumentami widać, czego jeszcze potrzebuje od Ciebie.',card:files,style:'files-card'},
+  {id:'wiadomosc',name:'Notatka asystenta',icon:'assistant',text:'Asystent zaczyna od krótkiej notatki o tym, co ma i o co jeszcze zapyta. Poniżej można otworzyć pismo urzędu lub od razu przejść do rozmowy.',card:letter,style:'letter-card'}
+];
+const agenda = `<h4 class="next-label">Najbliższe terminy</h4><div class="agenda">
+  <div class="agenda-row"><span class="cal"><b>5</b><small>gru</small></span><div><strong>Kończy się OC Toyoty Corolli</strong><span class="small">Polisa w Warcie, za 12 dni</span></div></div>
+  <div class="agenda-row"><span class="cal"><b>13</b><small>gru</small></span><div><strong>Podatek od nieruchomości, IV rata</strong><span class="small">210 zł, za 20 dni</span></div></div></div>`;
+function phone(v,live) {
+  return `<figure><figcaption><span class="state-mark ${live ? 'live' : ''}" aria-hidden="true"></span>${live ? 'W toku' : 'Przed startem'}</figcaption>
+  <div class="phone" data-live="${live}"><div class="today"><header class="top"><h3>Dziś</h3><span aria-hidden="true" class="circle mail">${icon('mail')}</span>
+  <span class="circle"><img src="${portrait}" alt=""></span></header>
+  <article class="card deadline ${due.tone} ${v.style || ''}" aria-label="Sprawa do odpowiedzi">${v.card(live)}</article>${agenda}</div></div></figure>`;
+}
+const tablist = document.querySelector('.tabs');
+tablist.innerHTML = variants.map(v => `<button class="tab" role="tab" id="tab-${v.id}" aria-controls="panel-${v.id}">${icon(v.icon)}${v.name}</button>`).join('');
+document.querySelector('#panels').innerHTML = variants.map(v => `<section class="panel" role="tabpanel" id="panel-${v.id}" aria-labelledby="tab-${v.id}" hidden>
+  <div class="explain"><h2>${v.name}</h2><p>${v.text}</p></div><div class="previews">${phone(v,true)}${phone(v,false)}</div></section>`).join('');
+const tabs = Array.from(tablist.children);
+function select(index) {
+  tabs.forEach((tab,i) => {
+    const active = index === i;
+    tab.setAttribute('aria-selected',String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+  });
+}
+tabs.forEach((tab,i) => tab.onclick = () => select(i));
+tablist.addEventListener('keydown', e => {
+  const i = tabs.indexOf(document.activeElement);
+  const next = {ArrowRight:(i+1)%4,ArrowLeft:(i+3)%4,Home:0,End:3}[e.key];
+  if (next === undefined) return;
+  e.preventDefault(); select(next); tabs[next].focus();
+});
+select(0);
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.theme === theme)));
+  document.querySelectorAll('.destination').forEach(frame => frame.contentWindow?.postMessage({type:'theme',theme},'*'));
+}
+setTheme(matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+document.querySelectorAll('.switch button').forEach(b => b.onclick = () => setTheme(b.dataset.theme));
+</script>
+<!-- Istniejące ekrany prototypu wraz z zasobami. Ładowane po wybraniu akcji na karcie. -->
+<script type="application/json" id="prototype">"\u003c!doctype html>\u003chtml lang=\"pl\">\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\u003cstyle>.app,.side-panel{--ai-grad:linear-gradient(120deg,#2F3CED,#7C4DE8 45%,#C04BD9 70%,#1FA2E6);--ai-ring:conic-gradient(from var(--ang,0deg),#2F3CED,#7C4DE8,#C04BD9,#1FA2E6,#2F3CED);--ai-fill:url(#ai-grad);--ai-ink:#6A3FE8;--ai-glow:0 10px 24px -12px rgba(47,60,237,.45);--n-bg:#F1F3FA;--n-sf:#FFFFFF;--n-ink:#15172B;--n-mut:#6A6E86;--n-line:#E5E6EF;--n-pri:#2F3CED;--n-tint:#E8EAFE;--n-tint-btn:#D9DDFD;--n-ok:#1F8A4C;--n-alert:#D4213D;--n-warnbg:#FFF4D1;--n-warnline:#EBC04A;--n-warnfg:#5A4200;--n-infobg:#F1F2FE;--n-infoline:#C3C8F9;--h-bg:linear-gradient(135deg,#2A36E4 0%,#3449EC 55%,#2656E6 100%);--h-fg:#FFFFFF;--h-sub:rgba(255,255,255,.9);--h-note:#FFE08A;--h-step:#9BF0C0;--h-rest:rgba(255,255,255,.3);--h-btn:#FFFFFF;--h-btnfg:#2F3CED;--h-sh:0 0 0 1px rgba(21,23,60,.06),0 12px 28px -14px rgba(36,48,200,.45);--sh-card:0 0 0 1px rgba(21,23,60,.07);--doc-mdowod:linear-gradient(135deg,#2A36E4,#3868F3 60%,#0C71DA);--doc-prawo-jazdy:linear-gradient(120deg,#6A3FE8,#B141C4 55%,#E31430);--d
+<script>
+let prototypeSource;
+function loadPrototype() {
+  if (!prototypeSource) prototypeSource = JSON.parse(document.querySelector('#prototype').textContent);
+  return prototypeSource;
+}
+const sources = new Map();
+function closeDestination(frame) {
+  const button = sources.get(frame);
+  if (!button) return;
+  const phone = button.closest('.phone');
+  frame.remove();
+  phone.closest('figure').querySelector('.return').remove();
+  phone.querySelector('.today').inert = false;
+  phone.querySelector('.today').style.visibility = '';
+  sources.delete(frame);
+  if (!phone.closest('[hidden]')) button.focus({preventScroll:true});
+}
+document.querySelector('#panels').addEventListener('click', event => {
+  const button = event.target.closest('[data-screen]');
+  if (!button) return;
+  const phone = button.closest('.phone');
+  const source = loadPrototype();
+  if (phone.querySelector('iframe')) return;
+  const frame = document.createElement('iframe');
+  frame.className = 'destination';
+  frame.title = {assistant:'Asystent AI',case:'Sprawa',flow:'Samodzielna odpowiedź'}[button.dataset.screen];
+  const setup = {route:button.dataset.screen,live:phone.dataset.live === 'true',theme:document.documentElement.dataset.theme};
+  frame.srcdoc = source.replace('__PREVIEW__',JSON.stringify(setup));
+  const back = document.createElement('button');
+  back.className = 'return';
+  back.textContent = 'Wróć do karty';
+  back.onclick = () => closeDestination(frame);
+  phone.closest('figure').querySelector('figcaption').append(back);
+  phone.querySelector('.today').inert = true;
+  phone.querySelector('.today').style.visibility = 'hidden';
+  sources.set(frame,button);
+  phone.append(frame);
+  frame.focus({preventScroll:true});
+});
+window.addEventListener('message', event => {
+  if (event.data?.type !== 'return-to-card') return;
+  for (const frame of sources.keys()) if (frame.contentWindow === event.source) closeDestination(frame);
+});
+</script>
+</body>
+</html>
+
+exec
+/bin/zsh -lc "ls -a ../prototyp && rg -n 'spark' ../prototyp/src/ui/Icon.tsx && git status --short . && ls /private/tmp | rg -i 'chrome|playwright|wariant'" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+.
+..
+.gitignore
+README.md
+dist
+index.html
+node_modules
+package-lock.json
+package.json
+src
+tsconfig.json
+tsconfig.tsbuildinfo
+vite.config.ts
+21:  spark: '<g style="fill:var(--ai-fill);stroke:none"><path d="M12 2c.6 4.8 3.2 7.4 8 8-4.8.6-7.4 3.2-8 8-.6-4.8-3.2-7.4-8-8 4.8-.6 7.4-3.2 8-8Z"/><path d="M19 15c.25 2 1.3 3 3 3.2-1.7.3-2.75 1.3-3 3.3-.25-2-1.3-3-3-3.3 1.7-.2 2.75-1.2 3-3.2Z"/></g>',
+?? ./
+pojazd-warianty.Leml51
+termin-oc-warianty.peOdg2
+
+exec
+/bin/zsh -lc "which chromium chromium-browser google-chrome node && true; ls /Applications | rg -i 'chrome|edge|firefox'; node -e \"for (const p of ['playwright','puppeteer','@playwright/test','ws']) try {console.log(require.resolve(p))} catch {}\"" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+chromium not found
+chromium-browser not found
+google-chrome not found
+/opt/homebrew/bin/node
+Google Chrome.app
+
+exec
+/bin/zsh -lc "sed -n '1,118p;307,318p' warianty-2.html | cut -c1-800" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+<!doctype html>
+<html lang="pl" class="app" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karta sprawy na dziś · mObywatel</title>
+<style>
+/* Kolory, skala pisma i powierzchnie z prototypu. */
+/* Tokeny z makiety koncepcje/sprawy-na-dzis.html, ton „z kolorem".
+   Kolory i promienie przepisane 1:1. Jasne końce gradientów kafla i kart przyciemnione
+   (Zadanie 17), żeby biały tekst miał kontrast co najmniej 4,5:1 w każdym miejscu. Rozmiary tekstu są przeskalowane ×1,25
+   względem makiety (makieta miała ekran 296 px, prototyp ma 390 px), nazwy zostały. */
+.app,.side-panel{
+  /* znak AI: tylko rzeczy od asystenta (pole, przycisk, treści przygotowane przez AI) */
+  --ai-grad:linear-gradient(120deg,#2F3CED,#7C4DE8 45%,#C04BD9 70%,#1FA2E6);
+  --ai-ring:conic-gradient(from var(--ang,0deg),#2F3CED,#7C4DE8,#C04BD9,#1FA2E6,#2F3CED);
+  --ai-fill:url(#ai-grad); --ai-ink:#6A3FE8; --ai-glow:0 10px 24px -12px rgba(47,60,237,.45);
+  --n-bg:#F1F3FA; --n-sf:#FFFFFF; --n-ink:#15172B; --n-mut:#6A6E86; --n-line:#E5E6EF;
+  --n-pri:#2F3CED; --n-tint:#E8EAFE; --n-tint-btn:#D9DDFD; --n-ok:#1F8A4C; --n-alert:#D4213D;
+  --n-warnbg:#FFF4D1; --n-warnline:#EBC04A; --n-warnfg:#5A4200;
+  --n-infobg:#F1F2FE; --n-infoline:#C3C8F9;
+  --h-bg:linear-gradient(135deg,#2A36E4 0%,#3449EC 55%,#2656E6 100%); --h-fg:#FFFFFF; --h-sub:rgba(255,255,255,.9);
+  --h-note:#FFE08A; --h-step:#9BF0C0; --h-rest:rgba(255,255,255,.3); --h-btn:#FFFFFF; --h-btnfg:#2F3CED;
+  --h-sh:0 0 0 1px rgba(21,23,60,.06),0 12px 28px -14px rgba(36,48,200,.45);
+  /* karty: cienka obwódka zamiast cienia (kierunek „Urzędowe szkło”) */
+  --sh-card:0 0 0 1px rgba(21,23,60,.07);
+  --doc-mdowod:linear-gradient(135deg,#2A36E4,#3868F3 60%,#0C71DA);
+  --doc-prawo-jazdy:linear-gradient(120deg,#6A3FE8,#B141C4 55%,#E31430);
+  --doc-kdr:linear-gradient(130deg,#5B2FD6,#7C4DE8 55%,#3868F3);
+  --doc-pojazd:linear-gradient(130deg,#CA4616,#C1500F 60%,#B55A0A);
+  --doc-legitymacja:linear-gradient(130deg,#0E816E,#18826C 55%,#2C8067);
+  --tint-violet-bg:#EFE7FD; --tint-violet-fg:#7A3FE0;
+  --tint-blue-bg:#E3ECFE; --tint-blue-fg:#2F5BEA;
+  --tint-green-bg:#E2F5EA; --tint-green-fg:#1F7A45;
+  --tint-red-bg:#FDE6EA; --tint-red-fg:#C21E3A;
+  --tint-amber-bg:#FFF1D6; --tint-amber-fg:#9A5B00; --tint-teal-bg:#DDF3F1; --tint-teal-fg:#0E7A70;
+  /* Liquid Glass: przezroczysty materiał z odblaskiem krawędzi (góra-lewo jaśniej) i poświatą w środku */
+  --glass-bg:rgba(255,255,255,.5); --glass-line:rgba(255,255,255,.6);
+  /* cień pod szkłem, odblask górnej i dolnej krawędzi, cienki zarys, grubość (ciemniej u dołu, jaśniej u góry) */
+  --glass-sh:0 12px 30px -10px rgba(21,23,60,.3),0 1px 3px rgba(21,23,60,.08),
+    inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.7),inset 0 0 0 .5px rgba(21,23,60,.1),
+    inset 0 -10px 18px -12px rgba(21,23,60,.2),inset 0 10px 16px -12px rgba(255,255,255,.95);
+  --scrim:rgba(21,23,43,.38);
+  /* obwódki kontrolek (pola wyboru, opcje, przełącznik): co najmniej 3:1 do tła */
+  --n-ctl:#80849B;
+  /* kolory pomocnicze (ten sam wygląd co dawne stałe), żeby ciemny motyw mógł je podmienić */
+  --n-on-pri:#FFFFFF; --n-press:#F6F7FB; --n-field:#FFFFFF; --n-search:#E4E6F0; --n-ph:#5F6379;
+  --n-off:#C9CBDB; --n-off-fg:#9A9DB4; --n-off-on:#FFFFFF; --n-chev:#A3A6BC; --n-rest:#D9DBE8; --n-dot:#C5C8DA;
+  --n-ring:#FFFFFF; --n-toast:#15172B; --n-toast-fg:#FFFFFF;
+  --n-tab-ink:#2A2D4A; --n-tab-glow:rgba(255,255,255,.85); --n-lens-hi:rgba(255,255,255,.95);
+  --r-card:20px; --r-hero:24px; --r-doc:20px; --r-pill:99px; --r-btn:var(--r-pill);
+  /* przyciski: jedna rodzina, pigułka 52 (pełna szerokość) i 44 (w wierszu, na kaflu, na karcie) */
+  --btn-h:52px; --btn-h-s:44px;
+  /* tytuły: półgrube i zacieśnione */
+  --fw-title:650; --ls-title:-.02em;
+  --ts:1;
+  --fs-10:calc(12px*var(--ts)); --fs-11:calc(13.5px*var(--ts)); --fs-12:calc(15px*var(--ts));
+  --fs-13:calc(16.5px*var(--ts)); --fs-15:calc(17.5px*var(--ts)); --fs-17:calc(20px*var(--ts));
+  --fs-19:calc(23px*var(--ts)); --fs-22:calc(27px*var(--ts)); --fs-28:calc(33px*var(--ts));
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+  /* ruch „Snap”: szybko i rzeczowo. Wejścia ease-out, przesunięcia ease-in-out, wyjścia ease-in (krótsze o ~20%).
+     Nacisk 100 ms, kolor 150 ms, ekran 200 ms w / 160 ms z powrotem, arkusz 250 / 200, zakładka 100. */
+  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-in-out:cubic-bezier(.45,0,.25,1); --ease-in:cubic-bezier(.4,0,1,1);
+  --ease-std:cubic-bezier(.2,0,0,1);
+  --dur-press:100ms; --dur-fast:150ms; --dur-in:200ms; --dur-out:160ms; --dur-tab:100ms; --dur-sheet-in:250ms; --dur-sheet-out:200ms;
+  /* Stos kart: sprężyna bez odbicia (jak w iOS); bez linear() zwykła krzywa. */
+  --dur-stack:560ms; --ease-stack:cubic-bezier(.2,.8,.2,1);
+}
+.app[data-large="on"]{ --ts:1.25 }
+
+/* Ciemny motyw: tło granatowo-grafitowe, akcent jaśniejszy (#8F98FF), więc na przyciskach ciemny tekst.
+   Kontrast: tekst #F2F3FA na #1C1E30 ok. 15:1, akcent na powierzchni ok. 6:1, ciemny tekst na akcencie ok. 7:1. */
+.app[data-theme="dark"]{
+  --ai-ink:#B9A2FF; --ai-glow:0 10px 26px -12px rgba(124,77,232,.55);
+  color-scheme:dark;
+  --n-bg:#0F1020; --n-sf:#1C1E30; --n-ink:#F2F3FA; --n-mut:#A4A8BF; --n-line:#2E3148;
+  --n-pri:#8F98FF; --n-tint:#2A2F5E; --n-tint-btn:#343A78; --n-ok:#4FCB86; --n-alert:#FF7086;
+  --n-warnbg:#3A2F0E; --n-warnline:#8A6A12; --n-warnfg:#FFD873;
+  --n-infobg:#1F2347; --n-infoline:#3A4290;
+  --h-sh:0 1px 2px rgba(0,0,0,.3),0 12px 28px -12px rgba(0,0,0,.6);
+  --sh-card:0 0 0 1px rgba(255,255,255,.07);
+  --tint-violet-bg:#2D2350; --tint-violet-fg:#C3A6FF;
+  --tint-blue-bg:#1F2B55; --tint-blue-fg:#8FB0FF;
+  --tint-green-bg:#173A2A; --tint-green-fg:#6FD69E;
+  --tint-red-bg:#43202A; --tint-red-fg:#FF8A9C;
+  --tint-amber-bg:#3A2C10; --tint-amber-fg:#FFC46B; --tint-teal-bg:#12332F; --tint-teal-fg:#6FD8CB;
+  --glass-bg:rgba(44,47,70,.55); --glass-line:rgba(255,255,255,.14);
+  --glass-sh:0 12px 30px -10px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.35),
+    inset 0 1px 1px rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.08),inset 0 -10px 18px -12px rgba(0,0,0,.45);
+  --scrim:rgba(0,0,0,.55);
+  --n-ctl:#7D8199;
+  --n-on-pri:#0F1020; --n-press:#25283D; --n-field:#15172A; --n-search:#25283D; --n-ph:#9EA2BA;
+  --n-off:#3A3D55; --n-off-fg:#7D8199; --n-off-on:#8C90AA; --n-chev:#6E7290; --n-rest:#2E3148; --n-dot:#4A4D66;
+  --n-ring:#1C1E30; --n-toast:#F2F3FA; --n-toast-fg:#15172B;
+  --n-tab-ink:#E4E6F2; --n-tab-glow:rgba(0,0,0,.55); --n-lens-hi:rgba(255,255,255,.18);
+}
+
+
+* { box-sizing:border-box }
+html { color-scheme:light }
+body { margin:0; color:var(--n-ink); background:var(--n-sf); font:var(--fs-12)/1.4 var(--font); -webkit-font-smoothing:antialiased }
+h1,h2,h3,h4,p,figure,dl,dd { margin:0 }
+h1,h2,h3,h4 { font-weight:var(--fw-title); letter-spacing:var(--ls-title); line-height:1.18 }
+button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0 }
+button:focus-visible, a:focus-visible { outline:3px solid var(--n-pri); outline-offset:2px }
+button:active { background-color:var(--n-press) }
+[hidden] { display:none!important }
+.ic { width:1em; height:1em; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none }
+.wrap { max-width:1192px; margin-inline:auto; padding-inline:36px }
+.mast { border-bottom:1px solid var(--n-line) }
+.mast .wrap { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:70px }
+.breadcrumb { display:flex; gap:14px; align-items:center; font-weight:650 }
+.breadcrumb .ic { font-size:14px; color:var(--n-mut) }
+.breadcrumb span:last-child { font-weight:450; color:var(--n-mut) }
+.switch { display:flex; padding:3px; background:var(--n-bg); border-radius:var(--r-pill) }
+.switch button { display:flex; align-items:center; justify-content:center; gap:7px; min-width:78px; min-height:44px; padding:0 13px; border-radius:var(--r-pill); font-size:var(--fs-11); font-weight:600 }
+.switch button[aria-pressed=true] { background:var(--n-sf); box-shadow:var(--sh-card); color:var(--n-pri) }
+.switch .ic { font-size:17px }
+}
+const due = deadline(daysLeft);
+const countdown = `<span class="due-tag">${icon(due.icon)}${due.count}</span>`;
+const footdate = `<div class="footdate">${date}${countdown}</div>`;
+const rest = live => live ? 'Zostało jedno pytanie' : 'Zostały 3 pytania';
+const replies = live => live ? 'Odpowiedzi na 2 z 3 pytań' : 'Przed pierwszą odpowiedzią';
+function actions(live) {
+  return `<div class="actions"><button class="primary" data-screen="assistant">${icon('spark')}${live ? 'Dokończ' : 'Załatw'} z asystentem</button>
+  <button class="secondary" data-screen="flow">${live ? 'Dokończ' : 'Wypełnij'} samodzielnie</button></div>`;
+}
+const inventory = `<div class="info-line">${icon('spark')}<p>Asystent ma 3 faktury za docieplenie i szkic odpowiedzi.</p></div>`;
+
+
+exec
+/bin/zsh -lc "ls -la /private/tmp/termin-oc-warianty.peOdg2 && ls -la /private/tmp/pojazd-warianty.Leml51 && ls ~/Library/Caches/ms-playwright 2>/dev/null; rg --files -g 'package.json' --hidden ~/Library/Caches/ms-playwright ~/.npm/_npx 2>/dev/null | rg 'playwright(-core)?/package' | head" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+total 12080
+drwx------@ 20 krystiangulas  wheel      640 Nov 21 02:22 .
+drwxrwxrwt  34 root           wheel     1088 Nov 23 10:32 ..
+-rw-r--r--@  1 krystiangulas  wheel   288327 Nov 21 02:15 Jan.json
+-rw-r--r--@  1 krystiangulas  wheel   317336 Nov 21 02:15 Marta.json
+-rw-r--r--@  1 krystiangulas  wheel     5005 Nov 21 02:16 build-preview.py
+-rw-r--r--@  1 krystiangulas  wheel     7003 Nov 21 02:15 capture.mjs
+drwx------@ 38 krystiangulas  wheel     1216 Nov 21 02:22 chrome
+-rw-r--r--@  1 krystiangulas  wheel      918 Nov 21 02:15 measurements.json
+-rw-r--r--@  1 krystiangulas  wheel   379513 Nov 21 02:16 porownanie-oc-jan.png
+-rw-r--r--@  1 krystiangulas  wheel   512342 Nov 21 02:16 porownanie-oc-marta.png
+-rw-r--r--@  1 krystiangulas  wheel  2137009 Nov 21 02:16 porownanie-oc.html
+-rw-r--r--@  1 krystiangulas  wheel  1762430 Nov 21 02:16 preview.json
+-rw-r--r--@  1 krystiangulas  wheel   171746 Nov 21 02:15 przed-320.png
+-rw-r--r--@  1 krystiangulas  wheel   190438 Nov 21 02:15 przed-375.png
+-rw-r--r--@  1 krystiangulas  wheel     7936 Nov 21 02:21 verify-installed.mjs
+-rw-r--r--@  1 krystiangulas  wheel     6282 Nov 21 02:16 verify.mjs
+-rw-r--r--@  1 krystiangulas  wheel   182583 Nov 21 02:22 wariant-c-jan.png
+-rw-r--r--@  1 krystiangulas  wheel   172627 Nov 21 02:22 wariant-c-marta.png
+-rw-r--r--@  1 krystiangulas  wheel     3556 Nov 21 02:16 warianty-metryki.json
+-rw-r--r--@  1 krystiangulas  wheel     4332 Nov 21 02:22 wdrozenie-c.json
+total 1400
+drwx------@ 11 krystiangulas  wheel     352 Nov 21 01:03 .
+drwxrwxrwt  34 root           wheel    1088 Nov 23 10:32 ..
+drwx------@ 37 krystiangulas  wheel    1184 Nov 21 01:03 chrome
+-rw-r--r--@  1 krystiangulas  wheel   79380 Nov 21 01:03 dwa-kierunki-320.png
+-rw-r--r--@  1 krystiangulas  wheel   43474 Nov 21 01:02 dwa-kierunki.html
+-rw-r--r--@  1 krystiangulas  wheel    5039 Nov 21 01:03 inspect-kierunki.mjs
+-rw-r--r--@  1 krystiangulas  wheel    5205 Nov 21 00:57 inspect.mjs
+-rw-r--r--@  1 krystiangulas  wheel  187301 Nov 21 00:57 warianty-320.png
+-rw-r--r--@  1 krystiangulas  wheel  216005 Nov 21 00:57 warianty-375-ciemny.png
+-rw-r--r--@  1 krystiangulas  wheel   95812 Nov 21 00:57 warianty.html
+-rw-r--r--@  1 krystiangulas  wheel   69100 Nov 21 00:56 warianty.json
+
+codex
+Cztery warianty będą się różnić tym, co widać najpierw: temat pisma, termin, przygotowane faktury albo zwinięty wiersz z możliwością odpowiedzi. Tytuł nadal otworzy sprawę, a główny przycisk poprowadzi do pełnoekranowego czatu z prototypu.
+exec
+/bin/zsh -lc "python3 - <<'PY'
+from pathlib import Path
+old=Path('warianty-2.html').read_text()
+begin=old[:old.index('* { box-sizing:border-box }')].replace('Karta sprawy na dziś · mObywatel','Karta sprawy na dziś · Runda 3 · mObywatel')
+Path('warianty-3.html').write_text(begin)
+PY
+cat >> warianty-3.html <<'HTML'
+* { box-sizing:border-box }
+body { margin:0; background:var(--n-sf); color:var(--n-ink); font:var(--fs-12)/1.45 var(--font); -webkit-font-smoothing:antialiased }
+h1,h2,h3,h4,p,figure,dl,dd { margin:0 }
+h1,h2,h3,h4 { line-height:1.15; font-weight:var(--fw-title); letter-spacing:var(--ls-title) }
+button,summary { font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent }
+button { border:0; padding:0; background:none }
+button:focus-visible,summary:focus-visible { outline:3px solid var(--n-pri); outline-offset:2px }
+[hidden] { display:none"'!important }
+.ic { width:1em; height:1em; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none }
+.wrap { max-width:1320px; margin:auto; padding-inline:clamp(18px,3.4vw,48px) }
+.mast { border-bottom:1px solid var(--n-line) }
+.mast .wrap,.crumb,.theme,.theme button,.label,.due,.primary,.manual,summary,.state,.return,.top,.tab { display:flex; align-items:center }
+.mast .wrap { min-height:68px; justify-content:space-between; gap:12px }
+.crumb { gap:12px; font-weight:650 }
+.crumb .ic { color:var(--n-mut); font-size:12px }
+.crumb span { color:var(--n-mut); font-weight:450 }
+.theme { padding:3px; border-radius:99px; background:var(--n-bg) }
+.theme button { justify-content:center; gap:7px; min-width:76px; min-height:44px; padding:0 12px; border-radius:inherit; font-size:13.5px; font-weight:600 }
+.theme button[aria-pressed=true] { background:var(--n-sf); color:var(--n-pri); box-shadow:var(--sh-card) }
+.theme .ic { font-size:16px }
+.heading { display:flex; align-items:baseline; flex-wrap:wrap; gap:16px; padding-block:36px 28px }
+.heading h1 { font-size:clamp(33px,3.7vw,52px); letter-spacing:-.045em }
+.round { font-size:15px; color:var(--n-mut) }
+.workspace { display:grid; grid-template-columns:minmax(200px,1fr) minmax(0,2.95fr); align-items:start; gap:clamp(16px,2.4vw,36px); padding-bottom:42px }
+.tabs { display:grid; gap:5px; padding-block:12px; border-block:1px solid var(--n-line) }
+.tab { min-height:58px; gap:14px; text-align:left; padding:8px 12px; border-radius:14px; font-weight:600; line-height:1.22 }
+.tab .glyph { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; background:var(--n-bg); color:var(--n-mut); font-size:18px; flex:none }
+.tab[aria-selected=true] { color:var(--n-pri); background:var(--n-infobg); box-shadow:inset 0 0 0 1px var(--n-infoline) }
+.tab[aria-selected=true] .glyph { background:var(--n-pri); color:var(--n-on-pri) }
+.tab:hover:not([aria-selected=true]) { background:var(--n-press) }
+.explain { padding:20px 10px 0; color:var(--n-mut); font-size:15px; line-height:1.55; max-width:36ch }
+.panel { border-radius:24px; border:1px solid var(--n-line); background-color:var(--n-press); background-image:radial-gradient(circle,var(--n-rest) .8px,transparent .9px); background-size:14px 14px; padding:24px 16px 28px }
+.previews { display:flex; justify-content:center; align-items:start; gap:clamp(18px,2vw,32px) }
+figure { min-width:0; width:375px }
+figcaption { display:flex; align-items:center; min-height:44px; margin-bottom:8px; padding:0 8px; justify-content:space-between; gap:8px }
+.state { gap:8px; font-size:15px; font-weight:650 }
+.state::before { content:""; width:8px; height:8px; border-radius:50%; border:2px solid var(--n-mut) }
+.live::before { border-color:var(--n-pri); background:var(--n-pri) }
+.phone { position:relative; isolation:isolate; border-radius:32px; background:var(--n-bg); box-shadow:0 0 0 2px var(--n-sf),0 0 0 3px var(--n-line),0 8px 22px -10px rgba(21,23,60,.24) }
+.today { padding:14px 16px 24px }
+.top { gap:8px; margin-bottom:17px }
+.top h3 { flex:1; font-size:var(--fs-28) }
+.circle { position:relative; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:var(--glass-bg); box-shadow:var(--glass-sh) }
+.circle .ic { font-size:22px }
+.circle img { width:36px; height:36px; object-fit:cover; border-radius:50% }
+.mail::after { content:""; position:absolute; top:1px; right:1px; width:9px; height:9px; border-radius:50%; background:var(--n-alert); border:2px solid var(--n-bg) }
+.card,.agenda { background:var(--n-sf); border-radius:var(--r-card); box-shadow:var(--sh-card) }
+.card { border-radius:var(--r-hero) }
+.pad { padding:20px }
+.label { font-size:var(--fs-11); font-weight:600; gap:7px; color:var(--n-mut) }
+.label .ic { font-size:17px }
+.subject { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; min-height:44px; font:inherit; letter-spacing:inherit }
+.subject .ic { font-size:15px; color:var(--n-mut) }
+.subject:hover span { text-decoration:underline; text-underline-offset:3px }
+.case-title { font-size:var(--fs-19); margin-block:12px 10px; line-height:1.2 }
+.due { color:var(--n-warnfg); gap:7px; font-size:var(--fs-12); font-weight:600 }
+.due .ic { font-size:16px }
+.due.urgent { color:var(--n-alert); font-weight:700 }
+.primary { justify-content:center; width:100%; min-height:var(--btn-h); gap:8px; padding:10px 14px; border-radius:var(--r-btn); background:var(--n-pri); color:var(--n-on-pri); font-size:var(--fs-13); font-weight:650; --ai-fill:currentColor }
+.primary .ic { font-size:19px }
+.primary:hover,.manual:hover { filter:brightness(.94) }
+.manual { min-height:44px; justify-content:center; color:var(--n-pri); font-weight:600; width:100%; margin-top:12px }
+.lead .primary,.by-date .primary { margin-top:18px }
+details.fold { border-top:1px solid var(--n-line) }
+summary { list-style:none; gap:6px; justify-content:space-between; min-height:48px; padding:8px 20px; font-size:var(--fs-11); font-weight:600 }
+summary::-webkit-details-marker { display:none }
+summary .ic { font-size:14px; transform:rotate(90deg) }
+details[open]>summary .ic { transform:rotate(-90deg) }
+summary:hover { color:var(--n-pri) }
+.inside { padding:0 20px 12px }
+dl { display:grid; gap:10px }
+dt { color:var(--n-mut); font-size:var(--fs-11) }
+dd { font-size:var(--fs-12); line-height:1.35 }
+.date-head { padding:20px; border-radius:var(--r-hero) var(--r-hero) 0 0; background:var(--n-warnbg); color:var(--n-warnfg) }
+.date-head .due { font-size:var(--fs-22); letter-spacing:var(--ls-title); line-height:1.2; margin-bottom:3px }
+.date-head .ic { font-size:25px }
+.date-head time { font-size:var(--fs-12) }
+.date-head:has(.urgent) { background:var(--tint-red-bg); color:var(--n-alert) }
+.by-date .case-title { margin-bottom:0 }
+.prepared .case-title,.inbox .case-title { font-size:var(--fs-17) }
+.prepared .pad { padding-bottom:16px }
+.prepared .case-title { margin-block:9px 8px }
+.ready { padding:16px; margin:0 6px 6px; background:var(--n-infobg); border-radius:18px }
+.ready p { display:flex; align-items:start; gap:9px; color:var(--n-ink); font-size:var(--fs-13); font-weight:600; line-height:1.35 }
+.ready p .ic { color:var(--ai-ink); margin-top:2px; font-size:18px }
+.ready .primary { margin-top:14px; min-height:44px }
+.inbox .letter-row { display:grid; grid-template-columns:40px minmax(0,1fr); gap:12px; padding:18px }
+.stamp { display:grid; place-items:center; width:40px; height:40px; border-radius:13px; color:var(--n-pri); background:var(--n-tint); font-size:21px }
+.inbox .case-title { margin:4px 0 8px }
+.inbox summary { color:var(--n-pri); min-height:52px; font-size:var(--fs-12) }
+.inbox .inside .primary { margin-top:14px }
+.next-label { margin:26px 4px 10px; font-size:var(--fs-17) }
+.agenda { padding-inline:14px }
+.agenda-row { display:flex; align-items:center; gap:12px; min-height:65px; padding-block:10px }
+.agenda-row+.agenda-row { border-top:1px solid var(--n-line) }
+.cal { display:grid; align-content:center; justify-items:center; flex:none; min-width:38px; min-height:43px; border-radius:11px; background:var(--n-tint); color:var(--n-pri); line-height:1.12 }
+.cal b { font-size:17.5px }
+.cal small { font-size:12px; font-weight:600 }
+.agenda-row strong { font-size:var(--fs-12); font-weight:600; line-height:1.25; display:block }
+.small { display:block; font-size:var(--fs-11); color:var(--n-mut); margin-top:2px }
+.return { min-height:44px; color:var(--n-pri); font-weight:600; font-size:13.5px }
+.phone:has(.destination) { min-height:600px }
+.destination { position:absolute; inset:0; width:100%; height:100%; border:0; border-radius:inherit; background:var(--n-bg) }
+@media(max-width:1130px) {
+  .workspace { display:block }
+  .tabs { grid-template-columns:repeat(4,1fr); padding:0; border:0 }
+  .explain { max-width:80ch; padding:12px 0 20px }
+}
+@media(max-width:820px) {
+  .tabs { grid-template-columns:repeat(2,1fr) }
+  .previews { flex-direction:column; align-items:center; gap:24px }
+  figure { width:min(375px,100%) }
+}
+@media(max-width:460px) {
+  .crumb { gap:6px; font-size:13.5px }
+  .theme button { min-width:44px; padding-inline:8px; font-size:12px }
+  .theme .ic { display:none }
+  .heading { padding-block:22px 16px; gap:4px 10px }
+  .tab { min-height:44px; padding:6px 8px; gap:6px; font-size:13.5px }
+  .tab .glyph { width:26px; height:26px; font-size:15px }
+  .panel { margin-inline:-18px; padding:8px 0 18px; border-radius:0; border-inline:0 }
+  .phone { box-shadow:inset 0 0 0 1px var(--n-line); border-radius:24px }
+  figcaption { padding-inline:18px }
+}
+@media(forced-colors:active) {
+  .card,.agenda,.phone,.primary,.tab[aria-selected=true] { outline:1px solid }
+  .ic { --ai-fill:currentColor }
+}
+</style>
+</head>
+<body>
+HTML
+python3 - <<'"'PY'
+from pathlib import Path
+old=Path('warianty-2.html').read_text()
+with Path('warianty-3.html').open('a') as f:
+ f.write(old[old.index('<svg width=\"0\"'):old.index('<main class=')].replace('class=\"breadcrumb\"','class=\"crumb\"').replace('class=\"switch\"','class=\"theme\"'))
+PY" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+exec
+/bin/zsh -lc "cat >> warianty-3.html <<'HTML'
+<main class=\"wrap\">
+  <div class=\"heading\"><h1>Karta sprawy na dziś</h1><span class=\"round\">Runda 3</span></div>
+  <div class=\"workspace\">
+    <div><div class=\"tabs\" role=\"tablist\" aria-label=\"Wariant karty\"></div><p class=\"explain\" id=\"description\"></p></div>
+    <div id=\"panels\"></div>
+  </div>
+</main>
+<script>
+'use strict';
+HTML
+python3 - <<'PY'
+from pathlib import Path
+old=Path('warianty-2.html').read_text()
+with Path('warianty-3.html').open('a') as f:
+ f.write(old[old.index('const title ='):old.index('const kind =')])
+PY
+cat >> warianty-3.html <<'HTML'
+const label = "'`<span class="label">${icon('"'mail')}Do odpowiedzi</span>"'`;
+const subject = `<h4 class="case-title"><button class="subject" data-screen="case"><span>${title}</span>${icon('"'chev')}</button></h4>"'`;
+const date = '"'<time datetime=\"2026-11-29\">Niedziela, 29.11</time>';
+// Oba stany pokazują ten sam dzień otwarcia ekranu Dziś, 23 listopada.
+function deadline(days) {
+  let text = "'`Zostało ${days} dni`;
+  if (days === 0) text = '"'Termin dzisiaj';
+  else if (days === 1) text = 'Termin jutro';
+  else if (days <= 4) text = "'`Zostały ${days} dni`;
+  const urgent = days <= 2;
+  return `<span class="due${urgent ? '"' urgent' : ''}\">"'${icon(urgent ? '"'alert' : 'cal')}"'${text}</span>`;
+}
+const due = deadline(6);
+const remaining = live => live ? '"'Zostało 1 pytanie.' : 'Zostały 3 pytania.';
+function primary(live) {
+  return "'`<button class="primary" data-screen="assistant">${icon('"'spark')}"'${live ? '"'Dokończ' : 'Załatw'} z asystentem</button>"'`;
+}
+function manual(live) {
+  return `<button class="manual" data-screen="flow">${live ? '"'Dokończ' : 'Wypełnij'} samodzielnie</button>"'`;
+}
+function details(live, {showDate=true, showFiles=true}={}) {
+  return `<dl><div><dt>Urząd</dt><dd>${office}</dd></div>
+    ${showDate ? `<div><dt>Termin odpowiedzi</dt><dd>${date}</dd></div>` : '"''}
+    "'${showFiles ? '"'<div><dt>Asystent ma już</dt><dd>3 faktury za docieplenie i szkic odpowiedzi.</dd></div>' : '<div><dt>Asystent ma też</dt><dd>Szkic odpowiedzi.</dd></div>'}
+    <div><dt>Pytania asystenta</dt><dd>"'${live ? '"'Masz już odpowiedzi na 2 z 3 pytań. ' : ''}"'${remaining(live)}</dd></div></dl>`;
+}
+function fold(caption, content) {
+  return `<details class="fold"><summary>${caption}${icon('"'chev')}</summary><div class=\"inside\">"'${content}</div></details>`;
+}
+function options(live, config) {
+  return fold('"'Szczegóły i inne opcje', details(live,config) + manual(live));
+}
+function matter(live) {
+  return "'`<div class="pad">${label}${subject}${due}${primary(live)}</div>${options(live)}`;
+}
+function byDate(live) {
+  return `<div class="date-head">${due}${date}</div>
+    <div class="pad">${label}${subject}${primary(live)}</div>${options(live,{showDate:false})`;
+}
+function prepared(live) {
+  return `<div class="pad">${label}${subject}${due}</div>
+    <div class="ready"><p>${icon('"'spark')}<span>Asystent ma już 3 faktury za docieplenie.</span></p>"'${primary(live)}</div>
+    ${options(live,{showFiles:false})}`;
+}
+function inbox(live) {
+  return `<div class="letter-row"><span class="stamp">${icon('"'mail')}</span><div><span class=\"label\">Do odpowiedzi</span>"'${subject}${due}</div></div>
+    ${fold(live ? '"'Wróć do odpowiedzi' : 'Odpowiedz na pismo', "'`<p>${remaining(live)}</p>${primary(live)}${manual(live)}${details(live)}`)}`;
+}
+const variants = [
+  {id:'"'temat', name:'Najpierw temat', icon:'doc', style:'lead', card:matter,
+   text:'Najwięcej miejsca zajmuje prośba urzędu. Pod nią widać, ile jest czasu i jak przejść do rozmowy.'},
+  {id:'termin', name:'Najpierw termin', icon:'cal', style:'by-date', card:byDate,
+   text:'Na górze widać, ile dni zostało na odpowiedź i kiedy dokładnie mija termin. Poniżej można przeczytać pismo albo od razu poprosić asystenta o pomoc.'},
+  {id:'faktury', name:'Faktury pod ręką', icon:'cards', style:'prepared', card:prepared,
+   text:'Tuż przy przycisku rozmowy widać, że asystent ma już wszystkie trzy faktury. Pozostałe przygotowania można sprawdzić w szczegółach.'},
+  {id:'pismo', name:'Zwinięte pismo', icon:'mail', style:'inbox', card:inbox,
+   text:'Pismo zajmuje jeden wiersz listy z tematem i terminem. Dopiero po rozwinięciu wybierasz, jak odpowiedzieć.'}
+];
+HTML
+python3 - <<'PY'
+from pathlib import Path
+old=Path('warianty-2.html').read_text()
+with Path('warianty-3.html').open('a') as f:
+ f.write(old[old.index('const agenda ='):old.index('function phone')])
+PY
+cat >> warianty-3.html <<'HTML'
+function phone(v,live) {
+  return "'`<figure><figcaption><span class="state ${live ? '"'live' : ''}\">"'${live ? '"'W toku' : 'Przed startem'}</span></figcaption>
+  <div class=\"phone\" data-live=\""'${live}"><div class="today">
+  <header class="top"><h3>Dziś</h3><span aria-hidden="true" class="circle mail">${icon('"'mail')}</span><span class=\"circle\"><img src=\""'${portrait}" alt=""></span></header>
+  <article class="card ${v.style}" aria-label="Sprawa do odpowiedzi">${v.card(live)}</article>${agenda}</div></div></figure>`;
+}
+const tablist = document.querySelector('"'.tabs');
+tablist.innerHTML = variants.map(v => "'`<button class="tab" role="tab" id="tab-${v.id}" aria-controls="panel-${v.id}"><span class="glyph">${icon(v.icon)}</span>${v.name}</button>`).join('"'');
+document.querySelector('#panels').innerHTML = variants.map(v => "'`<section class="panel" role="tabpanel" id="panel-${v.id}" aria-labelledby="tab-${v.id}" aria-describedby="description" hidden><div class="previews">${phone(v,true)}${phone(v,false)}</div></section>`).join('"'');
+HTML
+python3 - <<'PY'
+from pathlib import Path
+old=Path('warianty-2.html').read_text()
+tail=old[old.index('const tabs = Array.from'):].replace('function select(index) {',\"\"\"function select(index) {
+  document.querySelector('#description').textContent = variants[index].text;\"\"\").replace('.switch button','.theme button')
+p=Path('warianty-3.html')
+p.write_text((p.read_text()+tail).replace('minmax(0,2.95fr)','minmax(816px,2.95fr)').replace('@media(max-width:820px)','@media(max-width:860px)'))
+PY
+head -n 24 /private/tmp/termin-oc-warianty.peOdg2/verify.mjs | cut -c1-650" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+import { spawn } from 'node:child_process';
+import { readFile, writeFile } from 'node:fs/promises';
+const root = new URL('.', import.meta.url);
+const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
+  '--headless=new', '--remote-debugging-pipe', '--user-data-dir=' + new URL('chrome', root).pathname,
+  '--no-first-run', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', 'about:blank'
+], { stdio: ['ignore', 'ignore', 'inherit', 'pipe', 'pipe'] });
+let id = 0, pendingData = '';
+const pending = new Map(), errors = [];
+let sessionId;
+function rpc(method, params = {}, session = sessionId) {
+  return new Promise((resolve, reject) => {
+    const key = ++id;
+    const timeout = setTimeout(() => reject(new Error('Timeout: ' + method)), 8000);
+    pending.set(key, [{resolve, reject}, timeout]);
+    chrome.stdio[3].write(JSON.stringify({id: key, method, params, sessionId: session || undefined}) + '\0');
+  });
+}
+chrome.stdio[4].setEncoding('utf8');
+chrome.stdio[4].on('data', data => {
+  pendingData += data;
+  const packets = pendingData.split('\0');
+  pendingData = packets.pop();
+  for (const str of packets) {
+
+exec
+/bin/zsh -lc "sed -n '17,74p' /private/tmp/termin-oc-warianty.peOdg2/verify.mjs | cut -c1-900" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+  });
+}
+chrome.stdio[4].setEncoding('utf8');
+chrome.stdio[4].on('data', data => {
+  pendingData += data;
+  const packets = pendingData.split('\0');
+  pendingData = packets.pop();
+  for (const str of packets) {
+    const message = JSON.parse(str);
+    const match = pending.get(message.id);
+    if (match) {
+      clearTimeout(match[1]);
+      pending.delete(message.id);
+      if (message.error) match[0].reject(new Error(JSON.stringify(message.error)));
+      else match[0].resolve(message.result);
+    }
+    if (message.method === 'Runtime.exceptionThrown') errors.push(message.params.exceptionDetails.text);
+  }
+});
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function js(expression) {
+  const x = await rpc('Runtime.evaluate', {expression, awaitPromise: true, returnByValue: true});
+  if (x.exceptionDetails) throw new Error(x.exceptionDetails.exception?.description || x.exceptionDetails.text);
+  return x.result.value;
+}
+async function wait(expression, ms = 5000) {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) {
+    const result = await js(expression);
+    if (result) return result;
+    await sleep(20);
+  }
+  throw new Error('Element did not reach expected state: ' + expression);
+}
+async function click(selector) {
+  const [x,y] = await js(`(() => {const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw new Error('Missing selector');e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+  await rpc('Input.dispatchMouseEvent', {type:'mousePressed',x,y,button:'left',clickCount:1});
+  await rpc('Input.dispatchMouseEvent', {type:'mouseReleased',x,y,button:'left',clickCount:1});
+}
+async function shot(name) {
+  const {data} = await rpc('Page.captureScreenshot', {format:'png'});
+  await writeFile(new URL(name + '.png', root), Buffer.from(data, 'base64'));
+}
+async function size(width) {
+  await rpc('Emulation.setDeviceMetricsOverride', {width,height:720,deviceScaleFactor:1,mobile:true});
+  await rpc('Emulation.setTouchEmulationEnabled', {enabled:true});
+}
+async function theme(dark, reduce = false) {
+  await rpc('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:dark?'dark':'light'}, {name:'prefers-reduced-motion',value:reduce?'reduce':'no-preference'}]});
+}
+async function reload() {
+  await rpc('Page.navigate',{url:'http://127.0.0.1:5173/'});
+  await wait("document.querySelector('.n-fab') && document.querySelector('.today') && document.documentElement.lang === 'pl'");
+  await js('document.fonts.ready.then(() => true)');
+}
+import assert from 'node:assert/strict';
+async function home(){
+  await rpc('Page.navigate',{url:'http://127.0.0.1:5173/'});
+
+exec
+/bin/zsh -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('warianty-3.html')
+s=p.read_text().replace('Zostało 1 pytanie.', 'Zostało jedno pytanie.')
+s=s.replace('.prepared .pad { padding-bottom:16px }', '.prepared .pad { padding-block:10px 12px }\\n.ready-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:16px 18px 12px }')
+s=s.replace('margin:0 6px 6px;', 'margin:0 8px;').replace('font-size:var(--fs-13); font-weight:600; line-height:1.35 }\\n.ready p', 'font-size:var(--fs-17); font-weight:650; line-height:1.25; letter-spacing:var(--ls-title) }\\n.ready p')
+s=s.replace('<div class=\"pad\">"'${label}${subject}${due}</div>'"\\n    <div class=\"ready\">','<div class=\"ready-top\">"'${label}${due}</div>'"\\n    <div class=\"ready\">').replace('    "'${options(live,{showFiles:false})}'"', '    <div class=\"pad\">"'${subject}</div>${options(live,{showFiles:false})}'"').replace('<p>"'${remaining(live)}</p>${primary(live)}${manual(live)}${details(live)}'"','"'${primary(live)}${manual(live)}${details(live)}'"')
+p.write_text(s)
+PY
+ls /Applications | rg 'Safari|Firefox|Edge|Chrom'" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+Google Chrome.app
+Safari.app
+
+exec
+/bin/zsh -lc 'v3tmp=$(mktemp -d /private/tmp/karta3.XXXXXX)
+sed -n '"'1,/"'^async function size/{ /''^async function size/!p; }'"' /private/tmp/termin-oc-warianty.peOdg2/verify.mjs > \""'$v3tmp/check.mjs"
+cat >> "$v3tmp/check.mjs" <<'"'JS'
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+try {
+ const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
+ ({sessionId}=await rpc('Target.attachToTarget',{targetId,flatten:true}));
+ await rpc('Runtime.enable');
+ await rpc('Page.navigate',{url:pathToFileURL(process.cwd()+'/warianty-3.html').href});
+ await wait('document.querySelectorAll(\".phone\").length===8');
+ for(const width of [1440,1150,910,861,768,375,320]){
+  await rpc('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
+  for(const theme of ['light','dark']){
+   await js("'`setTheme('"'"'${theme}'"')"'`);
+   for(let i=0;i<4;i++){
+    await js('"'select('+i+')');
+    const result=await js("'`(()=>{const panel=document.querySelector('"'.panel:not([hidden])');const r=panel.querySelector('.phone').getBoundingClientRect();return {width:r.width,overflow:document.documentElement.scrollWidth>innerWidth}})()"'`);
+    assert.equal(result.overflow,false,JSON.stringify({width,theme,i,result}));
+    if(width>=375) assert.equal(result.width,375,JSON.stringify({width,result}));
+    for(const expanded of [true,false]){
+     await js(`document.querySelectorAll('"'.panel:not([hidden]) details').forEach(el=>el.open="'${expanded})`);
+     let tiny=await js(`[...document.querySelectorAll('"'button,summary')].filter(el=>el.checkVisibility() && el.getBoundingClientRect().height>0 && (el.offsetHeight<44||el.offsetWidth<44)).map(el=>el.textContent.trim())"'`);
+     assert.deepEqual(tiny,[]);
+    }
+    if(width===1440 && theme==='"'light')await shot('variant-'+i);
+   }
+  }
+ }
+ await js(\"select(0);document.querySelector('details').open=true\");
+ for(const target of ['case','flow','assistant']){
+  await js("'`document.querySelector('"'[data-screen=\""'${target}"]'"').click()"'`);
+  await wait("document.querySelector('"'iframe')?.contentDocument?.querySelector('.app')?.innerText.trim().length>0\");
+  console.log(target,await js(\"document.querySelector('iframe').contentDocument.body.innerText.trim().slice(0,110)\"));
+  await js(\"document.querySelector('.return').click()\");
+ }
+ assert.deepEqual(errors,[]);
+ console.log('OK',root.pathname);
+} finally {chrome.kill()}
+JS
+node \""'$v3tmp/check.mjs"' in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ exited 1 in 7972ms:
+file:///private/tmp/karta3.9tXB9N/check.mjs:14
+    const timeout = setTimeout(() => reject(new Error('Timeout: ' + method)), 8000);
+                                            ^
+
+Error: Timeout: Target.createTarget
+    at Timeout._onTimeout (file:///private/tmp/karta3.9tXB9N/check.mjs:14:45)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+
+Node.js v26.13.1
+
+mcp: cua_repl/js started
+mcp: cua_repl/js (failed)
+codex
+::browser-complete{title="Sprawdzono dostępność podglądu strony"}
+exec
+/bin/zsh -lc "ls -l /Applications/'Google Chrome.app'/Contents/MacOS; ls -la /private/tmp/karta3.9tXB9N/chrome | head; which wkhtmltoimage wkhtmltopdf firefox; ls -d /Applications/Codex.app/Contents/Resources/* | rg -i 'chrome|playwright|headless'" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ exited 1 in 0ms:
+total 688
+-rwxrwxr-x@ 2 krystiangulas  admin  349152 Nov 21 02:17 Google Chrome
+ls: /private/tmp/karta3.9tXB9N/chrome: No such file or directory
+wkhtmltoimage not found
+wkhtmltopdf not found
+firefox not found
+zsh:1: no matches found: /Applications/Codex.app/Contents/Resources/*
+
+exec
+/bin/zsh -lc "rg --files --hidden --no-ignore -g 'package.json' '/Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci' | rg '(happy-dom|jsdom|linkedom|playwright|puppeteer)/package.json' | head -20; python3 -c 'from importlib.util import find_spec; print({n:bool(find_spec(n)) for n in [\"lxml\",\"bs4\",\"weasyprint\",\"playwright\",\"selenium\"]})'" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+/Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/prototyp/node_modules/jsdom/package.json
+{'lxml': False, 'bs4': False, 'weasyprint': False, 'playwright': False, 'selenium': False}
+
+exec
+/bin/zsh -lc "node <<'JS'
+const {JSDOM,VirtualConsole}=require('../prototyp/node_modules/jsdom');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const html=fs.readFileSync('warianty-3.html','utf8');
+const errors=[];
+const vc=new VirtualConsole().on('jsdomError', e=>errors.push(e.message));
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://local.test/',virtualConsole:vc,beforeParse(w){w.matchMedia=()=>({matches:false})}});
+const {document:d}=dom.window;
+assert.equal(d.querySelectorAll('.phone').length,8);
+for(const theme of ['dark','light']){
+ d.querySelector('button[data-theme=\"'+theme+'\"]').click();
+ assert.equal(d.documentElement.dataset.theme,theme);
+ for(const tab of d.querySelectorAll('.tab')){
+  tab.click();
+  const panel=d.querySelector('.panel:not([hidden])');
+  assert.equal(panel.id,tab.getAttribute('aria-controls'));
+  assert(d.querySelector('#description').textContent.length>30);
+  for(const phone of panel.querySelectorAll('.phone')){
+   const live=phone.dataset.live==='true', card=phone.querySelector('.card');
+   card.querySelector('summary').click();
+   assert(card.querySelector('details').open);
+   for(const str of ['Do odpowiedzi','Urząd prosi o 3 faktury do ulgi w PIT-37','Urząd Skarbowy Warszawa-Mokotów','29.11','Zostało 6 dni','3 faktury za docieplenie','szkic odpowiedzi',live?'Zostało jedno pytanie.':'Zostały 3 pytania.',live?'Dokończ z asystentem':'Załatw z asystentem',live?'Dokończ samodzielnie':'Wypełnij samodzielnie']){
+    assert(card.textContent.toLowerCase().includes(str.toLowerCase()),str);
+   }
+   for(const action of card.querySelectorAll('[data-screen]')){
+    action.click();
+    const frame=phone.querySelector('iframe');
+    assert(frame.srcdoc.includes(JSON.stringify({route:action.dataset.screen,live,theme})));
+    phone.closest('figure').querySelector('.return').click();
+    assert("'!phone.querySelector('"'iframe'));
+   }
+   card.querySelector('summary').click();
+   assert("'!card.querySelector('"'details').open);
+  }
+ }
+}
+assert.equal(d.querySelectorAll('script[src],link[rel=stylesheet]').length,0);
+console.log('Sprawdzono 8 kart, 2 motywy, 48 przejść i powrotów, zwijanie, treść oraz samodzielność HTML.');
+console.log('Błędy:',errors);
+assert.deepEqual(errors,[]);
+JS" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ exited 1 in 291ms:
+node:internal/assert/utils:146
+  throw error;
+  ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 8
+
+    at [stdin]:9:8
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:485:12
+    at [stdin]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:483:60)
+    at evalFunction (node:internal/process/execution:317:30)
+    at evalTypeScript (node:internal/process/execution:329:3)
+    at node:internal/main/eval_stdin:51:5
+    at ReadStream.<anonymous> (node:internal/process/execution:239:5)
+    at ReadStream.emit (node:events:514:20) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 8,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.1
+
+exec
+/bin/zsh -lc "node <<'JS'
+const {JSDOM,VirtualConsole}=require('../prototyp/node_modules/jsdom');
+const fs=require('node:fs');const vm=require('node:vm');
+const doc=new JSDOM(fs.readFileSync('warianty-3.html','utf8')).window.document;
+for(const s of doc.scripts) if("'!s.type) try{new vm.Script(s.textContent);console.log('"'ok',s.textContent.length)}catch(e){console.log(e.stack.slice(0,2000))}
+JS
+rg -n 'function phone|const agenda|const variants|const icon|"'^function |''^const due '"' warianty-3.html | cut -c1-140 | head -65" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 195ms:
+evalmachine.<anonymous>:44
+    <div class="pad">${label}${subject}${primary(live)}</div>${options(live,{showDate:false})`;
+
+SyntaxError: Missing } in template expression
+    at new Script (node:vm:118:7)
+    at [stdin]:4:45
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:485:12
+    at [stdin]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:483:60)
+    at evalFunction (node:internal/process/execution:317:30)
+    at evalTypeScript (node:internal/process/execution:329:3)
+    at node:internal/main/eval_stdin:51:5
+    at ReadStream.<anonymous> (node:internal/process/execution:239:5)
+ok 1925
+264:const icon = name => `<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
+269:function deadline(days) {
+277:const due = deadline(6);
+279:function primary(live) {
+282:function manual(live) {
+285:function details(live, {showDate=true, showFiles=true}={}) {
+291:function fold(caption, content) {
+294:function options(live, config) {
+297:function matter(live) {
+300:function byDate(live) {
+304:function prepared(live) {
+309:function inbox(live) {
+313:const variants = [
+323:const agenda = `<h4 class="next-label">Najbliższe terminy</h4><div class="agenda">
+326:function phone(v,live) {
+336:function select(index) {
+353:function setTheme(theme) {
+365:function loadPrototype() {
+370:function closeDestination(frame) {
+
+exec
+/bin/zsh -lc "sed -n '1,12p;291,314p' warianty-3.html | cut -c1-420; wc -c warianty-3.html; rg -n 'box-sizing|--n-bg:#F1F3FA' warianty-3.html | cut -c1-170 | head -10" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+<!doctype html>
+<html lang="pl" class="app" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karta sprawy na dziś · Runda 3 · mObywatel</title>
+<style>
+/* Kolory, skala pisma i powierzchnie z prototypu. */
+/* Tokeny z makiety koncepcje/sprawy-na-dzis.html, ton „z kolorem".
+   Kolory i promienie przepisane 1:1. Jasne końce gradientów kafla i kart przyciemnione
+   (Zadanie 17), żeby biały tekst miał kontrast co najmniej 4,5:1 w każdym miejscu. Rozmiary tekstu są przeskalowane ×1,25
+   względem makiety (makieta miała ekran 296 px, prototyp ma 390 px), nazwy zostały. */
+function fold(caption, content) {
+  return `<details class="fold"><summary>${caption}${icon('chev')}</summary><div class="inside">${content}</div></details>`;
+}
+function options(live, config) {
+  return fold('Szczegóły i inne opcje', details(live,config) + manual(live));
+}
+function matter(live) {
+  return `<div class="pad">${label}${subject}${due}${primary(live)}</div>${options(live)}`;
+}
+function byDate(live) {
+  return `<div class="date-head">${due}${date}</div>
+    <div class="pad">${label}${subject}${primary(live)}</div>${options(live,{showDate:false})`;
+}
+function prepared(live) {
+  return `<div class="ready-top">${label}${due}</div>
+    <div class="ready"><p>${icon('spark')}<span>Asystent ma już 3 faktury za docieplenie.</span></p>${primary(live)}</div>
+    <div class="pad">${subject}</div>${options(live,{showFiles:false})}`;
+}
+function inbox(live) {
+  return `<div class="letter-row"><span class="stamp">${icon('mail')}</span><div><span class="label">Do odpowiedzi</span>${subject}${due}</div></div>
+    ${fold(live ? 'Wróć do odpowiedzi' : 'Odpowiedz na pismo', `${primary(live)}${manual(live)}${details(live)}`)}`;
+}
+const variants = [
+  {id:'temat', name:'Najpierw temat', icon:'doc', style:'lead', card:matter,
+  751394 warianty-3.html
+18:  --n-bg:#F1F3FA; --n-sf:#FFFFFF; --n-ink:#15172B; --n-mut:#6A6E86; --n-line:#E5E6EF;
+99:* { box-sizing:border-box }
+362:<script type="application/json" id="prototype">"\u003c!doctype html>\u003chtml lang=\"pl\">\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=d
+
+exec
+/bin/zsh -lc "sed -n '132,236p' warianty-3.html | cut -c1-250" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 0ms:
+figure { min-width:0; width:375px }
+figcaption { display:flex; align-items:center; min-height:44px; margin-bottom:8px; padding:0 8px; justify-content:space-between; gap:8px }
+.state { gap:8px; font-size:15px; font-weight:650 }
+.state::before { content:""; width:8px; height:8px; border-radius:50%; border:2px solid var(--n-mut) }
+.live::before { border-color:var(--n-pri); background:var(--n-pri) }
+.phone { position:relative; isolation:isolate; border-radius:32px; background:var(--n-bg); box-shadow:0 0 0 2px var(--n-sf),0 0 0 3px var(--n-line),0 8px 22px -10px rgba(21,23,60,.24) }
+.today { padding:14px 16px 24px }
+.top { gap:8px; margin-bottom:17px }
+.top h3 { flex:1; font-size:var(--fs-28) }
+.circle { position:relative; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:var(--glass-bg); box-shadow:var(--glass-sh) }
+.circle .ic { font-size:22px }
+.circle img { width:36px; height:36px; object-fit:cover; border-radius:50% }
+.mail::after { content:""; position:absolute; top:1px; right:1px; width:9px; height:9px; border-radius:50%; background:var(--n-alert); border:2px solid var(--n-bg) }
+.card,.agenda { background:var(--n-sf); border-radius:var(--r-card); box-shadow:var(--sh-card) }
+.card { border-radius:var(--r-hero) }
+.pad { padding:20px }
+.label { font-size:var(--fs-11); font-weight:600; gap:7px; color:var(--n-mut) }
+.label .ic { font-size:17px }
+.subject { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; min-height:44px; font:inherit; letter-spacing:inherit }
+.subject .ic { font-size:15px; color:var(--n-mut) }
+.subject:hover span { text-decoration:underline; text-underline-offset:3px }
+.case-title { font-size:var(--fs-19); margin-block:12px 10px; line-height:1.2 }
+.due { color:var(--n-warnfg); gap:7px; font-size:var(--fs-12); font-weight:600 }
+.due .ic { font-size:16px }
+.due.urgent { color:var(--n-alert); font-weight:700 }
+.primary { justify-content:center; width:100%; min-height:var(--btn-h); gap:8px; padding:10px 14px; border-radius:var(--r-btn); background:var(--n-pri); color:var(--n-on-pri); font-size:var(--fs-13); font-weight:650; --ai-fill:currentColor }
+.primary .ic { font-size:19px }
+.primary:hover,.manual:hover { filter:brightness(.94) }
+.manual { min-height:44px; justify-content:center; color:var(--n-pri); font-weight:600; width:100%; margin-top:12px }
+.lead .primary,.by-date .primary { margin-top:18px }
+details.fold { border-top:1px solid var(--n-line) }
+summary { list-style:none; gap:6px; justify-content:space-between; min-height:48px; padding:8px 20px; font-size:var(--fs-11); font-weight:600 }
+summary::-webkit-details-marker { display:none }
+summary .ic { font-size:14px; transform:rotate(90deg) }
+details[open]>summary .ic { transform:rotate(-90deg) }
+summary:hover { color:var(--n-pri) }
+.inside { padding:0 20px 12px }
+dl { display:grid; gap:10px }
+dt { color:var(--n-mut); font-size:var(--fs-11) }
+dd { font-size:var(--fs-12); line-height:1.35 }
+.date-head { padding:20px; border-radius:var(--r-hero) var(--r-hero) 0 0; background:var(--n-warnbg); color:var(--n-warnfg) }
+.date-head .due { font-size:var(--fs-22); letter-spacing:var(--ls-title); line-height:1.2; margin-bottom:3px }
+.date-head .ic { font-size:25px }
+.date-head time { font-size:var(--fs-12) }
+.date-head:has(.urgent) { background:var(--tint-red-bg); color:var(--n-alert) }
+.by-date .case-title { margin-bottom:0 }
+.prepared .case-title,.inbox .case-title { font-size:var(--fs-17) }
+.prepared .pad { padding-block:10px 12px }
+.ready-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:16px 18px 12px }
+.prepared .case-title { margin-block:9px 8px }
+.ready { padding:16px; margin:0 8px; background:var(--n-infobg); border-radius:18px }
+.ready p { display:flex; align-items:start; gap:9px; color:var(--n-ink); font-size:var(--fs-17); font-weight:650; line-height:1.25; letter-spacing:var(--ls-title) }
+.ready p .ic { color:var(--ai-ink); margin-top:2px; font-size:18px }
+.ready .primary { margin-top:14px; min-height:44px }
+.inbox .letter-row { display:grid; grid-template-columns:40px minmax(0,1fr); gap:12px; padding:18px }
+.stamp { display:grid; place-items:center; width:40px; height:40px; border-radius:13px; color:var(--n-pri); background:var(--n-tint); font-size:21px }
+.inbox .case-title { margin:4px 0 8px }
+.inbox summary { color:var(--n-pri); min-height:52px; font-size:var(--fs-12) }
+.inbox .inside .primary { margin-top:14px }
+.next-label { margin:26px 4px 10px; font-size:var(--fs-17) }
+.agenda { padding-inline:14px }
+.agenda-row { display:flex; align-items:center; gap:12px; min-height:65px; padding-block:10px }
+.agenda-row+.agenda-row { border-top:1px solid var(--n-line) }
+.cal { display:grid; align-content:center; justify-items:center; flex:none; min-width:38px; min-height:43px; border-radius:11px; background:var(--n-tint); color:var(--n-pri); line-height:1.12 }
+.cal b { font-size:17.5px }
+.cal small { font-size:12px; font-weight:600 }
+.agenda-row strong { font-size:var(--fs-12); font-weight:600; line-height:1.25; display:block }
+.small { display:block; font-size:var(--fs-11); color:var(--n-mut); margin-top:2px }
+.return { min-height:44px; color:var(--n-pri); font-weight:600; font-size:13.5px }
+.phone:has(.destination) { min-height:600px }
+.destination { position:absolute; inset:0; width:100%; height:100%; border:0; border-radius:inherit; background:var(--n-bg) }
+@media(max-width:1130px) {
+  .workspace { display:block }
+  .tabs { grid-template-columns:repeat(4,1fr); padding:0; border:0 }
+  .explain { max-width:80ch; padding:12px 0 20px }
+}
+@media(max-width:860px) {
+  .tabs { grid-template-columns:repeat(2,1fr) }
+  .previews { flex-direction:column; align-items:center; gap:24px }
+  figure { width:min(375px,100%) }
+}
+@media(max-width:460px) {
+  .crumb { gap:6px; font-size:13.5px }
+  .theme button { min-width:44px; padding-inline:8px; font-size:12px }
+  .theme .ic { display:none }
+  .heading { padding-block:22px 16px; gap:4px 10px }
+  .tab { min-height:44px; padding:6px 8px; gap:6px; font-size:13.5px }
+  .tab .glyph { width:26px; height:26px; font-size:15px }
+  .panel { margin-inline:-18px; padding:8px 0 18px; border-radius:0; border-inline:0 }
+  .phone { box-shadow:inset 0 0 0 1px var(--n-line); border-radius:24px }
+  figcaption { padding-inline:18px }
+}
+@media(forced-colors:active) {
+  .card,.agenda,.phone,.primary,.tab[aria-selected=true] { outline:1px solid }
+  .ic { --ai-fill:currentColor }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="ai-grad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2F3CED"/><stop offset=".5" stop-color="#7C4DE8"/><stop offset="1" stop-color="#C04BD9"/></linearGradient>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M4.5 8l7.5 5.5L19.5 8"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3.5"/><path d="M8 3v4M16 3v4M4 10h16"/><circle cx="12" cy="15" r="1.2"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><g style="fill:var(--ai-fill);stroke:none"><path d="M12 2c.6 4.8 3.2 7.4 8 8-4.8.6-7.4 3.2-8 8-.6-4.8-3.2-7.4-8-8 4.8-.6 7.4-3.2 8-8Z"/><path d="M19 15c.25 2 1.3 3 3 3.2-1.7.3-2.75 1.3-3 3.3-.25-2-1.3-3-3-3.3 
+
+exec
+/bin/zsh -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('warianty-3.html')
+p.write_text(p.read_text().replace('showDate:false})"'`'"','showDate:false})}"'`'"'))
+PY
+node <<'JS'
+const {JSDOM,VirtualConsole}=require('../prototyp/node_modules/jsdom');
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const errors=[],vc=new VirtualConsole().on('jsdomError',e=>errors.push(e.message));
+const d=new JSDOM(fs.readFileSync('warianty-3.html','utf8'),{runScripts:'dangerously',url:'https://local.test/',virtualConsole:vc,beforeParse(w){w.matchMedia=()=>({matches:false})}}).window.document;
+assert.deepEqual(errors,[]);assert.equal(d.querySelectorAll('.phone').length,8);
+for(const theme of ['dark','light']){
+ d.querySelector('button[data-theme=\"'+theme+'\"]').click();assert.equal(d.documentElement.dataset.theme,theme);
+ for(const tab of d.querySelectorAll('.tab')){
+  tab.click();const panel=d.querySelector('.panel:not([hidden])');assert.equal(panel.id,tab.getAttribute('aria-controls'));
+  assert(d.querySelector('#description').textContent.length>30);
+  for(const phone of panel.querySelectorAll('.phone')){
+   const live=phone.dataset.live==='true',card=phone.querySelector('.card');
+   card.querySelector('summary').click();assert(card.querySelector('details').open);
+   for(const str of ['Do odpowiedzi','Urząd prosi o 3 faktury do ulgi w PIT-37','Urząd Skarbowy Warszawa-Mokotów','29.11','Zostało 6 dni','3 faktury za docieplenie','szkic odpowiedzi',live?'Zostało jedno pytanie.':'Zostały 3 pytania.',live?'Dokończ z asystentem':'Załatw z asystentem',live?'Dokończ samodzielnie':'Wypełnij samodzielnie'])
+    assert(card.textContent.toLowerCase().includes(str.toLowerCase()),str);
+   for(const action of card.querySelectorAll('[data-screen]')){
+    action.click();assert(phone.querySelector('iframe').srcdoc.includes(JSON.stringify({route:action.dataset.screen,live,theme})));
+    phone.closest('figure').querySelector('.return').click();assert("'!phone.querySelector('"'iframe'));
+   }
+   card.querySelector('summary').click();assert("'!card.querySelector('"'details').open);
+  }
+ }
+}
+assert.equal(d.querySelectorAll('script[src],link[rel=stylesheet]').length,0);
+assert.deepEqual(errors,[]);console.log('OK: komplet treści na 8 kartach, 2 motywy, 48 przejść i powrotów, rozwijanie, brak zewnętrznych skryptów i stylów.');
+JS" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis
+ succeeded in 470ms:
+OK: komplet treści na 8 kartach, 2 motywy, 48 przejść i powrotów, rozwijanie, brak zewnętrznych skryptów i stylów.
+
+codex
+[Otwórz cztery warianty karty Dziś](</Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/warianty-3.html>)
+
+- **Najpierw temat** — od razu widać, czego chce urząd, ile czasu zostało i jak przejść do rozmowy.
+- **Najpierw termin** — karta zaczyna się od „Zostało 6 dni” i dokładnej daty. Pod spodem jest pismo, którego dotyczy termin.
+- **Faktury pod ręką** — przy przycisku rozmowy widać, że asystent ma już trzy faktury za docieplenie.
+- **Zwinięte pismo** — na ekranie Dziś widać tylko temat, termin i wejście do odpowiedzi. Wybór sposobu odpowiedzi pojawia się po rozwinięciu.
+
+Każdy wariant ma stan przed startem i w toku oraz jasny i ciemny motyw. Sprawdziłem treść, rozwijanie kart i powiązania przycisków z ekranami prototypu. Wizualna weryfikacja przy szerokości 375 px pozostała niepotwierdzona, ponieważ lokalna przeglądarka nie uruchomiła podglądu.
+tokens used
+67,092
+[Otwórz cztery warianty karty Dziś](</Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/warianty-3.html>)
+
+- **Najpierw temat** — od razu widać, czego chce urząd, ile czasu zostało i jak przejść do rozmowy.
+- **Najpierw termin** — karta zaczyna się od „Zostało 6 dni” i dokładnej daty. Pod spodem jest pismo, którego dotyczy termin.
+- **Faktury pod ręką** — przy przycisku rozmowy widać, że asystent ma już trzy faktury za docieplenie.
+- **Zwinięte pismo** — na ekranie Dziś widać tylko temat, termin i wejście do odpowiedzi. Wybór sposobu odpowiedzi pojawia się po rozwinięciu.
+
+Każdy wariant ma stan przed startem i w toku oraz jasny i ciemny motyw. Sprawdziłem treść, rozwijanie kart i powiązania przycisków z ekranami prototypu. Wizualna weryfikacja przy szerokości 375 px pozostała niepotwierdzona, ponieważ lokalna przeglądarka nie uruchomiła podglądu.

@@ -1,0 +1,554 @@
+Reading prompt from stdin...
+OpenAI Codex v0.171.0
+--------
+workdir: /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/ocena-buzki
+model: gpt-6.2-astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a20825-eea9-71f1-880c-ae1b6f5b8456
+--------
+user
+# Ocena: buźka asystenta w aplikacji mObywatel
+
+Pracujemy nad prototypem redesignu mObywatela, państwowej aplikacji z dokumentami (mDowód, prawo jazdy), sprawami urzędowymi, mandatami i podatkami. To praca konkursowa. Asystent AI w prototypie załatwia sprawy w rozmowie (odpowiada urzędowi, płaci mandat po zgodzie człowieka itd.).
+
+Na dole ekranu, obok paska zakładek, jest okrągły przycisk otwierający asystenta. Wcześniej miał ikonę iskry (✦). Teraz ma animowaną buźkę.
+
+## Jak działa buźka
+
+- Biała buźka (dwoje owalnych oczu, uśmiech) na kuli w gradiencie niebiesko-fioletowo-różowym, 60 px.
+- Oczy idą za palcem albo kursorem w dowolnym miejscu ekranu. 1,8 s po ostatnim ruchu wracają na środek.
+- Bez ruchu użytkownika gra w pętli 16-sekundową scenkę: rozgląda się na boki, mruga, cieszy się (oczy „^ ^”, szeroki uśmiech, lekki podskok), puszcza oko, myśli (patrzy w górę, prosta kreska ust), dziwi się (większe oczy, usta „o”), mruga dwa razy.
+- Przy naciśnięciu robi minę „cieszy się”.
+- Przy ustawieniu systemowym „ogranicz ruch” stoi i nie śledzi palca.
+
+## Materiały
+
+- `dzis-jasny.jpg`, `dzis-ciemny.jpg`: ekran Dziś (mandat 200 zł do zapłaty, punkty karne) z buźką w prawym dolnym rogu.
+- `miny.jpg`: sześć min ze scenki w powiększeniu.
+- Kod: `../../prototyp/src/ui/AssistantFace.tsx` i reguły `.ai-face` oraz `.ai-orb` w `../../prototyp/src/styles/components.css`.
+
+## Pytanie
+
+Czy ten element pasuje do państwowej aplikacji mObywatel? Oceń samodzielnie i szczerze, z perspektywy typowego użytkownika w Polsce (różny wiek, różne obycie z technologią) i instytucji, która wydaje aplikację.
+
+Odpowiedz po polsku, zwięźle (do około 400 słów):
+
+1. Werdykt: zostawić, zmienić czy usunąć.
+2. Co w tym działa, a co nie. Weź pod uwagę m.in. zaufanie do państwa, ton w kontekście spraw urzędowych (mandat, podatki), dostępność, wymogi i dobre praktyki dla usług publicznych i dla systemów AI.
+3. Jeśli zmienić albo usunąć: 2–3 konkretne propozycje, co zamiast (ikona, ruch, zachowanie).
+
+Nie zmieniaj żadnych plików.
+
+2026-11-23T11:23:54.828363Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.context7.com/.well-known/oauth-protected-resource/mcp\"" })
+2026-11-23T11:23:55.780452Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.context7.com/.well-known/oauth-protected-resource/mcp\"" })
+hook: SessionStart
+hook: SessionStart Failed
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+Sprawdzę, jak przycisk działa w kodzie, i skorzystam z wytycznych dostępności oraz umiejętności przeglądu interfejsu i animacji. Ocenę odniosę do pokazanego ekranu z mandatem.
+web search: 
+exec
+/bin/zsh -lc 'cat ../../prototyp/src/ui/AssistantFace.tsx' in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/ocena-buzki
+exec
+/bin/zsh -lc 'cat /Users/krystiangulas/.codex/plugins/cache/claude-plugins-official/superpowers/7.0.2/skills/using-superpowers/SKILL.md /Users/krystiangulas/.codex/skills/ui-design-skill/SKILL.md /Users/krystiangulas/.agents/skills/ui-motion-polish/SKILL.md' in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/ocena-buzki
+ succeeded in 0ms:
+import { useEffect, useRef } from 'react';
+import { animates } from './Sheet';
+
+/** Przesunięcie źrenic (w jednostkach viewBox 24) w stronę punktu odległego o dx, dy px od środka kuli. */
+export function gazeOffset(dx: number, dy: number): [number, number] {
+  const d = Math.hypot(dx, dy);
+  if (!d) return [0, 0];
+  const k = Math.min(1, d / 160);
+  return [(dx / d) * 2.2 * k, (dy / d) * 1.8 * k];
+}
+
+/**
+ * Buźka asystenta na kuli. Bez ruchu użytkownika gra w pętli scenkę (rozgląda się, mruga, cieszy się,
+ * puszcza oko, zamyśla się, dziwi się); kiedy palec albo kursor jest na ekranie, oczy idą za nim.
+ * Przy ograniczonym ruchu stoi.
+ */
+export function AssistantFace() {
+  const gaze = useRef<SVGGElement>(null);
+
+  useEffect(() => {
+    if (!animates()) return;
+    let raf = 0;
+    let idle = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const g = gaze.current;
+        const box = g?.ownerSVGElement?.getBoundingClientRect();
+        if (!g || !box) return;
+        const [x, y] = gazeOffset(e.clientX - (box.left + box.width / 2), e.clientY - (box.top + box.height / 2));
+        g.style.transform = `translate(${x}px, ${y}px)`;
+      });
+      clearTimeout(idle);
+      idle = window.setTimeout(() => { if (gaze.current) gaze.current.style.transform = ''; }, 1800);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerdown', onMove);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onMove);
+      cancelAnimationFrame(raf);
+      clearTimeout(idle);
+    };
+  }, []);
+
+  return (
+    <svg className="ai-face" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <g className="f-gaze" ref={gaze}>
+        <g className="f-look">
+          <g className="f-open">
+            <rect className="f-eye-l" x="6.9" y="6.4" width="3.6" height="5.8" rx="1.8" />
+            <rect className="f-eye-r" x="13.5" y="6.4" width="3.6" height="5.8" rx="1.8" />
+          </g>
+          <g className="f-happy">
+            <path d="M6.8 10.4c.9-1.9 2.9-1.9 3.8 0" />
+            <path d="M13.4 10.4c.9-1.9 2.9-1.9 3.8 0" />
+          </g>
+          <path className="f-smile" d="M8.7 15.4c1.9 1.7 4.7 1.7 6.6 0" />
+          <path className="f-grin" d="M7.9 14.6c2.2 3.2 6 3.2 8.2 0Z" />
+          <path className="f-flat" d="M9.6 16h4.8" />
+          <ellipse className="f-o" cx="12" cy="16" rx="1.6" ry="1.9" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+ succeeded in 0ms:
+---
+name: using-superpowers
+description: Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions
+---
+
+<SUBAGENT-STOP>
+If you were dispatched as a subagent to execute a specific task, ignore this skill.
+</SUBAGENT-STOP>
+
+<EXTREMELY-IMPORTANT>
+If you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.
+
+IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
+
+This is not negotiable. You cannot rationalize your way out of this.
+</EXTREMELY-IMPORTANT>
+
+## The Rule
+
+**Invoke relevant or requested skills BEFORE any response or action** — including clarifying questions, exploring the codebase, or checking files. If it turns out wrong for the situation, you don't have to use it.
+
+**Before entering plan mode:** if you haven't already brainstormed, invoke the brainstorming skill first.
+
+Then announce "Using [skill] to [purpose]" and follow the skill exactly. If it has a checklist, create a todo per item.
+
+## Skill Priority
+
+When multiple skills apply, process skills come first — they set the approach, then implementation skills (frontend-design, etc.) carry it out. Brainstorming and systematic-debugging are Superpowers' most common process skills, but the rule holds for any of them.
+
+- "Let's build X" → superpowers:brainstorming first, then implementation skills.
+- "Fix this bug" → superpowers:systematic-debugging first, then domain skills.
+
+## Red Flags
+
+These thoughts mean STOP—you're rationalizing:
+
+| Thought | Reality |
+|---------|---------|
+| "This is just a simple question" | Questions are tasks. Check for skills. |
+| "I need more context first" | Skill check comes BEFORE clarifying questions. |
+| "Let me explore the codebase first" | Skills tell you HOW to explore. Check first. |
+| "I can check git/files quickly" | Files lack conversation context. Check for skills. |
+| "Let me gather information first" | Skills tell you HOW to gather information. |
+| "This doesn't need a formal skill" | If a skill exists, use it. |
+| "I remember this skill" | Skills evolve. Read current version. |
+| "This doesn't count as a task" | Action = task. Check for skills. |
+| "The skill is overkill" | Simple things become complex. Use it. |
+| "I'll just do this one thing first" | Check BEFORE doing anything. |
+| "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
+| "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
+
+## Platform Adaptation
+
+If your harness appears here, read its reference file for special instructions:
+
+- Claude Code: `references/claude-code-tools.md`
+- Codex: `references/codex-tools.md`
+- Pi: `references/pi-tools.md`
+- Antigravity: `references/antigravity-tools.md`
+- Hermes Agent: `references/hermes-tools.md`
+- Muse: `references/muse-tools.md`
+
+## User Instructions
+
+User instructions (CLAUDE.md, AGENTS.md, GEMINI.md, etc, direct requests) take precedence over skills, which in turn override default behavior. Only skip skill workflows or instructions when your human partner has explicitly told you to.
+---
+name: ui-design-skill
+description: UI/UX design review and improvement built from patterns and values measured in real, well-designed apps (Todoist, Telegram, Spotify, Revolut, Linear, Stripe, Raycast; 23 iOS apps measured frame by frame from App Breakdown videos: Finch, Brilliant, Moonlit, Apple Podcasts, Binge, Forest, Clash Royale and more). Looks at the app for real (code, screenshots, a web page, an Android phone over adb, a screen recording or YouTube review), measures spacing and animation timing, lists what to fix with the reason and the app that does it better, then interviews the user with 2–3 concrete options per fix before changing anything. Also covers onboarding order, permissions, paywalls, retention and sharing. Use when the user asks to review, audit, critique, polish or improve a UI, screen, onboarding, paywall, animation or icon; when a UI looks off, cheap, "vibe coded" or janky; when building a screen that should feel good; or when the user sends app-review videos to learn from.
+---
+
+# UI design skill
+
+The job: look at the real interface, measure it, say what to improve and why, offer options, and build only what the user picks.
+
+Reply in the user's language. The references are in English.
+
+The rules are distilled from apps that do it well, but they are defaults, not law. Break one when the product has a good reason (a game, a brand moment, an accessibility need, a platform convention), and say so. Bring in other knowledge you have (platform guidelines, accessibility, typography, psychology) when it serves the user better than this list.
+
+## Files
+
+- `references/patterns.md`: 252 rules with values and the app each was seen in, anti-patterns measured in real apps, and **measured tables**: spacing and sizes per app, Android in dp and iOS in pt, with defaults (section 14) and transition timings for Android and iOS (section 15). Sections 16–24 hold the iOS lessons: craft and delight, states and dead ends, the ask/paywall/upsell screens, colour as data, content density and discovery, logging and input, first-run guidance, social and reward screens, and one component per job. **Read it before every review.**
+- `references/product.md`: P1–P127, the decisions around the screens: onboarding order, permission timing, accounts, paywalls and pricing, retention loops (streaks, timers, currencies, badges), sharing and growth, trust and tone, and the tells of an AI-built ("vibe coded") app. Read it whenever the review touches the first run, sign-up, a permission, a paywall, gamification, notifications or sharing.
+- `references/styles.md`: **5 original design directions** (Quiet Tool, Soft Paper, Toybox, Night Glass, Ledger) and **4 motion personalities** (Snap, Glide, Bounce-lite, Still), each a full set of token values built from the research, with CSS and a pairing guide. Options in the grill step are named after these styles, never after other apps.
+- `references/motion.md`: motion theory (duration by size and distance, easing, springs, choreography, perceived speed), 78 rules (31–78: choreography measured in iOS apps: chrome that leaves by its edge, container and zoom transforms, half sheets, rolling numbers, hold-to-confirm, shared elements from every entry point, drag-to-act, earned items flying home), platform code (CSS, Compose, SwiftUI, Framer Motion, Flutter), and measured defaults for Android and iOS. Read it whenever motion is involved.
+- `research/app-breakdown/`: the per-video notes behind the iOS rules (timestamps, measured values, the host's arguments), and the procedure and agent brief for adding more videos.
+- `scripts/measure.py`: measures the current Android screen in dp from the accessibility tree: every element's box, side margins, vertical gaps, tap-target heights, text line heights, tap targets under 48dp. **Measure; do not estimate spacing from screenshots.** WebViews, Flutter and games expose little; measure those on a screenshot (px ÷ density; 1080-wide phones are usually 3px/dp).
+- `scripts/tap.py "Label"`: taps an element by its text or description (`--long`, `--xy` to only print its coordinates, `--print` to list matches).
+- `scripts/rec.sh NAME "ACTION" [secs]`: records an interaction with scrcpy at up to 120fps, makes an 18-frame contact sheet and prints the timing. Find coordinates first (`tap.py --xy`): the UI dump takes 0.3–2s and would miss the recording.
+- `scripts/timing.py VIDEO`: frame-by-frame motion analysis of any video (also iPhone recordings): duration of each motion (±10–15ms), how much of the screen changed, and the easing (t50 < 0.4 = ease-out).
+- `scripts/shot.sh NAME`: a screenshot of the Android phone at 40% size (cheap to read).
+- `scripts/crawl.py PACKAGE OUTDIR --depth 2 --total 40 --time`: clicks through an app by itself (navigation bars first, every safe element, then Back), saving a screenshot, a dp measurement and the transition timing of each screen. It skips switches, text fields and anything that sends, pays, buys, deletes, saves, signs in or up, starts a session or live stream, calls or grants, and unlabelled buttons outside the top/bottom bars. It returns to a screen with Back + relaunch, force-stopping only as a last resort. After changing its DENY list run `python3 scripts/test_scripts.py`. It is still a robot in someone's real app: never run it on banking, payment, dating or messaging-to-others flows (do those by hand), and read its `index.txt` afterwards for side effects.
+- `scripts/summarize.py OUTDIR`: turns a crawl into the app's spacing system (dominant margins, gaps, heights; scattered values = no system) and motion durations grouped by size.
+- `scripts/preview.py SPEC.json OUT.html`: builds a page of live, side-by-side option previews for the grill step (see Step 4); example spec in `scripts/examples/`.
+- `scripts/probe.js`: paste it into the browser's JavaScript runner on a web page. It returns the real fonts, sizes, letter-spacing, button metrics, radii, shadows, transitions and gaps.
+- `scripts/yt.py URL OUTDIR NAME`: downloads a YouTube video (up to 1080p, no audio) and its English transcript as `[mm:ss] text`, and checks the file's length against the video's metadata so a file can never sit under the wrong name. Needs `yt-dlp` and `ffmpeg`.
+
+## Step 1: Look before judging
+
+Decide what "the app" is, then see it for real:
+
+- **Web app or site:** open it in the browser, take a screenshot, run `probe.js`, and click through the main flows: hover, focus with Tab, open menus and dialogs, submit an empty form, trigger an error, resize to 375px, and switch to dark mode.
+- **Android app:** `adb devices`. A scrcpy window the user has open shows everything you do live; a second, windowless scrcpy records at the same time. Write captures to the scratchpad (`OUT=<scratchpad>/ui-capture`). Use `crawl.py` + `summarize.py` for breadth, then go by hand where the crawler cannot: typing, multi-step forms, gestures, long-press, swipe actions, pull to refresh. Run `measure.py` on every important screen; record every transition and gesture with `rec.sh`. Swipe: `adb shell input swipe X1 Y1 X2 Y2 MS`. Type: `adb shell input text "word%sword"` (`%s` = space). If the screen locks: `adb shell input keyevent WAKEUP` and swipe up (never type a PIN).
+- **iOS:** no adb. Ask for screen recordings (`timing.py` works on them) and screenshots; measure in points (px ÷ 3 on most iPhones). Native iOS pushes and sheets settle in 300–570ms because of the system spring; compare their visible travel (~200–300ms), not the settle, with the tables.
+- **A video (a YouTube app review, a recording someone sent):** `yt.py` fetches it with the transcript. Read the transcript first, find the phone's crop rectangle on a frame, look at cropped contact sheets for each moment the reviewer talks about, and time each transition on a cropped clip with `timing.py`. Check the reviewer's claims against the frames. For several videos, run one subagent per video with the brief in `research/app-breakdown/README.md`, then merge.
+- **Code only:** read the screen's components, the theme/tokens file and the styles. If the app can be run, run it and look. Without a look, say that the review is from code only.
+
+Go deep, not wide. Cover the first run or onboarding, the main screen, creating an item, completing or deleting one, long-press or right-click menus, the empty state, a loading state, an error, **settings and their sub-screens**, search, and both dark and light mode. Look at icons, spacing, type and motion, not only layout.
+
+Look, don't act. Do not change settings, accept terms, pay, send, post, start sessions, create accounts or grant permissions in the user's apps; pick "Skip", "Not now" or "Decline" and tell the user what you dismissed. Personal data (age, name, phone) is the user's to type. Watch for apps that act on their own (Revolut autofills the phone number and the SMS code and starts sign-up by itself); stop the app if that happens and tell the user.
+
+## Step 2: Audit
+
+Go through the checklist. For each problem note: **where** (the file:line, or the screen and element), **what** with the measured value, **why** it matters to the user (one sentence), **the better value** (with the rule number from `patterns.md`), and the **severity**: 🔴 broken or misleading (a state that contradicts reality, unreadable text, a dark pattern, inaccessible), 🟠 clearly worse than the reference apps, 🟡 polish.
+
+Report only real problems. A screen that follows a rule needs no mention.
+
+**Checklist with thresholds** (from `patterns.md`; the numbers are what the reference apps measure):
+
+1. **Hierarchy:** one hero per screen; the most likely next action first; primary vs secondary by size and weight, not only colour.
+2. **Spacing system:** a few dominant values (a 4/8 scale). Side margins 16dp (dense) or 20–24dp (calm). Gaps: 4–8 inside a component, 8–12 between items, 16–24 between groups, 32–48 between sections. Many scattered values (13, 17, 22, 27…) = no system.
+3. **Sizes:** touch targets ≥ 48dp / 44pt (the most common flaw measured: 40–44dp icon buttons, 28dp checkboxes); rows 56 single-line, 72 two-line; primary buttons 48–56; bottom nav 72–80; FAB 56.
+4. **Typography:** at most 2 families; body 16/24 (web) or 14–16sp; headings with tighter letter-spacing (−1% to −3%) and line-height ~1.1–1.25; secondary text muted, not smaller and lighter and greyer all at once; text grows to 200% without breaking; labels fit in the longest language (PL/DE +30%).
+5. **Colour:** one accent used for state; neutrals tinted toward the brand; contrast ≥ 4.5:1 body, ≥ 3:1 large text and UI; dark mode uses lighter surfaces, not shadows; never pure #000 text on #FFF for long reading.
+6. **Surfaces:** a short radius scale; nested radius = parent − padding; hairlines as 1px rings at 5–15%; layered soft shadows; a scrim or blur behind every floating control.
+7. **Navigation:** 3–5 destinations; an active indicator; tab switch <110ms fade, never through a black frame; custom push/pop 200–270ms ease-out (iOS system push: keep the spring); an item tapped in a grid or a cover opens with a container transform from it and closes back into its permanent home; Back always works and returns to the same scroll position; nothing pushed from a sheet loses the sheet.
+8. **Lists and rows:** a row shows its state (subtitle with the current value or what is inside); initials avatars; dimmed but visible empty slots.
+9. **Input:** labels outside placeholders; the right keyboard (`inputmode`, `autocomplete`); placeholders teach by example; inline validation after blur, not while typing; keep drafts.
+10. **Feedback:** a press state <100ms; optimistic updates; undo instead of "Are you sure?"; never a placeholder that contradicts the real state; skeletons only for loads over ~300ms.
+11. **Empty, loading, error, dead ends:** an empty state is a starting point that carries its action (and ready-made suggestions); errors say what happened, what is safe and how to fix it; a user mistake is amber and teaches, red is only for danger. The biggest element on home leads somewhere usable now; what looks tappable is tappable; buttons say what will happen; a new item is shown arriving; a score says where its data comes from and what is missing (patterns 100–114, 140, 141).
+12. **Onboarding and permissions:** one question per screen with progress; the primary button disabled until valid; ask → give back → then the account (P1); camera/photos asked at the tap, notifications primed and re-asked right after a commitment (P12–P15); honest equal-weight Accept/Decline; never auto-submit an irreversible step. One target in the first session, locked things explained in place, a concrete privacy promise right before a sensitive permission (patterns 165–176, P58–P63, P92).
+13. **Settings:** grouped, current value as subtitle, live previews for visual options, "same as device" first, one language per screen.
+14. **Motion:** compare with `motion.md` part D; ease-out for entrances; no `transition: all`; exits shorter; reduced motion respected; nothing blocks input.
+15. **Icons and brand:** one icon family and stroke; filled for the active state; the app icon readable at 48dp; the brand in the splash, the accent and the neutrals, not in every component.
+16. **Accessibility:** visible focus, labels on icon buttons, screen-reader order, no information by colour alone, no flashing.
+17. **Product loops (`product.md`):** a paywall a user asked for opens the purchase at once, an unprompted one is one screen with a visible close and comes after first value; streaks, badges, leaderboards and celebrations are either complete or absent; there is something worth sharing; a rating is asked after a success. For an app built with AI, run the "vibe coded" checklist (`product.md` section 8): every state and transition decided on purpose.
+18. **Consistency:** one component per job; count the distinct (height, radius, fill, text colour) combinations of each play button, card, chip and header; the same object gets the same row everywhere; a category is one name, hue and glyph (patterns 181–188, 206).
+
+## Step 3: Report
+
+1. **Verdict:** two sentences: the overall impression and the biggest win available.
+2. **What already works:** at most three lines, so that it stays in the redesign.
+3. **Findings** by severity, as a table: `# | where | problem (measured) | fix (value) | rule | severity` (rule = a `patterns.md` number, `motion #N` or a `product.md` P-number).
+4. **Top 3:** the changes that improve the app most for the least work.
+5. **What was not checked** (a device size, iOS, a screen reader, flows behind a login).
+
+## Step 4: Grill for each fix (only if the user wants changes)
+
+Interview the user in rounds before changing anything, in the style of the grilling skill:
+
+- One round covers every decision that can be made now. Number the questions.
+- Each question gives **2–3 concrete options**, each with the values and the app it comes from, then your recommendation, worded so that "yes" accepts it. Include "keep as is" when it is a real option.
+- Ask the decisions that shape others first: **Q0 = the design direction and the motion personality** from `styles.md` (show `scripts/examples/directions.json`, rebuilt with the project's own content), then density, the accent colour and dark mode. Then go per screen, and keep every later option consistent with the chosen style.
+- **Name options by style and values, not by other apps.** Write "Snap: 200ms in, 160ms out, `(.2,0,0,1)`", never "like Todoist". The research sources stay in `patterns.md` for you; the user decides on the look and feel itself. Invent a new named variant when none of the styles fits, and give it full values.
+- Look up facts yourself (existing tokens, components, the platform, what the code already supports). Ask the user only for decisions.
+- **Show, don't only describe.** For every question whose options look or move differently (buttons, cards, spacing density, a colour direction, any animation), build a live preview with `scripts/preview.py SPEC.json OUT.html`: 2–4 phone-sized frames side by side, each option real HTML/CSS, with Replay, Slow ×4 and Dark toggles. Start from `scripts/examples/sheet-motion.json`. Use the project's real content and colours, put the measured current state in as option A ("Now"), mark the recommended one, and write in each note the values and the source app. Show it as an artifact if the Artifact tool is available, otherwise open the file in the user's browser (`xdg-open` / `open`). One page per question; several small questions may share one page.
+- For a whole-screen visual direction (not a single component), a generated mockup image (the `codex-image` skill, if installed) can show 2–3 directions faster than HTML; say it is a sketch, not the final design.
+
+Format:
+
+```
+❓ **Q1 – Button style**: Buttons are 44px high with a 2px radius and no press state (measured).
+  A) Quiet Tool: 36px, 8px radius, 14px medium, scale(.97) in 100ms, colour 120ms ease-out — dense, quiet
+  B) Toybox: 52px pill with a 4px darker ledge, moves down 3px on press with a spring — playful, tactile
+  C) Keep the size; add an 8px radius and the press state only — minimal change
+➡️ A: you chose Quiet Tool + Snap in Q0, and this keeps the screen consistent. Yes?
+```
+
+Stop when every finding the user wants fixed has a decision. Summarise the decisions as a short list and wait for "go".
+
+## Step 5: Build and check
+
+- Put shared values into tokens (spacing, radius, colour, type, motion durations and curves) and use what the project already has. Never scatter magic numbers.
+- Change one screen or component, look at it again (a screenshot, `measure.py`, a `rec.sh` recording with timing), then move on.
+- Show before and after side by side with the measured values ("row 44 → 56dp, push 480 → 250ms ease-out").
+- Check dark mode, the smallest and largest screen, 200% text and reduced motion.
+- Say what you could not check.
+---
+name: ui-motion-polish
+description: Twenty concrete rules for UI animation polish (easing, durations, stagger, press feedback, origin, exits, springs, drag, shared elements). Use whenever you add, change or review motion in an interface on any platform (CSS, Jetpack Compose, SwiftUI, Framer Motion), when the user says an animation feels off, slow, cheap or janky, or asks to polish, review or audit UI animations and transitions.
+---
+
+# UI motion polish
+
+Twenty rules with the values to start from. They come from a short video by Charles Liu, "20 Ways to Make Beautiful AI Animations"; viewers note that the advice follows Emil Kowalski's writing on animation. The values are starting points. Tune them on the real screen.
+
+## How to use
+
+- Writing new motion: pick the rules that match the element (the table below), use the values, then watch it at normal speed.
+- Reviewing motion: go through the 20 rules and report only the ones the code breaks, each with the file, the current value and the value to use.
+- Do not add an animation only because a rule exists. An element that does not move needs none of this.
+- The project's own motion rules win over this list. Always respect the reduced-motion setting (`prefers-reduced-motion`, Android "Remove animations"): show the end state at once.
+
+## Which rules apply
+
+| Element | Rules |
+|---|---|
+| Menu, dropdown, popover, tooltip | 1, 2, 10, 11, 12, 15 |
+| List or grid that appears | 3, 6 |
+| Button, card, anything pressed | 4, 13 |
+| Toggle, slider, moving knob | 5, 9, 14 |
+| Item that travels across the screen | 7, 9, 20 |
+| Success or completion state | 8 |
+| Content or icon that is swapped | 16, 17, 18 |
+| Drag, scroll, pull | 14, 19 |
+
+## The rules
+
+### Timing and easing
+
+1. **Ease-out for entrances.** Something that appears starts fast and slows into place. Ease-in makes it look late. Before: `ease-in` 250 ms. After: `ease-out` 250 ms.
+2. **Dropdowns at 150–250 ms.** Small surfaces that open on a click must feel instant. Before: 600 ms. After: 200 ms.
+3. **Stagger list rows by 30 ms.** A short delay per row reads as one wave. Before: 200 ms between rows. After: 30 ms. Cap the total, so a long list does not keep the user waiting.
+9. **Ease-in-out for moves.** An element that is already on screen and travels from A to B speeds up, then slows down. Before: `linear` 300 ms. After: `ease-in-out` 300 ms.
+15. **Make exits about 20% shorter than entrances.** The user has already decided to leave. Before: 250 ms in, 250 ms out. After: 250 ms in, 200 ms out.
+
+### Feedback
+
+4. **Scale to 0.97 on press.** Every pressable element answers the finger at once. Before: no press feedback. After: `scale(0.97)` over 150 ms.
+8. **Pulse once to confirm success.** A label change alone is easy to miss. Before: success label only. After: the label plus a single pulse. One pulse, not a loop.
+13. **No bounce on everyday UI.** Overshoot is for rare, playful moments. Before: an underdamped spring that wobbles. After: no overshoot (a critically damped spring, or a plain ease-out).
+14. **Do not tween while held.** While the finger or pointer holds an element, it follows the pointer directly. Animate only after release. Before: a tween chases the pointer. After: direct pointer tracking.
+19. **Rubber band past the bounds.** A drag or scroll that passes the edge keeps moving with growing resistance, then returns. Before: a hard stop at the edge. After: diminishing resistance.
+
+### Shape and path
+
+5. **Stretch moving knobs by about 12%.** A toggle knob or slider thumb stretches along its direction of travel and narrows across it, so its area stays the same. Before: a rigid circle. After: area-preserving stretch.
+6. **Stagger as details settle.** Parts of one moving object do not all stop on the same frame. A badge or label on a card arrives a moment later. Before: a rigid, synchronized stop. After: the badge trails by 50 ms.
+7. **Arcs for object movement.** An object that crosses the screen follows a slight curve. Before: a straight line. After: an arc about 32 px high.
+10. **Start popovers at scale 0.95.** Nothing in the real world grows from nothing. Before: `scale(0)` to 1. After: `scale(0.95)` to 1, with opacity.
+
+### Origin and continuity
+
+11. **Enter from the trigger.** A menu grows out of the button that opened it. Before: `transform-origin: center`. After: the origin at the trigger, for example `top right`.
+12. **Exit to the trigger.** It closes back toward the same button. Before: a fade from the centre. After: the exit moves toward the trigger.
+16. **Overlap old and new states.** When content changes, the new state starts to enter while the old one is still leaving. Before: out, an empty beat, then in. After: the enter and the exit overlap.
+17. **Masks for reveals and colour.** Reveal content with a clip or mask that moves across it. Before: fade the content, crossfade the text. After: clip the content, mask the text.
+18. **Crossfade icons with blur.** An icon swap (copy to check, play to pause) blends through. Before: a hard icon replacement. After: scale, opacity and a small blur together.
+20. **Reuse the same shared-element id.** When a small element becomes a large one (a card becomes a detail view), animate the one object and do not swap two. Before: a disconnected replacement. After: the same object expands. In Framer Motion this is `layoutId`; in Compose, `SharedTransitionLayout` with `sharedElement`; in SwiftUI, `matchedGeometryEffect`; on the web, the View Transitions API.
+
+## Platform notes
+
+- **CSS:** use `transform` and `opacity` only, with `transform-origin` for rules 11 and 12. Wrap motion in `@media (prefers-reduced-motion: no-preference)` or turn it off under `reduce`.
+- **Jetpack Compose:** `tween(200, easing = LinearOutSlowInEasing)` is ease-out, `FastOutSlowInEasing` is ease-in-out. `spring(dampingRatio = Spring.DampingRatioNoBouncy)` gives no overshoot. Set the origin with `graphicsLayer { transformOrigin = TransformOrigin(1f, 0f) }`. For rule 14 write the drag offset with `snapTo`, and call `animateTo` only on release.
+- **Framer Motion:** `layoutId` for rule 20, `AnimatePresence mode="popLayout"` for rule 16, `whileTap={{ scale: 0.97 }}` for rule 4.
+
+## Limits
+
+- The source is a 55-second video with on-screen labels. The values above are the ones it shows. The spoken commentary was not available when this skill was written, so the reasons are the standard ones for each rule.
+- Check the result on a real device at normal speed. A rule that is followed but looks wrong on the screen loses.
+
+exec
+/bin/zsh -lc "rg -n -C 3 '\\.ai-face|\\.ai-orb|<AssistantFace' ../../prototyp/src/styles/components.css ../../prototyp/src --glob '"'!*.css'"' " in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/ocena-buzki
+ succeeded in 0ms:
+../../prototyp/src/styles/components.css-142-.n-cap.dragging .n-cap-lens i{transform:scale(1.08)}
+../../prototyp/src/styles/components.css-143-.n-fab{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#fff}
+../../prototyp/src/styles/components.css-144-/* Kula asystenta: wypełniona kolorami znaku AI, biała iskra; najmocniejszy punkt obok szklanego paska. */
+../../prototyp/src/styles/components.css:145:.ai-orb{--ai-fill:#fff;background:radial-gradient(120% 120% at 30% 20%,#5B6BFF 0%,#2F3CED 38%,#7C4DE8 72%,#C04BD9 100%);
+../../prototyp/src/styles/components.css-146-  box-shadow:0 12px 26px -10px rgba(76,52,230,.75),inset 0 1px 1px rgba(255,255,255,.45),inset 0 -6px 12px -6px rgba(20,10,90,.5)}
+../../prototyp/src/styles/components.css:147:.app[data-theme="dark"] .ai-orb{box-shadow:0 12px 26px -10px rgba(0,0,0,.8),0 0 22px -6px rgba(124,77,232,.6),inset 0 1px 1px rgba(255,255,255,.35),inset 0 -6px 12px -6px rgba(20,10,90,.5)}
+../../prototyp/src/styles/components.css:148:.app[data-contrast="on"] .ai-orb{background:var(--n-pri);box-shadow:0 0 0 2px var(--n-ink)}
+../../prototyp/src/styles/components.css-149-/* Buźka asystenta: scenka w pętli 16 s. Rozgląda się, mruga, cieszy się (^ ^), puszcza oko,
+../../prototyp/src/styles/components.css-150-   zamyśla się, dziwi się. Oczy dodatkowo idą za palcem (.f-gaze, ustawia AssistantFace). */
+../../prototyp/src/styles/components.css:151:.ai-face{width:1.2em;height:1.2em;overflow:visible;fill:none}
+../../prototyp/src/styles/components.css:152:.ai-face rect{fill:#fff}
+../../prototyp/src/styles/components.css:153:.ai-face path,.ai-face ellipse{stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+../../prototyp/src/styles/components.css:154:.ai-face .f-grin{fill:#fff}
+../../prototyp/src/styles/components.css:155:.ai-face :is(.f-look,.f-open,.f-eye-l,.f-eye-r,.f-o){transform-box:fill-box;transform-origin:center}
+../../prototyp/src/styles/components.css:156:.ai-face .f-gaze{transition:transform 220ms cubic-bezier(.2,.8,.2,1)}
+../../prototyp/src/styles/components.css:157:.ai-face .f-look{animation:f-look 16s cubic-bezier(.45,0,.25,1) infinite}
+../../prototyp/src/styles/components.css:158:.ai-face .f-open{animation:f-open 16s ease-in-out infinite}
+../../prototyp/src/styles/components.css:159:.ai-face .f-eye-l{animation:f-blink-l 16s ease-in-out infinite}
+../../prototyp/src/styles/components.css:160:.ai-face .f-eye-r{animation:f-blink-r 16s ease-in-out infinite}
+../../prototyp/src/styles/components.css:161:.ai-face .f-happy{opacity:0;animation:f-happy 16s ease-in-out infinite}
+../../prototyp/src/styles/components.css:162:.ai-face .f-smile{animation:f-smile 16s ease-in-out infinite}
+../../prototyp/src/styles/components.css:163:.ai-face .f-grin{opacity:0;animation:f-happy 16s ease-in-out infinite}
+../../prototyp/src/styles/components.css:164:.ai-face .f-flat{opacity:0;animation:f-flat 16s ease-in-out infinite}
+../../prototyp/src/styles/components.css:165:.ai-face .f-o{opacity:0;animation:f-o 16s cubic-bezier(.2,.8,.2,1) infinite}
+../../prototyp/src/styles/components.css:166:.ai-orb .ai-face{animation:f-bob 16s ease-in-out infinite}
+../../prototyp/src/styles/components.css-167-@keyframes f-look{0%,10%,34%,60%,76%,100%{transform:translate(0,0)}13%,21%{transform:translate(-2px,0)}24%,31%{transform:translate(2px,0)}63%,73%{transform:translate(.6px,-1.6px)}}
+../../prototyp/src/styles/components.css-168-@keyframes f-open{0%,39%,53%,76%,85%,100%{opacity:1;transform:scale(1)}40%,52%{opacity:0;transform:scale(1)}78%,83%{opacity:1;transform:scale(1.18)}}
+../../prototyp/src/styles/components.css-169-@keyframes f-blink-l{0%,33%,35%,85%,87%,89%,100%{transform:scaleY(1)}34%,86%,88%{transform:scaleY(.12)}}
+--
+../../prototyp/src/styles/components.css-174-@keyframes f-o{0%,76.5%,84.5%,100%{opacity:0;transform:scale(.4)}78%,83.5%{opacity:1;transform:scale(1)}}
+../../prototyp/src/styles/components.css-175-@keyframes f-bob{0%,40%,52%,100%{transform:translateY(0)}43%,49%{transform:translateY(-1.5px)}46%{transform:translateY(.5px)}}
+../../prototyp/src/styles/components.css-176-/* Naciśnięcie: buźka się cieszy. */
+../../prototyp/src/styles/components.css:177:.n-fab:active .ai-face :is(.f-open,.f-smile){animation:none;opacity:0}
+../../prototyp/src/styles/components.css:178:.n-fab:active .ai-face :is(.f-happy,.f-grin){animation:none;opacity:1}
+../../prototyp/src/styles/components.css:179:@media (prefers-reduced-motion:reduce){ .ai-face,.ai-face *{animation:none!important;transition:none!important} }
+../../prototyp/src/styles/components.css-180-@media (max-width:359px){ .n-tabs{left:8px;right:8px;gap:6px} .n-fab{width:54px;height:54px} }
+../../prototyp/src/styles/components.css-181-/* Ikona asystenta (przycisk na pasku, „Zapytaj asystenta”, „Zapytaj”): kreski fali „oddychają” po kolei trzy razy po wejściu, potem stoją (ruch bez końca rozprasza). */
+../../prototyp/src/styles/components.css-182-.ic .w{transform-box:fill-box;transform-origin:center;animation:fab-wave 1.6s var(--ease-in-out) 3}
+--
+../../prototyp/src/ui/TabBar.tsx-113-        ))}
+../../prototyp/src/ui/TabBar.tsx-114-      </div>
+../../prototyp/src/ui/TabBar.tsx-115-      <button type="button" className="n-fab ai-orb" aria-label={tr('Asystent')} onClick={p.onAssistant}>
+../../prototyp/src/ui/TabBar.tsx:116:        <AssistantFace />
+../../prototyp/src/ui/TabBar.tsx-117-      </button>
+../../prototyp/src/ui/TabBar.tsx-118-    </nav>
+../../prototyp/src/ui/TabBar.tsx-119-  );
+--
+../../prototyp/src/ui/AssistantFace.test.tsx-13-});
+../../prototyp/src/ui/AssistantFace.test.tsx-14-
+../../prototyp/src/ui/AssistantFace.test.tsx-15-test('buźka: oczy, oczy „^ ^” i cztery miny ust, ukryta przed czytnikiem', () => {
+../../prototyp/src/ui/AssistantFace.test.tsx:16:  const { container } = render(<AssistantFace />);
+../../prototyp/src/ui/AssistantFace.test.tsx:17:  const svg = container.querySelector('svg.ai-face')!;
+../../prototyp/src/ui/AssistantFace.test.tsx-18-  expect(svg.getAttribute('aria-hidden')).toBe('true');
+../../prototyp/src/ui/AssistantFace.test.tsx-19-  expect(svg.querySelectorAll('.f-open rect')).toHaveLength(2);
+../../prototyp/src/ui/AssistantFace.test.tsx-20-  expect(svg.querySelectorAll('.f-happy path')).toHaveLength(2);
+
+web search: site:w3.org WAI WCAG pause stop hide animation starts automatically five seconds parallel content ...
+exec
+/bin/zsh -lc 'cat ../../prototyp/src/ui/AssistantFace.tsx' in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/ocena-buzki
+ succeeded in 0ms:
+import { useEffect, useRef } from 'react';
+import { animates } from './Sheet';
+
+/** Przesunięcie źrenic (w jednostkach viewBox 24) w stronę punktu odległego o dx, dy px od środka kuli. */
+export function gazeOffset(dx: number, dy: number): [number, number] {
+  const d = Math.hypot(dx, dy);
+  if (!d) return [0, 0];
+  const k = Math.min(1, d / 160);
+  return [(dx / d) * 2.2 * k, (dy / d) * 1.8 * k];
+}
+
+/**
+ * Buźka asystenta na kuli. Bez ruchu użytkownika gra w pętli scenkę (rozgląda się, mruga, cieszy się,
+ * puszcza oko, zamyśla się, dziwi się); kiedy palec albo kursor jest na ekranie, oczy idą za nim.
+ * Przy ograniczonym ruchu stoi.
+ */
+export function AssistantFace() {
+  const gaze = useRef<SVGGElement>(null);
+
+  useEffect(() => {
+    if (!animates()) return;
+    let raf = 0;
+    let idle = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const g = gaze.current;
+        const box = g?.ownerSVGElement?.getBoundingClientRect();
+        if (!g || !box) return;
+        const [x, y] = gazeOffset(e.clientX - (box.left + box.width / 2), e.clientY - (box.top + box.height / 2));
+        g.style.transform = `translate(${x}px, ${y}px)`;
+      });
+      clearTimeout(idle);
+      idle = window.setTimeout(() => { if (gaze.current) gaze.current.style.transform = ''; }, 1800);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerdown', onMove);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onMove);
+      cancelAnimationFrame(raf);
+      clearTimeout(idle);
+    };
+  }, []);
+
+  return (
+    <svg className="ai-face" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <g className="f-gaze" ref={gaze}>
+        <g className="f-look">
+          <g className="f-open">
+            <rect className="f-eye-l" x="6.9" y="6.4" width="3.6" height="5.8" rx="1.8" />
+            <rect className="f-eye-r" x="13.5" y="6.4" width="3.6" height="5.8" rx="1.8" />
+          </g>
+          <g className="f-happy">
+            <path d="M6.8 10.4c.9-1.9 2.9-1.9 3.8 0" />
+            <path d="M13.4 10.4c.9-1.9 2.9-1.9 3.8 0" />
+          </g>
+          <path className="f-smile" d="M8.7 15.4c1.9 1.7 4.7 1.7 6.6 0" />
+          <path className="f-grin" d="M7.9 14.6c2.2 3.2 6 3.2 8.2 0Z" />
+          <path className="f-flat" d="M9.6 16h4.8" />
+          <ellipse className="f-o" cx="12" cy="16" rx="1.6" ry="1.9" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+exec
+/bin/zsh -lc "rg -in 'loop|distraction|reduced motion|ambient' /Users/krystiangulas/.codex/skills/ui-design-skill/references/{patterns,motion}.md | head -18" in /Users/krystiangulas/Desktop/Projects_2025/GitHub/mobywatel_ai_redesign_kul_studenci/nasz_redesign/warianty-karty-dzis/ocena-buzki
+ succeeded in 0ms:
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/motion.md:15:Decoration (looping blobs, parallax for its own sake, bouncing icons) costs attention and battery. Allow it only in the background, slow, and off under reduced motion. Parallax coupled to the user's own input is not decoration and was praised twice: in a swiped hero carousel the text travels ~1.2× the image (Brink: 346 vs 286pt per page, ~280ms main), and a single hero illustration may follow the phone's tilt in two layers (foreground ≤~20pt, background ≤~5pt, text and CTA fixed; BoxBox's cockpit splash). Off under reduced motion, never on content screens.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/motion.md:28:| Background or ambient | 2–20s loops | weather, gradient drift |
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/motion.md:85:11. **Pulse once to confirm success.** The label change plus one scale pulse (1 → 1.05 → 1, 300ms) or a check that draws itself (200–300ms). Never a loop.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/motion.md:113:30. **Respect reduced motion.** Under `prefers-reduced-motion: reduce` / Android "Remove animations" / iOS "Reduce Motion": replace movement with an opacity change or nothing, keep the end state, and keep essential feedback (focus, a progress indicator). Never flash more than 3 times per second.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/motion.md:116:- Animate only `transform` and `opacity` on the web (and `filter` sparingly); never `width`, `height`, `top` or `margin` in a loop. For height collapse use `grid-template-rows: 0fr → 1fr` or FLIP.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/motion.md:118:- Infinite animations (spinners, ambient backgrounds) pause when off-screen or when the app is in the background.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/motion.md:134:41. **Reveal a collectible with a flip.** The card lifts from its grid cell, flies to the centre and spins 360° on Y in ~330ms, the backdrop goes dark with light rays, and Share/Close fade in last (~1s in all; Drylendar achievements). Use it for earned moments only. An earned (never bought) reward can take 3–4 taps, each spending a visible token: no upgrade gives a ring flash (~800ms), an upgrade a one-frame full-screen flash and a new tier colour (blue → orange → purple), and the next token bounces (~630ms loop). The item arrives ~1.2s after the last tap (Clash Royale, "rewarding friction"). Never with paid randomness.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/motion.md:135:42. **When a value crosses a band, recolour the whole surface** with a 200–250ms background crossfade (Drylendar: 0 green, 1–2 yellow, 3–5 orange, 6+ red, blackout slate). That is for feedback on a value the user is changing. An ambient background behind paged content may trail the content by 0.5–1s (BoxBox: the card swipes in ~300ms, the page colour follows over ~0.8–0.9s). A recolour the user picks (a chip, a tile) is instant, ≤33ms (The Outsiders).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/motion.md:138:45. **One light sweep, on one primary action.** A diagonal shine across the Start button (~730–830ms, ease-out) every ~5–6s, the same motif as the splash wordmark (Brilliant). Never on more than one element; off under reduced motion. A guiding hand may loop faster (~1.3s: press ~330ms, hold ~100ms, lift ~130ms, rest ~770ms) while it is the only moving element (Clash Royale); once several idle loops run at once (a chest hop every 3s, a shine every 1.5s) they become noise.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/motion.md:173:77. **A pet or mascot loops, reacts and grows from the progress value.** Walk cycles measured 400–730ms; a big background pulse runs on its own ~3.7s cycle (~13pt peak-to-peak at the ring edge); a tap is a one-shot of ~650ms (crouch, lift ~30% of the standing height, land, resume the walk); across a session the character scales ~1.35–1.40× while its feet stay on the ground line (a Pomodoro app with Rive characters, measured in the simulator footage; the curve of growth is not recoverable because the video is edited).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/motion.md:189:- **Jetpack Compose:** `tween(200, easing = LinearOutSlowInEasing)` = ease-out; `FastOutSlowInEasing` = standard; `EaseOutQuint` exists in `androidx.compose.animation.core`. `spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)` for no bounce. Origin: `graphicsLayer { transformOrigin = TransformOrigin(1f, 0f) }`. Drags: `snapTo` while held, `animateTo(target, initialVelocity = v)` on release. Lists: `Modifier.animateItem()` in `LazyColumn`. Shared elements: `SharedTransitionLayout` + `Modifier.sharedElement`. Reduced motion: read `Settings.Global.ANIMATOR_DURATION_SCALE`.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:33:19. **Ambient motion in the background** can carry the mood (animated rain and clouds) when it stays behind the content and does not compete with it. *Seen in Gradient Weather.*
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:76:47. **Coach marks:** one tooltip pointing at one control, dismissed by any tap, shown once. *Seen in Uber.* Never over text the user has just typed (**avoid** One Year's "Tap to add mood" pill over the journal entry). To teach a gesture, loop a hint on the real control (a pulsing ring on the handle plus arrows) beside one sentence until the user does it (Moonlit). A coach mark that blocks nothing may stay until its action is done and hand off to the next (Logbook's four chained tips on "+", TODAY, the sheet and the column header: ~32pt pills with a caret, no scrim, praised). The one next step of a first session may keep a hand looping on the real control (~1.3s) that follows the user back from other tabs (Clash Royale). A blocking spotlight walkthrough is acceptable at ≤3 steps in a simple app whose users are not in a hurry (Forest), never in trading, emergency or other time-critical apps. Offer the tour once, not per tab (**avoid** Atoms' tutorial card in every tab), and keep a gesture hint until the first success when nothing else shows the gesture (Atoms' hold).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:137:81. **A "More" tab opens a sheet listing every section** instead of yet another screen. *Seen in Revolut.* The sheet stays a plain menu: **avoid** tabs that open sheets with their own inner tab bars, and a screen pushed from a sheet whose Back lands on another tab with the sheet gone (Finch's Bag → Mail, "really annoying"). Anything opened from a sheet returns into it. **Avoid** a 12-item sidebar for every feature (Forest): 3–4 tabs for the loop plus More. When an action in a pull-up panel navigates, collapse the panel (**avoid** Rise's "Browse all tools" switching tabs behind the panel).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:286:90. **A distance mode for use away from the phone** (workouts, cooking, driving): landscape full screen, ~60pt controls and numerals, a countdown ring for rest. Ask for the rotation with a looping picture of a phone turning, not a button. *Seen in Technogym.* A workout player for glancing: video in the top ~55–60%, a ~40pt countdown over it, a segmented timeline (one segment per exercise), two equal PREV / NEXT pills and a next-up card (BetterMe, praised as simpler than Ladder's).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:288:92. **One material family.** Hand-drawn icons do not go inside Liquid Glass buttons (**avoid** One Year's keyboard bar). A fully drawn world may draw its own status bar, kept live (One Year's handwritten clock and battery, praised). When you modernise, start with the core loop; **avoid** four design languages in one app, the newest only in side features (Forest).
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:362:141. **Put an AI-in-progress state in the exact slot the result will fill:** a looping wave glyph inside the TL;DR box while it is written (~15–25s), tags that fill in when the text arrives, and an upload card that says "One moment. I'm saving this for you." with a gradient bar along its edge (mymind, praised). Never a generic spinner elsewhere on the screen.
+/Users/krystiangulas/.codex/skills/ui-design-skill/references/patterns.md:429:191. **Tabs are for places, actions live in the place that makes the thing.** Merge a tab that only groups items ("Crates") into the main list, and move "Add" into the list it adds to (WWDC25, citing Apple's guidelines). A centred create button is the accepted exception when creating is the app's main loop (post, log, order): it opens a creation flow rather than a section (bottom-navigation tutorial). Both agree that Help, Log out and legal pages never get a tab.
+
+codex
+**Werdykt — zmienić.** Zostawiłbym łatwo dostępny przycisk asystenta. Spokojna, uśmiechnięta buźka pasuje do powitania w rozmowie. Na ekranie „Dziś”, obok mandatu i punktów karnych, usunąłbym animowaną scenkę.
+
+**Co działa.** Przycisk ma duży obszar dotyku, wyróżnia się w jasnym i ciemnym motywie i zajmuje stałe miejsce obok zakładek. Lekki uśmiech może ośmielić kogoś, kto pierwszy raz prosi o pomoc w sprawie urzędowej. Dobrze też, że przycisk ma dla czytnika ekranu nazwę „Asystent”, a prototyp uwzględnia systemowe ograniczenie ruchu.
+
+**Co osłabia zaufanie.** Osoba czytająca „Mandat 200 zł do zapłaty” może odebrać puszczenie oka jako komentarz urzędu do swojej sytuacji. Mina „myśli” sugeruje z kolei, że asystent już zajmuje się sprawą, choć użytkownik jeszcze go nie otworzył. Oczy podążające za palcem po całym ekranie mogą wywołać wrażenie obserwacji. Najbardziej szkoda uwagi użytkownika właśnie wtedy, gdy zatrzymał się, żeby przeczytać termin. W tym kontekście znaczenie ma WCAG 2.2.2, które przewiduje możliwość wstrzymania, zatrzymania lub ukrycia zbędnego automatycznego ruchu trwającego ponad pięć sekund obok innych treści. [W3C — WCAG 2.2.2](https://www.w3.org/WAI/WCAG21/Understanding/pause-stop-hide.html)
+
+**Trzy konkretne zmiany**
+
+1. Na dole dałbym **dymek rozmowy z widocznym podpisem „Asystent AI”**. Dymek zapowiada, co otworzy dotknięcie. Podpis wyjaśnia, z kim rozmawiam, co ma znaczenie także w świetle wymogu przejrzystości systemów AI. [Akt w sprawie AI, art. 50](https://eur-lex.europa.eu/eli/reg/2024/1689/oj?locale=pl)
+2. Przycisk pozostawiłbym nieruchomy. Dotknięcie sygnalizowałbym krótką zmianą koloru. Spokojną buźkę z konkursowego projektu zachowałbym jako awatar w otwartej rozmowie.
+3. Przy płatności pokazałbym kolejno kwotę i odbiorcę, przycisk **„Potwierdzam płatność 200 zł”**, a po otrzymaniu potwierdzenia komunikat **„Mandat opłacony”**. Taki przebieg jasno pokazuje, kiedy decyzja należy do obywatela i kiedy sprawa została załatwiona.
+tokens used
+25,979
+**Werdykt — zmienić.** Zostawiłbym łatwo dostępny przycisk asystenta. Spokojna, uśmiechnięta buźka pasuje do powitania w rozmowie. Na ekranie „Dziś”, obok mandatu i punktów karnych, usunąłbym animowaną scenkę.
+
+**Co działa.** Przycisk ma duży obszar dotyku, wyróżnia się w jasnym i ciemnym motywie i zajmuje stałe miejsce obok zakładek. Lekki uśmiech może ośmielić kogoś, kto pierwszy raz prosi o pomoc w sprawie urzędowej. Dobrze też, że przycisk ma dla czytnika ekranu nazwę „Asystent”, a prototyp uwzględnia systemowe ograniczenie ruchu.
+
+**Co osłabia zaufanie.** Osoba czytająca „Mandat 200 zł do zapłaty” może odebrać puszczenie oka jako komentarz urzędu do swojej sytuacji. Mina „myśli” sugeruje z kolei, że asystent już zajmuje się sprawą, choć użytkownik jeszcze go nie otworzył. Oczy podążające za palcem po całym ekranie mogą wywołać wrażenie obserwacji. Najbardziej szkoda uwagi użytkownika właśnie wtedy, gdy zatrzymał się, żeby przeczytać termin. W tym kontekście znaczenie ma WCAG 2.2.2, które przewiduje możliwość wstrzymania, zatrzymania lub ukrycia zbędnego automatycznego ruchu trwającego ponad pięć sekund obok innych treści. [W3C — WCAG 2.2.2](https://www.w3.org/WAI/WCAG21/Understanding/pause-stop-hide.html)
+
+**Trzy konkretne zmiany**
+
+1. Na dole dałbym **dymek rozmowy z widocznym podpisem „Asystent AI”**. Dymek zapowiada, co otworzy dotknięcie. Podpis wyjaśnia, z kim rozmawiam, co ma znaczenie także w świetle wymogu przejrzystości systemów AI. [Akt w sprawie AI, art. 50](https://eur-lex.europa.eu/eli/reg/2024/1689/oj?locale=pl)
+2. Przycisk pozostawiłbym nieruchomy. Dotknięcie sygnalizowałbym krótką zmianą koloru. Spokojną buźkę z konkursowego projektu zachowałbym jako awatar w otwartej rozmowie.
+3. Przy płatności pokazałbym kolejno kwotę i odbiorcę, przycisk **„Potwierdzam płatność 200 zł”**, a po otrzymaniu potwierdzenia komunikat **„Mandat opłacony”**. Taki przebieg jasno pokazuje, kiedy decyzja należy do obywatela i kiedy sprawa została załatwiona.

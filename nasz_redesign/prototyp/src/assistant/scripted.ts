@@ -1,0 +1,392 @@
+import { CASES } from '../domain/cases';
+import { SERVICES } from '../domain/services';
+import type { CaseDef, DocKind, DocumentDef, Persona, Source, Tone } from '../domain/types';
+import { dueTone } from '../domain/caseSelectors';
+import { DICT, plural, translate, type Lang, type Vars } from '../i18n';
+import { addDays, formatShort, relativeDue } from '../lib/dates';
+import { fillTemplate } from '../lib/template';
+import { formatPLN } from '../lib/text';
+import { hasKeyword, matchRule, startCase, zusItem } from './rules';
+import type { AnswerStat, StatRow } from './types';
+import { guideCaseId, guideIntro } from './guide';
+import { initialCaseState } from '../domain/caseEngine';
+import { penaltyPoints } from '../domain/personas/shared';
+import { normalize } from '../lib/text';
+import type { RuleId } from './rules';
+import type { AssistantAction, AssistantInput, AssistantProvider, AssistantReply } from './types';
+
+type Draft = Omit<AssistantReply, 'mode' | 'simulatedThinkingMs'>;
+/** Tłumaczy szablon odpowiedzi na język rozmowy. */
+type Tr = (key: string, vars?: Vars) => string;
+
+const NO_ANSWER = 'Na to pytanie nie umiem odpowiedzieć. Zapytaj o swoją sprawę, dokumenty lub terminy albo poszukaj w Usługach.';
+
+const POINT_FORMS: Record<Lang, readonly [string, string, string]> = {
+  pl: ['punkt karny', 'punkty karne', 'punktów karnych'],
+  uk: ['штрафний бал', 'штрафні бали', 'штрафних балів'],
+  en: ['penalty point', 'penalty points', 'penalty points'],
+};
+
+/**
+ * Reguły szukają polskich słów, więc tekst, który jest tłumaczeniem polskiego klucza
+ * (np. kliknięta podpowiedź po ukraińsku), wraca do polskiego oryginału.
+ */
+export function polishText(lang: Lang, text: string): string {
+  if (lang === 'pl') return text;
+  const dict = DICT[lang];
+  const t = text.trim();
+  return Object.keys(dict).find((k) => dict[k] === t) ?? text;
+}
+
+const showDocument = (documentId: string, tr: Tr): AssistantAction => ({ kind: 'openDocument', documentId, label: tr('Pokaż dokument') });
+
+function doc(persona: Persona, id: string): DocumentDef | undefined {
+  return persona.documents.find((d) => d.id === id);
+}
+
+function field(d: DocumentDef | undefined, label: string): string | undefined {
+  return d?.fields.find((f) => f.label === label)?.value;
+}
+
+/** Sprawa z kontekstu rozmowy, a bez niego sprawa główna osoby. */
+function caseFor(input: AssistantInput): CaseDef {
+  const id = input.context?.caseId ?? guideCaseId(input.history);
+  const fromContext = id ? CASES[id] : undefined;
+  return fromContext?.personaId === input.persona.id ? fromContext : CASES[input.persona.heroCaseId]!;
+}
+
+/** Po wysłaniu termin przestaje być ważny: mówimy, co dalej. */
+function afterSend(def: CaseDef, input: AssistantInput, tr: Tr): string | null {
+  const status = input.caseStates[def.id]?.status;
+  if (status === 'delivered') return `${tr(def.deliveredLabel)}. ${tr(def.deliveredNote)}`;
+  return status === 'sent' ? `${tr(def.sentTitle)}. ${tr(def.afterNote)}` : null;
+}
+
+/** „pon. 23.11" bez łamania wiersza po skrócie dnia. */
+function day(now: Date, days: number, lang: Lang): string {
+  return formatShort(addDays(now, days), lang).replace(' ', ' ');
+}
+
+function formatSources(sources: Source[], fill: (text: string) => string): Source[] {
+  return sources.map((s) => ({ ...s, label: fill(s.label), detail: s.detail && fill(s.detail) }));
+}
+
+function caseReply(rule: 'case-what' | 'case-ignore' | 'case-how', input: AssistantInput, tr: Tr, lang: Lang): Draft {
+  const def = caseFor(input);
+  const fill = (s: string) => fillTemplate(tr(s), input.now, lang);
+  const open: AssistantAction[] = [{ kind: 'openCase', caseId: def.id, label: tr('Otwórz sprawę') }];
+  const sources = formatSources(def.sources, fill);
+  const done = afterSend(def, input, tr);
+  if (rule === 'case-what') {
+    // Termin stoi na karcie nad tekstem (data, dni, kolor), więc zdanie go nie powtarza; po wysłaniu mówimy, co dalej.
+    if (done) return { text: `${fill(def.summary)} ${done}`, sources, actions: open };
+    return { text: fill(def.summary), sources, actions: open, stat: deadlineFigure(tr('Termin'), input.now, def.deadlineInDays, lang) };
+  }
+  if (rule === 'case-ignore') {
+    const text = done
+      ?? tr('Termin mija {date}. Nie wiem, co urząd zrobi po terminie w Twojej sprawie, więc nie będę zgadywać. Najbezpieczniej odpowiedzieć przed terminem.', { date: day(input.now, def.deadlineInDays, lang) });
+    const stat = done ? undefined : deadlineFigure(tr('Termin'), input.now, def.deadlineInDays, lang);
+    return { text, sources, actions: open, ...(stat ? { stat } : {}) };
+  }
+  const text = done ?? tr('Przeprowadzę Cię przez to w kilku pytaniach. Na końcu wszystko sprawdzisz przed wysłaniem.');
+  return { text, sources: [], actions: open };
+}
+
+function pointsReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
+  const licence = doc(input.persona, 'prawo-jazdy');
+  if (!licence) return { text: tr('Nie widzę prawa jazdy w Twoich dokumentach.'), sources: [], actions: [] };
+  const { points: n, max, probation: onProbation } = penaltyPoints(licence);
+  const count = n === 0
+    ? tr('Nie masz punktów karnych.')
+    : tr('Masz {n} {word}.', { n, word: plural(lang, n, POINT_FORMS[lang]) });
+  const probation = onProbation ? ` ${tr('W okresie próbnym limit to 20 punktów.')}` : '';
+  const tone = n >= max * 0.75 ? 'alert' : n >= max / 2 ? 'warn' : 'ok';
+  return {
+    // Liczba jest w ewidencji kierowców i w usłudze „Punkty karne”; karta prawa jazdy jej nie pokazuje.
+    text: count + probation, sources: [{ label: tr('Ewidencja kierowców'), icon: 'db' }],
+    actions: [{ kind: 'openService', serviceId: 'punkty-karne', label: tr('Przejdź do usługi: Punkty karne') }],
+    stat: { kind: 'meter', value: n, max, tone },
+  };
+}
+
+/** Dni od dziś do daty „DD.MM.RRRR” (bez daty w tej postaci: undefined). */
+function daysUntil(date: string, now: Date): number | undefined {
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(date);
+  if (!m) return undefined;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime() - start.getTime()) / 864e5);
+}
+
+/** Ważność (dokument, OC, karta): w ciągu 30 dni bursztynowo, do 7 dni czerwono; „zostało X dni” tylko w ostatnim roku. */
+function validity(date: string, now: Date, lang: Lang): { days?: number; due?: string; tone?: Tone } {
+  const days = daysUntil(date, now);
+  if (days === undefined) return {};
+  const tone: Tone = days <= 7 ? 'alert' : days <= 30 ? 'warn' : 'ok';
+  return days <= 365 ? { days, due: relativeDue(days, lang), tone } : { days, tone };
+}
+
+/** Termin w sprawie albo płatności: kolor jak na Dziś (do 7 dni bursztynowo, do 2 czerwono). */
+function deadlineFigure(label: string, now: Date, days: number, lang: Lang): AnswerStat {
+  return { kind: 'figure', label, value: day(now, days, lang), due: relativeDue(days, lang), tone: dueTone(days) ?? 'ok' };
+}
+
+/** Data ważności jako duży napis z kolorem i (w ostatnim roku) dniami do końca. */
+function figure(label: string, date: string, now: Date, lang: Lang): AnswerStat {
+  const { due, tone } = validity(date, now, lang);
+  return { kind: 'figure', label, value: date, ...(due ? { due } : {}), ...(tone ? { tone } : {}) };
+}
+
+/** Pojazd na liście w odpowiedzi: model, tablica, data i dni do końca. */
+function vehicleRow(v: DocumentDef, date: string, now: Date, lang: Lang): StatRow {
+  const plate = field(v, 'Numer rejestracyjny');
+  return { title: field(v, 'Marka i model') ?? '', ...(plate ? { detail: plate } : {}), value: date, ...validity(date, now, lang) };
+}
+
+/** Każdy pojazd osoby (przy pytaniu z ekranu pojazdu tylko ten). Etykiety i wartości z rejestru zostają po polsku. */
+function vehicleReply(rule: 'oc' | 'inspection', input: AssistantInput, tr: Tr, lang: Lang): Draft {
+  const all = input.persona.documents.filter((d) => d.kind === 'pojazd');
+  const here = all.find((d) => d.id === input.context?.documentId);
+  const vehicles = here ? [here] : all;
+  const fill = (s: string) => fillTemplate(s, input.now, lang);
+  const oc = rule === 'oc';
+  const dated = vehicles.flatMap((v) => {
+    const date = field(v, oc ? 'OC ważne do' : 'Badanie techniczne do');
+    if (!date) return [];
+    const row = vehicleRow(v, fill(date), input.now, lang);
+    const insurer = oc ? field(v, 'Ubezpieczyciel') : undefined;
+    return [insurer ? { ...row, note: insurer } : row];
+  });
+  const rows: StatRow[] = dated;
+  if (rows.length === 0) {
+    const text = oc
+      ? tr('Nie widzę ubezpieczenia OC w Twoich dokumentach.')
+      : tr('Nie widzę daty badania technicznego w Twoich dokumentach.');
+    return { text, sources: [], actions: [] };
+  }
+  // Lista z datami stoi nad tekstem; tekst mówi tylko, co wymaga uwagi (termin w ciągu 30 dni).
+  const soon = rows.filter((r) => r.tone && r.tone !== 'ok');
+  const lines = soon.map((r) => tr(oc ? 'OC pojazdu {name} kończy się {date} ({due}).' : 'Badanie techniczne pojazdu {name} kończy się {date} ({due}).',
+    { name: r.title, date: r.value, due: r.due ?? '' }));
+  if (soon.length && soon.length < rows.length) lines.push(tr(oc ? 'Pozostałe pojazdy mają ważne OC.' : 'Pozostałe pojazdy mają ważne badanie techniczne.'));
+  if (!soon.length) {
+    lines.push(rows.length === 1
+      ? tr(oc ? 'OC pojazdu {name} jest ważne do {date}.' : 'Badanie techniczne pojazdu {name} jest ważne do {date}.', { name: rows[0]!.title, date: rows[0]!.value })
+      : tr(oc ? 'Wszystkie Twoje pojazdy mają ważne OC.' : 'Wszystkie Twoje pojazdy mają ważne badanie techniczne.'));
+  }
+  // Przycisk prowadzi do pojazdu, który wymaga uwagi.
+  const target = vehicles.find((v) => v.status.tone !== 'ok') ?? vehicles[0]!;
+  const source: Source = { label: tr(rule === 'oc' ? 'Rejestr pojazdów (UFG)' : 'Rejestr pojazdów'), icon: 'db' };
+  return {
+    text: lines.join(' '), sources: [source], actions: [showDocument(target.id, tr)],
+    stat: { kind: 'list', label: tr(oc ? 'Ubezpieczenie OC' : 'Badanie techniczne'), rows },
+  };
+}
+
+function idReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
+  const id = doc(input.persona, 'mdowod');
+  const until = field(id, 'Dowód ważny do');
+  if (!id || !until) return { text: tr('Nie widzę dowodu osobistego w Twoich dokumentach.'), sources: [], actions: [] };
+  return {
+    text: tr('Twój dowód osobisty jest ważny do {date}.', { date: fillTemplate(until, input.now, lang) }),
+    stat: figure(tr('Ważny do'), fillTemplate(until, input.now, lang), input.now, lang),
+    sources: [{ label: 'mDowód', icon: 'cards' }],
+    actions: [showDocument(id.id, tr)],
+  };
+}
+
+function studentReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
+  const card = doc(input.persona, 'legitymacja');
+  const until = field(card, 'Ważna do');
+  if (!card || !until) return { text: tr('Nie widzę legitymacji studenckiej w Twoich dokumentach.'), sources: [], actions: [] };
+  return {
+    text: tr('Twoja legitymacja studencka jest ważna do {date}.', { date: fillTemplate(until, input.now, lang) }),
+    stat: figure(tr('Ważna do'), fillTemplate(until, input.now, lang), input.now, lang),
+    sources: [{ label: 'mLegitymacja', icon: 'cards' }],
+    actions: [showDocument(card.id, tr)],
+  };
+}
+
+/** Imię z „Zofia Kowalska”. */
+const firstName = (name: string) => name.split(' ')[0] ?? name;
+/** Liczba dni z szablonu „{D+2900:num}”, żeby wskazać kartę, która kończy się najwcześniej. */
+const daysOf = (template: string) => Number(/\{D\+(\d+)/.exec(template)?.[1] ?? Infinity);
+
+function kdrReply(rule: 'kdr-valid' | 'kdr-extend' | 'kdr-discounts', input: AssistantInput, tr: Tr, lang: Lang): Draft {
+  const card = doc(input.persona, 'kdr');
+  if (!card) return { text: tr('Nie widzę Karty Dużej Rodziny w Twoich dokumentach.'), sources: [], actions: [] };
+  const actions = [showDocument(card.id, tr)];
+  const relatives = card.relatives ?? [];
+  if (rule === 'kdr-valid') {
+    const own = card.status.text.includes('bezterminowo') ? tr('Twoja karta jest ważna bezterminowo.') : `${tr(card.status.text)}.`;
+    // Karty bliskich są listą nad tekstem; tekst mówi o własnej karcie i o tej, która kończy się najwcześniej.
+    const rows: StatRow[] = relatives.map((r) => {
+      const date = r.validUntil ? fillTemplate(r.validUntil, input.now, lang) : undefined;
+      const base = { title: firstName(r.name), ...(r.relation ? { note: tr(r.relation) } : {}) };
+      return date ? { ...base, value: date, ...validity(date, input.now, lang) } : { ...base, value: tr('bezterminowo') };
+    });
+    const first = relatives.filter((r) => r.validUntil).sort((a, b) => daysOf(a.validUntil!) - daysOf(b.validUntil!))[0];
+    const soonest = first
+      ? ` ${tr('Najwcześniej kończy się karta: {name}, {date}.', { name: firstName(first.name), date: fillTemplate(first.validUntil!, input.now, lang) })}`
+      : '';
+    return {
+      text: own + soonest, sources: [{ label: 'Karta Dużej Rodziny', icon: 'cards' }], actions,
+      ...(rows.length ? { stat: { kind: 'list' as const, label: tr('Karty bliskich'), rows } } : {}),
+    };
+  }
+  if (rule === 'kdr-extend') {
+    const first = relatives.filter((r) => r.validUntil).sort((a, b) => daysOf(a.validUntil!) - daysOf(b.validUntil!))[0];
+    const rule18 = tr('Karta dziecka jest ważna do 18. urodzin. Jeśli dziecko dalej się uczy, kartę można przedłużyć do 25. roku życia: w urzędzie gminy albo przez Emp@tię składasz wniosek z zaświadczeniem ze szkoły lub uczelni.');
+    const soonest = first
+      ? ` ${tr('Najwcześniej kończy się karta: {name}, {date}.', { name: firstName(first.name), date: fillTemplate(first.validUntil!, input.now, lang) })}`
+      : '';
+    return { text: rule18 + soonest, sources: [{ label: tr('Ustawa o Karcie Dużej Rodziny'), icon: 'book' }], actions };
+  }
+  const text = [
+    tr('Z ustawy, w całym kraju:'),
+    `• ${tr('Kolej: rodzice 37% taniej na bilety jednorazowe, 49% na miesięczne')}`,
+    `• ${tr('Paszport: opłata 75% taniej dla dzieci, 50% dla rodziców')}`,
+    `• ${tr('Bezpłatny wstęp do parków narodowych')}`,
+    tr('Zniżki partnerów są w „Znajdź zniżki” na karcie i w Emp@tii.'),
+  ].join('\n');
+  return {
+    text,
+    sources: [{ label: 'Tańsze wakacje z Kartą Dużej Rodziny', icon: 'globe' }],
+    actions: [{ kind: 'openDocument', documentId: card.id, label: tr('Znajdź zniżki'), discounts: true }],
+  };
+}
+
+/** Słowa w prośbie o kod QR, po których poznajemy dokument; bez nich mDowód. */
+const QR_DOCS: [DocKind, string[]][] = [
+  ['prawo-jazdy', ['prawo jazdy', 'prawa jazdy', 'prawem jazdy']],
+  ['legitymacja', ['legitymacj']],
+  ['kdr', ['karta duzej', 'karty duzej', 'karte duzej', 'kdr']],
+  ['mdowod', ['dowod']],
+];
+
+function qrReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
+  const text = normalize(polishText(lang, input.text));
+  const kind = QR_DOCS.find(([, words]) => words.some((w) => hasKeyword(text, w)))?.[0];
+  const fromContext = doc(input.persona, input.context?.documentId ?? '');
+  const d = kind ? input.persona.documents.find((x) => x.kind === kind)
+    : fromContext?.kind !== 'pojazd' && fromContext ? fromContext : input.persona.documents.find((x) => x.kind === 'mdowod');
+  if (!d || d.kind === 'pojazd') return { text: tr('Nie widzę tego dokumentu w Twoich dokumentach.'), sources: [], actions: [] };
+  return {
+    text: tr('Kod QR: {name}. Pokaż go osobie, która sprawdza dokument.', { name: tr(d.title) }),
+    sources: [],
+    actions: [{ kind: 'openQr', documentId: d.id, label: tr('Pokaż kod QR') }],
+  };
+}
+
+/** Prośba o zapłatę składek: karta zgody w czacie, chyba że już zapłacone albo nie ma czego płacić. */
+function zusPayReply(input: AssistantInput, tr: Tr): Draft {
+  const item = zusItem(input.persona);
+  if (!item) return { text: tr('Nie widzę składek ZUS do zapłacenia.'), sources: [], actions: [] };
+  if (input.paid?.includes(item.id)) return { text: tr('Składki są zapłacone.'), sources: [], actions: [] };
+  return {
+    text: tr('Przygotowałem przelew. Sprawdź kwotę i przytrzymaj przycisk, żeby zapłacić.'),
+    sources: [], actions: [], agent: { kind: 'payment', itemId: item.id },
+  };
+}
+
+function zusReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
+  const item = zusItem(input.persona)!;
+  if (input.paid?.includes(item.id)) return { text: tr('Składki są zapłacone.'), sources: [], actions: [] };
+  const days = item.dueInDays ?? 0;
+  const fill = (s: string) => fillTemplate(tr(s), input.now, lang);
+  return {
+    // Kwota i dni do terminu są na karcie; tekst mówi, za co i do kiedy.
+    text: `${fill(item.title)}. ${tr('Termin: {date}.', { date: day(input.now, days, lang) })}`,
+    stat: { kind: 'figure', label: tr('Do zapłaty'), value: formatPLN(item.amount ?? 0), due: relativeDue(days, lang), tone: dueTone(days) ?? 'ok' },
+    sources: formatSources(item.sources, fill),
+    actions: [],
+  };
+}
+
+function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
+  const tr: Tr = (key, vars) => translate(lang, key, vars);
+  switch (rule) {
+    case 'case-start': {
+      const def = CASES[startCase(normalize(polishText(lang, input.text)), input)!]!;
+      const done = afterSend(def, input, tr);
+      if (done) return { text: done, sources: [], actions: [{ kind: 'openCase', caseId: def.id, label: tr('Otwórz sprawę') }] };
+      const state = input.caseStates[def.id] ?? initialCaseState(def);
+      return { text: guideIntro(def, state, input.persona, input.now, lang), sources: [], actions: [], agent: { kind: 'intro', caseId: def.id } };
+    }
+    case 'case-what':
+    case 'case-ignore':
+    case 'case-how':
+      return caseReply(rule, input, tr, lang);
+    case 'points':
+      return pointsReply(input, tr, lang);
+    case 'oc':
+    case 'inspection':
+      return vehicleReply(rule, input, tr, lang);
+    case 'id-valid':
+      return idReply(input, tr, lang);
+    case 'student':
+      return studentReply(input, tr, lang);
+    case 'kdr-valid':
+    case 'kdr-extend':
+    case 'kdr-discounts':
+      return kdrReply(rule, input, tr, lang);
+    case 'qr':
+      return qrReply(input, tr, lang);
+    case 'zus-pay':
+      return zusPayReply(input, tr);
+    case 'zus':
+      return zusReply(input, tr, lang);
+    case 'lost':
+      if (input.text.toLowerCase().includes('legitymac') || doc(input.persona, input.context?.documentId ?? '')?.kind === 'legitymacja') {
+        return {
+          text: tr('Legitymacji studenckiej nie zastrzega się w mObywatelu. Zgubioną plastikową legitymację zgłoś w dziekanacie, a mLegitymacja w telefonie działa dalej.'),
+          sources: [],
+          actions: [],
+        };
+      }
+      return { text: tr('Najpierw zastrzeż dokument i PESEL. Zrobisz to w każdym urzędzie gminy albo w swoim banku.'), sources: [], actions: [] };
+    case 'sms':
+      return { text: tr('Nie klikaj linków z wiadomości. Podejrzany SMS przekaż bezpłatnie na numer 8080, do zespołu CERT Polska.'), sources: [], actions: [] };
+    case 'hello':
+      return {
+        text: [tr('Mogę pomóc na przykład w takich sprawach:'), ...input.persona.assistantSuggestions.map((s) => `• ${tr(s)}`)].join('\n'),
+        sources: [],
+        actions: [],
+      };
+    case 'service': {
+      // Usługi, które pokazują dane osoby, odpowiadają tymi danymi.
+      if (input.context?.serviceId === 'punkty-karne') return pointsReply(input, tr, lang);
+      if (input.context?.serviceId === 'sprawdz-oc') return vehicleReply('oc', input, tr, lang);
+      const service = SERVICES.find((x) => x.id === input.context?.serviceId);
+      const hero = CASES[input.persona.heroCaseId];
+      if (!service || !hero) return { text: tr(NO_ANSWER), sources: [], actions: [] };
+      // Ekran tych usług sam pokazuje listę (sprawy rodzinne, auta osoby), więc wystarczy opis.
+      if (service.id === 'rodzina' || service.id === 'historia-pojazdu') return { text: `${tr(service.title)}: ${tr(service.description)}`, sources: [], actions: [] };
+      const works = tr('Możesz przejść do swojej sprawy „{title}”.', { title: fillTemplate(tr(hero.title), input.now, lang) });
+      return {
+        text: `${tr(service.title)}: ${tr(service.description)} ${tr('Ta usługa jest teraz niedostępna.')} ${works}`,
+        sources: [],
+        actions: [{ kind: 'openCase', caseId: hero.id, label: tr('Otwórz sprawę') }],
+      };
+    }
+    case 'fallback':
+      return { text: tr(NO_ANSWER), sources: [], actions: [{ kind: 'openTab', tab: 'services', label: tr('Otwórz Usługi') }] };
+  }
+}
+
+const THINKING_MS: Partial<Record<RuleId, number>> = {
+  hello: 300,
+  fallback: 300,
+  'case-what': 800,
+  'case-how': 900,
+  'case-ignore': 950,
+};
+
+export const scriptedProvider: AssistantProvider = {
+  id: 'scripted',
+  label: 'Przygotowane odpowiedzi',
+  reply(input) {
+    const lang = input.lang ?? 'pl';
+    const rule = matchRule({ ...input, text: polishText(lang, input.text) });
+    return Promise.resolve({ ...build(rule, input, lang), mode: 'scripted', simulatedThinkingMs: THINKING_MS[rule] ?? 500 });
+  },
+};

@@ -1,0 +1,252 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Answer, StepDef } from '../../domain/types';
+import { canSubmit, reviewRows } from '../../domain/caseSelectors';
+import { useT } from '../../i18n/useT';
+import type { T } from '../../i18n/useT';
+import { fillTemplate } from '../../lib/template';
+import { formatPLN } from '../../lib/text';
+import { useApp, useCase } from '../../state/AppProvider';
+import { SEND_DELAY_MS, makeId, useSubmitCase } from '../../state/effects';
+import type { ChatMessage } from '../../state/types';
+import { Button } from '../../ui/Button';
+import { AssistantFace } from '../../ui/AssistantFace';
+import { ConsentCard } from '../../ui/ConsentCard';
+import { Icon } from '../../ui/Icon';
+import { StepView } from '../FlowScreen';
+import { StepFrameContext } from '../steps/StepFrame';
+
+/** Tekst dymka człowieka po odpowiedzi w rozmowie: to, co wybrał, krótko. */
+export function answerText(step: StepDef, answer: Answer, now: Date, t: T): string {
+  switch (answer.kind) {
+    case 'confirm':
+      return step.kind === 'confirm' ? t(answer.value ? step.yes : step.no) : '';
+    case 'choice': {
+      const option = step.kind === 'choice' ? step.options.find((o) => o.id === answer.optionId) : undefined;
+      return option ? fillTemplate(t(option.title), now, t.lang) : answer.optionId;
+    }
+    case 'attachments':
+      if (step.kind === 'attachments' && step.decision) {
+        return t(answer.selected.includes(step.decision.itemId) ? step.decision.yes : step.decision.no);
+      }
+      return t('Załączniki: {n}', { n: answer.selected.length });
+    case 'text':
+      return step.kind === 'text' ? t(answer.edited ? 'Poprawiona treść' : step.keep) : '';
+    case 'upload':
+      return answer.fileName;
+  }
+}
+
+/**
+ * Gdy kliknięty przycisk znika z dymka (odpowiedź, przytrzymanie), fokus trafia na najnowszy dymek,
+ * a nie na początek strony. Przejmuje go też od starszego dymka, który złapał go chwilę wcześniej.
+ * Nie zabiera fokusu z pola pytania ani z innych przycisków.
+ */
+function useCatchFocus(enabled: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const now = document.activeElement;
+    const lost = !now || now === document.body || (now !== ref.current && now.matches('.chat-guide'));
+    if (enabled && lost) ref.current?.focus({ preventScroll: true });
+  });
+  return ref;
+}
+
+/**
+ * Pierwsza wiadomość agenta jako plan: co już ma (z jakiego źródła) i o co zapyta. Pytania liczą się ze stanu sprawy,
+ * więc odhaczają się po odpowiedzi, a bieżące jest zaznaczone. Tekst wiadomości (`m.text`) zostaje dla historii rozmowy.
+ */
+export function PlanMessage({ m }: { m: ChatMessage }) {
+  const caseId = m.agent && 'caseId' in m.agent ? m.agent.caseId : '';
+  const { persona, now } = useApp();
+  const { def, state } = useCase(caseId);
+  const t = useT();
+  const have = reviewRows(def, state, persona, now, t.lang).filter((r) => !r.editStepId);
+  const current = state.status === 'draft' ? def.steps[state.stepIndex]?.id : undefined;
+  const label = (key: string) => t(key).replace(/:$/u, '');
+  return (
+    <div className="chat-msg bot">
+      <p className="chat-who" aria-hidden="true"><span className="ai-orb chat-av"><AssistantFace /></span>{t('Asystent AI')}</p>
+      <div className="chat-plan">
+        <span className="sr-only">{t('Asystent:')} </span>
+        <p>{t('Przygotuję to za Ciebie. Na końcu wszystko sprawdzisz i zatwierdzisz.')}</p>
+        {have.length ? (
+          <>
+            <p className="chat-plan-h">{label('Mam już:')}</p>
+            <ul className="chat-have">
+              {have.map((r) => (
+                <li key={r.label}><Icon name="check" /><small>{r.label}</small><span><span lang="pl">{r.value}</span><i> · {r.source}</i></span></li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        {/* Nagłówek pasuje też po odpowiedziach, gdy wszystkie pytania są odhaczone. */}
+        <p className="chat-plan-h">{t('Pytania do Ciebie')}</p>
+        <ol className="chat-need">
+          {def.steps.map((s) => (
+            <li key={s.id} lang="pl" className={state.answers[s.id] ? 'done' : s.id === current ? 'now' : ''}>
+              {state.answers[s.id] ? <Icon name="check" /> : <i aria-hidden="true" />}{fillTemplate(s.question, now)}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
+}
+
+/** Ramka kroku w czacie: bez nagłówka, linków i „Zapisz i wyjdź” (rozmowa sama jest zapisem). */
+const CHAT_FRAME = { head: null, links: null, foot: null };
+
+/**
+ * Dymek prowadzący sprawę: pytanie kroku albo karta zgody. Wszystko liczy się ze stanu sprawy,
+ * a odpowiedzi idą tym samym reduktorem co na ekranie kroków. Odpowiadać można tylko w najnowszym dymku.
+ */
+export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest: boolean; onOpenCase: (caseId: string) => void }) {
+  const agent = m.agent!;
+  const caseId = 'caseId' in agent ? agent.caseId : '';
+  const { persona, now, dispatch } = useApp();
+  const { def, state, send } = useCase(caseId);
+  const sender = useSubmitCase(caseId);
+  const t = useT();
+  const at = () => now.toISOString();
+  const focusRef = useCatchFocus(latest);
+
+  if (agent.kind === 'step') {
+    const step = def.steps.find((s) => s.id === agent.stepId);
+    const active = latest && state.status === 'draft' && def.steps[state.stepIndex]?.id === agent.stepId;
+    const exited = latest && state.status === 'exited' && state.exitStepId === agent.stepId && step?.kind === 'confirm' ? step : null;
+    const onAnswer = (answer: Answer) => {
+      send({ type: 'answer', stepId: agent.stepId, answer, at: at() });
+      dispatch({ type: 'chatAppend', message: {
+        id: makeId(Math.random), role: 'user', text: step ? answerText(step, answer, now, t) : '', at: at(),
+        agent: { kind: 'answer', caseId, stepId: agent.stepId },
+      } });
+    };
+    const onDefer = () => {
+      send({ type: 'saveAndExit', at: at() });
+      dispatch({ type: 'chatAppend', message: {
+        id: makeId(Math.random), role: 'assistant', text: t('Zapisałem szkic. Wróć, gdy sprawdzisz fakturę.'), at: at(),
+        agent: { kind: 'paused', caseId },
+      } });
+    };
+    return (
+      <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
+        <span className="sr-only">{t('Asystent:')} </span>
+        <p className="chat-q" lang="pl">{m.text}</p>
+        {active && step ? (
+          <StepFrameContext.Provider value={CHAT_FRAME}>
+            <div className="chat-step">
+              <StepView step={step} answer={state.answers[step.id]} answers={state.answers} onAnswer={onAnswer} onDefer={onDefer} />
+            </div>
+          </StepFrameContext.Provider>
+        ) : null}
+        {exited ? (
+          <div className="chat-exit" lang="pl">
+            <b>{exited.exit.title}</b>
+            <p>{fillTemplate(exited.exit.body, now)}</p>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  // Karta zgody: stan wysyłki wprost ze sprawy.
+  const sent = state.status === 'sent' || state.status === 'delivered';
+  const status = sender.sending ? t('Wysyłam…')
+    : sent ? (
+      <>
+        {/* „Zapłacone”/„Wysłane” widać w nagłówku karty; tu znak i numer, a czytnik słyszy wynik w ogłoszeniu statusu. */}
+        <p className="consent-ok"><Icon name="check" />{' '}
+          {state.reference
+            ? <><span className="sr-only">{fillTemplate(t(def.sentTitle), now, t.lang)}. </span>{t(def.refLabel)}: <b lang="pl">{state.reference}</b></>
+            : <b>{fillTemplate(t(def.sentTitle), now, t.lang)}</b>}
+        </p>
+        <Button variant="tint" onClick={() => onOpenCase(caseId)}>{t('Otwórz sprawę')}</Button>
+      </>
+    )
+    : state.status === 'notSent' ? t('Wysyłka nie dotarła do urzędu. Możesz wysłać ponownie.')
+    : state.status === 'unknown' ? (
+      <>
+        <p>{t('Nie wiemy, czy dotarło.')}</p>
+        {sender.checking ? <p>{t('Sprawdzanie…')}</p>
+          : state.log[state.log.length - 1]?.type === 'checkedOffline' ? <p>{t('Nadal brak połączenia. Spróbuj za chwilę.')}</p> : null}
+        <Button variant="tint" onClick={sender.check} disabled={sender.checking}>{t('Sprawdź status')}</Button>
+      </>
+    )
+    : null;
+  const rows = reviewRows(def, state, persona, now, t.lang);
+  return (
+    <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
+      <ConsentCard
+        // Po wysłaniu nagłówek mówi, co się stało („Wysłane”, „Zapłacone”), a nie że karta czeka.
+        heading={sent ? fillTemplate(t(def.sentTitle), now, t.lang) : t(def.kind === 'payment' ? 'Gotowe do zapłaty' : 'Gotowe do wysłania')}
+        done={sent}
+        title={fillTemplate(t(def.title), now, t.lang)}
+        // Przy płatności pieniądze idą do odbiorcy z wiersza niżej, nie do urzędu, który wystawił mandat.
+        // Gdy urząd stoi już w wierszu („Do kogo”), linijka „Do: …” tylko by go powtórzyła.
+        to={def.kind === 'payment' || rows.some((r) => r.value === def.authority) ? undefined : def.authority}
+        rows={rows.map((r) => ({ ...r, editable: Boolean(r.editStepId) && latest && state.status === 'draft' }))}
+        confirmLabel={t(state.status === 'notSent' ? 'Wyślij ponownie' : def.confirmLabel)}
+        holdLabel={t(def.holdLabel)}
+        note={fillTemplate(t(def.effect), now, t.lang)}
+        status={status}
+        canConfirm={latest && !sender.sending && canSubmit(def, state)}
+        attempt={state.attempts}
+        onConfirm={sender.submit}
+        onEdit={(i) => { const id = def.review[i]?.editStepId; if (id) send({ type: 'edit', stepId: id }); }}
+      />
+    </div>
+  );
+}
+
+/**
+ * Karta zapłaty pozycji z Dziś (składki ZUS). Zapłacona pozycja trafia do `paid`: karta pokazuje „Zapłacone”,
+ * a pozycja znika z Dziś. Wyjście z czatu w trakcie płacenia nic nie płaci, karta wraca do przytrzymania.
+ */
+export function PaymentMessage({ m, latest }: { m: ChatMessage; latest: boolean }) {
+  const { persona, personaState, now, dispatch, state } = useApp();
+  const t = useT();
+  const [paying, setPaying] = useState(false);
+  // Przelew bez sieci nie wychodzi: karta mówi to wprost i wraca do przytrzymania (`attempt` odświeża przycisk).
+  const [failed, setFailed] = useState(0);
+  const offline = useRef(state.settings.simulateOffline);
+  offline.current = state.settings.simulateOffline;
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const focusRef = useCatchFocus(latest);
+  const item = persona.today.find((i) => m.agent?.kind === 'payment' && i.id === m.agent.itemId);
+  if (!item || item.amount === undefined) return null;
+  const paid = personaState.paid.includes(item.id);
+  const amount = formatPLN(item.amount);
+  const pay = () => {
+    setPaying(true);
+    timer.current = setTimeout(() => {
+      setPaying(false);
+      if (offline.current) setFailed((n) => n + 1);
+      else dispatch({ type: 'payItem', itemId: item.id });
+    }, SEND_DELAY_MS);
+  };
+  return (
+    <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={-1}>
+      <ConsentCard
+        heading={t(paid ? 'Zapłacone' : 'Gotowe do zapłaty')}
+        done={paid}
+        title={fillTemplate(t(item.title), now, t.lang)}
+        to="Zakład Ubezpieczeń Społecznych"
+        rows={[
+          { label: t('Kwota'), source: t('z rozliczenia składek w ZUS'), value: amount, editable: false },
+          // Wartości kart zgody zostają po polsku jak dane spraw (`lang="pl"`).
+          { label: t('Płatność'), source: t('domyślnie'), value: 'przelew natychmiastowy z Twojego banku', editable: false },
+        ]}
+        confirmLabel={t('Zapłać {amount}', { amount })}
+        holdLabel={t('Przytrzymaj, żeby zapłacić')}
+        note={t('Z Twojego konta zejdzie {amount}. Przelewu nie da się cofnąć.', { amount })}
+        // Krótka karta: po zapłacie wystarcza nagłówek „Zapłacone”, który cały czas widać.
+        status={paying ? t('Płacę…') : paid ? null
+          : failed ? t('Brak połączenia. Przelew nie wyszedł, pieniądze są na Twoim koncie.') : null}
+        canConfirm={!paid && !paying}
+        attempt={failed}
+        onConfirm={pay}
+      />
+    </div>
+  );
+}

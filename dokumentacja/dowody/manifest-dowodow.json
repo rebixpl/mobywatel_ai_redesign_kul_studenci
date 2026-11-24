@@ -1,0 +1,768 @@
+{
+  "date": "2026-11-17",
+  "timezone": "Europe/Warsaw",
+  "screenshots": 78,
+  "dom_snapshots": 64,
+  "files": [
+    {
+      "path": "dowody/04-mdowod.txt",
+      "bytes": 4569,
+      "sha256": "679bc294215413eb9a8079fce580f17ef34d0d5f90369076f78e1221b9c205b4"
+    },
+    {
+      "path": "dowody/05-sprawy-marty.txt",
+      "bytes": 5644,
+      "sha256": "4d10cb731223f7cbc91334de7c2a3483ea1a796b1d8ab76b719f17087006f493"
+    },
+    {
+      "path": "dowody/06-pismo-potwierdzenie.txt",
+      "bytes": 6838,
+      "sha256": "5711febdd9b66398672a6359caba13a2f6835dd471192f625dbdc8364f05749b"
+    },
+    {
+      "path": "dowody/07-pismo-wynik.txt",
+      "bytes": 6980,
+      "sha256": "0d6dd31edd0afb82ac30abc54dc8973174612541f65f9c5b8de940575ccaa855"
+    },
+    {
+      "path": "dowody/08-portfel-potwierdzenie.txt",
+      "bytes": 6861,
+      "sha256": "a25cf57cc1a5d51eaa81a272bb0c83f31d54764c518f897c6f298c4ca42d1141"
+    },
+    {
+      "path": "dowody/09-portfel-wynik.txt",
+      "bytes": 7281,
+      "sha256": "29decc433757093f8ecf0fdfc9c683beaed924431a8c1835cd84c3d6fa34607b"
+    },
+    {
+      "path": "dowody/10-pesel-potwierdzenie.txt",
+      "bytes": 7647,
+      "sha256": "03bdbeca2a84d72b48317540e6999d429b2cccbe9f831d5a0480068cc38ec3cc"
+    },
+    {
+      "path": "dowody/11-pesel-wynik.txt",
+      "bytes": 8155,
+      "sha256": "8d3cd7ce45727b7a377c1378d7dec44993971917a03eb2646573d2963f37fbd4"
+    },
+    {
+      "path": "dowody/12-stluczka-start.txt",
+      "bytes": 6491,
+      "sha256": "f70c8469f2428bc357c515f0e768769ea2c9aaaf128866eff5cf518bd4bee613"
+    },
+    {
+      "path": "dowody/13-stluczka-ranni.txt",
+      "bytes": 6608,
+      "sha256": "cb5d3deb0e6b92a507d2e9bfc316c23a4aae4b240e58e82a303a39f09965000e"
+    },
+    {
+      "path": "dowody/14-stluczka-kolejny-krok.txt",
+      "bytes": 7564,
+      "sha256": "718ddc9722388d88b1827f45a092f1bc60191cb000504a5cd5a4ea571c68d11b"
+    },
+    {
+      "path": "dowody/16-stluczka-po-anulowaniu-znaku.txt",
+      "bytes": 7296,
+      "sha256": "7a312cbc1499e95ec459faf0f68bf319cfaa1275d1407773c3a071a504628d91"
+    },
+    {
+      "path": "dowody/17-stluczka-opis.txt",
+      "bytes": 7482,
+      "sha256": "0dace9c9c77f5c741225de0ee544c45cd92235ffd9a22c7090f1135c594fe899"
+    },
+    {
+      "path": "dowody/18-stluczka-zdjecia.txt",
+      "bytes": 7519,
+      "sha256": "e40cfa8efbe986a9b2586e0f35b16da1aa401c6f856d5ba824ce77e54316caec"
+    },
+    {
+      "path": "dowody/19-stluczka-potwierdzenie.txt",
+      "bytes": 8060,
+      "sha256": "8794295e0c00c880f65ce9d51865a1827ab0476781524d27e75ece9559fe9d75"
+    },
+    {
+      "path": "dowody/20-stluczka-wynik.txt",
+      "bytes": 8600,
+      "sha256": "177c406b2f8fa20ad2af7d122f4349423ef3767a11f71df1491ab2ec4dc38de5"
+    },
+    {
+      "path": "dowody/21-auto-start.txt",
+      "bytes": 7342,
+      "sha256": "2aa79f74307fe3ab408b35244e078a311a27d9ebb39969b9748299b889bd73b1"
+    },
+    {
+      "path": "dowody/22-auto-ocr.txt",
+      "bytes": 7887,
+      "sha256": "a7c83eac747557400327ee91959e02689560e5dae86f18afe7d84d49692f67a7"
+    },
+    {
+      "path": "dowody/23-auto-pcc.txt",
+      "bytes": 8369,
+      "sha256": "a36cf889dd1904d6800d3792de18897e254a244965ebc19d4bcdfa4fb0832389"
+    },
+    {
+      "path": "dowody/24-dziecko-start.txt",
+      "bytes": 7810,
+      "sha256": "1f366510e8760d5e7c9f2348d03732541f30ec345b2aa5927818da1ba08e1c2c"
+    },
+    {
+      "path": "dowody/25-dziecko-potwierdzenie.txt",
+      "bytes": 8255,
+      "sha256": "bee66e426e69b02878f8216ac5f791b6eb87a04d1cd6ae9da263c1525b998d5a"
+    },
+    {
+      "path": "dowody/26-dziecko-wynik.txt",
+      "bytes": 8774,
+      "sha256": "9e85f8ce7e2b515f5f5388b89476603f3077db7af59310831a8f91674daa4fda"
+    },
+    {
+      "path": "dowody/27-dziecko-800plus.txt",
+      "bytes": 9312,
+      "sha256": "3e23f4c381f7f3902be540dc2179601f2a0ff58c1ec0ab971141c1b5ec29df76"
+    },
+    {
+      "path": "dowody/28-sms-start.txt",
+      "bytes": 7766,
+      "sha256": "494b9cb0f8ff05da406d833ea41283b8c7bd6aa7fd32205f1eb847b9e2971436"
+    },
+    {
+      "path": "dowody/29-sms-analiza.txt",
+      "bytes": 8394,
+      "sha256": "514e6ab4d097eccb47c155df9fbb5e59e269aacb01d38efacb6ee10e8df54787"
+    },
+    {
+      "path": "dowody/30-sms-karta.txt",
+      "bytes": 9129,
+      "sha256": "4839e4cfff0ca4d7dd95854fda9d937ae4ab5447560f584dab90560d8cafe551"
+    },
+    {
+      "path": "dowody/31-sms-anulowanie.txt",
+      "bytes": 8769,
+      "sha256": "1f0ac776d92edde5b7c0904f3ebe9d041f9d63a90fbb4ecf0c77cd25319136c3"
+    },
+    {
+      "path": "dowody/32-paszport-routing.txt",
+      "bytes": 8186,
+      "sha256": "99a8a77cc3466bd10b4ec1a7718810146ccb3db5d6b3d7053b224788072a4aa7"
+    },
+    {
+      "path": "dowody/33-meldunek-fallback.txt",
+      "bytes": 8425,
+      "sha256": "6e6e056a1cf6c6f8e74d38b2b7e9a2dad2c91e9dc0926b3e2ca27e7f585526e0"
+    },
+    {
+      "path": "dowody/34-znaleziony-portfel.txt",
+      "bytes": 8716,
+      "sha256": "5fbf4f217aa2752c54f6bd1cb50ecdca633fb24e0a1da06875477b1ac9b008d5"
+    },
+    {
+      "path": "dowody/35-znaleziony-wynik.txt",
+      "bytes": 8799,
+      "sha256": "b3f4ee1594523b7fdb0f8e8179e4b9dc3b3331964ce3595a5b72eb7c3d2d7941"
+    },
+    {
+      "path": "dowody/36-punkty.txt",
+      "bytes": 8696,
+      "sha256": "714253c1a7cd5d19d07ea579562bd3a77a98f094028e66938915a43f90eaf8fd"
+    },
+    {
+      "path": "dowody/37-oc.txt",
+      "bytes": 9015,
+      "sha256": "6fe529de202678e3403600b8087098585c520ac09722b4efe8ac5143efacddd5"
+    },
+    {
+      "path": "dowody/38-oc-przypomnienie.txt",
+      "bytes": 9064,
+      "sha256": "694084203edb1423e9e58795652e7414e95f9d51afe853aa91186f8a842bcd4d"
+    },
+    {
+      "path": "dowody/39-podatek-potwierdzenie.txt",
+      "bytes": 9060,
+      "sha256": "04535a674463b2f44fd478305f8e7cedf42aa9d66a417f2dde3001719f00e846"
+    },
+    {
+      "path": "dowody/40-podatek-wynik.txt",
+      "bytes": 9198,
+      "sha256": "e05e322b33a6ea33667d8e890ff6540bf6537bd1197a5175a4903348a2996db2"
+    },
+    {
+      "path": "dowody/41-kdr.txt",
+      "bytes": 9515,
+      "sha256": "79d2ac9cc9fc0023ff7f691602206a784db7146b495c7beb8fc59be183885e2d"
+    },
+    {
+      "path": "dowody/42-kdr-partnerzy.txt",
+      "bytes": 9775,
+      "sha256": "b2261a58fb9301f4a153db6162cd13256a002cd8c9eee7b7a618a829d4cf9b72"
+    },
+    {
+      "path": "dowody/43-waznosc-dowodu.txt",
+      "bytes": 9920,
+      "sha256": "b5866f80667b0fa9501e7e76f5d48226ad6c0efe11b3245fe432f596f3ec5356"
+    },
+    {
+      "path": "dowody/44-uniewaznienie-potwierdzenie.txt",
+      "bytes": 11514,
+      "sha256": "803d9b48d754f3f1696dc01e51904c4e71b40af5940d1cf40b5da9135f5ace98"
+    },
+    {
+      "path": "dowody/45-uniewaznienie-wynik.txt",
+      "bytes": 11662,
+      "sha256": "387ec1e4ab51bf9317a2f2d2625204f87e0def3262d87e9dd610da6f6a7781b0"
+    },
+    {
+      "path": "dowody/46-nowy-dowod-start.txt",
+      "bytes": 12476,
+      "sha256": "41055a3ed625110680653734e2016e92e72ec9caaea3e259a5699cf509b63f70"
+    },
+    {
+      "path": "dowody/47-nowy-dowod-wynik.txt",
+      "bytes": 12735,
+      "sha256": "2a6cbccdde4cd6df8fda8d6d3df537c6bceaa97e59f6af5067e3aafea86ece28"
+    },
+    {
+      "path": "dowody/52-jan-sprawy.txt",
+      "bytes": 4315,
+      "sha256": "96006df2df5779c11a0e0c5375a85c9b98f28767ad0a294b29f65933582df8e7"
+    },
+    {
+      "path": "dowody/53-jan-vat-niezgodnosc.txt",
+      "bytes": 4900,
+      "sha256": "bea35d7300ab69b6ce44cc623b9b92376dc9e57298d82649e8616bb3e1c66876"
+    },
+    {
+      "path": "dowody/55-ewa-sprawy.txt",
+      "bytes": 4111,
+      "sha256": "11f6009c47a8913e04b2d05e0b3a624406c318547f959fa2285c2e0edd1d08ee"
+    },
+    {
+      "path": "dowody/56-ewa-dowod-niezgodnosc.txt",
+      "bytes": 4872,
+      "sha256": "add30e478bbd0474d6f1848839009fea7da071f7c73769b0d4b055006080f459"
+    },
+    {
+      "path": "dowody/58-kacper-sprawy.txt",
+      "bytes": 4247,
+      "sha256": "727799a51ebb5c1fe8a1bf959a37b9a48aab1b42521a6c713a1dfa8c81cc0fc7"
+    },
+    {
+      "path": "dowody/59-kacper-punkty-niezgodnosc.txt",
+      "bytes": 4618,
+      "sha256": "dfe30495f1b48a32258b76a6213cfeef0aadb5c610e38fa70a39a88984d94584"
+    },
+    {
+      "path": "dowody/60-legitymacja.txt",
+      "bytes": 5403,
+      "sha256": "d191bd895d168a9666002a903d32181eac0066f983c4629a5599771b0647bd10"
+    },
+    {
+      "path": "dowody/61-legitymacja-asystent.txt",
+      "bytes": 5604,
+      "sha256": "cd10ea6b1886ad574985882186cc0c3bb795cf8561cad70a7de4250e2c769b45"
+    },
+    {
+      "path": "dowody/62-komputer.txt",
+      "bytes": 979,
+      "sha256": "6c71635d1c1ea2448bfb3a4786795c682af0df26ab91c0e828afcb07b157a1ae"
+    },
+    {
+      "path": "dowody/65-historia.txt",
+      "bytes": 5615,
+      "sha256": "30ace0718cce897323a01ef3af2120b87a1ceeca8d861913d682ee858296f059"
+    },
+    {
+      "path": "dowody/66-historia-po-reload.txt",
+      "bytes": 4288,
+      "sha256": "e5d89d6981bca988b2f02bea0c9234a4a28365f29da6af54bf56737a77b2f23a"
+    },
+    {
+      "path": "dowody/69-kdr-szczegoly.txt",
+      "bytes": 4083,
+      "sha256": "77683f3211153df51c615040c4d7778d9265cefcf47e881134857375c5b7d542"
+    },
+    {
+      "path": "dowody/70-prawo-jazdy.txt",
+      "bytes": 5010,
+      "sha256": "d431dd67ae962f2d1a80ca548225011704f129701a2309459f53ec09f50d349a"
+    },
+    {
+      "path": "dowody/71-pojazd.txt",
+      "bytes": 5074,
+      "sha256": "b8ab284f6a4023e19d767f3e6cf46a0ed17c1febca2807333a4f17dbd78d4197"
+    },
+    {
+      "path": "dowody/72-sprawy-czat.txt",
+      "bytes": 5933,
+      "sha256": "bd91e9e282bdb1369c21afa40e43b989e2e1366defe849b325134e76932f5d3a"
+    },
+    {
+      "path": "dowody/73-auto-numer.txt",
+      "bytes": 6141,
+      "sha256": "5ba8f0a312a40a352d099bf51c0ffa9a5d8de2a08e769e4a5758ef50d6cc2063"
+    },
+    {
+      "path": "dowody/74-auto-umowa-krok.txt",
+      "bytes": 7715,
+      "sha256": "5dcdce4f577207561bccbf227cfab7c23111c402bdbeb028bf3f5938675a8ec9"
+    },
+    {
+      "path": "dowody/75-auto-umowa-wynik.txt",
+      "bytes": 7887,
+      "sha256": "a4dc93f6f630e1eb6e9bdf4f1a2d7c35fca0f35e8ca651ecbcd732621a2bf93b"
+    },
+    {
+      "path": "dowody/76-dziecko-kdr.txt",
+      "bytes": 7806,
+      "sha256": "84496928114f385b0f0544a67690776696be6734f48c8c948937098850087332"
+    },
+    {
+      "path": "dowody/77-dziecko-kdr-wynik.txt",
+      "bytes": 7982,
+      "sha256": "d7658cd6507482ac2b1b6bf33936709f7cd53d74c890f1095f5254de0afffed8"
+    },
+    {
+      "path": "dowody/78-sms-zgloszenie.txt",
+      "bytes": 7542,
+      "sha256": "0d0aea31b76be9750cfbf3de93fdefaf01f3a3243d366c744d64f771c22ad331"
+    },
+    {
+      "path": "dowody/galeria.md",
+      "bytes": 8182,
+      "sha256": "1bd50f514d997eebb33f4d676dd74bce5b575771c777c9620003c4b0decf2dda"
+    },
+    {
+      "path": "dowody/inwentarz-prototypu.json",
+      "bytes": 54581,
+      "sha256": "69ae583368d8ede27c7d9acf59402877fa0bd338dde3cd7039a2398af09dfbf6"
+    },
+    {
+      "path": "dowody/repo-fajfer-inwentarz.json",
+      "bytes": 2336,
+      "sha256": "f6d170c3d3b1276b192e4cf281d804d61864397dca9a3d10c031ec70def563be"
+    },
+    {
+      "path": "dowody/repo-fajfer-metadata.json",
+      "bytes": 1465,
+      "sha256": "18522daac0a3e21568cf9a5902966b40c49a830ca0152828e3e3744316fc6aa4"
+    },
+    {
+      "path": "dowody/repo-fajfer-sha256.tsv",
+      "bytes": 156809,
+      "sha256": "7ad2ceb81e1333c57f32c4bbd0b9aee95ccb9bed111d6cfe1b780a030e19d701"
+    },
+    {
+      "path": "dowody/repo-fajfer-weryfikacja.txt",
+      "bytes": 5138,
+      "sha256": "b17b82ecc7446932003bb42fec17d15dd76a62eef2fee5d43a9d2c57db13de06"
+    },
+    {
+      "path": "dowody/runtime-http.json",
+      "bytes": 2388,
+      "sha256": "4ef5e8dcf4121a1c207ff414ab213a60e6af1b0b33c4d0762259998ba4efa3d6"
+    },
+    {
+      "path": "dowody/sesja-ui.json",
+      "bytes": 8752,
+      "sha256": "6da11cc6e484af7073cdf649e5973420175769584c34f2fd339940b56f4a0b1b"
+    },
+    {
+      "path": "dowody/viewport.json",
+      "bytes": 247,
+      "sha256": "9672a24d67132bc3ea8d21d8a627b351001d40e0e668156afe1e860d708ac7af"
+    },
+    {
+      "path": "dowody/weryfikacja-dokumentacji.txt",
+      "bytes": 216,
+      "sha256": "77933a1329f98c6fa7d700093d78e6ccf0f18e941a3af297fb5a03f615a29cbc"
+    },
+    {
+      "path": "dowody/zrzuty/01-konkurs-qa.jpg",
+      "bytes": 612493,
+      "sha256": "e6a831da642ae77ff80018e78058ba075ba81a689ea4155b45d2050eac33e07b"
+    },
+    {
+      "path": "dowody/zrzuty/02-marta-start.jpg",
+      "bytes": 50984,
+      "sha256": "5915bef63550d8319ec0fb9d668c0abe2ee064510a7d6ca2decf622811502477"
+    },
+    {
+      "path": "dowody/zrzuty/03-lista-dokumentow.jpg",
+      "bytes": 56292,
+      "sha256": "ce8d072b8791242e48495ec6ef1943ebd111b957db5c4b3e7954ea41fcdc8c21"
+    },
+    {
+      "path": "dowody/zrzuty/04-mdowod.jpg",
+      "bytes": 50166,
+      "sha256": "e620ee17b65488b6c3e81694820875b485ffa02802bedf0fe4f0be2aa13f8a02"
+    },
+    {
+      "path": "dowody/zrzuty/05-sprawy-marty.jpg",
+      "bytes": 54111,
+      "sha256": "9f1717d83b7b5feac7536e5819c52f514cf24f6ec8c25b8a47df267e4838a3ec"
+    },
+    {
+      "path": "dowody/zrzuty/06-pismo-potwierdzenie.jpg",
+      "bytes": 69170,
+      "sha256": "08411e60bdeca83a695b5e0e9dd1ebbfca6cb9a80ebf33e83d8ff296c0d2bab9"
+    },
+    {
+      "path": "dowody/zrzuty/07-pismo-wynik.jpg",
+      "bytes": 62992,
+      "sha256": "69472362eff8147c1f831081d603655e9e06800118ab23b749cd751ef86edecb"
+    },
+    {
+      "path": "dowody/zrzuty/08-portfel-potwierdzenie.jpg",
+      "bytes": 66149,
+      "sha256": "3d423b4a581449ded2023477eaa472a1472921eb7c8744558ecf8058282a0dda"
+    },
+    {
+      "path": "dowody/zrzuty/09-portfel-wynik.jpg",
+      "bytes": 68474,
+      "sha256": "939ccef1042ff1e40ed1f410d7cb893ae8d97075af5012b139c78b5738758059"
+    },
+    {
+      "path": "dowody/zrzuty/10-pesel-potwierdzenie.jpg",
+      "bytes": 66849,
+      "sha256": "3a8dff002805b2fab9e40d30f45f960ac35c13b0011894992fdb01cdf77cdcb1"
+    },
+    {
+      "path": "dowody/zrzuty/11-pesel-wynik.jpg",
+      "bytes": 63061,
+      "sha256": "abd4d7faee04557b2161a456bbbc30329fdcd235feb28843ce4ecf829d7a8ea4"
+    },
+    {
+      "path": "dowody/zrzuty/12-stluczka-start.jpg",
+      "bytes": 32964,
+      "sha256": "1a891029e95bdb7e711f231cb90f186f9baee4a821fa90db926323283a4bae37"
+    },
+    {
+      "path": "dowody/zrzuty/13-stluczka-ranni.jpg",
+      "bytes": 41007,
+      "sha256": "6231089fbdcda1405521b7207d40d78c631273ee59db7e18fdee138696e173ba"
+    },
+    {
+      "path": "dowody/zrzuty/14-stluczka-kolejny-krok.jpg",
+      "bytes": 38754,
+      "sha256": "e7730399e4d2e7ad456c89b1940df89ba5b4ee01b196afe2cfe67975646c5ba1"
+    },
+    {
+      "path": "dowody/zrzuty/15-znak-przyjmij.jpg",
+      "bytes": 38738,
+      "sha256": "ca9506f0d0ab70627d79127fc467402726699e05317b9201074f41635716cbc4"
+    },
+    {
+      "path": "dowody/zrzuty/16-stluczka-po-anulowaniu-znaku.jpg",
+      "bytes": 64987,
+      "sha256": "6dcc12c4a89a322edc837b289b9bab2eb6d61c6d4b0e6d769c2a91f00bc4f18f"
+    },
+    {
+      "path": "dowody/zrzuty/17-stluczka-opis.jpg",
+      "bytes": 64302,
+      "sha256": "85dcb4977640d5ef5f409ade4c0b9598a51562c444b59848f255f1ba2f9cc644"
+    },
+    {
+      "path": "dowody/zrzuty/18-stluczka-zdjecia.jpg",
+      "bytes": 65090,
+      "sha256": "3e16ae11732176894edb24ea3667afe1925351e4b9e3cc632e2ef3702a414c7e"
+    },
+    {
+      "path": "dowody/zrzuty/19-stluczka-potwierdzenie.jpg",
+      "bytes": 62373,
+      "sha256": "d7d3efad22fce2bcd231d9d92c8869850a70b44ddd632eab5cfe896d4b79acae"
+    },
+    {
+      "path": "dowody/zrzuty/20-stluczka-wynik.jpg",
+      "bytes": 58400,
+      "sha256": "fcb74eb9b4393f6f0632c06c62d344e5b72788ef0fd3215ada73e8d2e6d5fd8e"
+    },
+    {
+      "path": "dowody/zrzuty/21-auto-start.jpg",
+      "bytes": 41817,
+      "sha256": "07c4226d80909c6da32bb0042f7907f6a584c90dc91a9cc4a2115c25c1e6eb5e"
+    },
+    {
+      "path": "dowody/zrzuty/22-auto-ocr.jpg",
+      "bytes": 65861,
+      "sha256": "f4f2344feb4f3c2a20e6994d36be3975347e80b42d41c41d8275a9fa3e766615"
+    },
+    {
+      "path": "dowody/zrzuty/23-auto-pcc.jpg",
+      "bytes": 68798,
+      "sha256": "f679dfa74bd32fb2c6ca52df28378b220d582b321a80cfef231f282227d99c24"
+    },
+    {
+      "path": "dowody/zrzuty/24-dziecko-start.jpg",
+      "bytes": 39521,
+      "sha256": "64136f4a46b92a884171b011d657bfadbebef55b99a14d86bac2c351c2ab90d4"
+    },
+    {
+      "path": "dowody/zrzuty/25-dziecko-potwierdzenie.jpg",
+      "bytes": 62962,
+      "sha256": "ad915c3d55706806e5cefb21abb865449f4a2226e613cdabafa891ab4f9e7f0f"
+    },
+    {
+      "path": "dowody/zrzuty/26-dziecko-wynik.jpg",
+      "bytes": 65897,
+      "sha256": "3692ade28a0542c7da736c4533e8ce3208f4c8d032e342fd3dbf3f5cea648584"
+    },
+    {
+      "path": "dowody/zrzuty/27-dziecko-800plus.jpg",
+      "bytes": 59856,
+      "sha256": "12d15b55830563b4b2cd906f05843ecfcc492e3a1e0502fa334458bbaa2515a1"
+    },
+    {
+      "path": "dowody/zrzuty/28-sms-start.jpg",
+      "bytes": 32853,
+      "sha256": "933bd3e8be56e61516ce82209327a60f8f8e74d4923220a56dc185d56bcc78ec"
+    },
+    {
+      "path": "dowody/zrzuty/29-sms-analiza.jpg",
+      "bytes": 61902,
+      "sha256": "79162cd0144981158411a6fac7aed420d5bb36364c48232e050596a6a506cb4d"
+    },
+    {
+      "path": "dowody/zrzuty/30-sms-karta.jpg",
+      "bytes": 65564,
+      "sha256": "bf28024bccc49ff950021f54b64db035a3721a238442447377ab9f9d5a7b66ba"
+    },
+    {
+      "path": "dowody/zrzuty/31-sms-anulowanie.jpg",
+      "bytes": 67624,
+      "sha256": "d228d02494b3975cafe4b470d0c17aeab230c2c9083e21ab413305355b7f6b35"
+    },
+    {
+      "path": "dowody/zrzuty/32-paszport-routing.jpg",
+      "bytes": 39983,
+      "sha256": "7ddba066a74591d8a6230fcc73c603f17a77b76bbe1d88be4260ed78a3f34dfd"
+    },
+    {
+      "path": "dowody/zrzuty/33-meldunek-fallback.jpg",
+      "bytes": 38365,
+      "sha256": "742f67212ffff4b8f0eeb98b14e1d761f37ddd89a938d0457836cde5612750e2"
+    },
+    {
+      "path": "dowody/zrzuty/34-znaleziony-portfel.jpg",
+      "bytes": 46400,
+      "sha256": "5af8932dda1f540d72cb5b7c84275137141c010671432fee80ac465d82281d0c"
+    },
+    {
+      "path": "dowody/zrzuty/35-znaleziony-wynik.jpg",
+      "bytes": 49991,
+      "sha256": "9a484f219bb6c28c7c455aa87f70a62f045c43e093c8a52a7f014f118ca2482c"
+    },
+    {
+      "path": "dowody/zrzuty/36-punkty.jpg",
+      "bytes": 39860,
+      "sha256": "3d30eaf693637456b307b9deaa2ed1b10df27099a77760050ed710430f0a32aa"
+    },
+    {
+      "path": "dowody/zrzuty/37-oc.jpg",
+      "bytes": 45873,
+      "sha256": "5ca34b327fcfdd5223830c7fe4d605ca8975232578858510e10146cfe5bcad33"
+    },
+    {
+      "path": "dowody/zrzuty/38-oc-przypomnienie.jpg",
+      "bytes": 50603,
+      "sha256": "9469af21cd5831ed4973f94ba616191dd449a131ec67fe5d4c1522ec76b81e1e"
+    },
+    {
+      "path": "dowody/zrzuty/39-podatek-potwierdzenie.jpg",
+      "bytes": 42854,
+      "sha256": "11f045ce5bcb300696376254cdcf128e1cc9e44e50345d4f307d0cd1c99d4420"
+    },
+    {
+      "path": "dowody/zrzuty/40-podatek-wynik.jpg",
+      "bytes": 48141,
+      "sha256": "163ad2f16da862a66e9973d8e68d0fbceedec0dc5f93fe712d329bde34ac96d4"
+    },
+    {
+      "path": "dowody/zrzuty/41-kdr.jpg",
+      "bytes": 42783,
+      "sha256": "8b18dd294bdcf170e03d743beb5b56383064a9934c94aa71d761f090b275f763"
+    },
+    {
+      "path": "dowody/zrzuty/42-kdr-partnerzy.jpg",
+      "bytes": 55383,
+      "sha256": "527d58c691dfbd95da186fafede58398d1106c026271b6fc4d166bda83485bb0"
+    },
+    {
+      "path": "dowody/zrzuty/43-waznosc-dowodu.jpg",
+      "bytes": 40628,
+      "sha256": "93d54c9309778d3681d39d37eab6462b6f028eef3c05b0e71938e1f61274bfd8"
+    },
+    {
+      "path": "dowody/zrzuty/44-uniewaznienie-potwierdzenie.jpg",
+      "bytes": 64503,
+      "sha256": "e6bd4e4422ee01c1635f8c19e10605e423149311c92daa978d6c52bb5d5f3037"
+    },
+    {
+      "path": "dowody/zrzuty/45-uniewaznienie-wynik.jpg",
+      "bytes": 59794,
+      "sha256": "5fe4c748a9c2d0f463bf6a96f700a88f4287c314bb2e7f6d79c8dbbb519c3125"
+    },
+    {
+      "path": "dowody/zrzuty/46-nowy-dowod-start.jpg",
+      "bytes": 63516,
+      "sha256": "f6ebcc8f5e14e93376f6674af67b600fe828213b55bb8593522fea13a6d848ab"
+    },
+    {
+      "path": "dowody/zrzuty/47-nowy-dowod-wynik.jpg",
+      "bytes": 59367,
+      "sha256": "1ba79308ebdbb3d405557f5f767200005c40bf299dac22e18cfd8170bb4bfe90"
+    },
+    {
+      "path": "dowody/zrzuty/48-uklad-karuzela.jpg",
+      "bytes": 45014,
+      "sha256": "2866df41f945a0e9b5aa621ef3fff32a42027f5d5dc9947fe2e5321af180eec5"
+    },
+    {
+      "path": "dowody/zrzuty/49-uklad-pion.jpg",
+      "bytes": 47314,
+      "sha256": "362ed983dab3848638f91f76138895d330dd8cdd700c5dab76a2fe530371d1cd"
+    },
+    {
+      "path": "dowody/zrzuty/50-uklad-siatka.jpg",
+      "bytes": 55652,
+      "sha256": "e2cfc550f08d468d86bfa53595ef9bc7828b851df6b299b13c3fd7cc97a514e8"
+    },
+    {
+      "path": "dowody/zrzuty/51-jan-start.jpg",
+      "bytes": 55780,
+      "sha256": "d925ef17a8018b038737b37e449694a0e0327c22ddd5b66cc3f7b37d73fd05eb"
+    },
+    {
+      "path": "dowody/zrzuty/52-jan-sprawy.jpg",
+      "bytes": 58425,
+      "sha256": "397e88f36428598f6e783acb5f66d0d444795c7ac807a4e40b5162d4b6845456"
+    },
+    {
+      "path": "dowody/zrzuty/53-jan-vat-niezgodnosc.jpg",
+      "bytes": 59839,
+      "sha256": "835ce623fd9603d10b5c035ea62be83651f4210c70cb24db09e08d6670c454f5"
+    },
+    {
+      "path": "dowody/zrzuty/54-ewa-start.jpg",
+      "bytes": 54232,
+      "sha256": "a821b931f0afe9778cf643bbd86c78d33581a272078cdee01f1cbdea4d094520"
+    },
+    {
+      "path": "dowody/zrzuty/55-ewa-sprawy.jpg",
+      "bytes": 56908,
+      "sha256": "caf7f992710c9c8b9c3c1205a554f0bb250de457167defefa6f7347ddc6dbd2e"
+    },
+    {
+      "path": "dowody/zrzuty/56-ewa-dowod-niezgodnosc.jpg",
+      "bytes": 59826,
+      "sha256": "13615436ce725ef6b473e4e3b49fbd1c58434b1016c68b920f277f0fa9961c61"
+    },
+    {
+      "path": "dowody/zrzuty/57-kacper-start.jpg",
+      "bytes": 54831,
+      "sha256": "c42c2f67d04db8b51645fbf7a6e2a1aa9900912348c809e48261f270e8559c1a"
+    },
+    {
+      "path": "dowody/zrzuty/58-kacper-sprawy.jpg",
+      "bytes": 55286,
+      "sha256": "3f899b3aa3f1208b119a53f9b06d4c15d7c09f2631c85f76ffc543820587143f"
+    },
+    {
+      "path": "dowody/zrzuty/59-kacper-punkty-niezgodnosc.jpg",
+      "bytes": 47778,
+      "sha256": "74ce1209b508c979ac176fc7dc30fad4efd3eec5b9d4f3b41a89fd82dda83723"
+    },
+    {
+      "path": "dowody/zrzuty/60-legitymacja.jpg",
+      "bytes": 51313,
+      "sha256": "c8dfa1c174176d70282b14d8375c79c9b1ab067baa3efa772166d47104ee9362"
+    },
+    {
+      "path": "dowody/zrzuty/61-legitymacja-asystent.jpg",
+      "bytes": 39236,
+      "sha256": "7209ffe25c2982f5782b6e8915e8e286faed3ee230a23c99a05a0cbd22319ee2"
+    },
+    {
+      "path": "dowody/zrzuty/62-komputer.jpg",
+      "bytes": 62830,
+      "sha256": "c984c1c2ea698e70a2fb34c1264b4d440a236176ac7ed5d0966fa09ef9a803ea"
+    },
+    {
+      "path": "dowody/zrzuty/63-dribbble-citizen-connect.jpg",
+      "bytes": 85157,
+      "sha256": "daa513f35ec0899500ca5f43196bf73f3a1934c46dcf0373f6c5aa0a6304fd88"
+    },
+    {
+      "path": "dowody/zrzuty/64-pinterest-mygov.jpg",
+      "bytes": 26857,
+      "sha256": "deedac930075a4a9e88400bc8431aeb6853e76201ade3bd4d9640d0bbe4ce728"
+    },
+    {
+      "path": "dowody/zrzuty/65-historia.jpg",
+      "bytes": 38257,
+      "sha256": "ac3080da25cf28d6a22ebb39f192e9e3399f7886562c6c22cf55049944238973"
+    },
+    {
+      "path": "dowody/zrzuty/66-historia-po-reload.jpg",
+      "bytes": 33364,
+      "sha256": "4cfb531ceaf8659b955ac5db05b1a6e70d6fde0e51d76199258f31eadf245271"
+    },
+    {
+      "path": "dowody/zrzuty/67-widok-kontrolny.jpg",
+      "bytes": 54801,
+      "sha256": "ff5d1361ecfb4138630871acf3d5b281800b58ff76ed6b50270017e3a2c6d994"
+    },
+    {
+      "path": "dowody/zrzuty/68-marta-stos-pelny.jpg",
+      "bytes": 52830,
+      "sha256": "bd7651d54f4c01b2f61c8cd1abf448ccfbcde95e9b5aa867d5d1604494572229"
+    },
+    {
+      "path": "dowody/zrzuty/69-kdr-szczegoly.jpg",
+      "bytes": 53346,
+      "sha256": "3bcddb0050eb2f1083d64d40d4ab5460e920b4210fee3171adb6044d5247023f"
+    },
+    {
+      "path": "dowody/zrzuty/70-prawo-jazdy.jpg",
+      "bytes": 52155,
+      "sha256": "4ee72edde4a021ca06f91576fb21250af22d33631512b93ac8d2fb03f67e94e0"
+    },
+    {
+      "path": "dowody/zrzuty/71-pojazd.jpg",
+      "bytes": 53615,
+      "sha256": "ea63d8ca850e1c51d23e6b21c759aa4f7d30d2115d29f242d8f9f0e8fd6de6a9"
+    },
+    {
+      "path": "dowody/zrzuty/72-sprawy-czat.jpg",
+      "bytes": 44271,
+      "sha256": "f48bd097ee3d8617becac8ab8a211f6b2d112ebe88f95a9462d7e804a5a6b374"
+    },
+    {
+      "path": "dowody/zrzuty/73-auto-numer.jpg",
+      "bytes": 51390,
+      "sha256": "2e6fb49d088b3e00f685ab7cf0225f1651d5be32021c3e8d9db93bd7995f0de9"
+    },
+    {
+      "path": "dowody/zrzuty/74-auto-umowa-krok.jpg",
+      "bytes": 68451,
+      "sha256": "0f9d87e544ebabc8f7cb7cc8bf5e0856772ee5dc9f0a1eee018e0b3cf4b3d2c3"
+    },
+    {
+      "path": "dowody/zrzuty/75-auto-umowa-wynik.jpg",
+      "bytes": 66668,
+      "sha256": "5f36b2d187ddcaa22ba13ec09ec636d2c911fed852007bc7942fd3439019375d"
+    },
+    {
+      "path": "dowody/zrzuty/76-dziecko-kdr.jpg",
+      "bytes": 58910,
+      "sha256": "b6295799ad7f5ab874009303e5ebe69dce353d1b1866b1b3d6f0f51bc4ba1f4f"
+    },
+    {
+      "path": "dowody/zrzuty/77-dziecko-kdr-wynik.jpg",
+      "bytes": 57472,
+      "sha256": "f8146ec64582f0e200bafc252994cc3f2ed94a45633d27059cf7f7ca987baeb3"
+    },
+    {
+      "path": "dowody/zrzuty/78-sms-zgloszenie.jpg",
+      "bytes": 60728,
+      "sha256": "3db5e01606ea7cbec0ab875511f17a45ce4bb0098c9878c7b39fdb9d604d9a91"
+    }
+  ]
+}

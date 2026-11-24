@@ -1,0 +1,11 @@
+{
+  "requested": {
+    "width": 390,
+    "height": 844
+  },
+  "observed": {
+    "width": 693,
+    "height": 921
+  },
+  "result": "Override nie zmienił wymiarów odczytanych z DOM. Nie uznano tego za test mobile390 ani320. Override zresetowany."
+}

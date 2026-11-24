@@ -1,0 +1,438 @@
+/* Układ ekranów. Kolory i rozmiary tylko przez tokeny. */
+.screen{display:flex;flex-direction:column;min-height:100%}
+.screen .n-grp-wrap{margin-top:6px}
+.today .n-hero{margin-top:2px}
+
+/* Wejście zakładki: bloki pod dużym tytułem wchodzą falą, 30 ms na blok, najwyżej 8 kroków.
+   Tylko przy zmianie zakładki; data-nav zmienia się wtedy razem z nowym .app-body, więc nic nie startuje drugi raz. */
+.app[data-nav="tab"] .screen>.n-ltw~*{animation:rise var(--dur-in) var(--ease-out) backwards;animation-delay:calc(var(--i,0)*30ms)}
+.screen>:nth-child(4){--i:1} .screen>:nth-child(5){--i:2} .screen>:nth-child(6){--i:3} .screen>:nth-child(7){--i:4}
+.screen>:nth-child(8){--i:5} .screen>:nth-child(9){--i:6} .screen>:nth-child(n+10){--i:7}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* arkusze */
+.sheet-lead{font-size:var(--fs-15);font-weight:650;line-height:1.3;padding:0 6px}
+.sheet-sub{margin-top:-10px;padding:0 6px;font-size:var(--fs-12);color:var(--n-mut)}
+.sheet-text{font-size:var(--fs-13);line-height:1.45;padding:0 6px}
+/* W arkuszu nagłówek grupy to etykieta, nie drugi tytuł: treść (sheet-lead) ma być pierwsza. */
+.sheet-body .n-grp-wrap .n-sec{padding:4px 6px 10px;font-size:var(--fs-12);font-weight:600;letter-spacing:0;color:var(--n-mut)}
+.sheet-body .n-note{padding:0 6px}
+.sheet-actions{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+
+/* sprawa */
+/* Sprawa: grupy 24 px od siebie (wcześniej sześć bloków po 14 px bez podziału). */
+.case .n-pad{gap:24px;padding-bottom:8px}
+.n-casest{--h-rest:var(--n-line);--h-step:var(--n-ok);--h-fg:var(--n-pri);--h-sub:var(--n-mut);
+  padding:4px 16px 16px;border-radius:var(--r-hero);background:var(--n-sf);box-shadow:var(--sh-card),0 10px 30px -18px rgba(21,23,60,.35)}
+.n-casest .n-status{padding:12px 0 0}
+.n-casest .n-steps-cap{text-wrap:pretty}
+.n-casest .n-status b{font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title)}
+.n-casest-now{margin:10px 0 16px;font-size:var(--fs-13);line-height:1.42}
+.n-casest-now.act{font-weight:600}
+.sent-state{margin:0}
+.sent-state .n-status{padding:2px 0 0}
+.sent-meta{display:grid;gap:10px;margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--n-line)}
+.sent-meta div{display:flex;flex-direction:column;gap:2px}
+.sent-meta dt{font-size:var(--fs-11);color:var(--n-mut)}
+.sent-meta dd{margin:0;font-size:var(--fs-13)}
+.n-casest-meta{margin-top:14px;padding-top:12px;border-top:1px solid var(--n-line);font-size:var(--fs-11);line-height:1.4;color:var(--n-mut)}
+.case-about .n-sec{padding:0 4px 6px}
+.case-about p{padding:0 4px;font-size:var(--fs-13);line-height:1.45}
+
+/* pismo */
+.letter{background:var(--n-sf);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.letter-from{font-size:var(--fs-13);font-weight:650}
+.letter-meta{font-size:var(--fs-11);color:var(--n-mut)}
+.letter-body{display:flex;flex-direction:column;gap:10px;font-size:var(--fs-13);line-height:1.5;margin-top:4px}
+.letter-note{font-size:var(--fs-10);color:var(--n-mut);margin-top:4px}
+.history{display:block}
+
+/* przebieg pytań */
+.grow{flex:1}
+.flow .n-nav{padding-bottom:6px}
+.step-body{gap:16px}
+/* Każde pytanie i sprawdzenie (montują się od nowa przy zmianie kroku) wchodzą lekko z dołu; przyciski chwilę później.
+   Pasek postępu nad nimi zostaje i przesuwa wypełnienie. */
+.flow>.n-prog~.n-pad{animation:rise var(--dur-in) var(--ease-out)}
+.flow>.n-prog~.n-end{animation:rise var(--dur-in) var(--ease-out) 40ms backwards}
+.step-desc{font-size:var(--fs-13);line-height:1.45;color:var(--n-ink)}
+.step-links{display:flex;flex-wrap:wrap;gap:0 18px;padding:0 2px;font-size:var(--fs-12)}
+/* Cichy przycisk pomocy: akcent i ikona, bez podkreślenia (podkreślone linki obok siebie ważyły tyle samo co odpowiedzi). */
+.n-quiet{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--n-pri);font-weight:600;font-size:inherit}
+.n-quiet .ic{font-size:1.15em}
+.n-qn{margin-bottom:4px;font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
+.n-read{color:var(--n-pri)}
+/* Krok wniosku: fakty w karcie zwykłą grubością; pytanie nad nimi jest bohaterem. */
+.facts .n-kv .tx b{font-weight:400}
+.save-exit{align-self:center;font-size:var(--fs-12);color:var(--n-mut);text-decoration:none}
+.n-box{flex:none;width:26px;height:26px;border-radius:8px;background:var(--n-pri);color:var(--n-on-pri);display:grid;place-items:center;
+  transition:background-color var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out)}
+.n-box .ic{font-size:16px;stroke-width:3}
+.n-r.ask{background:var(--n-warnbg)}
+.n-r.ask small{color:var(--n-warnfg)}
+.n-r.ask .n-box{background:transparent;border:2px dashed var(--n-warnfg)}
+.check-row{cursor:pointer}
+.check-row input{position:absolute;opacity:0;width:1px;height:1px}
+.check-row input:not(:checked)+.n-box{background:var(--n-field);box-shadow:inset 0 0 0 2px var(--n-ctl)}
+.check-row .n-box .ic{animation:check-in var(--dur-fast) var(--ease-out)}
+@keyframes check-in{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.check-row:has(input:focus-visible){outline:3px solid var(--n-pri);outline-offset:-3px;border-radius:var(--r-card)}
+.choice .opt{min-height:60px}
+.choice .radio{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--n-ctl);background:var(--n-field);
+  transition:box-shadow var(--dur-fast) var(--ease-out)}
+.choice .opt.on .radio{box-shadow:inset 0 0 0 7px var(--n-pri)}
+.choice .opt.on{background:var(--n-infobg)}
+.choice .opt.defer b{font-weight:500}
+/* Szkic pisma: kartka z cienką ramką; przy edycji ta sama kartka, tylko ramka w kolorze akcentu i kursor w tekście. */
+.draft{margin:0;background:var(--n-sf);border:1px solid var(--n-line);border-radius:var(--r-card);padding:14px 16px;display:flex;flex-direction:column;gap:8px;
+  transition:border-color var(--dur-in) var(--ease-out),box-shadow var(--dur-in) var(--ease-out)}
+.draft-cap{font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
+.draft p,.draft textarea{font-size:var(--fs-13);line-height:1.5}
+.draft.editing{border-color:var(--n-pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--n-pri) 18%,transparent)}
+.draft textarea{display:block;width:100%;margin:0;padding:0;border:0;background:none;resize:none;overflow:hidden;caret-color:var(--n-pri)}
+.draft textarea:focus-visible{outline:none}
+.text-count{align-self:flex-end;font-size:var(--fs-11);color:var(--n-mut)}
+.upload-row .n-av{border-radius:12px;width:56px;height:70px}
+.doc-preview{background:#fff;color:#15172B;border-radius:var(--r-card);padding:18px;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-13);
+  box-shadow:inset 0 0 0 1px var(--n-line)}
+.doc-preview-kind{font-size:var(--fs-11);color:var(--n-mut);font-weight:600}
+
+/* wysyłka */
+.sending{flex:1;align-items:center;justify-content:center;gap:16px;min-height:60vh;font-size:var(--fs-15);font-weight:600}
+.sending .n-note{text-align:center}
+.spinner{width:44px;height:44px;border-radius:50%;border:4px solid var(--n-tint);border-top-color:var(--n-pri);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){ .spinner{animation:spin 2.4s steps(8) infinite!important} }
+
+/* dokumenty */
+.documents .n-stack{margin-top:4px}
+.document .n-pad{padding-bottom:4px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;padding:26px 16px 10px 0}
+.sec-head .n-sec{flex:1;padding-top:0;padding-bottom:0}
+
+/* usługi */
+.search{position:relative;margin:0 16px 4px;display:flex;align-items:center}
+.search .ic{position:absolute;left:14px;font-size:19px;color:var(--n-mut);pointer-events:none}
+.search input{width:100%;min-height:48px;border-radius:14px;border:0;background:var(--n-search);padding:0 14px 0 42px;font-size:var(--fs-13)}
+.search input::placeholder{color:var(--n-ph)}
+.search input:focus-visible{outline:3px solid var(--n-pri);outline-offset:1px;background:var(--n-field)}
+.empty{padding-top:24px;align-items:flex-start}
+.empty-title{font-size:var(--fs-17);font-weight:650;padding:0 4px}
+.empty .chat-sugg{margin-bottom:4px}
+.svc-lead{font-size:var(--fs-13);line-height:1.45}
+/* Kafelek usługi nad tytułem: ten sam znak i kolor co na liście Usług, większy. */
+.n-ic.svc-tile{width:44px;height:44px;margin-top:8px;color:var(--n-pri)}
+.n-ic.svc-tile .ic{width:44px;height:44px}
+/* Tytuł równo z kafelkiem i opisem. */
+.svc-tile~.n-h2{padding-inline:0}
+.svc-note{margin-top:12px;font-size:var(--fs-12);line-height:1.4;color:var(--n-mut)}
+/* Wyniki wyszukiwania (Snap): przy pisaniu odpadające wiersze zwijają się w 180 ms, a reszta podjeżdża;
+   przy kasowaniu wracające wiersze rozwijają się. Zostające wiersze się nie ruszają. */
+.svc-results .n-r.in,.svc-results .n-grp-wrap.in .n-sec{animation:svc-grow var(--dur-in) var(--ease-out) backwards}
+.svc-results .n-r.out,.svc-results .n-grp-wrap.out .n-sec{animation:svc-out 180ms var(--ease-in) forwards;pointer-events:none;overflow:hidden}
+.svc-results .empty>*{animation:svc-in var(--dur-in) var(--ease-out) backwards}
+.svc-results .empty>:nth-child(2){animation-delay:25ms}
+.svc-results .empty>:nth-child(3){animation-delay:50ms}
+.svc-results .empty>:nth-child(n+4){animation-delay:75ms}
+@keyframes svc-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes svc-grow{from{max-height:0;min-height:0;padding-top:0;padding-bottom:0;opacity:0}to{max-height:76px}}
+@keyframes svc-out{from{max-height:76px}to{max-height:0;min-height:0;padding-top:0;padding-bottom:0;opacity:0}}
+
+/* kod QR */
+/* Skaner: ciemne okno z ramką celownika; pod nim przycisk, który pokazuje własny kod. */
+.qr-body{display:flex;flex-direction:column;gap:14px}
+.qr-finder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;aspect-ratio:1;padding:24px;border-radius:var(--r-hero);background:#15172B;color:#fff;text-align:center}
+.qr-finder .ic{font-size:132px;stroke-width:.7;opacity:.9}
+.qr-finder p{max-width:22ch;font-size:var(--fs-12);line-height:1.4;color:rgba(255,255,255,.82)}
+.qr-panel{background:var(--n-sf);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:20px 18px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.qr-code{width:min(220px,70%);height:auto;border-radius:10px}
+.qr-digits{font-size:var(--fs-22);font-weight:800;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.qr-timer{font-size:var(--fs-12);color:var(--n-mut)}
+.qr-bar{display:block;width:160px;height:4px;border-radius:2px;background:var(--n-line);overflow:hidden;margin-top:-6px}
+/* Pasek ważności kodu kurczy się co sekundę razem z licznikiem. */
+.qr-bar::before{content:"";display:block;height:100%;background:var(--n-pri);transform:scaleX(var(--p));transform-origin:left;transition:transform 1s linear}
+.qr-timer span{font-weight:700;color:var(--n-ink);font-variant-numeric:tabular-nums}
+
+/* skrzynka */
+/* Pismo: nadawca i data w jednej linii, temat na całą szerokość; kropka przy nadawcy znaczy „nieprzeczytane”. */
+.lt-card{display:block;width:100%;text-align:left}
+.lt{align-items:stretch;padding:13px 16px}
+.lt .tx{display:flex;flex-direction:column;gap:3px}
+.lt-top{display:flex;align-items:baseline;gap:10px}
+.lt-top small{flex:1;min-width:0;margin:0}
+.lt.unread .lt-top small::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--n-pri);vertical-align:1px}
+.lt:not(.unread) b{font-weight:500}
+/* Termin pod pismem do odpowiedzi: ta sama linijka co na karcie sprawy na Dziś, mniejsza. */
+.lt-due{margin:0 16px;padding:11px 0 13px;border-top:1px solid var(--n-line)}
+.lt-due b{font-size:var(--fs-12)}
+.lt-due small{font-size:var(--fs-11)}
+.inbox .n-grp-wrap:first-of-type .n-sec{padding-top:8px}
+.inbox li+li .n-r::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--n-line)}
+
+/* profil */
+/* Motyw w jednym wierszu jak przełączniki niżej: nazwa z lewej, zwarty wybór z prawej; przy dużym tekście wybór schodzi pod nazwę. */
+.theme-row{flex-wrap:wrap;justify-content:space-between;gap:8px 12px;padding:8px 14px}
+.theme-row .seg{flex:1 1 200px;max-width:236px;margin-left:auto}
+.theme-row .seg button{min-height:36px}
+.theme-row .seg button::after{content:"";position:absolute;inset:-4px 0}
+.theme-row b{font-size:var(--fs-13);font-weight:600}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:12px;background:var(--n-bg)}
+.seg-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:9px;background:var(--n-sf);
+  box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06);transform:translateX(calc(var(--i,0)*100%));transition:transform var(--dur-in) var(--ease-in-out)}
+.seg button{position:relative;z-index:1;min-height:44px;padding:0 4px;text-align:center;font-size:var(--fs-11);font-weight:600;line-height:1.2;color:var(--n-mut);transition:color var(--dur-fast) var(--ease-out)}
+.seg button[aria-checked="true"]{color:var(--n-ink)}
+.profile-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r-card);background:var(--n-sf);box-shadow:var(--sh-card)}
+.profile-card .n-av{flex:none;font-size:var(--fs-15);background:var(--n-pri);color:var(--n-on-pri)}
+.profile-card .tx{display:flex;flex-direction:column;min-width:0}
+.profile-card b{font-size:var(--fs-15);font-weight:700;line-height:1.25}
+.profile-card small{font-size:var(--fs-11);line-height:1.35;color:var(--n-mut)}
+.n-switch{justify-content:space-between}
+.n-switch .track{flex:none;width:52px;height:32px;border-radius:16px;background:var(--n-ctl);position:relative;
+  transition:background-color var(--dur-in) var(--ease-in-out),box-shadow var(--dur-in) var(--ease-in-out)}
+.n-switch .knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);
+  transition:transform var(--dur-in) var(--ease-in-out),background-color var(--dur-in) var(--ease-in-out)}
+.n-switch[aria-checked="true"] .track{background:var(--n-ok)}
+.n-switch[aria-checked="true"] .knob{transform:translateX(20px)}
+/* W drodze gałka wydłuża się o 12% wzdłuż ruchu (pole bez zmian). Tylko po kliknięciu (.moved), nie przy otwarciu. */
+.n-switch.moved .knob{animation:knob-off var(--dur-in) var(--ease-in-out)}
+.n-switch.moved[aria-checked="true"] .knob{animation-name:knob-on}
+@keyframes knob-on{from{transform:none}50%{transform:translateX(10px) scale(1.12,.89)}to{transform:translateX(20px)}}
+@keyframes knob-off{from{transform:translateX(20px)}50%{transform:translateX(10px) scale(1.12,.89)}to{transform:none}}
+@media (min-width:900px) and (min-height:620px){ .only-phone{display:none} }
+
+/* o prototypie */
+.about-sec h2{font-size:var(--fs-15);font-weight:700;margin-bottom:6px}
+.about-sec ul{list-style:disc;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-13);line-height:1.45}
+
+/* asystent */
+.assistant .n-nav{position:relative;z-index:1;flex:none;display:flex;flex-wrap:wrap;row-gap:4px;padding-bottom:6px}
+.assistant .n-nav::after{content:"";position:absolute;inset:100% 0 auto;height:24px;pointer-events:none;
+  background:linear-gradient(var(--n-bg),transparent)}
+.assistant .n-nav>.n-circ{z-index:1;width:36px;height:36px;margin:4px;font-size:19px}
+/* Cel ma co najmniej 44 px także z obwódką 2 px w wysokim kontraście. */
+.assistant .n-nav>.n-circ::after{content:"";position:absolute;inset:-6px}
+.assistant .n-nav-title{flex:1 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.assistant .n-nav-trail{margin-inline-start:auto;max-width:100%;white-space:normal}
+.chat-clear{min-width:44px;min-height:44px;padding:0 2px;font-size:var(--fs-12);font-weight:600;color:var(--n-pri);overflow-wrap:anywhere}
+.chat-clear:disabled{color:var(--n-off-fg)}
+.chat-ctx{display:flex;align-items:center;gap:2px;align-self:flex-start;max-width:calc(100% - 32px);margin:0 16px 6px;padding:0 2px 0 14px;min-height:40px;
+  border-radius:var(--r-pill);background:var(--n-tint);color:var(--n-pri);font-size:var(--fs-11);font-weight:600}
+.chat-ctx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-ctx button{position:relative;flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;font-size:18px;color:var(--n-pri)}
+.chat-ctx button::after{content:"";position:absolute;inset:-4px}
+.assistant-scroll>.chat-hello{flex:1}
+/* Start rozmowy: buźka z kuli, jedno pytanie i jedno zdanie o AI; podpowiedzi są nad polem. */
+.chat-hello{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 32px;text-align:center}
+.chat-hello-orb{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:34px;margin-bottom:4px}
+.chat-hello h2{font-size:var(--fs-22);font-weight:700;letter-spacing:-.02em}
+.chat-hello p{max-width:300px;font-size:var(--fs-12);line-height:1.45;color:var(--n-mut);text-wrap:balance}
+.chat-sugg{display:flex;flex-wrap:wrap;gap:8px}
+.chat-sugg button{min-height:44px;padding:9px 15px;border-radius:var(--r-pill);background:var(--n-sf);color:var(--n-pri);
+  box-shadow:inset 0 0 0 1.5px var(--n-infoline);font-size:var(--fs-12);font-weight:600;line-height:1.3;text-align:left}
+.chat-log{display:flex;flex-direction:column;gap:10px;padding:10px 16px 12px}
+.chat-msg{max-width:88%;font-size:var(--fs-13);line-height:1.42;overflow-wrap:anywhere;animation:rise var(--dur-in) var(--ease-out)}
+.chat-msg.me{align-self:flex-end;background:var(--n-pri);color:var(--n-on-pri);border-radius:20px 20px 6px 20px;padding:10px 14px;white-space:pre-wrap}
+.chat-msg.bot{align-self:flex-start;display:flex;flex-direction:column;gap:10px;background:var(--n-sf);border-radius:20px 20px 20px 6px;padding:12px 14px}
+/* Odpowiedź asystenta: karta na całą szerokość z nagłówkiem „Asystent AI” (buźka z kuli). */
+.chat-msg.bot:not(.chat-thinking){width:100%;max-width:none;border-radius:var(--r-card);box-shadow:var(--sh-card)}
+.chat-who{display:flex;align-items:center;gap:8px;margin-bottom:-2px;font-size:var(--fs-11);font-weight:650;color:var(--n-mut)}
+.chat-stat{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:var(--n-infobg)}
+.chat-stat small{font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
+.chat-stat b{font-size:var(--fs-28);font-weight:700;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.chat-stat p span{font-size:var(--fs-13);color:var(--n-mut)}
+/* Kratka na każdy punkt limitu; zajęte w kolorze stanu (dużo zapasu zielone, połowa bursztynowe, blisko limitu czerwone). */
+.chat-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
+.chat-seg i{height:10px;border-radius:3px;background:var(--n-rest)}
+.chat-stat[data-tone="ok"] .chat-seg i.on{background:var(--n-ok)}
+.chat-stat[data-tone="warn"] .chat-seg i.on{background:var(--tint-amber-fg)}
+.chat-stat[data-tone="alert"] .chat-seg i.on{background:var(--n-alert)}
+.chat-fig{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.chat-fig em{font-style:normal;font-size:var(--fs-12);font-weight:650;padding:3px 10px;border-radius:var(--r-pill);background:var(--tint-green-bg);color:var(--tint-green-fg)}
+.chat-stat[data-tone="warn"] .chat-fig em{background:var(--tint-amber-bg);color:var(--tint-amber-fg)}
+.chat-stat[data-tone="alert"] .chat-fig em{background:var(--tint-red-bg);color:var(--tint-red-fg)}
+.chat-rows{display:flex;flex-direction:column}
+/* Pojazd: model i „zostało X dni” w kolorze stanu, pasek tego, co zostało z roku ważności, pod nim tablica i data. */
+.chat-rows li{display:flex;flex-direction:column;gap:6px;padding:10px 0;--tone:var(--n-ok)}
+.chat-rows li[data-tone="warn"]{--tone:var(--tint-amber-fg)}
+.chat-rows li[data-tone="alert"]{--tone:var(--n-alert)}
+.chat-rows li+li{border-top:1px solid var(--n-line)}
+.chat-rows-top{display:flex;align-items:baseline;gap:10px;min-width:0}
+.chat-stat .chat-rows-top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-13);font-weight:600;letter-spacing:0;line-height:1.3}
+.chat-rows-top em{flex:none;font-style:normal;font-size:var(--fs-12);font-weight:700;color:var(--tone)}
+.chat-bar{height:8px;border-radius:4px;background:var(--n-rest);overflow:hidden}
+.chat-bar i{display:block;height:100%;border-radius:4px;background:var(--tone)}
+.chat-rows-date{margin-inline-start:auto;white-space:nowrap}
+/* Przy wąskim ekranie data schodzi do nowej linii, zamiast łamać nazwę ubezpieczyciela („War/ta”). */
+.chat-rows-sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:var(--fs-12);color:var(--n-mut);font-variant-numeric:tabular-nums}
+.chat-plate{flex:none;white-space:nowrap;padding:1px 6px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--n-ctl);font-size:var(--fs-11);font-weight:650;letter-spacing:.04em;color:var(--n-ink)}
+.chat-av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;box-shadow:none}
+.chat-msg.bot:has(.chat-stream-part){animation:none}
+.chat-msg.bot:has(.chat-stream-part)>:is(.src-note,.chat-acts){animation:fade-in var(--dur-fast) var(--ease-out)}
+.chat-text{display:flex;flex-direction:column;gap:8px}
+.chat-text ul{display:flex;flex-direction:column;gap:6px}
+/* Kropka w swojej kolumnie: druga linia punktu zaczyna się pod tekstem, nie pod kropką. */
+.chat-text li{display:grid;grid-template-columns:14px minmax(0,1fr)}
+.chat-text li::before{content:"•";color:var(--n-mut)}
+.chat-text strong{font-weight:650}
+/* Kursor przy dopisującej się odpowiedzi. */
+.chat-stream-cursor{position:relative}
+.chat-stream-cursor::after{content:"";position:absolute;top:50%;left:calc(100% + 2px);width:2px;height:.8em;border-radius:1px;
+  background:currentColor;opacity:.55;transform:translateY(-50%);pointer-events:none}
+/* Źródła: zwykła lista pod kreską, bez pigułek, żeby nie udawały przycisków. */
+.src-note{display:flex;flex-direction:column}
+.chat-msg .src-note{border-top:1px solid var(--n-line);padding-top:10px}
+.sheet-body .src-note{padding:6px 6px 0}
+.src-note small{margin-bottom:4px;font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
+.src-note ul{display:flex;flex-direction:column;gap:2px}
+.src-row{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:10px;
+  padding:4px 0;font-size:var(--fs-12);line-height:1.3;color:var(--n-ink)}
+/* Kafelek z ikoną mówi, jakie to źródło: rejestr, dokument, pismo, przepisy. */
+.src-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--n-tint);color:var(--n-pri)}
+.src-copy{display:grid;min-width:0;gap:1px;overflow-wrap:anywhere}
+.src-detail{font-size:var(--fs-11);font-weight:400;color:var(--n-mut)}
+.src-link{grid-template-columns:28px minmax(0,1fr) 14px;width:100%;min-height:44px;
+  align-content:center;padding-block:6px;text-align:left;color:var(--n-pri);font-weight:500}
+.src-link:active{background:var(--n-press)}
+.src-link .n-chev{align-self:center;font-size:14px;color:inherit}
+.chat-acts{display:flex;flex-direction:column;gap:8px}
+.chat-acts .n-btn{min-height:var(--btn-h-s);font-size:var(--fs-13)}
+.chat-msg.chat-thinking{font-size:var(--fs-12);color:var(--n-mut)}
+.chat-more{animation:fade-in var(--dur-in) var(--ease-out)}
+/* Podpowiedzi nad polem: jeden rząd przewijany w bok, od krawędzi do krawędzi. */
+.chat-compose .chat-sugg{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
+.chat-compose .chat-sugg::-webkit-scrollbar{display:none}
+.chat-compose .chat-sugg button{flex:none;white-space:nowrap}
+.chat-sugg button.ai-edge{display:inline-flex;align-items:center;gap:7px;color:var(--n-ink);box-shadow:none}
+.chat-sugg button.ai-edge::before{padding:2px}
+.chat-sugg button .ic{font-size:17px}
+.chat-undo{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 4px 0 16px;border-radius:16px;
+  background:var(--n-toast);color:var(--n-toast-fg);font-size:var(--fs-12);font-weight:600;animation:toast-in var(--dur-in) var(--ease-out)}
+.chat-undo button{min-height:44px;padding:0 12px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* Asystent: pełny ekran wjeżdżający od dołu nad ekranem, który pod nim zostaje (250 ms wjazd, 200 ms zjazd). */
+.assistant-layer{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--n-bg);padding-top:env(safe-area-inset-top,0px);
+  box-shadow:0 -12px 40px -12px rgba(8,16,36,.4);animation:sheet-up var(--dur-sheet-in) var(--ease-std)}
+.assistant-layer.closing{animation:sheet-down var(--dur-sheet-out) var(--ease-in) forwards}
+.assistant-layer>.screen{flex:1;min-height:0}
+.assistant-scroll{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;
+  padding-block:8px 28px;scroll-padding-block:8px 28px}
+.assistant-scroll>*{flex:none}
+@media (min-width:900px) and (min-height:620px){
+  /* Na całą wysokość telefonu, pod paskiem stanu (pasek stoi nad warstwą). */
+  .assistant-layer{padding-top:var(--phone-status-height)}
+}
+/* Przejście nachodzi tylko na obszar rozmowy i przepuszcza dotyk. */
+.chat-compose{position:relative;flex:none;display:flex;flex-direction:column;gap:6px;padding:0 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--n-bg)}
+.chat-compose::before{content:"";position:absolute;inset:auto 0 100%;height:28px;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--n-bg) 85%,transparent) 14px,var(--n-bg))}
+@media (min-width:900px) and (min-height:620px){ .chat-compose{padding-bottom:22px} }
+.chat-field{position:relative;display:flex;align-items:flex-end;gap:8px;background:var(--n-sf);border-radius:24px;padding:4px 4px 4px 16px;box-shadow:0 0 0 1px var(--n-line)}
+.chat-field:focus-within{box-shadow:0 0 0 2px var(--n-pri)}
+.chat-field textarea{flex:1;min-width:0;min-height:44px;max-height:132px;resize:none;border:0;background:transparent;color:var(--n-ink);
+  font:inherit;font-size:var(--fs-13);line-height:1.35;padding:11px 0;field-sizing:content}
+.chat-field textarea:focus-visible{outline:none}
+.chat-field textarea::placeholder{color:var(--n-ph)}
+.chat-send{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--n-pri);color:var(--n-on-pri);font-size:20px}
+.chat-send:disabled{background:var(--n-off)}
+.chat-foot{margin:0 32px 12px;font-size:var(--fs-10);line-height:1.3;color:var(--n-mut);text-align:center;text-wrap:balance}
+
+/* panel demonstracji: obok ramki (side-panel) albo jako ekran na telefonie (demo-screen) */
+.side-panel{--ts:1;font-family:var(--font);color:var(--n-ink);font-size:var(--fs-13);line-height:1.38;background:var(--n-sf);
+  border-radius:28px;box-shadow:0 0 0 1px rgba(21,23,60,.05),0 30px 60px -40px rgba(8,16,36,.45)}
+.demo-body{display:flex;flex-direction:column;min-width:0}
+.side-panel .demo-body{flex:1}
+.demo-screen .demo-body{padding:2px 16px 24px;gap:24px}
+.demo-screen :is(.demo-label,.demo-foot){margin-inline:4px}
+.demo-screen .demo-hints{margin-left:4px}
+.demo-intro{padding:24px 24px 0}
+.demo-intro h2{font-size:var(--fs-22);font-weight:var(--fw-title);line-height:1.15;letter-spacing:var(--ls-title)}
+.side-panel .demo-picker{flex:none;padding:18px 24px 16px;border-bottom:1px solid var(--n-line)}
+.demo-label{margin-bottom:8px;font-size:var(--fs-12);font-weight:650;color:var(--n-mut)}
+.demo-people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.demo-content,.demo-col{display:grid;gap:20px;align-content:start;min-width:0}
+.side-panel .demo-content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:16px 24px}
+@container (min-width:560px){
+  .side-panel .demo-content{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  .side-panel .demo-people .demo-person{flex-direction:row;justify-content:center;gap:8px;min-height:56px}
+  .side-panel .demo-who b{min-block-size:2lh}
+}
+.demo-person{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:14px;background:var(--n-bg);text-align:center}
+.demo-screen .demo-person{background:var(--n-sf)}
+.demo-person b{font-size:var(--fs-13);font-weight:650;line-height:1.2}
+.demo-person .n-av{flex:none}
+.demo-person[aria-pressed="true"]{background:var(--n-tint);box-shadow:inset 0 0 0 2px var(--n-pri)}
+.demo-person[aria-pressed="true"] .n-av{background:var(--n-pri);color:#fff}
+.demo-person[aria-pressed="true"] b{color:var(--n-pri)}
+.demo-who{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:var(--n-bg);font-size:var(--fs-13)}
+.demo-who small{font-size:var(--fs-11);color:var(--n-mut)}
+.demo-who b{font-weight:650;line-height:1.25}
+.demo-screen .demo-who{background:var(--n-sf)}
+.demo-hints{display:flex;flex-direction:column;gap:8px;counter-reset:hint;font-size:var(--fs-12);line-height:1.4}
+.demo-hints li{display:grid;grid-template-columns:24px 1fr;gap:10px;counter-increment:hint}
+.demo-hints li::before{content:counter(hint);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--n-tint);color:var(--n-pri);font-size:var(--fs-11);font-weight:700}
+.demo-switches{margin:0;background:var(--n-bg)}
+.demo-screen .demo-switches{background:var(--n-sf)}
+.demo-switches .n-r{min-height:46px;padding:6px 14px}
+/* Na tle grupy w kolorze --n-bg ścieżka wyboru motywu musi być ciemniejsza, żeby było ją widać. */
+.demo-switches .seg{background:color-mix(in srgb,var(--n-ink) 7%,transparent)}
+.demo-switches .theme-row{padding:6px 14px}
+.demo-act{width:100%;text-align:left}
+.side-panel .demo-act{min-height:80px}
+.demo-act:disabled{cursor:default}
+.demo-act:disabled b{color:var(--n-mut)}
+.demo-act small{font-size:var(--fs-10);color:var(--n-mut)}
+.demo-go{flex:none;padding:6px 14px;border-radius:var(--r-pill);background:var(--n-pri);color:#fff;font-size:var(--fs-11);font-weight:650}
+.demo-act:disabled .demo-go{background:transparent;color:var(--n-mut);box-shadow:inset 0 0 0 1px var(--n-line)}
+.demo-foot{display:flex;flex-direction:column;gap:2px;padding-top:6px;border-top:1px solid var(--n-line);font-size:var(--fs-10);line-height:1.35;color:var(--n-mut)}
+.side-panel .demo-foot{flex:none;padding:4px 24px 16px}
+.demo-links{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:16px}
+.demo-links .n-link{min-height:44px;font-size:var(--fs-12)}
+
+/* ——— Agent w rozmowie: dymek kroku i karta zgody ——— */
+.chat-guide{gap:12px}
+.chat-q{font-weight:600}
+/* Krok sprawy osadzony w dymku: bez marginesów ekranu i „rozpychacza”, przyciski pod treścią. */
+.chat-step .step-body{padding:0}
+.chat-step .grow{display:none}
+.chat-step .n-end{position:static;padding:10px 0 0;margin:0;background:none;display:flex;flex-direction:column;gap:8px}
+.chat-step .n-grp{margin:0}
+.chat-exit{border-top:1px solid var(--n-line);padding-top:10px;font-size:var(--fs-12)}
+.chat-exit p{margin-top:4px;color:var(--n-mut)}
+.consent{display:flex;flex-direction:column;gap:6px;margin:-12px -14px;padding:14px;border-radius:inherit;background:var(--n-sf)}
+.consent h3{font-size:var(--fs-15);line-height:1.25}
+.consent-to{font-size:var(--fs-11);color:var(--n-mut)}
+.consent-rows{margin:4px 0 0}
+.consent-rows>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;padding:8px 0;border-top:1px solid var(--n-line)}
+.consent-rows dt{font-size:var(--fs-11);color:var(--n-mut)}
+.consent-rows dt span{white-space:nowrap}
+.consent-rows dd{grid-column:1;margin:0;font-size:var(--fs-12)}
+.consent-rows .n-link{grid-column:2;grid-row:1 / span 2;font-size:var(--fs-12)}
+.consent-status{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-12);padding:8px 0;border-top:1px solid var(--n-line)}
+.consent .hold-btn{margin-top:6px}
+.consent-note{font-size:var(--fs-11);color:var(--n-mut)}
+/* Po wysłaniu albo zapłacie: zielony nagłówek i wynik; wynik nie chowa się pod cieniem pola pytania. */
+.consent.done>.ai-who,.consent-ok{color:var(--tint-green-fg)}
+.consent-ok{display:flex;align-items:center;gap:6px;font-size:var(--fs-13)}
+.consent-ok b{color:var(--n-ink)}
+.consent-status{scroll-margin-bottom:24px}
+.consent-status .n-btn{margin-top:6px}
+/* Plan agenta: co już ma (zielony znak, podpis, wartość ze źródłem) i pytania (kółko; bieżące w kolorze, odpowiedziane ze znakiem). */
+.chat-plan{display:flex;flex-direction:column;gap:10px}
+.chat-plan-h{margin-top:2px;font-size:var(--fs-11);font-weight:650;color:var(--n-mut)}
+.chat-have,.chat-need{display:flex;flex-direction:column;gap:10px}
+.chat-have li{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px}
+.chat-have .ic,.chat-need .ic{grid-row:1 / span 2;width:20px;height:20px;border-radius:50%;padding:3px;background:var(--tint-green-bg);color:var(--tint-green-fg)}
+.chat-have small{font-size:var(--fs-11);color:var(--n-mut)}
+.chat-have li>span{grid-column:2;font-size:var(--fs-12)}
+.chat-have i{font-style:normal;color:var(--n-mut)}
+.chat-need li{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px;align-items:start;font-size:var(--fs-12)}
+/* Numer kroku, nie kółko: puste kółko wyglądało jak pole wyboru do kliknięcia. */
+.chat-need{counter-reset:q}
+.chat-need li{counter-increment:q}
+.chat-need li>i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--n-rest);color:var(--n-mut);
+  font-style:normal;font-size:var(--fs-10);font-weight:700;font-variant-numeric:tabular-nums}
+.chat-need li>i::before{content:counter(q)}
+.chat-need li.now>i{background:var(--n-pri);color:var(--n-on-pri)}
+.chat-need li.now{font-weight:600}
+.chat-need li.done{color:var(--n-mut)}
+.app[data-contrast="on"] :is(.chat-have .ic,.chat-need .ic,.chat-need li>i){box-shadow:inset 0 0 0 1.5px currentColor}

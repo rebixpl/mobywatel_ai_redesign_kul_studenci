@@ -1,0 +1,124 @@
+- generic: 19:04
+- banner:
+  - button "Ekran główny"
+  - button "Historia rozmów" [expanded] [active]:
+  - button "Nowa rozmowa":
+  - 'button "Potwierdź swoje dane: zeskanuj znak mObywatela odbiorcy"':
+  - button "Skrzynka, 1 nowa wiadomość":
+- button "Dokumenty":
+  - text: Dokumenty
+- menu "Układ dokumentów i osoba":
+  - generic: Układ dokumentów
+  - generic: Osoba w pokazie
+- dialog "Historia rozmów":
+  - generic: Rozmowy
+  - button "+ Nowa rozmowa"
+  - generic: Tu pojawią się Twoje rozmowy.
+- button "Moje pojazdy":
+  - generic: Moje pojazdy
+  - generic: PL
+  - generic: GD 8K113
+  - generic: VOLKSWAGEN GOLF IV 1.4
+  - generic: OC do
+  - generic: 01.02.2027
+  - generic: Badanie do
+  - generic: 20.01.2027
+- button "mPrawo jazdy":
+  - generic: mPrawo jazdy
+  - 'img "Zdjęcie: Kacper Zieliński"'
+  - generic: KACPER ZIELIŃSKI
+  - generic: Kategorie
+  - generic: B
+  - generic: Okres próbny
+  - generic: do 14.01.2028
+  - generic: Nr blankietu
+  - generic: 00512/26/2861
+  - generic: Punkty karne
+  - generic: "3"
+- button "mLegitymacja studencka":
+  - generic: mLegitymacja studencka
+  - 'img "Zdjęcie: Kacper Zieliński"'
+  - generic: KACPER ZIELIŃSKI
+  - generic: Nr albumu
+  - generic: "198442"
+  - generic: Ważna do
+  - generic: 31.03.2027
+  - generic: Uczelnia
+  - generic: PG
+  - generic: Ulga PKP
+  - generic: 51%
+- button "mDowód":
+  - generic: mDowód
+  - 'button "Mój znak mObywatela: powiększ, aby przyjąć dane"':
+    - img "Znak mObywatela"
+  - 'img "Zdjęcie: Kacper Zieliński"'
+  - generic: KACPER
+  - button "Pokaż dane z mDowodu":
+    - text: Pokaż dane
+- 'button "mDowód Mój znak mObywatela: powiększ, aby przyjąć dane Zdjęcie: Kacper Zieliński KACPER mDowód Dowód ważny do 02.04.2034"':
+  - generic: mDowód
+  - 'button "Mój znak mObywatela: powiększ, aby przyjąć dane"':
+    - img "Znak mObywatela"
+  - 'img "Zdjęcie: Kacper Zieliński"'
+  - generic: KACPER
+  - generic: mDowód
+  - text: Dowód ważny do 02.04.2034
+- 'button "mLegitymacja studencka Zdjęcie: Kacper Zieliński KACPER ZIELIŃSKI mLegitymacja studencka Ważna do 31.03.2027"':
+  - generic: mLegitymacja studencka
+  - 'img "Zdjęcie: Kacper Zieliński"'
+  - generic: KACPER ZIELIŃSKI
+  - generic: mLegitymacja studencka
+  - text: Ważna do 31.03.2027
+- 'button "mPrawo jazdy Zdjęcie: Kacper Zieliński KACPER ZIELIŃSKI mPrawo jazdy 3 z 20 pkt"':
+  - generic: mPrawo jazdy
+  - 'img "Zdjęcie: Kacper Zieliński"'
+  - generic: KACPER ZIELIŃSKI
+  - generic: mPrawo jazdy
+  - text: 3 z 20 pkt
+- button "Moje pojazdy PL GD 8K113 VOLKSWAGEN GOLF IV 1.4 Moje pojazdy Volkswagen Golf, GD 8K113":
+  - generic: Moje pojazdy
+  - generic: PL
+  - generic: GD 8K113
+  - generic: VOLKSWAGEN GOLF IV 1.4
+  - generic: Moje pojazdy
+  - text: Volkswagen Golf, GD 8K113
+- region "Przypomnienia":
+  - 'button "Do załatwienia: 4 sprawy"':
+    - generic: "4"
+    - generic: Mandat do zapłaty
+    - emphasis: 200 zł do 22.10
+    - text: · i 3 inne sprawy
+- heading "W czym mogę pomóc, Kacprze?" [level=2]
+- paragraph: Załatwię sprawę urzędową, sprawdzę dane w rejestrach i pokażę dokument. Zanim cokolwiek wyślę, poproszę o potwierdzenie.
+- button "Dostałem mandat, ile mam punktów? pierwszy rok, limit 20 pkt":
+  - text: Dostałem mandat, ile mam punktów?
+  - generic: pierwszy rok, limit 20 pkt
+- button "Kupuję używane auto historia, OC i umowa":
+  - text: Kupuję używane auto
+  - generic: historia, OC i umowa
+- button "Chcę głosować w Gdańsku zmiana stałego obwodu":
+  - text: Chcę głosować w Gdańsku
+  - generic: zmiana stałego obwodu
+- button "Zgubiłem portfel zastrzeżenie dokumentów":
+  - text: Zgubiłem portfel
+  - generic: zastrzeżenie dokumentów
+- button "Dostałem dziwnego SMS-a sprawdzę i zgłoszę":
+  - text: Dostałem dziwnego SMS-a
+  - generic: sprawdzę i zgłoszę
+- region "Rozmowa głosowa":
+  - paragraph
+  - paragraph: Dotknij, aby mówić
+  - button "Mów":
+  - button "Pisz zamiast mówić":
+    - text: Pisz zamiast mówić
+- button "Zrób zdjęcie dokumentu":
+- textbox "Wiadomość":
+  - /placeholder: Co chcesz załatwić?
+- button "Powiedz":
+- button "Wyślij":
+- dialog:
+  - heading [level=2]: Do załatwienia
+  - button:
+  - button: Zapytaj asystenta o wszystkie sprawy
+- dialog
+- generic: Face ID
