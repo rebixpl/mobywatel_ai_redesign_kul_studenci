@@ -10,7 +10,7 @@ const uk: Record<string, string> = {
   'Zamknij': 'Закрити',
   'Wstecz': 'Назад',
   'Wróć': 'Назад',
-  'Pytanie {n} z {total}': 'Питання {n} з {total}',
+  'Krok {n} z {total}': 'Крок {n} з {total}',
   'Treść po polsku, tak jak w urzędzie': 'Текст польською, як в установі',
 
   // Dokumenty
@@ -366,7 +366,7 @@ const en: Record<string, string> = {
   'Zamknij': 'Close',
   'Wstecz': 'Back',
   'Wróć': 'Back',
-  'Pytanie {n} z {total}': 'Question {n} of {total}',
+  'Krok {n} z {total}': 'Step {n} of {total}',
   'Treść po polsku, tak jak w urzędzie': 'Text in Polish, as issued by the office',
 
   // Dokumenty

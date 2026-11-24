@@ -15,7 +15,7 @@ test('Dziś: „Załatw z asystentem” zaczyna rozmowę o sprawie, „Wypełnij
 
   const again = renderWithApp(<Shell />, { persona: 'jan', now });
   await again.user.click(within(screen.getByRole('region', { name: 'Sprawa do załatwienia' })).getByRole('button', { name: 'Wypełnij samodzielnie' }));
-  expect(screen.getByText(/Pytanie 1 z/)).toBeInTheDocument();
+  expect(screen.getByText(/Krok 1 z/)).toBeInTheDocument();
 });
 
 test('po jednej odpowiedzi: „Dokończ z asystentem” i „Dokończ samodzielnie”; odłożony krok wraca po „Dokończ z asystentem”', async () => {

@@ -149,7 +149,7 @@ export function FlowScreen({ caseId }: { caseId: string }) {
       {t.lang !== 'pl' ? <p className="n-note">{t('Pytania w tej sprawie są po polsku, tak jak w urzędzie.')}</p> : null}
       <div>
         {/* Licznik nad pytaniem zamiast w pasku: tam jest teraz „Przeczytaj”. */}
-        <p className="n-qn">{t('Pytanie {n} z {total}', { n: index + 1, total })}</p>
+        <p className="n-qn">{t('Krok {n} z {total}', { n: index + 1, total })}</p>
         <h1 className="n-h2" ref={headingRef} tabIndex={-1} lang="pl">{question}</h1>
       </div>
     </>

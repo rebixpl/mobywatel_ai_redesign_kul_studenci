@@ -20,7 +20,7 @@ test('po angielsku pytania zostają po polsku z notą, a przyciski interfejsu s�
   expect(screen.getByText('Questions in this case are in Polish, as they are at the office.')).toBeInTheDocument();
   const question = screen.getByRole('heading', { level: 1, name: 'Dodaj zdjęcie do dowodu' });
   expect(question).toHaveAttribute('lang', 'pl');
-  expect(screen.getByText('Question 2 of 4')).toBeInTheDocument();
+  expect(screen.getByText('Step 2 of 4')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Add photo' }));
   expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
