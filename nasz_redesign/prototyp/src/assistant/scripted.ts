@@ -272,7 +272,7 @@ function qrReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   return {
     text: tr('Kod QR: {name}. Pokaż go osobie, która sprawdza dokument.', { name: tr(d.title) }),
     sources: [],
-    actions: [{ kind: 'openQr', documentId: d.id, label: tr('Pokaż Kod QR') }],
+    actions: [{ kind: 'openQr', documentId: d.id, label: tr('Pokaż kod QR') }],
   };
 }
 

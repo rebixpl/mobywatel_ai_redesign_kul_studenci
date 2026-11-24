@@ -18,7 +18,9 @@ export function askTarget(screen: Screen, persona: Persona, t: T): { label: stri
     case 'document': {
       const doc = persona.documents.find((d) => d.id === screen.documentId);
       if (!doc) return null;
-      const label = ACCUSATIVE[doc.title] ? t(ACCUSATIVE[doc.title]!) : t('Zapytaj o {title}…', { title: t(doc.title) });
+      // Pojazd ma w tytule „Pojazd” albo markę i model, których nie odmienimy.
+      const label = doc.kind === 'pojazd' ? t('Zapytaj o ten pojazd…')
+        : ACCUSATIVE[doc.title] ? t(ACCUSATIVE[doc.title]!) : t('Zapytaj o {title}…', { title: t(doc.title) });
       return { label, context: { documentId: doc.id } };
     }
     case 'case':

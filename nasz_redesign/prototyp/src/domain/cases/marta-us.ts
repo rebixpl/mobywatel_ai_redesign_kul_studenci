@@ -69,7 +69,7 @@ export const martaUs: CaseDef = {
       question: 'Czy treść odpowiedzi jest w porządku?',
       why: 'To Ty podpisujesz odpowiedź, więc treść musi być Twoja.',
       draft: () =>
-        'W odpowiedzi na wezwanie z dnia {D-5:num} przekazuję faktury dokumentujące wydatki na termomodernizację domu przy ul. Kwiatowej 12 w Warszawie, ujęte w zeznaniu PIT-37 za 2025 r.',
+        'W odpowiedzi na wezwanie z dnia {D-5:num} przekazuję faktury dokumentujące wydatki na termomodernizację domu przy ul. Kwiatowej 12 w Warszawie, ujęte w zeznaniu PIT-37 za 2025\u00a0r.',
       maxLength: 600,
       keep: 'Zostaw tę treść',
       edit: 'Popraw treść',

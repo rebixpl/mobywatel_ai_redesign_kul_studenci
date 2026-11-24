@@ -171,7 +171,7 @@ const ask = async (user: ReturnType<typeof renderWithApp>['user'], text: string)
 test('„Pokaż kod QR dowodu”: przycisk w odpowiedzi otwiera arkusz z kodem', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'ewa', now });
   await ask(user, 'Pokaż kod QR dowodu');
-  await user.click(await screen.findByRole('button', { name: 'Pokaż Kod QR' }, { timeout: 3000 }));
+  await user.click(await screen.findByRole('button', { name: 'Pokaż kod QR' }, { timeout: 3000 }));
   expect(screen.getByRole('dialog', { name: 'Kod QR' })).toBeInTheDocument();
 });
 

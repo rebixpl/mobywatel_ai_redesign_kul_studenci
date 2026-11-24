@@ -11,6 +11,8 @@ test('sprawa pokazuje czyja jest, skrót, oś i termin', () => {
   expect(screen.getByRole('heading', { level: 2, name: 'O co chodzi' })).toBeInTheDocument();
   expect(screen.getByText('Pismo odebrane').closest('li')).toHaveTextContent('zakończone');
   expect(screen.getByText('Przygotuj odpowiedź').closest('li')).toHaveTextContent('w toku');
+  // Etap, który się jeszcze nie zaczął, to sama nazwa: „czekamy” pasuje dopiero, gdy trwa.
+  expect(screen.getByText('Doręczenie').closest('li')).not.toHaveTextContent('czekamy');
   expect(screen.getByText(/pon\. 23\.11, zostało 6 dni/)).toHaveClass('warm');
   expect(within(screen.getByText('Przygotuj odpowiedź').closest('li')!).getByRole('button', { name: 'Wypełnij samodzielnie' })).toBeInTheDocument();
 });

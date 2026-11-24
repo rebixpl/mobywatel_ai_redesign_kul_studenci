@@ -136,11 +136,11 @@ test('KDR w szczegółach ma dane ze wzoru karty elektronicznej (z jawnym PESEL-
   const partners = within(screen.getByRole('group', { name: 'Zniżki partnerów' }));
   expect(partners.getAllByText(/^Warszawa, /)).toHaveLength(3);
   // Ze zniżki korzysta się, pokazując kod, więc arkusz prowadzi prosto do niego.
-  await user.click(discounts.getByRole('button', { name: 'Pokaż Kod QR' }));
+  await user.click(discounts.getByRole('button', { name: 'Pokaż kod QR' }));
   // Kod jest na chwilę: krzyżyk i Escape wracają do zniżek, więc osobna strzałka „Wstecz” byłaby zbędna.
   expect(within(screen.getByRole('dialog', { name: 'Kod QR' })).queryByRole('button', { name: 'Wstecz' })).toBeNull();
   await user.click(within(screen.getByRole('dialog', { name: 'Kod QR' })).getByRole('button', { name: 'Zamknij' }));
-  await user.click(within(await screen.findByRole('dialog', { name: 'Zniżki dla rodziny' })).getByRole('button', { name: 'Pokaż Kod QR' }));
+  await user.click(within(await screen.findByRole('dialog', { name: 'Zniżki dla rodziny' })).getByRole('button', { name: 'Pokaż kod QR' }));
   await user.keyboard('{Escape}');
   expect(await screen.findByRole('dialog', { name: 'Zniżki dla rodziny' })).toBeVisible();
   await user.keyboard('{Escape}');

@@ -48,7 +48,8 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
 
   const stages = def.stages.map((s, i) => ({
     label: tr(stageLabel(s, states[i]!)),
-    note: s.note ? tr(s.note) : undefined,
+    // Dopisek („czekamy, zwykle do 2 dni”) opisuje etap, który trwa: przy etapie przed nami zostaje sama nazwa.
+    note: s.note && states[i] !== 'todo' ? tr(s.note) : undefined,
     state: states[i]!,
     action: states[i] !== 'now' || !action || action === 'details' ? undefined
       : action === 'check' ? <Button onClick={openFlow}>{tr(STAGE_ACTION.check)}</Button>
@@ -107,7 +108,7 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
         </section>
 
         {isSent && showSent ? (
-          <Group label={tr(byGender(persona.gender, 'Co wysłałaś', 'Co wysłałeś'))} headingRef={sentHeading}>
+          <Group className="facts" label={tr(byGender(persona.gender, 'Co wysłałaś', 'Co wysłałeś'))} headingRef={sentHeading}>
             {reviewRows(def, state, persona, now, tr.lang).map((r) => (
               <InfoRow key={r.label} label={`${r.label}, ${r.source}`} value={r.value} lang="pl" />
             ))}

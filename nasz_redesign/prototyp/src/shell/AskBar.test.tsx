@@ -13,6 +13,7 @@ const jan = PERSONAS.jan;
 test('askTarget: pole na ekranach szczegółów, z kontekstem ekranu', () => {
   expect(askTarget({ name: 'document', documentId: 'mdowod' }, jan, t)).toEqual({ label: 'Zapytaj o mDowód…', context: { documentId: 'mdowod' } });
   expect(askTarget({ name: 'document', documentId: 'kdr', relative: 1 }, jan, t)).toEqual({ label: 'Zapytaj o Kartę Dużej Rodziny…', context: { documentId: 'kdr' } });
+  expect(askTarget({ name: 'document', documentId: 'pojazd' }, jan, t)?.label).toBe('Zapytaj o ten pojazd…');
   expect(askTarget({ name: 'case', caseId: 'jan-vat' }, jan, t)).toEqual({ label: 'Zapytaj o tę sprawę…', context: { caseId: 'jan-vat' } });
   expect(askTarget({ name: 'vehicleHistory', documentId: 'pojazd' }, jan, t)?.label).toBe('Zapytaj o historię pojazdu…');
   expect(askTarget({ name: 'service', serviceId: 'paszport' }, jan, t)).toMatchObject({ label: 'Zapytaj o tę usługę…', context: { serviceId: 'paszport' } });

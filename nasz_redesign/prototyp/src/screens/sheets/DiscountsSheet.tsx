@@ -37,7 +37,7 @@ export function DiscountsSheet({ documentId, relative }: { documentId: string; r
   const t = useT();
   const nav = useNav();
   const { persona } = useApp();
-  const qr = <Button icon="qr" onClick={() => nav.sheet({ name: 'documentQr', documentId, relative, back: { name: 'discounts', documentId, relative }, via: 'push' })}>{t('Pokaż Kod QR')}</Button>;
+  const qr = <Button icon="qr" onClick={() => nav.sheet({ name: 'documentQr', documentId, relative, back: { name: 'discounts', documentId, relative }, via: 'push' })}>{t('Pokaż kod QR')}</Button>;
   if (persona.documents.find((d) => d.id === documentId)?.kind === 'legitymacja') {
     return (
       <Sheet title={t('Ulgi studenckie')} onClose={nav.closeSheet}>

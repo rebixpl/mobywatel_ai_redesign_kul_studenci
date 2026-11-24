@@ -146,7 +146,7 @@ test.each([
 
 test('„Pokaż kod QR dowodu” daje przycisk otwierający kod QR mDowodu', async () => {
   const r = await scriptedProvider.reply(base('ewa', 'Pokaż kod QR dowodu'));
-  expect(r.actions).toContainEqual({ kind: 'openQr', documentId: 'mdowod', label: 'Pokaż Kod QR' });
+  expect(r.actions).toContainEqual({ kind: 'openQr', documentId: 'mdowod', label: 'Pokaż kod QR' });
 });
 
 test('„Sprawdź OC Transportera” odpowiada o VW Transporter ze źródłem UFG', async () => {
