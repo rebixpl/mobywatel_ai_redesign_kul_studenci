@@ -343,3 +343,13 @@ test('informację o historii zamyka kliknięcie (albo ✕), ze zjazdem zamiast z
   await act(() => new Promise((r) => setTimeout(r, 250)));
   expect(screen.queryByText('Poprzednia rozmowa jest w historii.')).toBeNull();
 });
+
+test('pasek ważności w karcie zapełnia się w miarę zbliżania terminu: 21 dni do badania to prawie pełny', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'ewa', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  await user.type(screen.getByRole('textbox', { name: 'Twoje pytanie' }), 'Kiedy mam badanie techniczne?');
+  await user.click(screen.getByRole('button', { name: 'Wyślij' }));
+  const log = screen.getByRole('log');
+  await within(log).findByText(/^Badanie techniczne pojazdu/, undefined, { timeout: 3000 });
+  expect(parseFloat(log.querySelector<HTMLElement>('.chat-bar i')!.style.width)).toBeGreaterThan(90);
+});

@@ -154,8 +154,8 @@ function StatView({ stat, text }: { stat: AnswerStat; text: string }) {
             <li key={r.title + r.value} data-tone={r.tone}>
               <span className="chat-rows-top"><b>{r.title}</b>{r.due ? <em>{r.due}</em> : null}</span>
               {r.days !== undefined && r.days <= 365 ? (
-                // Pasek: ile zostało z roku ważności (OC i badanie są na rok).
-                <span className="chat-bar" aria-hidden="true"><i style={{ width: `${Math.max(2, Math.min(100, r.days / 3.65))}%` }} /></span>
+                // Pasek: ile minęło z roku ważności (OC i badanie są na rok), więc zapełnia się w miarę zbliżania terminu; pełny = termin.
+                <span className="chat-bar" aria-hidden="true"><i style={{ width: `${Math.max(2, Math.min(100, 100 - Math.max(0, r.days) / 3.65))}%` }} /></span>
               ) : null}
               <span className="chat-rows-sub">
                 {r.detail ? <span className="chat-plate">{r.detail}</span> : null}
