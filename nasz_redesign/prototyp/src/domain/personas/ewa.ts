@@ -98,6 +98,7 @@ export const ewa: Persona = {
       unreadByDefault: true,
     },
   ],
+  registry: { taxOffice: 'Drugi Urząd Skarbowy w Lublinie', income: { year: 2025, amount: 79860 } },
   heroCaseId: 'ewa-dowod',
   hints: [
     'Złóż wniosek o nowy dowód. Na pytaniu o dane wybierz „Coś się zmieniło”.',

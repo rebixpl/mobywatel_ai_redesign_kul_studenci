@@ -7,7 +7,8 @@ export type AssistantContext = { caseId?: string; documentId?: string; serviceId
 export type Screen =
   | { name: 'case'; caseId: string; focusStatus?: boolean } | { name: 'flow'; caseId: string }
   | { name: 'document'; documentId: string; reveal?: boolean; relative?: number } | { name: 'service'; serviceId: string }
-  | { name: 'vehicleHistory'; documentId: string }
+  | { name: 'vehicleHistory'; documentId: string } | { name: 'pdf'; caseId: string } | { name: 'pdf'; extractId: string }
+  | { name: 'extract'; extractId: string }
   | { name: 'inbox'; archive?: boolean } | { name: 'assistant'; context?: AssistantContext; ask?: string; start?: string } | { name: 'about' }
   | { name: 'demo' };
 /** `via`: arkusz otwarty jako kolejna strona tego samego arkusza (push) albo powrót do poprzedniej (pop). */
@@ -18,7 +19,7 @@ export type SheetState = ((
   | { name: 'contact' } | { name: 'residence' } | { name: 'addressHistory' } | { name: 'passports' } | { name: 'passport'; number: string }
   | { name: 'notifications' } | { name: 'password' } | { name: 'activity' } | { name: 'support' }
   | { name: 'leave'; kind: 'logout' | 'deactivate' } | { name: 'signedOut'; kind: 'logout' | 'deactivate' } | { name: 'docMenu'; documentId: string } | { name: 'cars' } | { name: 'docOrder'; documentId?: string } | { name: 'addDoc' } | { name: 'language'; fromProfile?: boolean }
-  | { name: 'why'; caseId: string; stepId: string } | { name: 'history'; caseId: string } | { name: 'caseSent'; caseId: string }
+  | { name: 'why'; caseId: string; stepId: string } | { name: 'flowMenu'; caseId: string } | { name: 'history'; caseId: string } | { name: 'caseSent'; caseId: string }
   | { name: 'docAction'; documentId: string; action: 'lost' | 'renew' | 'pesel' | 'crash' | 'sell' }
   | { name: 'documentQr'; documentId: string; relative?: number; back?: Exclude<SheetState, null> }
   | { name: 'discounts'; documentId: string; relative?: number }
@@ -39,6 +40,8 @@ export interface PersonaState {
   docOrder: string[];
   /** Wcześniejsze rozmowy z asystentem, najnowsza pierwsza („Nowa” odkłada tu bieżącą). */
   chats: SavedChat[];
+  /** Wyciągi zamówione w aplikacji: id wyciągu → kiedy wydany (ISO); nowe zamówienie tego samego zastępuje stare. */
+  extracts: Record<string, string>;
 }
 export interface SavedChat { id: string; title: string; at: string; messages: ChatMessage[] }
 export type SettingToggle = 'contrast' | 'largeText' | 'simulateOffline';
@@ -60,7 +63,7 @@ export type AppAction =
   | { type: 'case'; caseId: string; action: CaseAction }
   | { type: 'setSetting'; key: SettingToggle; value: boolean } | { type: 'setLang'; lang: Lang } | { type: 'setTheme'; theme: Theme } | { type: 'setDocLayout'; layout: DocLayout }
   | { type: 'setWalletFront'; front: NonNullable<NavState['front']> }
-  | { type: 'setDocOrder'; order: string[] } | { type: 'markLetterRead'; letterId: string } | { type: 'archiveLetter'; letterId: string; archived: boolean } | { type: 'hideItem'; itemId: string } | { type: 'unhideItem'; itemId: string } | { type: 'payItem'; itemId: string }
+  | { type: 'setDocOrder'; order: string[] } | { type: 'markLetterRead'; letterId: string } | { type: 'archiveLetter'; letterId: string; archived: boolean } | { type: 'hideItem'; itemId: string } | { type: 'unhideItem'; itemId: string } | { type: 'payItem'; itemId: string } | { type: 'issueExtract'; extractId: string; at: string }
   | { type: 'chatAppend'; message: ChatMessage } | { type: 'chatClear' }
   | { type: 'chatNew'; id: string; at: string } | { type: 'chatOpen'; id: string; newId: string; at: string }
   | { type: 'resetPersona' }

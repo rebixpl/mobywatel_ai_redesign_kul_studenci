@@ -806,6 +806,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card[data-kind="prawo-jazdy"]{--n-card-ink:#7A2FC0}
 .n-card[data-kind="kdr"]{--n-card-ink:#5B2FD6}
 .n-card[data-kind="legitymacja"]{--n-card-ink:#0B6B5A}
+.n-tile>i .ic{width:26px;height:26px;stroke-width:2.4}
 .app[data-contrast="on"] .n-card{--n-card-ink:#000}
 .n-use{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.28);margin-bottom:auto}
 .n-use-l{font-size:var(--fs-11);color:rgba(255,255,255,.85)}
@@ -819,6 +820,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-tile>i{flex:none;display:grid;place-items:center;min-width:54px;height:54px;padding-inline:8px;box-sizing:border-box;border-radius:15px;background:#fff;color:var(--n-card-ink);font-style:normal;font-size:var(--fs-19);font-weight:800;letter-spacing:-.02em}
 .n-tile b{display:block;font-size:var(--fs-17);font-weight:700;line-height:1.2}
 .n-tile small{display:block;font-size:var(--fs-11);color:rgba(255,255,255,.88)}
+.n-tile.minor>i{background:#FFE08A;color:#15172B}
 /* Pojazd: dwa terminy obok siebie (OC, badanie); blisko terminu dni w żółtej plakietce (żółty tekst ginie na pomarańczowej karcie). */
 .n-terms{flex-direction:row;gap:8px;padding-top:10px}
 /* Z terminami zdjęcie auta jest mniejsze (70% szerokości), żeby karta została przy 3:4. */

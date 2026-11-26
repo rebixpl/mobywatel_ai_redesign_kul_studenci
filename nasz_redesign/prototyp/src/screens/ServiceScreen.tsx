@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { ExtractList } from './ExtractsScreen';
 import { CASES } from '../domain/cases';
 import { SERVICES } from '../domain/services';
 import { penaltyPoints } from '../domain/personas/shared';
@@ -97,7 +98,8 @@ export function ServiceScreen({ serviceId }: { serviceId: string }) {
   const hero = CASES[persona.heroCaseId];
   const licence = persona.documents.find((d) => d.kind === 'prawo-jazdy');
   // Usługi z własną treścią; pozostałe mówią, że są niedostępne, i prowadzą do sprawy osoby.
-  const own = serviceId === 'rodzina' ? <FamilyServices />
+  const own = serviceId === 'wyciagi' ? <ExtractList />
+    : serviceId === 'rodzina' ? <FamilyServices />
     : serviceId === 'historia-pojazdu' ? <VehicleList />
     : serviceId === 'sprawdz-oc' && persona.documents.some((d) => d.kind === 'pojazd') ? <VehicleList oc />
     : serviceId === 'punkty-karne' && licence ? <PenaltyPoints licence={licence} />

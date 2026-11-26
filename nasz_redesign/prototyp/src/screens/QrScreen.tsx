@@ -7,6 +7,7 @@ import { Icon } from '../ui/Icon';
 import { rng, SampleCode } from '../ui/SampleCode';
 import { TopBar } from './TopBar';
 import { useFocusOnChange } from '../ui/useFocusOnChange';
+import { useQrForKiosk } from '../state/kiosk';
 
 const VALID_S = 180;
 
@@ -17,6 +18,7 @@ function ShowCode() {
   const [left, setLeft] = useState(VALID_S);
   const digitsRef = useRef<HTMLParagraphElement>(null);
   useFocusOnChange(seed, digitsRef);
+  useQrForKiosk();
   const running = left > 0;
   useEffect(() => {
     if (!running) return;

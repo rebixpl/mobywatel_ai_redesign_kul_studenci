@@ -28,6 +28,10 @@ export const SERVICES: ServiceDef[] = [
     description: 'Zgłoszenie urodzenia w aplikacji: dziecko dostaje PESEL i zameldowanie, a Ty bezpłatny odpis aktu urodzenia.' },
   { id: 'odpowiedz-na-pismo', group: 'Sprawy urzędowe', title: 'Odpowiedz na pismo', icon: 'mail', tint: 'blue', caseIds: ['marta-us', 'jan-vat'],
     description: 'Odpowiedź na pismo z urzędu otrzymane przez e-Doręczenia.' },
+  { id: 'wyciagi', group: 'Sprawy urzędowe', title: 'Wyciągi', icon: 'extract', tint: 'blue', caseIds: [],
+    description: 'Zaświadczenia i odpisy z rejestrów jako PDF: od ręki, bez wizyty w urzędzie. Tu są też gotowe.' },
+  { id: 'zaswiadczenie-krk', group: 'Sprawy urzędowe', title: 'Zaświadczenie o niekaralności', icon: 'doc', tint: 'blue', caseIds: ['zuzanna-krk'],
+    description: 'Zaświadczenie z Krajowego Rejestru Karnego bez wizyty w sądzie: jako PDF w aplikacji i na e-mail.' },
   { id: 'ksiegi-wieczyste', group: 'Sprawy urzędowe', title: 'Księgi wieczyste', icon: 'house', tint: 'blue', caseIds: [],
     description: 'Podgląd księgi wieczystej nieruchomości.' },
 
@@ -35,6 +39,8 @@ export const SERVICES: ServiceDef[] = [
     description: 'Liczba punktów karnych zapisanych w ewidencji kierowców.' },
   { id: 'mandaty', group: 'Kierowcy', title: 'Mandaty', icon: 'coin', tint: 'amber', caseIds: ['kacper-mandat'],
     description: 'Podgląd mandatów wystawionych na Ciebie i ich zapłata.' },
+  { id: 'prawo-jazdy-pkk', group: 'Kierowcy', title: 'Profil kandydata na kierowcę', icon: 'wheel', tint: 'amber', caseIds: ['bartek-pkk'],
+    description: 'Wniosek o numer profilu, z którym zapiszesz się na kurs prawa jazdy.' },
   { id: 'historia-pojazdu', group: 'Kierowcy', title: 'Historia pojazdu', icon: 'history', tint: 'amber', caseIds: [],
     description: 'Zdarzenia z rejestru pojazdów: badania, odczyty licznika, zmiany właściciela.' },
   { id: 'sprawdz-oc', group: 'Kierowcy', title: 'Sprawdź OC', icon: 'shield', tint: 'amber', caseIds: [],
@@ -56,7 +62,7 @@ export const SERVICES: ServiceDef[] = [
 ];
 
 /** Usługi z własnym ekranem (ServiceScreen); pozostałe mówią „Ta usługa jest teraz niedostępna”. */
-const OWN_SCREEN = ['rodzina', 'historia-pojazdu', 'punkty-karne', 'sprawdz-oc', 'zastrzez-pesel', 'zastrzez-dokument', 'mstluczka'];
+const OWN_SCREEN = ['wyciagi', 'rodzina', 'historia-pojazdu', 'punkty-karne', 'sprawdz-oc', 'zastrzez-pesel', 'zastrzez-dokument', 'mstluczka'];
 
 /** Usługa prowadzi dokądś: ma własny ekran albo sprawę tej osoby. Kółka pod dokumentem są tylko dla takich usług. */
 export function serviceWorks(serviceId: string, persona: Persona): boolean {

@@ -1,4 +1,5 @@
 import { CASES } from '../domain/cases';
+import { EXTRACTS } from '../domain/extracts';
 import { normalize } from '../lib/text';
 import { guideCaseId } from './guide';
 import type { DocKind, Persona, TodayItem } from '../domain/types';
@@ -6,7 +7,7 @@ import type { AssistantInput } from './types';
 
 export type RuleId =
   | 'case-start' | 'case-what' | 'case-ignore' | 'case-how' | 'points' | 'oc' | 'inspection' | 'id-valid'
-  | 'service' | 'student' | 'student-discounts' | 'renew' | 'sell' | 'crash' | 'pesel' | 'kdr-valid' | 'kdr-extend' | 'kdr-discounts' | 'qr' | 'zus-pay' | 'zus' | 'lost' | 'sms' | 'hello' | 'fallback';
+  | 'service' | 'krk' | 'extract' | 'age' | 'student' | 'student-discounts' | 'renew' | 'sell' | 'crash' | 'pesel' | 'kdr-valid' | 'kdr-extend' | 'kdr-discounts' | 'qr' | 'zus-pay' | 'zus' | 'lost' | 'sms' | 'hello' | 'fallback';
 
 /**
  * Słowo kluczowe w tekście po `normalize`. Krótkie słowa („oc", „sms", „zus") tylko jako
@@ -55,6 +56,12 @@ interface Rule { id: RuleId; test: (text: string, input: AssistantInput) => bool
 const RULES: Rule[] = [
   // Asystent otwarty z ekranu usługi spoza pokazu: pytanie o to, co tam można załatwić.
   { id: 'service', test: (t, i) => Boolean(i.context?.serviceId) && any(t, ['zalatw', 'uslug', 'co moge']) },
+  // Pytanie o zaświadczenie z KRK (ile, czy do sądu, jak pokazać); prośba bez pytania („potrzebuję zaświadczenia”) idzie niżej do sprawy.
+  { id: 'krk', test: (t) => (any(t, ['niekaraln', 'rejestr karn', 'krk'])
+      || (any(t, ['zaswiadczen']) && any(t, ['sad', 'sadu', 'sadzie', 'pracodaw'])))
+    && any(t, ['ile', 'czy', 'jak', 'gdzie', 'kiedy', 'sad', 'sadu', 'pokaz']) },
+  // Wyciągi z rejestrów: „pokaż moje wyciągi”, „potrzebuję odpisu aktu urodzenia”, „zaświadczenie o zameldowaniu”.
+  { id: 'extract', test: (t) => any(t, ['wyciag', 'odpis']) || EXTRACTS.some((e) => any(t, e.words)) },
   // Prośba o załatwienie własnej sprawy (jeszcze niewysłanej): agent zaczyna ją prowadzić w rozmowie.
   { id: 'case-start', test: (t, i) => startCase(t, i) !== undefined },
   {
@@ -68,6 +75,8 @@ const RULES: Rule[] = [
   { id: 'case-how', test: (t) => any(t, ['jak zaplacic', 'co mam zrobic', 'jak odpowiedziec', 'zlozyc wniosek']) },
   // Kod QR dokumentu: przed regułami dokumentów, bo „kod QR dowodu” to nie pytanie o ważność.
   { id: 'qr', test: (t) => any(t, ['qr']) },
+  // Potwierdzenie pełnoletności przy kasie samoobsługowej (kod QR mDowodu, twarz w telefonie).
+  { id: 'age', test: (t) => any(t, ['pelnolet', 'potwierdzic wiek', 'potwierdzam wiek', 'samoobslug', 'energetyk', 'alkohol']) },
   // przed regułami dokumentów: „zgubię legitymację” to pytanie o zgubienie, nie o ważność
   { id: 'lost', test: (t) => any(t, ['zgubi', 'portfel', 'ukradl']) },
   // Pytania z przycisku „Zapytaj asystenta” w arkuszach pod dokumentem (docQuestion w domain/docHelp.ts).

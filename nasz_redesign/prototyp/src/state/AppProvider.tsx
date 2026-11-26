@@ -4,7 +4,8 @@ import type { Dispatch, ReactNode } from 'react';
 import { CASES } from '../domain/cases';
 import { initialCaseState } from '../domain/caseEngine';
 import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
-import type { CaseAction, CaseDef, CaseState, Persona, PersonaId } from '../domain/types';
+import type { CaseAction, CaseDef, CaseState, Letter, Persona, PersonaId } from '../domain/types';
+import { caseDone } from '../domain/caseSelectors';
 import { safeLocalStorage } from '../lib/storage';
 import { appReducer, initialAppState } from './appReducer';
 import { STORAGE_KEY, loadState, saveState } from './persistence';
@@ -17,9 +18,15 @@ import type { AppAction, AppState, PersonaState } from './types';
  */
 export function withCaseProgress(persona: Persona, cases: Partial<Record<string, CaseState>>): Persona {
   const done = (id: string) => cases[id]?.status === 'sent' || cases[id]?.status === 'delivered';
-  if (!persona.documents.some((d) => d.status.tone === 'warn' && d.relatedCaseIds.some(done))) return persona;
-  return { ...persona, documents: persona.documents.map((d) => (d.status.tone === 'warn' && d.relatedCaseIds.some(done)
-    ? { ...d, status: { ...d.status, tone: 'ok' } } : d)) };
+  const ready = (l: Letter) => !l.afterCase || caseDone(cases[l.afterCase], l.afterCaseIf);
+  const pending = persona.inbox.some((l) => !ready(l));
+  if (!pending && !persona.documents.some((d) => d.status.tone === 'warn' && d.relatedCaseIds.some(done))) return persona;
+  return {
+    ...persona,
+    documents: persona.documents.map((d) => (d.status.tone === 'warn' && d.relatedCaseIds.some(done)
+      ? { ...d, status: { ...d.status, tone: 'ok' } } : d)),
+    inbox: persona.inbox.filter(ready),
+  };
 }
 
 interface AppContextValue {

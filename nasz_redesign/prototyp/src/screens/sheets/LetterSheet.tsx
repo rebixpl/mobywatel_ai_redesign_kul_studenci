@@ -7,6 +7,8 @@ import { useApp } from '../../state/AppProvider';
 import type { SheetState } from '../../state/types';
 import { AgentNote } from '../../ui/AgentNote';
 import { Button } from '../../ui/Button';
+import { Group } from '../../ui/Group';
+import { Row } from '../../ui/Row';
 import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
 import { useNav } from '../useNav';
@@ -50,6 +52,12 @@ export function LetterSheet({ letterId, back }: { letterId: string; back?: Exclu
           {letter.body.map((para, i) => <p key={i}>{keepHyphen(fillTemplate(para, now))}</p>)}
         </div>
       </div>
+      {letter.attachment && letter.caseId ? (
+        <Group>
+          <Row icon={{ name: 'doc', tint: 'blue' }} title={fillTemplate(letter.attachment, now)} subtitle={t('Załącznik PDF')} chevron
+            onClick={() => { nav.closeSheet(); nav.push({ name: 'pdf', caseId: letter.caseId! }); }} />
+        </Group>
+      ) : null}
       {letter.caseId && action ? (
         <Button icon="spark" onClick={() => { nav.closeSheet(); nav.push({ name: 'assistant', start: letter.caseId! }); }}>{t(AGENT_LABEL[action])}</Button>
       ) : null}

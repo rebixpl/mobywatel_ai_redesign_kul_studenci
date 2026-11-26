@@ -202,3 +202,16 @@ test('po zapłacie mandatu prawo jazdy wychodzi z „Wymaga uwagi”, punkty zos
   const sent = { 'ewa-dowod': { ...initialCaseState(CASES['ewa-dowod']!), status: 'sent' as const } };
   expect(withCaseProgress(ewa, sent).documents.find((d) => d.kind === 'mdowod')!.status.tone).toBe('alert');
 });
+
+test('pismo z KRK z PDF przychodzi dopiero po zakończeniu sprawy i tylko przy zaświadczeniu elektronicznym', () => {
+  const z = PERSONAS.zuzanna;
+  const def = CASES['zuzanna-krk']!;
+  const has = (p: typeof z) => p.inbox.some((l) => l.id === 'zuzanna-krk-gotowe');
+  const at = (status: 'sent' | 'delivered', optionId: string) => ({ 'zuzanna-krk': { ...initialCaseState(def), status, answers: { forma: { kind: 'choice' as const, optionId } } } });
+  expect(has(withCaseProgress(z, {}))).toBe(false);
+  expect(has(withCaseProgress(z, at('sent', 'elektroniczne')))).toBe(false);
+  expect(has(withCaseProgress(z, at('delivered', 'elektroniczne')))).toBe(true);
+  expect(has(withCaseProgress(z, at('delivered', 'poczta')))).toBe(false);
+  // Zaświadczenie nie jest dokumentem w Dokumentach, tylko plikiem PDF.
+  expect(withCaseProgress(z, at('delivered', 'elektroniczne')).documents.map((d) => d.kind)).toEqual(['mdowod', 'prawo-jazdy']);
+});

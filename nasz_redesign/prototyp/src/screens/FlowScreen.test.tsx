@@ -151,3 +151,22 @@ test('„Zmień” ze sprawdzenia, potem „Wstecz”: wraca do sprawdzenia, nie
   await user.click(screen.getByRole('button', { name: 'Wstecz' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Sprawdź przed wysłaniem' })).toBeInTheDocument();
 });
+
+test('zaświadczenie z KRK: ekran powitalny z cenami, potem pytania; papierowe kosztuje 30 zł', async () => {
+  const { user } = renderWithApp(<FlowScreen caseId="zuzanna-krk" />, { persona: 'zuzanna', now });
+  expect(screen.getByRole('heading', { level: 1, name: /Witaj, Zuzanno/ })).toBeInTheDocument();
+  expect(screen.getByText('elektroniczne, PDF w aplikacji i na e-mail').nextSibling).toHaveTextContent('20 zł');
+  expect(screen.getByText('papierowe, w sądzie albo pocztą').nextSibling).toHaveTextContent('30 zł');
+  await user.click(screen.getByRole('button', { name: 'Rozpocznij' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Czy Twoje dane się zgadzają?' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Tak, zgadzają się' }));
+  await user.click(screen.getByRole('radio', { name: /Praca z dziećmi/ }));
+  await user.click(screen.getByRole('button', { name: 'Dalej' }));
+  await user.click(screen.getByRole('radio', { name: /Papierowe, pocztą/ }));
+  await user.click(screen.getByRole('button', { name: 'Dalej' }));
+  await user.click(screen.getByRole('radio', { name: 'BLIK' }));
+  await user.click(screen.getByRole('button', { name: 'Wybierz' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Sprawdź przed wysłaniem' })).toBeInTheDocument();
+  expect(screen.getByText(/Z Twojego konta zejdzie 30,00 zł/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Zapłać 30,00\s+zł i wyślij/ })).toBeInTheDocument();
+});

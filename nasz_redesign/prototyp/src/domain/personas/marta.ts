@@ -162,6 +162,14 @@ export const marta: Persona = {
       unreadByDefault: false,
     },
   ],
+  registry: {
+    taxOffice: 'Urząd Skarbowy Warszawa-Mokotów', income: { year: 2025, amount: 98450 },
+    spouse: { name: 'Tomasz Kowalski', date: '14.06.2014', place: 'Warszawa' },
+    property: { kw: 'WA2M/00412378/5', address: 'ul. Kwiatowa 12, 02-591 Warszawa', area: '0,0612 ha', use: 'działka zabudowana domem jednorodzinnym',
+      owners: 'Marta Kowalska i Tomasz Kowalski, wspólność ustawowa', mortgage: 'Hipoteka umowna 380 000,00 zł na rzecz banku.' },
+  },
+  // Zaświadczenie o dochodach dla banku (wcześniej, przed sprawą z urzędem skarbowym).
+  extracts: [{ id: 'dochody', daysAgo: 40 }],
   heroCaseId: 'marta-us',
   hints: [
     'Dokończ sprawę z Urzędu Skarbowego i zobacz, co aplikacja robi z fakturą na inną osobę.',

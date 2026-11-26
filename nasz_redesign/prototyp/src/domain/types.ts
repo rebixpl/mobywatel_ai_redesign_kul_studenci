@@ -1,11 +1,11 @@
-export type PersonaId = 'marta' | 'jan' | 'ewa' | 'kacper';
+export type PersonaId = 'marta' | 'jan' | 'ewa' | 'kacper' | 'zuzanna' | 'bartek';
 export type Tone = 'ok' | 'warn' | 'alert';
 export type IconName = 'back' | 'archive' | 'chev' | 'check' | 'vol' | 'mail' | 'info' | 'cal' | 'cards' | 'grid'
   | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'frame' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send'
   | 'lock' | 'userlock' | 'usercheck' | 'globe' | 'passport' | 'house' | 'gauge' | 'wheel' | 'crash' | 'pill' | 'heart'
   | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history' | 'chatNew' | 'letterAsk' | 'deadline' | 'steps' | 'points' | 'insurance' | 'inspection' | 'valid' | 'renew' | 'discount' | 'pay' | 'lost' | 'sms' | 'question' | 'chatHistory' | 'tips' | 'mic' | 'voice' | 'micOff' | 'stop'
   | 'fingerprint' | 'bell' | 'key' | 'activity' | 'lifebuoy' | 'power' | 'logout'
-  | 'db' | 'train' | 'tree' | 'ticket' | 'stroller' | 'spark'
+  | 'db' | 'extract' | 'train' | 'tree' | 'ticket' | 'stroller' | 'spark'
   | 'copy' | 'up' | 'down' | 'phone' | 'bang' | 'reorder' | 'docAdd';
 export type Tint = 'violet' | 'blue' | 'green' | 'red' | 'amber' | 'teal';
 
@@ -49,6 +49,11 @@ export interface Letter {
   body: string[]; caseId?: string; unreadByDefault: boolean;
   /** Streszczenie od agenta nad treścią pisma: co to znaczy i co zrobić. */
   agentSummary?: string;
+  /** Pismo z wynikiem sprawy: przychodzi dopiero, gdy ta sprawa jest na ostatnim etapie (i, z `afterCaseIf`, przy tej odpowiedzi). */
+  afterCase?: string;
+  afterCaseIf?: { stepId: string; optionId: string };
+  /** Załącznik PDF z wynikiem sprawy `caseId` (otwiera ekran kopii PDF). */
+  attachment?: string;
 }
 export interface Persona {
   id: PersonaId; firstName: string; lastName: string; vocative: string; gender: 'f' | 'm';
@@ -61,6 +66,15 @@ export interface Persona {
   contact: { email: string; phone: string };
   residence: Field[];
   passports: Passport[];
+  /** Dane z rejestrów do wyciągów (domain/extracts.ts); bez pola wyciąg nie jest dostępny (np. bez firmy nie ma CEIDG). */
+  registry?: {
+    taxOffice?: string; income?: { year: number; amount: number };
+    spouse?: { name: string; date: string; place: string };
+    property?: { kw: string; address: string; area: string; use: string; owners: string; mortgage?: string };
+    business?: { name: string; nip: string; regon: string; since: string; pkd: string };
+  };
+  /** Wyciągi wydane przed pokazem (np. dla banku), widoczne w „Wyciągi” jako gotowe. */
+  extracts?: { id: string; daysAgo: number }[];
 }
 /** `cancelled`: paszport unieważniony (data i powód); bez niego ważny. */
 export interface Passport {
@@ -121,12 +135,24 @@ export interface CaseDef {
   effect: string; confirmLabel: string; holdLabel: string;
   sentTitle: string; refLabel: string; refPrefix: string; afterNote: string;
   /** Następny etap po wysyłce (przycisk w panelu, status, historia) i co wtedy mówi aplikacja. */
-  deliveredLabel: string; deliveredNote: string;
+  deliveredLabel: string; deliveredNote: string | ((a: Answers) => string);
   /** true tylko dla ewa-dowod */
   userActsAfterSend: boolean;
   serviceId: string;
   /** Frazy (po `normalize`), którymi osoba prosi asystenta o załatwienie tej sprawy, np. „zaplac mandat”. */
   intents: string[];
+  /**
+   * Ekran przed pierwszym pytaniem (wzór: usługi w Diia): co trzeba będzie podać, ile to trwa i ile kosztuje.
+   * Bez niego przebieg zaczyna się od razu od pytań.
+   */
+  intro?: { lead: string; needs: string[]; time: string; prices: { label: string; value: string }[] };
+  /** Kwota zależna od odpowiedzi; wstawiana za {kwota} w skutku i na przycisku potwierdzenia. */
+  amount?: (a: Answers) => string;
+  /**
+   * Co osoba dostaje na koniec sprawy, pokazane na ekranie zakończonej sprawy: plik PDF (np. zaświadczenie z KRK)
+   * albo numer do przepisania (np. numer profilu kandydata na kierowcę). `when`: tylko przy tej odpowiedzi.
+   */
+  result?: { pdf?: { label: string; file: string }; number?: { label: string; value: string }; when?: { stepId: string; optionId: string } };
 }
 export interface LogEntry {
   at: string;

@@ -168,6 +168,13 @@ export const jan: Persona = {
       unreadByDefault: true,
     },
   ],
+  registry: {
+    taxOffice: 'Urząd Skarbowy Kraków-Podgórze', income: { year: 2025, amount: 186300 },
+    spouse: { name: 'Agnieszka Wiśniewska', date: '22.08.2009', place: 'Kraków' },
+    business: { name: 'Jan Wiśniewski Usługi Transportowe', nip: '6792841537', regon: '361570248', since: '02.03.2015', pkd: '49.41.Z, transport drogowy towarów' },
+  },
+  // Do przetargu na przewozy: wpis firmy i zaświadczenie z ZUS.
+  extracts: [{ id: 'ceidg', daysAgo: 9 }, { id: 'zus', daysAgo: 9 }],
   heroCaseId: 'jan-vat',
   hints: [
     'Odpowiedz urzędowi w sprawie VAT. Wybierz „Nie wiem, muszę sprawdzić” i zobacz, co się stanie.',

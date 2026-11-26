@@ -1,4 +1,4 @@
-import { PERSONAS } from '../domain/personas';
+import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
 import type { PersonaId } from '../domain/types';
 import { initialAppState } from '../state/appReducer';
 import type { AssistantContext } from '../state/types';
@@ -73,7 +73,7 @@ test('skrót sprawy: termin stoi na karcie nad tekstem, więc tekst go nie powta
 });
 
 test('osobiste podpowiedzi każdej osoby mają przygotowaną odpowiedź', () => {
-  for (const p of ['marta', 'jan', 'ewa', 'kacper'] as const) {
+  for (const p of PERSONA_ORDER) {
     for (const s of PERSONAS[p].assistantSuggestions) expect([p, s, matchRule(base(p, s))]).not.toContain('fallback');
   }
 });
@@ -94,7 +94,7 @@ test('OC każdego pojazdu osoby', async () => {
 });
 
 test('podpowiedzi przy dokumencie mają przygotowaną odpowiedź u każdej osoby z tym dokumentem', () => {
-  for (const p of ['marta', 'jan', 'ewa', 'kacper'] as const) {
+  for (const p of PERSONA_ORDER) {
     for (const d of PERSONAS[p].documents) {
       for (const s of DOC_SUGGESTIONS[d.kind]) expect([p, s, matchRule(base(p, s, { documentId: d.id }))]).not.toContain('fallback');
     }
@@ -126,7 +126,7 @@ test('zgubiona legitymacja: zgłoszenie na uczelni, nie zastrzeganie', async () 
 test('pytanie z „Zapytaj asystenta” w arkuszu pod dokumentem dostaje te same kroki co arkusz', async () => {
   const actions: (DocAction | 'discounts')[] = ['lost', 'renew', 'pesel', 'crash', 'sell', 'discounts'];
   // Bez Ewy: jej „Nowy dowód” otwiera jej sprawę, nie arkusz.
-  for (const p of ['jan', 'kacper', 'marta'] as const) {
+  for (const p of ['jan', 'kacper', 'marta', 'zuzanna', 'bartek'] as const) {
     for (const d of PERSONAS[p].documents) {
       for (const a of actions) {
         if (a === 'renew' && d.kind === 'pojazd') continue;
@@ -194,7 +194,7 @@ test('„Zapłać ZUS” u osoby bez składek odpowiada bez karty płatności', 
 });
 
 test('każda osoba ma w podpowiedziach zdanie, które zaczyna jej sprawę w rozmowie', () => {
-  for (const p of ['marta', 'jan', 'ewa', 'kacper'] as const) {
+  for (const p of PERSONA_ORDER) {
     expect([p, PERSONAS[p].assistantSuggestions.map((s) => matchRule(base(p, s)))]).toEqual([p, expect.arrayContaining(['case-start'])]);
   }
 });
@@ -284,4 +284,22 @@ test('pytanie z działającego ekranu usługi (Rodzina, Historia pojazdu) nie m�
   }
   const r = await scriptedProvider.reply(base('marta', 'Co mogę tu załatwić?', { serviceId: 'paszport' }));
   expect(r.text).toMatch(/Ta usługa jest teraz niedostępna/);
+});
+
+test('zaświadczenie o niekaralności: bez sądu, 20 zł, a gdy jest wydane, PDF w sprawie dla pracodawcy', async () => {
+  expect(matchRule(base('zuzanna', 'Potrzebuję zaświadczenia o niekaralności'))).toBe('case-start');
+  const ask = await scriptedProvider.reply(base('zuzanna', 'Czy muszę iść do sądu po zaświadczenie o niekaralności?'));
+  expect(ask.text).toMatch(/^Nie musisz iść do sądu\..*20 zł/);
+  expect(ask.actions).toContainEqual({ kind: 'openCase', caseId: 'zuzanna-krk', label: 'Otwórz sprawę' });
+  const input = base('zuzanna', 'Jak pokazać zaświadczenie pracodawcy?');
+  const ready = { ...input.caseStates['zuzanna-krk']!, status: 'delivered' as const, answers: { forma: { kind: 'choice' as const, optionId: 'elektroniczne' } } };
+  const show = await scriptedProvider.reply({ ...input, caseStates: { ...input.caseStates, 'zuzanna-krk': ready } });
+  expect(show.text).toMatch(/^Zaświadczenie w PDF jest w sprawie/);
+  expect(show.actions).toContainEqual({ kind: 'openCase', caseId: 'zuzanna-krk', label: 'Otwórz sprawę' });
+});
+
+test('potwierdzenie wieku przy kasie: kod QR z mDowodu, kasa dostaje tylko odpowiedź', async () => {
+  const r = await scriptedProvider.reply(base('bartek', 'Jak potwierdzić wiek przy kasie?'));
+  expect(r.text).toMatch(/kod QR z mDowodu.*czy masz 18 lat/);
+  expect(r.actions).toContainEqual({ kind: 'openQr', documentId: 'mdowod', label: 'Pokaż kod QR' });
 });

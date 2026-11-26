@@ -7,7 +7,9 @@ export type AssistantAction =
   | { kind: 'openDocument'; documentId: string; label: string; discounts?: true }
   | { kind: 'openService'; serviceId: string; label: string }
   | { kind: 'openTab'; tab: Tab; label: string }
-  | { kind: 'openQr'; documentId: string; label: string };
+  | { kind: 'openQr'; documentId: string; label: string }
+  /** Wyciąg: `pdf` otwiera gotowy plik, bez niego ekran zamawiania. */
+  | { kind: 'openExtract'; extractId: string; pdf?: true; label: string };
 
 /**
  * Wiadomość czatu wskazująca na sprawę (nie kopiuje jej: treść dymka liczy się ze stanu sprawy).
@@ -39,6 +41,8 @@ export interface AssistantInput {
   paid?: string[];
   /** Język odpowiedzi; bez niego polski. */
   lang?: Lang;
+  /** Wyciągi zamówione w aplikacji (id → kiedy). */
+  extracts?: Record<string, string>;
 }
 export interface AssistantReply {
   text: string; sources: Source[]; actions: AssistantAction[]; mode: 'scripted' | 'model';

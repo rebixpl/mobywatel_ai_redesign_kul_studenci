@@ -32,6 +32,7 @@ export function initialPersonaState(id: PersonaId): PersonaState {
     paid: [],
     docOrder: [],
     chats: [],
+    extracts: {},
   };
 }
 
@@ -115,6 +116,9 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'hideItem':
       return updatePersona(state, (p) =>
         p.hiddenItems.includes(action.itemId) ? p : { ...p, hiddenItems: [...p.hiddenItems, action.itemId] });
+
+    case 'issueExtract':
+      return updatePersona(state, (p) => ({ ...p, extracts: { ...p.extracts, [action.extractId]: action.at } }));
 
     case 'payItem':
       return updatePersona(state, (p) => (p.paid.includes(action.itemId) ? p : { ...p, paid: [...p.paid, action.itemId] }));

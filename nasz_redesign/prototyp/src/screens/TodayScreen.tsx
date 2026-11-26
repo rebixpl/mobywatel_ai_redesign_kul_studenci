@@ -78,7 +78,8 @@ function HeroTile({ caseId }: { caseId: string }) {
   const guided = action === 'start' || action === 'resume';
   const questions = guided ? heroQuestions(def, state, tr.lang) : null;
   const onAction = () => {
-    if (action === 'start') send({ type: 'start', at: now.toISOString() });
+    // Sprawa z ekranem powitalnym zaczyna się dopiero po „Rozpocznij” w przebiegu.
+    if (action === 'start' && !def.intro) send({ type: 'start', at: now.toISOString() });
     nav.push(action === 'details' ? { name: 'case', caseId } : { name: 'flow', caseId });
   };
   const stages = stageStates(def, state);
