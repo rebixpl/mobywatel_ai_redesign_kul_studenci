@@ -9,6 +9,8 @@
 .side-panel{display:none}
 /* Telefon: tło strony w kolorze aplikacji (--app-bg ustawia Shell), bo nim Safari barwi paski u góry i na dole. */
 @media (max-width:899px),(max-height:619px){ body{background:var(--app-bg,#ECEFF3)} }
+/* Tablet i telefon poziomo: aplikacja w kolumnie telefonu na środku, zamiast rozciągać karty i pasek zakładek na całą szerokość. */
+@media (min-width:600px) and (max-width:899px),(min-width:600px) and (max-height:619px){ .phone-holder{max-width:500px} }
 
 .app{
   position:relative;overflow:hidden;overflow:clip;width:100%;height:100%;
@@ -55,7 +57,7 @@
 /* Komputer: ramka telefonu i panel obok. Decyduje wyłącznie CSS. */
 @media (min-width:900px) and (min-height:620px){
   .page{--phone-width:452px;--phone-height:944px;--phone-status-height:62px;
-    --s:min(var(--phone-height-scale,1),var(--phone-width-scale,1));
+    --s:min(var(--phone-height-scale,1),var(--phone-width-scale,2));
     align-items:center;gap:40px;padding:24px;min-height:100vh}
   .phone-holder{flex:none;width:calc(var(--phone-width)*var(--s));height:calc(var(--phone-height)*var(--s))}
   .phone-frame{position:relative;width:var(--phone-width);height:var(--phone-height);padding:16px;border-radius:70px;
@@ -66,7 +68,8 @@
   .phone-frame::before,.phone-frame::after{content:"";position:absolute;width:3px;border-radius:2px;background:#383A40}
   .phone-frame::before{left:-2px;top:118px;height:23px;box-shadow:0 43px #383A40,0 79px #383A40}
   .phone-frame::after{right:-2px;top:185px;height:54px}
-  .phone-screen{border-radius:54px;overflow:hidden;overflow:clip}
+  /* clip-path robi z ekranu korzeń tła dla backdrop-filter: rozmycie arkusza i szkła nie łapie czarnej ramki, która w zaokrąglonych rogach zostawiała ciemne plamy */
+  .phone-screen{border-radius:54px;overflow:hidden;overflow:clip;clip-path:inset(0 round 54px)}
   .app{padding-top:0}
   .sb{flex:none;display:grid;grid-template-columns:1fr 124px 1fr;place-items:center;
     height:var(--phone-status-height);padding-top:6px;color:var(--n-ink);font-size:16px;font-weight:650;line-height:1;font-variant-numeric:tabular-nums}
@@ -88,15 +91,29 @@
   .sb .batt::before{content:"";position:absolute;inset:1.5px 5px 1.5px 1.5px;background:currentColor;border-radius:1.6px}
   .sb .batt::after{content:"";position:absolute;left:100%;margin-left:2px;top:3px;width:2px;height:5px;border-radius:0 2px 2px 0;background:currentColor}
   .app-body{padding-bottom:24px;padding-top:var(--phone-status-height);scroll-padding-top:var(--phone-status-height)}
+  /* Telefon nie ma stałego paska przewijania; na Macu z myszą albo na Windows/Linux zwężał treść i stos kart o ~15 px. */
+  .app-body{scrollbar-width:none}
+  .app-body::-webkit-scrollbar{display:none}
   /* Jak w iOS: treść przewija się pod paskiem statusu i łagodnie w nim gaśnie, zamiast urywać się na jego krawędzi. */
   .sb{position:absolute;top:0;left:0;right:0;z-index:31;pointer-events:none;
     background:linear-gradient(to bottom,var(--n-bg) 62%,color-mix(in srgb,var(--n-bg) 0%,transparent))}
+  /* Przy otwartym arkuszu pasek stanu leży nad jego tłem (z-index 60): godzina, ikony i kamera to system, więc nie gasną ani się nie rozmywają. Bez własnego tła, bo jasny pas odcinałby się od przyciemnienia. */
+  .app:has(.sheet-layer) .sb{z-index:61;background:none}
   .app.has-tabs .app-body{padding-bottom:112px}
   .app.has-ask .app-body{padding-bottom:104px}
-  .toast{bottom:104px}
+  .toast,.app .today-undo{bottom:104px}
+  /* Panel ma wysokość telefonu, żeby oba stały w jednej linii; na niskim ekranie (laptop 768 px) jest węższy, bo telefon i tak maleje. */
   .side-panel{display:flex;flex:none;width:clamp(420px,calc(100vw - var(--phone-width)*var(--s) - 112px),640px);
-    height:min(704px,calc(100dvh - 48px));overflow:hidden;container-type:inline-size}
+    height:calc(var(--phone-height)*var(--s));overflow:hidden;container-type:inline-size}
+  @media (max-height:850px){ .side-panel{width:clamp(400px,calc(100vw - var(--phone-width)*var(--s) - 112px),480px)} }
   @media (max-width:959px){ .page{--phone-width-scale:.86} }
+  /* Wysoki ekran (2K, 4K): telefon rośnie, zamiast stać mały na środku, a panel rośnie z nim (zoom), żeby obie części miały tę samą skalę.
+     Progi szerokości: telefon 452·s + odstęp 40 + panel 560·s + marginesy 48. */
+  @media (min-height:1068px) and (min-width:1200px){ .side-panel{width:560px;height:var(--phone-height);zoom:var(--s)} }
+  @media (min-height:1068px) and (min-width:1200px){ .page{--phone-height-scale:1.08} }
+  @media (min-height:1134px) and (min-width:1260px){ .page{--phone-height-scale:1.15} }
+  @media (min-height:1228px) and (min-width:1360px){ .page{--phone-height-scale:1.25} }
+  @media (min-height:1370px) and (min-width:1510px){ .page{--phone-height-scale:1.4} }
   @media (max-height:991px){ .page{--phone-height-scale:.92} }
   @media (max-height:916px){ .page{--phone-height-scale:.85} }
   @media (max-height:850px){ .page{--phone-height-scale:.78} }
@@ -108,4 +125,4 @@
 /* Komunikat o błędzie (poza tokenami aplikacji, bo może się pojawić zamiast niej). */
 .crash{max-width:420px;margin:15vh auto 0;padding:24px;display:flex;flex-direction:column;gap:12px;color:#15172B;font-size:17px;line-height:1.45}
 .crash h1{font-size:28px;font-weight:700}
-.crash button{align-self:flex-start;min-height:48px;padding:0 22px;border-radius:16px;background:#2F3CED;color:#fff;font-weight:650}
+.crash button{align-self:flex-start;min-height:48px;padding:0 22px;border-radius:16px;background:#C8102E;color:#fff;font-weight:650}

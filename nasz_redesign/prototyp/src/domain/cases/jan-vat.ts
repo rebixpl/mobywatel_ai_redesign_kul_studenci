@@ -36,9 +36,9 @@ export const janVat: CaseDef = {
   letterId: 'jan-vat-wezwanie',
   deadlineInDays: 5,
   sources: [
-    { label: 'Pismo z e‑Doręczeń', detail: 'Odebrano {D-2}', icon: 'mail', link: { letter: 'jan-vat-wezwanie' } },
-    { label: 'Plik JPK_V7M za {M-3}' },
-    { label: 'Faktura FV 114/2026 w Twoich plikach' },
+    { label: 'Pismo z e‑Doręczeń', short: 'Pismo', detail: 'Odebrano {D-2}', icon: 'mail', link: { letter: 'jan-vat-wezwanie' } },
+    { label: 'Plik JPK_V7M za {M-3}', short: 'JPK za {M-3}' },
+    { label: 'Faktura FV 114/2026 w Twoich plikach', short: 'Faktura FV 114' },
   ],
   stages: [
     { id: 'odebrane', label: 'Pismo odebrane', short: 'Pismo' },
@@ -108,5 +108,4 @@ export const janVat: CaseDef = {
   userActsAfterSend: false,
   serviceId: 'odpowiedz-na-pismo',
   intents: ['odpowiedz urzedowi', 'odpowiedz na pismo', 'wyjasnij fakture'],
-  agentHas: 'fakturę FV 114/2026 i szkic wyjaśnienia',
 };

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Shell } from '../shell/Shell';
 import { renderWithApp, storageWithDraft, storageWithSentCase } from '../test/render';
 
@@ -13,10 +13,13 @@ test('Marta widzi tytuł Dziś, sprawę do odpowiedzi i termin', () => {
   expect(within(hero).getByText('Urząd Skarbowy Warszawa-Mokotów')).toBeInTheDocument();
   expect(within(hero).queryByText(/Krok \d z/)).not.toBeInTheDocument();
   expect(within(hero).getByText('pon. 23.11')).toBeInTheDocument();
-  // Linijka agenta i droga samodzielna są w „Szczegóły i inne opcje”.
-  expect(within(hero).getByText('Szczegóły i inne opcje')).toBeInTheDocument();
+  // Bez rozwijania: co asystent ma, ile zostało pytań, termin i obie drogi od razu.
+  expect(within(hero).getByRole('group', { name: 'Asystent ma już' })).toHaveTextContent('3 faktury');
+  expect(within(hero).getByRole('button', { name: 'Zostały 3 pytania · ok. 2 min' })).toBeInTheDocument();
   expect(within(hero).getByText('Zostało 6 dni')).toHaveClass('warm');
-  expect(within(hero).getByRole('button', { name: 'Wypełnij samodzielnie' }).closest('details')).not.toBeNull();
+  expect(within(hero).getByRole('button', { name: 'Załatw z asystentem' })).toBeInTheDocument();
+  expect(within(hero).getByRole('button', { name: 'Wypełnij samodzielnie' })).toBeInTheDocument();
+  expect(hero.querySelector('details')).toBeNull();
 });
 
 test.each([['jan', 'Do odpowiedzi'], ['ewa', 'Do złożenia'], ['kacper', 'Do zapłaty']] as const)(
@@ -53,7 +56,7 @@ test('po wysłaniu kafel znika, a sprawa toczy się bez udziału', () => {
 
 test('szkic pokazuje numer pytania i przycisk „Dokończ sprawę”', () => {
   renderWithApp(<Shell />, { persona: 'jan', now, storage: storageWithDraft('jan', 'jan-vat', 1) });
-  expect(screen.getByText(/Zostały 3 pytania\./)).toBeInTheDocument();
+  expect(screen.getByText(/Zostały 3 pytania ·/)).toBeInTheDocument();
   expect(screen.queryByText(/Krok \d z/)).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Dokończ samodzielnie' })).toBeInTheDocument();
 });
@@ -61,15 +64,17 @@ test('szkic pokazuje numer pytania i przycisk „Dokończ sprawę”', () => {
 test('u Ewy po wysłaniu kafel zostaje z wizytą w urzędzie', () => {
   renderWithApp(<Shell />, { persona: 'ewa', now, storage: storageWithSentCase('ewa', 'ewa-dowod') });
   expect(screen.getByText(/^Wizyta w urzędzie$/)).toBeInTheDocument();
+  // Po wysłaniu zamiast pytań etapy sprawy z bieżącym zaznaczonym.
+  expect(within(screen.getByRole('list', { name: 'Etapy sprawy' })).getAllByRole('listitem').filter((li) => li.getAttribute('aria-current') === 'step')).toHaveLength(1);
   expect(screen.getByText(/^do \S+ \d\d\.\d\d$/)).not.toHaveClass('hot');
-  expect(screen.queryByText('Szczegóły i inne opcje')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Wypełnij samodzielnie' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Zobacz szczegóły' })).toBeInTheDocument();
 });
 
 test('najbliższe terminy są posortowane, a skrzynka liczy nieprzeczytane', () => {
   renderWithApp(<Shell />, { persona: 'jan', now });
   const upcoming = screen.getByRole('group', { name: 'Najbliższe terminy' });
-  const titles = within(upcoming).getAllByRole('button').map((b) => b.textContent ?? '');
+  const titles = within(upcoming).getAllByRole('button').filter((b) => b.classList.contains('n-r-btn')).map((b) => b.textContent ?? '');
   expect(titles[0]).toMatch(/Składki ZUS za październik/);
   expect(titles[1]).toMatch(/Kończy się OC Transportera/);
   expect(screen.getByRole('button', { name: 'Skrzynka, 1 nieprzeczytana' })).toBeInTheDocument();
@@ -102,7 +107,9 @@ test('bez sprawy do decyzji najbliższy termin jest jedną dużą kartą, reszta
   expect(within(later).queryByText(/OC Toyoty/)).not.toBeInTheDocument();
   expect(within(later).getByText(/Podatek od nieruchomości/)).toBeInTheDocument();
   const quiet = screen.getByRole('group', { name: 'Nie musisz nic robić' });
-  expect(quiet.querySelector('.n-ic')).toBeNull();
+  // Drugi plan: ikona w cichym kafelku i stan w podpisie (pulsująca kropka, bo ZUS jeszcze rozpatruje).
+  expect(quiet.querySelector('.n-ic')).not.toBeNull();
+  expect(quiet.querySelector('.n-st:not(.done)')).not.toBeNull();
   await user.click(next);
   expect(screen.getByRole('dialog', { name: 'Kończy się OC Toyoty Corolli' })).toBeInTheDocument();
 });
@@ -153,4 +160,60 @@ test('w „Nie musisz nic robić” czas mówi, od kiedy trwa stan („ZUS rozpa
   const row = within(screen.getByRole('group', { name: 'Nie musisz nic robić' })).getByRole('button', { name: /800\+ dla Heleny/ });
   expect(row).toHaveTextContent('od 7 dni');
   expect(row).not.toHaveTextContent('dni temu');
+});
+
+test('przycisk w wierszu robi rzecz od razu: Jan płaci ZUS w asystencie, Marta otwiera auto', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  await user.click(within(screen.getByRole('group', { name: 'Najbliższe terminy' })).getByRole('button', { name: 'Zapłać' }));
+  expect(await screen.findByText('Gotowe do zapłaty')).toBeInTheDocument();
+});
+
+test('„Pokaż auto” otwiera pojazd, „Sprawdź” przy punktach otwiera usługę', async () => {
+  const marta = renderWithApp(<Shell />, { persona: 'marta', now });
+  await marta.user.click(screen.getByRole('button', { name: 'Pokaż auto' }));
+  expect(await screen.findByRole('heading', { level: 1, name: /Toyota Corolla|Pojazd/ })).toBeInTheDocument();
+  marta.unmount();
+  const kacper = renderWithApp(<Shell />, { persona: 'kacper', now });
+  await kacper.user.click(screen.getByRole('button', { name: 'Sprawdź' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Punkty karne' })).toBeInTheDocument();
+});
+
+test('przesunięcie wiersza w lewo chowa przypomnienie, „Cofnij” przywraca; krótkie przesunięcie wraca na miejsce', async () => {
+  Element.prototype.setPointerCapture ??= () => {};
+  // jsdom nie ma PointerEvent: bez tego zdarzenie nie niesie clientX.
+  (window as { PointerEvent?: unknown }).PointerEvent ??= class extends MouseEvent {};
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  const row = () => screen.queryByRole('button', { name: /Kończy się OC Toyoty Corolli/ })?.closest<HTMLElement>('.n-swipe-fg') ?? null;
+  const swipe = (el: HTMLElement, to: number) => {
+    fireEvent.pointerDown(el, { clientX: 300, clientY: 10, button: 0 });
+    fireEvent.pointerMove(el, { clientX: 290, clientY: 10 });
+    fireEvent.pointerMove(el, { clientX: 300 - to, clientY: 10 });
+    fireEvent.pointerUp(el, { clientX: 300 - to, clientY: 10 });
+  };
+  swipe(row()!, 40);
+  expect(row()).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  swipe(row()!, 140);
+  await waitFor(() => expect(row()).toBeNull());
+  await user.click(screen.getByRole('button', { name: 'Cofnij' }));
+  expect(row()).toBeInTheDocument();
+});
+
+test('„Nie musisz nic robić”: pozycję i wysłaną sprawę da się schować przesunięciem, pozycję też przyciskiem w szczegółach', async () => {
+  Element.prototype.setPointerCapture ??= () => {};
+  (window as { PointerEvent?: unknown }).PointerEvent ??= class extends MouseEvent {};
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
+  const quiet = () => screen.queryByRole('group', { name: 'Nie musisz nic robić' });
+  const swipe = (name: RegExp) => {
+    const el = within(quiet()!).getByRole('button', { name }).closest<HTMLElement>('.n-swipe-fg')!;
+    fireEvent.pointerDown(el, { clientX: 300, clientY: 10, button: 0 });
+    fireEvent.pointerMove(el, { clientX: 290, clientY: 10 });
+    fireEvent.pointerMove(el, { clientX: 160, clientY: 10 });
+    fireEvent.pointerUp(el, { clientX: 160, clientY: 10 });
+  };
+  swipe(/Urząd prosi o 3 faktury/);
+  await waitFor(() => expect(within(quiet()!).queryByRole('button', { name: /Urząd prosi o 3 faktury/ })).toBeNull());
+  await user.click(within(quiet()!).getByRole('button', { name: /800\+ dla Heleny/ }));
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Nie przypominaj o tym' }));
+  await waitFor(() => expect(quiet()).toBeNull());
 });

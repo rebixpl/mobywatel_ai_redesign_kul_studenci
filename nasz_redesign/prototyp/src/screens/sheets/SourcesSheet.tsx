@@ -51,20 +51,20 @@ export function SourcesSheet(p: { itemId?: string; caseId?: string }) {
         </Group>
       ) : null}
       {item.detail ? <p className="sheet-text">{fill(item.detail)}</p> : null}
-      {item.documentId || item.section === 'upcoming' ? (
-        <div className="sheet-actions">
-          {item.documentId ? (
-            <Button variant="tint" onClick={() => nav.push({ name: 'document', documentId: item.documentId! })}>{t('Pokaż dokument')}</Button>
-          ) : null}
-          {item.section === 'upcoming' ? (
-            <button type="button" className="n-link save-exit" onClick={() => { dispatch({ type: 'hideItem', itemId: item.id }); nav.closeSheet(); }}>
-              {t('Nie przypominaj o tym')}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-      <SourceNote heading sources={item.sources} format={fill}
-        onOpen={(l) => nav.openSource(l, { name: 'sources', itemId: item.id })} />
+      {/* Skąd to wiemy: karta jak „Termin” wyżej, przed przyciskami, które zawsze stoją na dole. */}
+      <div className="src-card">
+        <SourceNote heading sources={item.sources} format={fill}
+          onOpen={(l) => nav.openSource(l, { name: 'sources', itemId: item.id })} />
+      </div>
+      {/* „Nie przypominaj” przy każdej pozycji, także w „Nie musisz nic robić”: to samo co przesunięcie wiersza w lewo. */}
+      <div className="sheet-actions">
+        {item.documentId ? (
+          <Button variant="tint" onClick={() => nav.push({ name: 'document', documentId: item.documentId! })}>{t('Pokaż dokument')}</Button>
+        ) : null}
+        <button type="button" className="n-link save-exit" onClick={() => { dispatch({ type: 'hideItem', itemId: item.id }); nav.closeSheet(); }}>
+          {t('Nie przypominaj o tym')}
+        </button>
+      </div>
     </Sheet>
   );
 }

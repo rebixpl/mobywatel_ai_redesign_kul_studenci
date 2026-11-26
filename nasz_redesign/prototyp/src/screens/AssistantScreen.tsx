@@ -3,11 +3,13 @@ import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { activeGuideId, guideCaseId, guideIntro, isGuideAnswer, nextGuideMessage } from '../assistant/guide';
 import { DOC_SUGGESTIONS, matchRule, startCase, zusItem } from '../assistant/rules';
 import { scriptedProvider } from '../assistant/scripted';
+import type { RuleId } from '../assistant/rules';
 import type { AnswerStat, AssistantAction, AssistantProvider } from '../assistant/types';
 import { CASES } from '../domain/cases';
 import { initialCaseState } from '../domain/caseEngine';
 import { SERVICES } from '../domain/services';
-import type { Persona, SourceLink } from '../domain/types';
+import type { IconName, Persona, SourceLink } from '../domain/types';
+import { formatShort } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
 import { normalize } from '../lib/text';
 import { useT } from '../i18n/useT';
@@ -19,20 +21,32 @@ import { AssistantFace } from '../ui/AssistantFace';
 import { Icon } from '../ui/Icon';
 import { SourceNote } from '../ui/SourceNote';
 import { NavBar } from '../ui/NavBar';
-import { EXIT_MS, animates } from '../ui/Sheet';
+import { EXIT_MS, Sheet, animates } from '../ui/Sheet';
 import { CopyButton } from '../ui/CopyButton';
 import { Group } from '../ui/Group';
 import { Row } from '../ui/Row';
 import { useNav } from './useNav';
 import { GuideMessage, PaymentMessage, PlanMessage } from './chat/GuideMessage';
+import { VoiceMode } from './chat/VoiceMode';
+import { canListen, listen, micProblem, type Listening, type MicProblem } from './useDictation';
 
 const FOLLOW_DISTANCE = 24;
 /** Odstęp nad początkiem nowej wymiany, gdy staje na górze widoku (pod cieniem paska). */
 const TURN_GAP = 16;
 const MAX_LENGTH = 500;
+/** Do MAX_LENGTH znaków, liczonych po całych znakach: `slice` przecinał emoji na końcu na pół („�”). */
+const clip = (s: string) => Array.from(s).slice(0, MAX_LENGTH).join('');
 const provider: AssistantProvider = scriptedProvider;
-/** Tyle widać „Rozmowa wyczyszczona.” z przyciskiem „Cofnij”. */
+/** Tyle widać „Poprzednia rozmowa jest w historii.” z przyciskiem „Cofnij”. */
 const UNDO_MS = 5000;
+/** Ikona podpowiedzi według tematu pytania (reguła, która na nie odpowie); „załatw za mnie” ma znak AI. */
+const TIP_ICON: Record<RuleId, IconName> = {
+  'case-start': 'spark', 'case-what': 'letterAsk', 'case-ignore': 'deadline', 'case-how': 'steps', points: 'points',
+  oc: 'insurance', inspection: 'inspection', 'id-valid': 'valid', student: 'valid', 'kdr-valid': 'valid',
+  'kdr-extend': 'renew', 'kdr-discounts': 'discount', qr: 'qr', 'zus-pay': 'pay', zus: 'pay', lost: 'lost', sms: 'sms',
+  'student-discounts': 'discount', renew: 'renew', sell: 'coin', crash: 'crash', pesel: 'userlock',
+  service: 'question', hello: 'question', fallback: 'question',
+};
 /** Przy sprawie: pytania, na które odpowiada każda sprawa (reguły case-what, case-how, case-ignore). */
 const CASE_SUGGESTIONS = ['Załatw to za mnie', 'O co chodzi w tej sprawie?', 'Co mam zrobić?', 'Co będzie, jeśli tego nie zrobię?'];
 /** Jedno zdanie o AI na starcie zamiast tytułu, dopisku i dymka, które mówiły to samo (AI Act art. 50). */
@@ -140,8 +154,8 @@ function StatView({ stat, text }: { stat: AnswerStat; text: string }) {
             <li key={r.title + r.value} data-tone={r.tone}>
               <span className="chat-rows-top"><b>{r.title}</b>{r.due ? <em>{r.due}</em> : null}</span>
               {r.days !== undefined && r.days <= 365 ? (
-                // Pasek: ile zostało z roku ważności (OC i badanie są na rok).
-                <span className="chat-bar" aria-hidden="true"><i style={{ width: `${Math.max(2, Math.min(100, r.days / 3.65))}%` }} /></span>
+                // Pasek: ile minęło z roku ważności (OC i badanie są na rok), więc zapełnia się w miarę zbliżania terminu; pełny = termin.
+                <span className="chat-bar" aria-hidden="true"><i style={{ width: `${Math.max(2, Math.min(100, 100 - Math.max(0, r.days) / 3.65))}%` }} /></span>
               ) : null}
               <span className="chat-rows-sub">
                 {r.detail ? <span className="chat-plate">{r.detail}</span> : null}
@@ -231,7 +245,18 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   const asked = useRef(false);
   const t = useT();
   const [closing, setClosing] = useState(false);
-  const [undo, setUndo] = useState<ChatMessage[] | null>(null);
+  // Id rozmowy odłożonej do historii przez „Nowa”: „Cofnij” przywraca ją na ekran.
+  // `back`: „Cofnij” tylko po przycisku „Nowa”; rozmowa otwarta przyciskiem spoza czatu jest o czym innym, więc sama informacja.
+  const [undo, setUndo] = useState<{ id: string; back: boolean; leaving?: boolean } | null>(null);
+  // Arkusz nad rozmową: wszystkie podpowiedzi (✦ przy polu) albo historia rozmów.
+  const [panel, setPanel] = useState<'tips' | 'history' | 'voice' | null>(null);
+  // Dyktowanie do pola (mikrofon przy polu); tekst dopisuje się na żywo, drugie naciśnięcie kończy.
+  const [dictating, setDictating] = useState(false);
+  const [micNote, setMicNote] = useState<MicProblem | null>(null);
+  const dictation = useRef<Listening | null>(null);
+  const [mic] = useState(canListen);
+  const panelOpen = useRef(false);
+  panelOpen.current = panel !== null;
   const headingRef = useRef<HTMLHeadingElement>(null);
   // Odpowiedź, która właśnie przyszła i dopisuje się na ekranie (po powrocie do rozmowy stare stoją od razu w całości).
   const [fresh, setFresh] = useState<string | null>(null);
@@ -256,8 +281,9 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
     const status = caseId ? personaState.cases[caseId]?.status : undefined;
     return status === 'sent' || status === 'delivered';
   };
+  const inputOf = (s: string) => ({ persona, caseStates: personaState.cases, context, history: chat, text: s, now });
   const stale = (s: string) => {
-    const input = { persona, caseStates: personaState.cases, context, history: chat, text: s, now };
+    const input = inputOf(s);
     const rule = matchRule(input);
     if (rule === 'case-start') return settled(startCase(normalize(s), input));
     if (rule === 'zus' || rule === 'zus-pay') return personaState.paid.includes(zusItem(persona)?.id ?? '');
@@ -265,21 +291,39 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   };
   const suggestions = (context?.caseId ? CASE_SUGGESTIONS : docKind ? DOC_SUGGESTIONS[docKind] : persona.assistantSuggestions).filter((s) => !stale(s));
   const askedTexts = new Set(chat.filter((m) => m.role === 'user' && !m.agent).map((m) => m.text));
-  const followUps = !fresh && !guiding && last?.role === 'assistant' ? suggestions.filter((s) => !askedTexts.has(t(s))).slice(0, 2) : [];
-  // Na starcie wszystkie podpowiedzi, w rozmowie dwa dopytania; oba rzędy stoją nad polem, pod kciukiem.
-  const chips = chat.length === 0 ? suggestions : followUps;
+  const tips = chat.length === 0 ? suggestions : suggestions.filter((s) => !askedTexts.has(t(s)));
+  const followUps = !fresh && !guiding && last?.role === 'assistant' ? tips : [];
+  // Nad polem tylko najważniejsza podpowiedź (pierwsza); wszystkie są pod ✦ przy polu.
+  const chips = (chat.length === 0 ? suggestions : followUps).slice(0, 1);
   // Podpowiedź, po której agent sam zaczyna sprawę, ma znak AI.
   const agentAsk = (s: string) => startCase(normalize(s), { persona, context }) !== undefined;
 
-  const send = (raw: string) => {
-    const text = raw.trim().slice(0, MAX_LENGTH);
-    if (!text || waiting) return;
+  /** `fresh`: rozmowa właśnie odłożona do historii, więc niedokończona odpowiedź w niej nie blokuje pytania. */
+  const send = (raw: string, fresh = false) => {
+    const text = clip(raw.trim());
+    if (!text || (waiting && !fresh)) return;
     followEnd.current = true;
     setFresh(null);
     dispatch({ type: 'chatAppend', message: { id: makeId(Math.random), role: 'user', text, at: now.toISOString() } });
+    dictation.current?.abort();
+    dictation.current = null;
+    setDictating(false);
     setDraft('');
     setUndo(null);
   };
+
+  const dictate = () => {
+    if (dictation.current) return dictation.current.stop();
+    const base = draft.trim() ? `${draft.trim()} ` : '';
+    setMicNote(null);
+    dictation.current = listen(t.lang, true, {
+      onText: (text) => setDraft(clip(base + text)),
+      onError: (code) => setMicNote(micProblem(code)),
+      onEnd: () => { dictation.current = null; setDictating(false); focusField(); },
+    }) ?? null;
+    setDictating(Boolean(dictation.current));
+  };
+  useEffect(() => () => dictation.current?.abort(), []);
 
   // Arkusz: zjazd w dół, potem zdjęcie ze stosu (bez ruchu od razu).
   // Ref, nie stan: Escape trzyma pierwszą wersję `close`, a drugie naciśnięcie nie może zdjąć ekranu pod spodem.
@@ -291,23 +335,34 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
     exitTimer.current = setTimeout(nav.pop, EXIT_MS);
   };
 
+  // „Nowa”: bieżąca rozmowa idzie do historii, ekran zaczyna od nowa.
   const clear = () => {
-    setUndo(chat);
+    const id = makeId(Math.random);
+    setUndo({ id, back: true });
     setFresh(null);
     followEnd.current = true;
-    dispatch({ type: 'chatClear' });
+    dispatch({ type: 'chatNew', id, at: now.toISOString() });
     focusField();
   };
 
-  // Przywrócenie dokłada wiadomości po kolei; odpowiedź przyjdzie tylko na pytanie, które jej nie miało.
+  // Rozmowa z historii wraca na ekran; bieżąca, jeśli coś w niej jest, idzie do historii.
+  const openChat = (id: string) => {
+    setFresh(null);
+    followEnd.current = true;
+    dispatch({ type: 'chatOpen', id, newId: makeId(Math.random), at: now.toISOString() });
+  };
   const restore = () => {
-    undo?.forEach((message) => dispatch({ type: 'chatAppend', message }));
+    if (undo) openChat(undo.id);
     setUndo(null);
   };
 
+  // Informacja znika sama po UNDO_MS albo po kliknięciu, zawsze z krótkim zjazdem w dół.
+  const dismissUndo = () => setUndo((u) => (u ? { ...u, leaving: true } : u));
   useEffect(() => {
     if (!undo) return;
-    const id = setTimeout(() => setUndo(null), UNDO_MS);
+    const id = undo.leaving
+      ? setTimeout(() => setUndo(null), animates() ? EXIT_MS : 0)
+      : setTimeout(dismissUndo, UNDO_MS);
     return () => clearTimeout(id);
   }, [undo]);
 
@@ -315,7 +370,8 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') close();
+      // Otwarty arkusz zamyka się sam; asystent zostaje.
+      if (e.key === 'Escape' && !panelOpen.current) close();
     };
     document.addEventListener('keydown', onKey);
     return () => {
@@ -365,6 +421,15 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
     if (caseState?.status === 'exited') dispatch({ type: 'case', caseId, action: { type: 'reopen' } });
   };
 
+  // Prośba spoza czatu (przycisk na innym ekranie) zaczyna nową rozmowę, żeby nie mieszała się ze starą
+  // (np. karta mandatu z prowadzonej sprawy pod odpowiedzią o zgubionym prawie jazdy). Stara idzie do historii, z „Cofnij”.
+  const startFresh = () => {
+    if (!chat.length) return null;
+    const id = makeId(Math.random);
+    dispatch({ type: 'chatNew', id, at: now.toISOString() });
+    return id;
+  };
+
   // „Załatw z asystentem”: agent zaczyna sam (bez dymka człowieka). Raz, także w StrictMode.
   const started = useRef(false);
   useEffect(() => {
@@ -372,6 +437,8 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
     if (!def || def.personaId !== persona.id || started.current) return;
     started.current = true;
     const at = now.toISOString();
+    // Ta sama sprawa prowadzona już w bieżącej rozmowie: zostaje w niej.
+    const archived = guideCaseId(chat) === def.id ? null : startFresh();
     const caseState = personaState.cases[def.id] ?? initialCaseState(def);
     openCase(def.id);
     const opened = caseState.status === 'new' ? { ...caseState, status: 'draft' as const } : caseState;
@@ -379,6 +446,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
       id: `intro:${def.id}:${chat.length}`, role: 'assistant', at,
       text: guideIntro(def, opened, persona, now, t.lang), agent: { kind: 'intro', caseId: def.id },
     } });
+    if (archived) setUndo({ id: archived, back: false });
     // Celowo tylko przy wejściu na ekran.
   }, []);
 
@@ -393,7 +461,9 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   useEffect(() => {
     if (p.ask && !asked.current) {
       asked.current = true;
-      send(p.ask);
+      const archived = startFresh();
+      send(p.ask, archived !== null);
+      if (archived) setUndo({ id: archived, back: false });
     }
     // Celowo tylko przy wejściu na ekran.
   }, []);
@@ -473,11 +543,18 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
       <NavBar
         title={t('Asystent AI')}
         onClose={close}
-        trailing={chat.length ? (
-          <button type="button" className="chat-clear" aria-label={t('Nowa rozmowa')} onClick={clear}>
-            {t('Nowa')}
-          </button>
-        ) : null}
+        trailing={<>
+          {personaState.chats.length ? (
+            <button type="button" className="n-circ glass chat-btn" aria-label={t('Historia rozmów')} onClick={() => setPanel('history')}>
+              <Icon name="chatHistory" />
+            </button>
+          ) : null}
+          {chat.length ? (
+            <button type="button" className="n-circ glass chat-btn" aria-label={t('Nowa rozmowa')} onClick={clear}>
+              <Icon name="chatNew" />
+            </button>
+          ) : null}
+        </>}
       />
       <div className="assistant-scroll" ref={scrollRef} onScroll={({ currentTarget }) => {
         const { scrollHeight, scrollTop, clientHeight } = currentTarget;
@@ -496,7 +573,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
 
         {chat.length === 0 ? (
           <div className="chat-hello">
-            <span className="ai-orb chat-hello-orb"><AssistantFace /></span>
+            <span className="ai-orb chat-hello-orb"><AssistantFace alive /></span>
             <h2>{t('W czym pomóc?')}</h2>
             <p>{t(AI_NOTE)}</p>
           </div>
@@ -512,7 +589,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
         ) : null}
 
         <div className="chat-log" role="log" aria-live="polite" aria-label={t('Rozmowa z asystentem')}>
-          {chat.map((m) => m.agent && (m.agent.kind === 'step' || m.agent.kind === 'consent') ? (
+          {chat.map((m) => m.agent && (m.agent.kind === 'step' || m.agent.kind === 'consent' || m.agent.kind === 'exit' || m.agent.kind === 'paused') ? (
             <GuideMessage key={m.id} m={m} latest={activeGuideId(chat, m.agent.caseId) === m.id}
               onOpenCase={(caseId) => act({ kind: 'openCase', caseId, label: '' })} />
           ) : m.agent?.kind === 'payment' ? (
@@ -529,9 +606,18 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
 
       <form className="chat-compose" onSubmit={onSubmit}>
         {undo ? (
-          <div className="chat-undo" role="status">
-            <span>{t('Rozmowa wyczyszczona.')}</span>
-            <button type="button" onClick={restore}>{t('Cofnij')}</button>
+          // Kliknięcie w dymek go zamyka (myszą i palcem); z klawiatury przycisk ✕.
+          <div className={undo.leaving ? 'chat-undo out' : 'chat-undo'} role="status" onClick={dismissUndo}>
+            <span>{t('Poprzednia rozmowa jest w historii.')}</span>
+            {undo.back ? <button type="button" onClick={(e) => { e.stopPropagation(); restore(); }}>{t('Cofnij')}</button> : null}
+            <button type="button" className="chat-undo-x" aria-label={t('Zamknij')}><Icon name="close" /></button>
+          </div>
+        ) : null}
+        {micNote ? (
+          <div className="chat-note" role="status">
+            <span className="chat-note-ic"><Icon name="micOff" /></span>
+            <p><b>{t(micNote.title)}</b> {t(micNote.hint)}</p>
+            <button type="button" aria-label={t('Zamknij')} onClick={() => setMicNote(null)}><Icon name="close" /></button>
           </div>
         ) : null}
         {chips.length ? (
@@ -540,12 +626,17 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
             {chips.map((s) => (
               // Podpowiedź wysyła pytanie bez otwierania klawiatury.
               <button key={s} type="button" className={agentAsk(s) ? 'ai-edge' : undefined} onClick={() => send(t(s))}>
-                {agentAsk(s) ? <Icon name="spark" /> : null}{t(s)}
+                <Icon name={TIP_ICON[matchRule(inputOf(s))]} />{t(s)}
               </button>
             ))}
           </div>
         ) : null}
         <div className="chat-field">
+          {tips.length ? (
+            <button type="button" className="chat-tips" aria-label={t('Podpowiedzi')} onClick={() => setPanel('tips')}>
+              <Icon name="tips" />
+            </button>
+          ) : null}
           <label className="sr-only" htmlFor="chat-input">{t('Twoje pytanie')}</label>
           <textarea
             id="chat-input"
@@ -557,11 +648,48 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
           />
-          <button type="submit" className="chat-send" aria-label={t('Wyślij')} disabled={!draft.trim() || waiting}>
-            <Icon name="send" />
-          </button>
+          {mic ? (
+            <button type="button" className={`chat-mic${dictating ? ' on' : ''}`} aria-pressed={dictating}
+              aria-label={t(dictating ? 'Zatrzymaj dyktowanie' : 'Dyktuj')} onClick={dictate}>
+              <Icon name={dictating ? 'stop' : 'mic'} />
+            </button>
+          ) : null}
+          {/* Jak w ChatGPT: puste pole zamiast „Wyślij” ma rozmowę głosową. */}
+          {mic && !draft.trim() && !dictating ? (
+            <button type="button" className="chat-send" aria-label={t('Rozmowa głosowa')} onClick={() => setPanel('voice')}>
+              <Icon name="voice" />
+            </button>
+          ) : (
+            <button type="submit" className="chat-send" aria-label={t('Wyślij')} disabled={!draft.trim() || waiting}>
+              <Icon name="send" />
+            </button>
+          )}
         </div>
       </form>
+      {panel === 'voice' ? <VoiceMode last={last} onSend={send} onClose={() => { setPanel(null); focusField(); }} /> : null}
+      {panel === 'tips' ? (
+        <Sheet title={t('Podpowiedzi')} onClose={() => setPanel(null)}>
+          <Group>
+            {tips.map((s) => (
+              <Row key={s} icon={{ name: TIP_ICON[matchRule(inputOf(s))], tint: 'violet' }} title={t(s)} onClick={() => { setPanel(null); send(t(s)); }} />
+            ))}
+          </Group>
+        </Sheet>
+      ) : null}
+      {panel === 'history' ? (
+        <Sheet title={t('Historia rozmów')} onClose={() => setPanel(null)}>
+          <Group>
+            {personaState.chats.map((c) => {
+              const at = new Date(c.at);
+              return (
+                <Row key={c.id} icon={{ name: 'history', tint: 'blue' }} title={fillTemplate(t(c.title), now, t.lang)} chevron
+                  subtitle={`${formatShort(at, t.lang)}, ${at.toLocaleTimeString(t.lang, { hour: '2-digit', minute: '2-digit' })}`}
+                  onClick={() => { setPanel(null); openChat(c.id); }} />
+              );
+            })}
+          </Group>
+        </Sheet>
+      ) : null}
     </div>
     </div>
   );

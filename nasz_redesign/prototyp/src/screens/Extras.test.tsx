@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { Shell } from '../shell/Shell';
 import { DocumentScreen } from './DocumentScreen';
-import { renderWithApp, storageWithSentCase } from '../test/render';
+import { renderWithApp, storageWithSentCase, pickTip } from '../test/render';
 
 const now = new Date(2026, 10, 17, 9, 41);
 
@@ -16,7 +16,7 @@ test('numer VIN da się skopiować jednym dotknięciem', async () => {
 test('odpowiedź asystenta można ocenić i skopiować', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
-  await user.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
+  await pickTip(user, 'Co to za pismo z Urzędu Skarbowego?');
   const log = screen.getByRole('log');
   const up = await within(log).findByRole('button', { name: 'Pomocna odpowiedź' });
   expect(within(log).getByRole('button', { name: 'Skopiuj odpowiedź' })).toBeInTheDocument();

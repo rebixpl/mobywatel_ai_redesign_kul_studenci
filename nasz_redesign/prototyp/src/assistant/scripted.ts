@@ -3,10 +3,11 @@ import { SERVICES } from '../domain/services';
 import type { CaseDef, DocKind, DocumentDef, Persona, Source, Tone } from '../domain/types';
 import { dueTone } from '../domain/caseSelectors';
 import { DICT, plural, translate, type Lang, type Vars } from '../i18n';
-import { addDays, formatShort, relativeDue } from '../lib/dates';
+import { addDays, daysUntil, formatShort, relativeDue } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
 import { formatPLN } from '../lib/text';
-import { hasKeyword, matchRule, startCase, zusItem } from './rules';
+import { docKindOf, hasKeyword, matchRule, startCase, zusItem } from './rules';
+import { docHelp, STUDENT_DISCOUNTS, type DocAction } from '../domain/docHelp';
 import type { AnswerStat, StatRow } from './types';
 import { guideCaseId, guideIntro } from './guide';
 import { initialCaseState } from '../domain/caseEngine';
@@ -68,7 +69,8 @@ function day(now: Date, days: number, lang: Lang): string {
 }
 
 function formatSources(sources: Source[], fill: (text: string) => string): Source[] {
-  return sources.map((s) => ({ ...s, label: fill(s.label), detail: s.detail && fill(s.detail) }));
+  // `short` jest tylko na kafelki karty sprawy; w wiadomości źródło ma pełną nazwę.
+  return sources.map(({ short: _short, ...s }) => ({ ...s, label: fill(s.label), detail: s.detail && fill(s.detail) }));
 }
 
 function caseReply(rule: 'case-what' | 'case-ignore' | 'case-how', input: AssistantInput, tr: Tr, lang: Lang): Draft {
@@ -107,14 +109,6 @@ function pointsReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
     actions: [{ kind: 'openService', serviceId: 'punkty-karne', label: tr('Przejdź do usługi: Punkty karne') }],
     stat: { kind: 'meter', value: n, max, tone },
   };
-}
-
-/** Dni od dziś do daty „DD.MM.RRRR” (bez daty w tej postaci: undefined). */
-function daysUntil(date: string, now: Date): number | undefined {
-  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(date);
-  if (!m) return undefined;
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime() - start.getTime()) / 864e5);
 }
 
 /** Ważność (dokument, OC, karta): w ciągu 30 dni bursztynowo, do 7 dni czerwono; „zostało X dni” tylko w ostatnim roku. */
@@ -277,6 +271,14 @@ function qrReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   };
 }
 
+/** Odpowiedź z tej samej treści co arkusz pod dokumentem: tytuł i kroki, każdy w jednej linii. */
+function helpReply(kind: DocKind, action: DocAction, tr: Tr): Draft {
+  const help = docHelp(kind, action);
+  if (!help) return { text: tr(NO_ANSWER), sources: [], actions: [] };
+  const text = [`${tr(help.title)}:`, ...help.steps.map((s) => `• ${tr(s.title)}. ${tr(s.subtitle)}.`), ...(help.note ? [tr(help.note)] : [])].join('\n');
+  return { text, sources: [{ label: 'gov.pl', icon: 'globe' }], actions: [] };
+}
+
 /** Prośba o zapłatę składek: karta zgody w czacie, chyba że już zapłacone albo nie ma czego płacić. */
 function zusPayReply(input: AssistantInput, tr: Tr): Draft {
   const item = zusItem(input.persona);
@@ -335,15 +337,26 @@ function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
       return zusPayReply(input, tr);
     case 'zus':
       return zusReply(input, tr, lang);
-    case 'lost':
-      if (input.text.toLowerCase().includes('legitymac') || doc(input.persona, input.context?.documentId ?? '')?.kind === 'legitymacja') {
-        return {
-          text: tr('Legitymacji studenckiej nie zastrzega się w mObywatelu. Zgubioną plastikową legitymację zgłoś w dziekanacie, a mLegitymacja w telefonie działa dalej.'),
-          sources: [],
-          actions: [],
-        };
-      }
+    case 'lost': {
+      // Bez nazwy dokumentu („zgubiłem portfel”): ogólna rada; z dokumentem te same kroki co w arkuszu „Zgubiony?”.
+      const kind = docKindOf(normalize(polishText(lang, input.text)), input);
+      if (kind) return helpReply(kind, 'lost', tr);
       return { text: tr('Najpierw zastrzeż dokument i PESEL. Zrobisz to w każdym urzędzie gminy albo w swoim banku.'), sources: [], actions: [] };
+    }
+    case 'renew':
+      return helpReply(docKindOf(normalize(polishText(lang, input.text)), input)!, 'renew', tr);
+    case 'sell':
+    case 'crash':
+    case 'pesel':
+      return helpReply('pojazd', rule, tr);
+    case 'student-discounts': {
+      const card = input.persona.documents.find((d) => d.kind === 'legitymacja');
+      return {
+        text: [tr('Z ustawy, w całym kraju:'), ...STUDENT_DISCOUNTS.map((s) => `• ${tr(s.title)}: ${tr(s.subtitle)}`)].join('\n'),
+        sources: [{ label: tr('Ulgi z ustawy'), icon: 'book' }],
+        actions: card ? [{ kind: 'openDocument', documentId: card.id, label: tr('Ulgi studenckie'), discounts: true }] : [],
+      };
+    }
     case 'sms':
       return { text: tr('Nie klikaj linków z wiadomości. Podejrzany SMS przekaż bezpłatnie na numer 8080, do zespołu CERT Polska.'), sources: [], actions: [] };
     case 'hello':

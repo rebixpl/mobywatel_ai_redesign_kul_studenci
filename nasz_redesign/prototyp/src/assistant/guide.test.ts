@@ -4,7 +4,7 @@ import { PERSONAS } from '../domain/personas';
 import type { CaseDef, CaseState } from '../domain/types';
 import type { ChatMessage } from '../state/types';
 import { happyAnswer } from '../test/render';
-import { activeGuideId, guideCaseId, guideIntro, heroAgentLine, isGuideAnswer, nextGuideMessage } from './guide';
+import { activeGuideId, guideCaseId, guideIntro, heroQuestions, isGuideAnswer, nextGuideMessage } from './guide';
 import type { AgentRef } from './types';
 
 const now = new Date(2026, 10, 17, 9, 41);
@@ -24,6 +24,25 @@ describe.each(Object.values(CASES).map((d) => [d.id, d] as const))('%s', (_id, d
     const text = guideIntro(def, started(def), persona, now, 'pl');
     expect(text.match(/✓/g)?.length ?? 0).toBe(def.review.filter((r) => !r.editStepId).length);
     expect(text.match(/○/g)?.length).toBe(def.steps.length);
+  });
+
+  test('po „nie” w potwierdzeniu: wiadomość co dalej, a „Wróć do pytania” pyta jeszcze raz', () => {
+    const at = def.steps.findIndex((st) => st.kind === 'confirm');
+    expect(at).toBeGreaterThanOrEqual(0);
+    const stepId = def.steps[at]!.id;
+    let s = started(def);
+    for (let i = 0; i < at; i++) s = answer(def, s, i);
+    s = caseReducer(def, s, { type: 'answer', stepId, answer: { kind: 'confirm', value: false }, at: AT });
+    expect(s.status).toBe('exited');
+    const chat = [bot({ kind: 'step', caseId: def.id, stepId }), human('nie', { kind: 'answer', caseId: def.id, stepId })];
+    const exit = nextGuideMessage(def, s, chat, now, 'pl');
+    expect(exit?.agent).toEqual({ kind: 'exit', caseId: def.id, stepId });
+    const withExit = [...chat, bot(exit!.agent, 'e')];
+    expect(nextGuideMessage(def, s, withExit, now, 'pl')).toBeNull();
+    expect(activeGuideId(withExit, def.id)).toBe('e');
+    const back = caseReducer(def, s, { type: 'reopen' });
+    expect(nextGuideMessage(def, back, [...withExit, human('Wróć do pytania', { kind: 'answer', caseId: def.id, stepId })], now, 'pl')?.agent)
+      .toEqual({ kind: 'step', caseId: def.id, stepId });
   });
 
   test('kolejne wiadomości: krok po kroku, potem karta zgody', () => {
@@ -80,6 +99,13 @@ test('po odłożeniu kroku prowadzenie stoi do następnej wiadomości człowieka
   expect(nextGuideMessage(jan, s, chat, now, 'pl')?.agent).toEqual({ kind: 'step', caseId: jan.id, stepId: jan.steps[0]!.id });
 });
 
+test('po odłożeniu przycisk „Wracam do pytania” wraca do bieżącego kroku bez pisania', () => {
+  const s = started(jan);
+  const paused = bot({ kind: 'paused', caseId: jan.id });
+  const back = human('Wracam do pytania', { kind: 'answer', caseId: jan.id, stepId: jan.steps[0]!.id });
+  expect(nextGuideMessage(jan, s, [paused, back], now, 'pl')?.agent).toEqual({ kind: 'step', caseId: jan.id, stepId: jan.steps[0]!.id });
+});
+
 test('ten sam stan i czat dają to samo id', () => {
   const s = started(jan);
   const chat = [bot({ kind: 'intro', caseId: jan.id }, 'i')];
@@ -100,26 +126,23 @@ test('guideCaseId i isGuideAnswer', () => {
   expect(isGuideAnswer(human('x'))).toBe(false);
 });
 
-test('activeGuideId: po odłożeniu sprawy żaden dymek nie jest aktywny', () => {
+test('activeGuideId: po odłożeniu sprawy aktywna jest tylko wiadomość o szkicu', () => {
   const a = bot({ kind: 'step', caseId: jan.id, stepId: jan.steps[0]!.id }, 'a');
-  expect(activeGuideId([a, bot({ kind: 'paused', caseId: jan.id })], jan.id)).toBeUndefined();
+  expect(activeGuideId([a, bot({ kind: 'paused', caseId: jan.id }, 'p')], jan.id)).toBe('p');
 });
 
-describe('heroAgentLine', () => {
-  const JAN_HAS = 'Asystent ma fakturę FV 114/2026 i szkic wyjaśnienia.';
-  test('Jan przed startem: co agent ma i ile pytań zostało', () =>
-    expect(heroAgentLine(jan, initialCaseState(jan), 'pl')).toBe(`${JAN_HAS} Zostały 4 pytania.`));
+describe('heroQuestions', () => {
+  test('Jan przed startem: ile pytań zostało i ile to potrwa', () =>
+    expect(heroQuestions(jan, initialCaseState(jan), 'pl')).toBe('Zostały 4 pytania · ok. 2 min'));
   test('po odpowiedzi liczba pytań spada, odmiana też', () => {
-    expect(heroAgentLine(jan, answer(jan, started(jan), 0), 'pl')).toBe(`${JAN_HAS} Zostały 3 pytania.`);
+    expect(heroQuestions(jan, answer(jan, started(jan), 0), 'pl')).toBe('Zostały 3 pytania · ok. 2 min');
     const oneLeft = [0, 1, 2].reduce((s, i) => answer(jan, s, i), started(jan));
-    expect(heroAgentLine(jan, oneLeft, 'pl')).toBe(`${JAN_HAS} Zostało 1 pytanie.`);
+    expect(heroQuestions(jan, oneLeft, 'pl')).toBe('Zostało 1 pytanie · ok. 1 min');
   });
   test('po wysłaniu nic', () => {
     const sent = caseReducer(jan, allAnswered(jan), { type: 'submit', at: AT, online: true, submissionId: 's', reference: 'R/1' });
-    expect(heroAgentLine(jan, sent, 'pl')).toBeNull();
+    expect(heroQuestions(jan, sent, 'pl')).toBeNull();
   });
-  test('po angielsku przetłumaczona', () =>
-    expect(heroAgentLine(jan, initialCaseState(jan), 'en')).toBe('The assistant has invoice FV 114/2026 and a draft explanation. 4 questions left.'));
-  test.each(Object.values(CASES).map((d) => [d.id, d] as const))('%s ma linijkę przed startem', (_id, def) =>
-    expect(heroAgentLine(def, initialCaseState(def), 'pl')).toMatch(/^Asystent ma .+\. Zosta(ło|ły) \d+ pyta/));
+  test('po angielsku przetłumaczone', () =>
+    expect(heroQuestions(jan, initialCaseState(jan), 'en')).toBe('4 questions left · about 2 min'));
 });

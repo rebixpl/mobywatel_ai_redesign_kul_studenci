@@ -23,6 +23,17 @@ test('zapis i odczyt zachowuje szkic, a nie nawigację', () => {
   expect(back.personaId).toBe('marta');
 });
 
+test('archiwum Skrzynki i schowane przypomnienia przeżywają odświeżenie', () => {
+  const st = mem();
+  let s = initialAppState('marta');
+  s = appReducer(s, { type: 'archiveLetter', letterId: 'pismo-1', archived: true });
+  s = appReducer(s, { type: 'hideItem', itemId: 'marta-oc' });
+  saveState(st, s);
+  const back = loadState(st)!;
+  expect(back.byPersona.marta.archivedLetters).toEqual(['pismo-1']);
+  expect(back.byPersona.marta.hiddenItems).toEqual(['marta-oc']);
+});
+
 test('uszkodzony zapis i zła wersja dają null', () => {
   const st = mem();
   st.setItem(STORAGE_KEY, '{nie json');

@@ -2,7 +2,7 @@ import { act, screen, within } from '@testing-library/react';
 import { CaseScreen } from '../screens/CaseScreen';
 import { FlowScreen } from '../screens/FlowScreen';
 import { Shell } from '../shell/Shell';
-import { renderWithApp, setLangForTest, storageWithDraft } from '../test/render';
+import { renderWithApp, setLangForTest, storageWithDraft, pickTip } from '../test/render';
 
 const now = new Date(2026, 10, 17, 9, 41);
 
@@ -41,7 +41,7 @@ test('podpowiedź asystenta po angielsku daje tę samą regułę i angielską od
   await user.click(screen.getByRole('button', { name: 'Assistant' }));
   expect(screen.getByText('You are talking to artificial intelligence. It can make mistakes, and you confirm any payment or submission separately.')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'How can I help?' })).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'How many penalty points do I have?' }));
+  await pickTip(user, 'How many penalty points do I have?');
   const log = screen.getByRole('log');
   expect(await within(log).findByText(/You have 3 penalty points\. During the probation period the limit is 20 points\./)).toBeInTheDocument();
   expect(within(log).getByRole('button', { name: 'Go to the service: Penalty points' })).toBeInTheDocument();
@@ -59,13 +59,13 @@ test('po ukraińsku ekran sprawy i podpowiedź asystenta', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   act(() => setLangForTest('uk'));
   await user.click(screen.getByRole('button', { name: 'Асистент' }));
-  await user.click(screen.getByRole('button', { name: 'Що це за лист з податкової?' }));
+  await pickTip(user, 'Що це за лист з податкової?');
   const log = screen.getByRole('log');
   // Termin stoi na karcie nad odpowiedzią (podpis i data po ukraińsku), nie w zdaniu.
   await vi.waitFor(() => expect(log.querySelector('.chat-stat')).toHaveTextContent(/Термін\s*пн\s23\.11/), { timeout: 3000 });
   await user.click(within(log).getByRole('button', { name: 'Відкрити справу' }));
   expect(screen.getByRole('button', { name: 'Запитати про цю справу…' })).toBeInTheDocument();
-  expect(screen.getByText('Термін')).toBeInTheDocument();
+  expect(screen.getByText(/^Термін: /)).toBeInTheDocument();
 });
 
 test('po angielsku przyciski odpowiedzi są przetłumaczone, pytanie zostaje po polsku', () => {

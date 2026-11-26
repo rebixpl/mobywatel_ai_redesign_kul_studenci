@@ -4,7 +4,7 @@ import { Icon } from './Icon';
 import { STAGE_TEXT } from './stageText';
 
 export function Timeline(p: {
-  stages: { label: string; note?: string; state: 'done' | 'now' | 'todo'; action?: ReactNode }[];
+  stages: { label: string; note?: ReactNode; state: 'done' | 'now' | 'todo'; action?: ReactNode }[];
 }) {
   const t = useT();
   return (

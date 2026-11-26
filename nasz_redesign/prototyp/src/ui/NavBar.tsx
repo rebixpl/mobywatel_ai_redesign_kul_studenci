@@ -18,7 +18,7 @@ export function NavBar(p: { title: string; large?: boolean; onBack?: () => void;
       ) : (
         <span />
       )}
-      {p.large ? <h1 className="n-lt" tabIndex={-1}>{p.title}</h1> : (
+      {p.large ? <><h1 className="n-lt" tabIndex={-1}>{p.title}</h1>{p.trailing ? <span className="n-nav-trail">{p.trailing}</span> : null}</> : (
         <>
           <p className="n-nav-title">{p.title}</p>
           <span className="n-nav-trail">{p.trailing}</span>

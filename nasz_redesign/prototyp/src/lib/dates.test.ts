@@ -1,4 +1,4 @@
-import { addDays, formatShort, formatLong, formatNumeric, relativeDue, relativeAgo, relativeSince, monthName, countdown, monthShort, ageOn, yearsText } from './dates';
+import { addDays, formatShort, formatLong, formatNumeric, relativeDue, relativeAgo, relativeSince, monthName, countdown, monthShort, ageOn, yearsText, daysUntil } from './dates';
 
 const now = new Date(2026, 10, 17, 9, 41); // wt. 17.11.2026
 
@@ -65,4 +65,12 @@ test('wiek z daty urodzenia: urodziny w tym roku jeszcze nie minęły albo już 
   expect(ageOn('17.11.2008', now)).toBe(18);
   expect([1, 22, 35, 43].map((n) => yearsText(n))).toEqual(['1 rok', '22 lata', '35 lat', '43 lata']);
   expect(yearsText(35, 'en')).toBe('35 years');
+});
+
+test('daysUntil: dni do daty dd.mm.rrrr, inna postać daje undefined', () => {
+  const at = new Date(2026, 10, 26, 13, 0);
+  expect(daysUntil('26.11.2026', at)).toBe(0);
+  expect(daysUntil('01.12.2026', at)).toBe(5);
+  expect(daysUntil('20.11.2026', at)).toBe(-6);
+  expect(daysUntil('1.12.2026', at)).toBeUndefined();
 });

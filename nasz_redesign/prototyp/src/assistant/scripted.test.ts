@@ -3,6 +3,7 @@ import type { PersonaId } from '../domain/types';
 import { initialAppState } from '../state/appReducer';
 import type { AssistantContext } from '../state/types';
 import { DOC_SUGGESTIONS, matchRule } from './rules';
+import { docHelp, docQuestion, type DocAction } from '../domain/docHelp';
 import { scriptedProvider } from './scripted';
 import type { AssistantInput } from './types';
 
@@ -118,8 +119,27 @@ test('KDR: ważność karty rodzica i dzieci, przedłużenie i ulgi', async () =
 
 test('zgubiona legitymacja: zgłoszenie na uczelni, nie zastrzeganie', async () => {
   const r = await scriptedProvider.reply(base('kacper', 'Co zrobić, gdy zgubię legitymację?'));
-  expect(r.text).toMatch(/nie zastrzega się w mObywatelu/);
+  expect(r.text).toMatch(/dziekanacie/);
   expect(r.actions).toEqual([]);
+});
+
+test('pytanie z „Zapytaj asystenta” w arkuszu pod dokumentem dostaje te same kroki co arkusz', async () => {
+  const actions: (DocAction | 'discounts')[] = ['lost', 'renew', 'pesel', 'crash', 'sell', 'discounts'];
+  // Bez Ewy: jej „Nowy dowód” otwiera jej sprawę, nie arkusz.
+  for (const p of ['jan', 'kacper', 'marta'] as const) {
+    for (const d of PERSONAS[p].documents) {
+      for (const a of actions) {
+        if (a === 'renew' && d.kind === 'pojazd') continue;
+        if (a === 'discounts' && d.kind !== 'legitymacja' && d.kind !== 'kdr') continue;
+        const input = base(p, docQuestion(d.kind, a), { documentId: d.id });
+        const r = await scriptedProvider.reply(input);
+        expect([p, d.kind, a, matchRule(input)]).not.toContain('fallback');
+        const help = a === 'discounts' ? undefined : docHelp(d.kind, a);
+        // KDR: przedłużenie ma własną, dłuższą odpowiedź (z datą karty, która kończy się najwcześniej).
+        if (help && !(d.kind === 'kdr' && a === 'renew')) expect(r.text).toContain(help.steps[0]!.title);
+      }
+    }
+  }
 });
 
 test.each([

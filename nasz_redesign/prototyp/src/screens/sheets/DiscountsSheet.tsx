@@ -1,12 +1,13 @@
 import type { IconName, Tint } from '../../domain/types';
 import { useT } from '../../i18n/useT';
 import { useApp } from '../../state/AppProvider';
-import { Button } from '../../ui/Button';
 import { Group } from '../../ui/Group';
 import { Icon } from '../../ui/Icon';
 import { Row } from '../../ui/Row';
 import { Sheet } from '../../ui/Sheet';
 import { useNav } from '../useNav';
+import { STUDENT_DISCOUNTS } from '../../domain/docHelp';
+import { AskAssistant } from './DocActionSheet';
 
 type Item = { icon: IconName; tint: Tint; title: string; subtitle: string };
 
@@ -17,14 +18,6 @@ const LAW: Item[] = [
   { icon: 'tree', tint: 'green', title: 'Parki narodowe', subtitle: 'Wstęp bezpłatny' },
 ];
 
-/** Ulgi studenckie z ustaw (o ulgowych przejazdach, Prawo o szkolnictwie wyższym, o muzeach). */
-const STUDENT: Item[] = [
-  { icon: 'train', tint: 'blue', title: 'Przejazdy koleją', subtitle: 'Bilety 51% taniej, do ukończenia 26 lat' },
-  { icon: 'car', tint: 'violet', title: 'Autobusy międzymiastowe', subtitle: 'Bilet miesięczny 51% taniej, do ukończenia 26 lat' },
-  { icon: 'ticket', tint: 'teal', title: 'Komunikacja miejska', subtitle: 'Bilety 50% taniej, bez limitu wieku' },
-  { icon: 'book', tint: 'green', title: 'Muzea państwowe', subtitle: 'Bilet ulgowy' },
-];
-
 /** Zniżki partnerów do pokazu, bez prawdziwych firm; podpis zaczyna się małą literą, bo stoi po nazwie miasta. Pełna lista jest w Emp@tii. */
 const PARTNERS: Item[] = [
   { icon: 'ticket', tint: 'violet', title: 'Muzeum regionalne', subtitle: 'bilet rodzinny 50% taniej' },
@@ -33,20 +26,19 @@ const PARTNERS: Item[] = [
 ];
 
 /** Zniżki do dokumentu: dla rodziny przy KDR, ulgi studenckie przy legitymacji. Na dole Kod QR do okazania. */
-export function DiscountsSheet({ documentId, relative }: { documentId: string; relative?: number }) {
+export function DiscountsSheet({ documentId }: { documentId: string; relative?: number }) {
   const t = useT();
   const nav = useNav();
   const { persona } = useApp();
-  const qr = <Button icon="qr" onClick={() => nav.sheet({ name: 'documentQr', documentId, relative, back: { name: 'discounts', documentId, relative }, via: 'push' })}>{t('Pokaż kod QR')}</Button>;
   if (persona.documents.find((d) => d.id === documentId)?.kind === 'legitymacja') {
     return (
       <Sheet title={t('Ulgi studenckie')} onClose={nav.closeSheet}>
         <Group label={t('Ulgi z ustawy')}>
-          {STUDENT.map((item) => (
+          {STUDENT_DISCOUNTS.map((item) => (
             <Row key={item.title} icon={{ name: item.icon, tint: item.tint }} title={t(item.title)} subtitle={t(item.subtitle)} />
           ))}
         </Group>
-        {qr}
+        <AskAssistant documentId={documentId} kind="legitymacja" action="discounts" />
       </Sheet>
     );
   }
@@ -68,7 +60,7 @@ export function DiscountsSheet({ documentId, relative }: { documentId: string; r
           <Icon name="globe" />{t('Pełna lista w Emp@tii')}
         </a>
       </p>
-      {qr}
+      <AskAssistant documentId={documentId} kind="kdr" action="discounts" />
     </Sheet>
   );
 }

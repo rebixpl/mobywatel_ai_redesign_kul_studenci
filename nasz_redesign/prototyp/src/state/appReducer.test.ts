@@ -8,7 +8,7 @@ test('stan początkowy', () => {
   expect(s.nav).toEqual({ tab: 'today', stack: [], sheet: null });
   expect(s.byPersona.marta.readLetters).toEqual(['marta-decyzja-podatkowa']);
   expect(s.byPersona.ewa.cases['ewa-dowod']!.status).toBe('new');
-  expect(s.settings).toEqual({ contrast: false, largeText: false, simulateOffline: false, lang: 'pl', theme: 'auto' });
+  expect(s.settings).toEqual({ contrast: false, largeText: false, simulateOffline: false, lang: 'pl', theme: 'auto', docLayout: 'karuzela' });
 });
 
 test('zmiana osoby zeruje nawigację i nie rusza szkiców', () => {
@@ -80,4 +80,25 @@ test('payItem dopisuje raz, reset osoby czyści; chatAppend z tym samym id dodaj
   expect(s.byPersona.jan.chat).toHaveLength(1);
   s = appReducer(s, { type: 'resetPersona' });
   expect(s.byPersona.jan.paid).toEqual([]);
+});
+
+test('historia rozmów: „Nowa” odkłada bieżącą z tytułem pierwszego pytania, otwarcie zamienia miejscami, zostaje najwyżej 20', () => {
+  let s = initialAppState('marta');
+  s = appReducer(s, { type: 'chatNew', id: 'empty', at });
+  expect(s.byPersona.marta.chats).toEqual([]);
+  s = appReducer(s, { type: 'chatAppend', message: { id: 'a1', role: 'user', text: 'Kiedy kończy się OC?', at } });
+  s = appReducer(s, { type: 'chatAppend', message: { id: 'a2', role: 'assistant', text: 'Za 12 dni.', at } });
+  s = appReducer(s, { type: 'chatNew', id: 'c1', at });
+  expect(s.byPersona.marta.chat).toEqual([]);
+  expect(s.byPersona.marta.chats.map((c) => [c.id, c.title, c.messages.length])).toEqual([['c1', 'Kiedy kończy się OC?', 2]]);
+  s = appReducer(s, { type: 'chatAppend', message: { id: 'b1', role: 'user', text: 'Ile mam punktów?', at } });
+  s = appReducer(s, { type: 'chatOpen', id: 'c1', newId: 'c2', at });
+  expect(s.byPersona.marta.chat.map((m) => m.id)).toEqual(['a1', 'a2']);
+  expect(s.byPersona.marta.chats.map((c) => c.title)).toEqual(['Ile mam punktów?']);
+  for (let i = 0; i < 25; i++) {
+    s = appReducer(s, { type: 'chatAppend', message: { id: `x${i}`, role: 'user', text: `pytanie ${i}`, at } });
+    s = appReducer(s, { type: 'chatNew', id: `n${i}`, at });
+  }
+  expect(s.byPersona.marta.chats).toHaveLength(20);
+  expect(s.byPersona.marta.chats[0]!.id).toBe('n24');
 });

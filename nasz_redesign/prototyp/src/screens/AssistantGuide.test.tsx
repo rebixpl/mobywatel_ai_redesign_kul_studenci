@@ -1,4 +1,5 @@
 import { act, screen, within } from '@testing-library/react';
+import { FACE_ID_MS } from '../ui/FaceId';
 import { CASES } from '../domain/cases';
 import type { CaseDef } from '../domain/types';
 import { Shell } from '../shell/Shell';
@@ -103,7 +104,7 @@ test('zamknięcie asystenta w trakcie wysyłki: sprawa zostaje w sprawdzeniu, ka
     const button = document.querySelector<HTMLElement>('.hold-btn')!;
     const { fireEvent } = await import('@testing-library/react');
     fireEvent.keyDown(button, { key: 'Enter' });
-    await act(async () => { vi.advanceTimersByTime(1300); });
+    await act(async () => { vi.advanceTimersByTime(1300 + FACE_ID_MS); });
     act(() => dispatchForTest({ type: 'pop' }));
     await act(async () => { vi.advanceTimersByTime(2000); });
   } finally {
@@ -289,11 +290,15 @@ test('po zapłaceniu mandatu karta mówi „Zapłacone”, wynik wjeżdża na wi
     expect(card).toHaveClass('done');
     expect(into).toHaveBeenCalled();
     const more = within(screen.getByRole('group', { name: 'Możesz też zapytać' })).getAllByRole('button').map((b) => b.textContent);
-    expect(more).toEqual(['Ile mam punktów karnych?', 'Do kiedy ważna jest legitymacja?']);
+    expect(more).toEqual(['Ile mam punktów karnych?']);
     await user.click(screen.getByRole('button', { name: 'Nowa rozmowa' }));
     const start = within(screen.getByRole('group', { name: 'Przykładowe pytania' }));
     expect(start.queryByRole('button', { name: 'Przygotuj płatność mandatu' })).toBeNull();
     expect(start.queryByRole('button', { name: 'Jak zapłacić mandat?' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Podpowiedzi' }));
+    const tips = within(screen.getByRole('dialog'));
+    expect(tips.queryByRole('button', { name: 'Przygotuj płatność mandatu' })).toBeNull();
+    expect(tips.queryByRole('button', { name: 'Jak zapłacić mandat?' })).toBeNull();
   } finally {
     delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
   }

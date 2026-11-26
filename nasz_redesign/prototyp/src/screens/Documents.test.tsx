@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { DocumentsScreen } from './DocumentsScreen';
 import { DocumentScreen } from './DocumentScreen';
 import { Shell } from '../shell/Shell';
-import { renderWithApp } from '../test/render';
+import { dispatchForTest, pickTip, renderWithApp } from '../test/render';
 
 const now = new Date(2026, 10, 17, 9, 41);
 
@@ -169,14 +169,9 @@ test('KDR w szczegółach ma dane ze wzoru karty elektronicznej (z jawnym PESEL-
   expect(law.getByText('Parki narodowe')).toBeVisible();
   const partners = within(screen.getByRole('group', { name: 'Zniżki partnerów' }));
   expect(partners.getAllByText(/^Warszawa, /)).toHaveLength(3);
-  // Ze zniżki korzysta się, pokazując kod, więc arkusz prowadzi prosto do niego.
-  await user.click(discounts.getByRole('button', { name: 'Pokaż kod QR' }));
-  // Kod jest na chwilę: krzyżyk i Escape wracają do zniżek, więc osobna strzałka „Wstecz” byłaby zbędna.
-  expect(within(screen.getByRole('dialog', { name: 'Kod QR' })).queryByRole('button', { name: 'Wstecz' })).toBeNull();
-  await user.click(within(screen.getByRole('dialog', { name: 'Kod QR' })).getByRole('button', { name: 'Zamknij' }));
-  await user.click(within(await screen.findByRole('dialog', { name: 'Zniżki dla rodziny' })).getByRole('button', { name: 'Pokaż kod QR' }));
-  await user.keyboard('{Escape}');
-  expect(await screen.findByRole('dialog', { name: 'Zniżki dla rodziny' })).toBeVisible();
+  // Kod QR jest w kółku pod kartą, więc arkusz go nie powtarza; na dole tylko pomoc asystenta.
+  expect(discounts.queryByRole('button', { name: 'Pokaż kod QR' })).toBeNull();
+  expect(discounts.getByRole('button', { name: 'Zapytaj asystenta' })).toBeInTheDocument();
   await user.keyboard('{Escape}');
   // Zamiast danych spoza wzoru karty: „Moi bliscy”, jak w mObywatelu.
   expect(screen.queryByRole('group', { name: 'Dane dokumentu' })).toBeNull();
@@ -317,7 +312,7 @@ test('pole „Zapytaj o…” przy dokumencie otwiera asystenta z pytaniami o te
   expect(screen.queryByRole('button', { name: 'Zapytaj o ten dokument' })).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Zapytaj o Kartę Dużej Rodziny…' }));
   expect(screen.getByText('Pytasz o: Karta Dużej Rodziny')).toBeInTheDocument();
-  await user.click(within(screen.getByRole('group', { name: 'Przykładowe pytania' })).getByRole('button', { name: 'Do kiedy jest ważna karta?' }));
+  await pickTip(user, 'Do kiedy jest ważna karta?');
   expect(await within(screen.getByRole('log')).findByText(/Twoja karta jest ważna bezterminowo/)).toBeInTheDocument();
 });
 
@@ -328,7 +323,7 @@ test('odpowiedź o zniżkach ma listę z wyróżnionymi liczbami i przycisk do a
   await user.click(screen.getByRole('button', { name: /^Więcej: / }));
   await user.click(screen.getByRole('button', { name: /Pełna informacja/ }));
   await user.click(screen.getByRole('button', { name: 'Zapytaj o Kartę Dużej Rodziny…' }));
-  await user.click(within(screen.getByRole('group', { name: 'Przykładowe pytania' })).getByRole('button', { name: 'Jakie mam zniżki z kartą?' }));
+  await pickTip(user, 'Jakie mam zniżki z kartą?');
   const log = screen.getByRole('log');
   const button = await within(log).findByRole('button', { name: 'Znajdź zniżki' });
   // Punkty to prawdziwa lista (druga linia punktu z wcięciem), procenty wyróżnione.
@@ -359,19 +354,20 @@ test('mDowód ma w stopce karty status z zegarem i skrót Kod QR; pojazd ma w st
   // Sekcje jak w „Moich pojazdach”, a termin OC prowadzi do przypomnienia z ekranu Dziś.
   expect([...v.container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(
     ['Badanie techniczne', 'Ubezpieczenie OC', 'Dowód rejestracyjny', 'Dane pojazdu']);
-  // Kółko jest tylko wtedy, gdy prowadzi dokądś („mStłuczka” kończyła się na „niedostępna”).
-  expect([...v.container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Historia pojazdu', 'Sprawdź OC']);
+  // Cztery kółka; OC stoi już w danych auta, więc „Sprawdź OC” (lista aut z powrotem tutaj) tu nie wraca.
+  expect([...v.container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Historia pojazdu', 'Sprzedaż', 'mStłuczka', 'Zgubiony?']);
   const reminder = v.container.querySelector('.doc-reminder')!;
   expect(reminder).toHaveTextContent('Polisa w Warcie. Zwykle przedłuża się sama, jeśli jej nie wypowiesz.');
   // Okrągłe przyciski zaraz pod kartą, przypomnienie pod nimi.
   expect(reminder.compareDocumentPosition(v.container.querySelector('.n-short')!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
 });
 
-test('mDowód: data ważności tylko w stopce, bez kółek i wierszy prowadzących do „niedostępna”', () => {
+test('mDowód: data ważności tylko w stopce, cztery kółka i żadnych wierszy prowadzących do „niedostępna”', () => {
   const { container, unmount } = renderWithApp(<DocumentScreen documentId="mdowod" />, { persona: 'marta', now });
   expect(screen.queryByText('Dowód ważny do')).toBeNull();
   expect(screen.getAllByText(/20\.05\.2031/)).toHaveLength(1);
-  expect([...container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Kod QR']);
+  expect([...container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Kod QR', 'Zastrzeż PESEL', 'Nowy dowód', 'Zgubiony?']);
+  expect(container.querySelector('.n-short .off')).toBeNull();
   expect(screen.queryByRole('group', { name: 'Usługi' })).toBeNull();
   unmount();
   // U Kacpra w stopce prawa jazdy są punkty, więc „Ważne do” zostaje w danych.
@@ -390,7 +386,7 @@ test('mLegitymacja: pola jak we wzorze z aplikacji, flaga, numer albumu pod kart
   expect(face.querySelector('.n-flag')).not.toBeNull();
   expect(face.querySelector('.n-face-rp')).toBeNull();
   expect([...screen.getByRole('group', { name: 'Dane dokumentu' }).querySelectorAll('small')].map((s) => s.textContent)).toEqual(['Numer albumu']);
-  expect([...container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Kod QR', 'Ulgi studenckie']);
+  expect([...container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Kod QR', 'Ulgi studenckie', 'Przedłuż', 'Zgubiona?']);
   await user.click(screen.getByRole('button', { name: 'Ulgi studenckie' }));
   const sheet = within(await screen.findByRole('dialog', { name: 'Ulgi studenckie' }));
   expect(sheet.getByText('Przejazdy koleją')).toBeInTheDocument();
@@ -461,6 +457,94 @@ test('koniec karuzeli: wachlarz twoich kart w obecnej kolejności otwiera kolejn
   expect(fan()).toEqual(['mdowod', 'legitymacja', 'prawo-jazdy', 'pojazd']);
 });
 
+test('Dostosuj widok: karuzela domyślna, stos wysuwa kartę, lista i siatka otwierają dokument', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: 'Więcej: mDowód' }));
+  await user.click(screen.getByRole('button', { name: /Zmień kolejność/ }));
+  const pick = (name: string) => within(screen.getByRole('radiogroup', { name: 'Układ' })).getByRole('radio', { name: new RegExp(name) });
+  expect(pick('Karuzela')).toBeChecked();
+
+  await user.click(pick('Stos'));
+  expect(pick('Stos')).toBeChecked();
+  await user.click(screen.getByRole('button', { name: 'Zamknij' }));
+  expect(container.querySelector('.n-stack')).toBeNull();
+  expect(container.querySelector('.n-wfront')).toHaveTextContent('mDowód');
+  // Paski nad kartą rozkładają stos; dotknięcie karty kładzie ją na wierzch, składa stos i otwiera szczegóły, ✕ składa bez zmiany.
+  await user.click(screen.getByRole('button', { name: 'Pokaż wszystkie karty: 4' }));
+  await user.click(screen.getByRole('button', { name: /^mPrawo jazdy,/ }));
+  expect(screen.getByRole('heading', { level: 1, name: 'mPrawo jazdy' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /Wróć|Wstecz/ }));
+  expect(container.querySelector('.n-wfront')).toHaveTextContent('mPrawo jazdy');
+  expect(container.querySelector('.n-wallet.open')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Pokaż wszystkie karty: 4' }));
+  await user.click(screen.getByRole('button', { name: 'Złóż karty' }));
+  expect(container.querySelector('.n-wfront')).toHaveTextContent('mPrawo jazdy');
+  // Jak w Portfelu: pierwsze dotknięcie karty rozkłada stos, drugie otwiera dokument.
+  await user.click(container.querySelector<HTMLElement>('.n-wfront')!);
+  expect(container.querySelector('.n-wallet.open')).not.toBeNull();
+  await user.click(container.querySelector<HTMLElement>('.n-wfront')!);
+  expect(screen.getByRole('heading', { level: 1, name: 'mPrawo jazdy' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /Wróć|Wstecz/ }));
+
+  await user.click(screen.getByRole('button', { name: /Dostosuj widok/ }));
+  await user.click(pick('Lista ze statusem'));
+  await user.click(screen.getByRole('button', { name: 'Zamknij' }));
+  expect(screen.getByRole('button', { name: /Dostosuj widok/ })).toHaveTextContent('Układ: Lista ze statusem');
+  // Najpierw to, co wymaga uwagi (OC Marty), potem ważne dokumenty.
+  const attn = screen.getByRole('group', { name: 'Wymaga uwagi' });
+  expect(within(attn).getByRole('button', { name: /Moje pojazdy/ })).toHaveTextContent(/OC do/);
+  expect(within(screen.getByRole('group', { name: 'Ważne' })).getAllByRole('button')).toHaveLength(3);
+
+  await user.click(screen.getByRole('button', { name: /Dostosuj widok/ }));
+  await user.click(pick('Siatka 2×2'));
+  await user.click(screen.getByRole('button', { name: 'Zamknij' }));
+  // Kafel siatki ma nazwę i stan w środku.
+  await user.click(screen.getByRole('button', { name: /^mDowód Ważny do/ }));
+  expect(screen.getByRole('heading', { level: 1, name: 'mDowód' })).toBeInTheDocument();
+});
+
+test('stos: po zmianie kolejności na wierzchu staje pierwszy dokument, nie ostatnio wybrany', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
+  dispatchForTest({ type: 'setDocLayout', layout: 'stos' });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: 'Pokaż wszystkie karty: 4' }));
+  await user.click(screen.getByRole('button', { name: /^Karta Dużej Rodziny,/ }));
+  await user.click(screen.getByRole('button', { name: /Wróć|Wstecz/ }));
+  expect(container.querySelector('.n-wfront')).toHaveTextContent('Karta Dużej Rodziny');
+  await user.click(screen.getByRole('button', { name: /Dostosuj widok/ }));
+  await user.click(screen.getByRole('button', { name: 'W dół: mDowód' }));
+  await user.click(screen.getByRole('button', { name: 'Zamknij' }));
+  expect(container.querySelector('.n-wfront')).toHaveTextContent('mPrawo jazdy');
+});
+
+test('stos: wybrana karta zostaje po powrocie ze szczegółów, a po zmianie zakładki na wierzchu znów jest pierwszy dokument', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
+  dispatchForTest({ type: 'setDocLayout', layout: 'stos' });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: 'Pokaż wszystkie karty: 4' }));
+  await user.click(screen.getByRole('button', { name: /^Karta Dużej Rodziny,/ }));
+  await user.click(screen.getByRole('button', { name: /Wróć|Wstecz/ }));
+  expect(container.querySelector('.n-wfront')).toHaveTextContent('Karta Dużej Rodziny');
+  await user.click(screen.getByRole('button', { name: 'Dziś' }));
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  expect(container.querySelector('.n-wfront')).toHaveTextContent('mDowód');
+});
+
+test('poza karuzelą „Moje pojazdy” z kilkoma autami otwiera arkusz z kartą każdego auta', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  dispatchForTest({ type: 'setDocLayout', layout: 'lista' });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: /^Moje pojazdy/ }));
+  const sheet = screen.getByRole('dialog', { name: 'Moje pojazdy' });
+  const cars = within(sheet).getAllByRole('button', { name: /OC do/ });
+  expect(cars).toHaveLength(2);
+  expect(cars[0]).toHaveTextContent(/Badanie do/);
+  await user.click(cars[1]!);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+});
+
 test('menu karty: pełna informacja, kod QR, kolejność i pytania do asystenta o ten dokument', async () => {
   const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
@@ -485,7 +569,7 @@ test('menu karty: pełna informacja, kod QR, kolejność i pytania do asystenta 
 test('zakładka Kod QR: najpierw skaner, a „Pokaż kod QR” pokazuje kod z licznikiem i wraca do skanera', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Kod QR' }));
-  expect(screen.getByText('Skanowanie jest niedostępne. Aplikacja nie używa kamery.')).toBeInTheDocument();
+  expect(screen.getByText('Nie widzę aparatu w tym urządzeniu.')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Pokaż kod QR' }));
   expect(screen.getByRole('timer')).toHaveTextContent('3:00');
   await user.click(screen.getByRole('button', { name: 'Zeskanuj kod' }));
@@ -552,4 +636,44 @@ test('karta KDR pokazuje, kto jest na karcie, i główne zniżki', async () => {
   expect(card.querySelectorAll('.n-fam img')).toHaveLength(4);
   expect(card).toHaveTextContent('Koleją 37% taniej');
   expect(card).toHaveTextContent('Parki narodowe za darmo');
+});
+
+test('godło w lewym górnym rogu wraca na „Dziś”', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: 'Strona główna' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Dziś' })).toBeInTheDocument();
+});
+
+const openDoc = (documentId: string) => dispatchForTest({ type: 'push', screen: { name: 'document', documentId } });
+
+test('kółka „Zgubiony?” i „Nowy dowód” otwierają arkusz z krokami dla tego dokumentu', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  openDoc('mdowod');
+  await user.click(await screen.findByRole('button', { name: 'Zgubiony?' }));
+  const lost = within(await screen.findByRole('dialog', { name: 'Zgubiony dowód' }));
+  expect(lost.getByText('Gdy na pewno przepadł. PESEL zastrzeże się sam')).toBeInTheDocument();
+  await user.click(lost.getByRole('button', { name: 'Zamknij' }));
+  await user.click(screen.getByRole('button', { name: 'Nowy dowód' }));
+  const renew = within(await screen.findByRole('dialog', { name: 'Nowy dowód' }));
+  expect(renew.getByText('Wniosek złożysz w mObywatelu')).toBeInTheDocument();
+  // Pomoc asystenta zaczyna rozmowę od pytania o to samo, a odpowiedź ma te same kroki.
+  await user.click(renew.getByRole('button', { name: 'Zapytaj asystenta' }));
+  expect(await screen.findByText('Jak wyrobić nowy dowód?')).toBeInTheDocument();
+  expect(await screen.findByText(/Wniosek złożysz w mObywatelu\./, {}, { timeout: 3000 })).toBeInTheDocument();
+});
+
+test('„Zastrzeż PESEL” to przełącznik, który pamięta stan po ponownym otwarciu', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+  openDoc('mdowod');
+  await user.click(await screen.findByRole('button', { name: 'Zastrzeż PESEL' }));
+  await user.click(await screen.findByRole('switch', { name: 'PESEL zastrzeżony' }));
+  await user.click(screen.getByRole('button', { name: 'Zamknij' }));
+  await user.click(await screen.findByRole('button', { name: 'Zastrzeż PESEL' }));
+  expect(await screen.findByRole('switch', { name: 'PESEL zastrzeżony' })).toHaveAttribute('aria-checked', 'true');
+});
+
+test('KDR ma te same cztery kółka: pokaż, zniżki, przedłuż, zgubiona', () => {
+  const { container } = renderWithApp(<DocumentScreen documentId="kdr" />, { persona: 'jan', now });
+  expect([...container.querySelectorAll('.n-short > *')].map((e) => e.textContent)).toEqual(['Kod QR', 'Znajdź zniżki', 'Przedłuż', 'Zgubiona?']);
 });

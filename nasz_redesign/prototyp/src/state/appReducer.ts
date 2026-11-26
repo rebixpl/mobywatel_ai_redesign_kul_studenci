@@ -4,8 +4,21 @@ import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
 import type { PersonaId } from '../domain/types';
 import type { AppAction, AppState, NavState, PersonaState, Settings } from './types';
 
-export const DEFAULT_SETTINGS: Settings = { contrast: false, largeText: false, simulateOffline: false, lang: 'pl', theme: 'auto' };
+export const DEFAULT_SETTINGS: Settings = { contrast: false, largeText: false, simulateOffline: false, lang: 'pl', theme: 'auto', docLayout: 'karuzela' };
 export const defaultNav = (): NavState => ({ tab: 'today', stack: [], sheet: null });
+
+/** Historia rozmów: tyle ostatnich zostaje, starsze wypadają. */
+export const MAX_CHATS = 20;
+
+/** Bieżąca rozmowa jako wpis historii. Tytuł: pierwsze pytanie człowieka, a gdy agent zaczął sam, tytuł sprawy
+ * (klucz tłumaczenia z szablonem daty; ekran historii przepuszcza go przez t() i fillTemplate). */
+function archive(p: PersonaState, id: string, at: string): PersonaState['chats'] {
+  const ask = p.chat.find((m) => m.role === 'user' && !m.agent);
+  const intro = p.chat.find((m) => m.agent?.kind === 'intro')?.agent;
+  const text = ask?.text ?? (intro && 'caseId' in intro ? CASES[intro.caseId]?.title : undefined) ?? p.chat[0]!.text;
+  const title = text.length > 80 ? `${text.slice(0, 79)}…` : text;
+  return [{ id, title, at, messages: p.chat }, ...p.chats].slice(0, MAX_CHATS);
+}
 
 export function initialPersonaState(id: PersonaId): PersonaState {
   const p = PERSONAS[id];
@@ -14,9 +27,11 @@ export function initialPersonaState(id: PersonaId): PersonaState {
     cases: def ? { [def.id]: initialCaseState(def) } : {},
     readLetters: p.inbox.filter((l) => !l.unreadByDefault).map((l) => l.id),
     hiddenItems: [],
+    archivedLetters: [],
     chat: [],
     paid: [],
     docOrder: [],
+    chats: [],
   };
 }
 
@@ -39,6 +54,9 @@ export function appReducer(state: AppState, action: AppAction): AppState {
 
     case 'selectTab':
       return { ...state, nav: { tab: action.tab, stack: [], sheet: null } };
+
+    case 'setWalletFront':
+      return { ...state, nav: { ...state.nav, front: action.front } };
 
     case 'push':
       return { ...state, nav: { ...state.nav, stack: [...state.nav.stack, action.screen], sheet: null } };
@@ -75,6 +93,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, settings: { ...state.settings, lang: action.lang } };
     case 'setTheme':
       return { ...state, settings: { ...state.settings, theme: action.theme } };
+    case 'setDocLayout':
+      return { ...state, settings: { ...state.settings, docLayout: action.layout } };
 
     case 'setDocOrder':
       return updatePersona(state, (p) => ({ ...p, docOrder: action.order }));
@@ -82,6 +102,15 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'markLetterRead':
       return updatePersona(state, (p) =>
         p.readLetters.includes(action.letterId) ? p : { ...p, readLetters: [...p.readLetters, action.letterId] });
+
+    case 'archiveLetter':
+      return updatePersona(state, (p) => {
+        const rest = p.archivedLetters.filter((id) => id !== action.letterId);
+        return { ...p, archivedLetters: action.archived ? [...rest, action.letterId] : rest };
+      });
+
+    case 'unhideItem':
+      return updatePersona(state, (p) => ({ ...p, hiddenItems: p.hiddenItems.filter((id) => id !== action.itemId) }));
 
     case 'hideItem':
       return updatePersona(state, (p) =>
@@ -96,6 +125,18 @@ export function appReducer(state: AppState, action: AppAction): AppState {
 
     case 'chatClear':
       return updatePersona(state, (p) => (p.chat.length === 0 ? p : { ...p, chat: [] }));
+
+    case 'chatNew':
+      return updatePersona(state, (p) => (p.chat.length === 0 ? p : { ...p, chat: [], chats: archive(p, action.id, action.at) }));
+
+    case 'chatOpen':
+      // Wybrana rozmowa wraca na ekran, a bieżąca (jeśli coś w niej jest) idzie do historii na jej miejsce.
+      return updatePersona(state, (p) => {
+        const picked = p.chats.find((c) => c.id === action.id);
+        if (!picked) return p;
+        const rest = { ...p, chats: p.chats.filter((c) => c !== picked) };
+        return { ...rest, chat: picked.messages, chats: rest.chat.length ? archive(rest, action.newId, action.at) : rest.chats };
+      });
 
     case 'resetPersona':
       return {

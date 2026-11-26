@@ -56,7 +56,7 @@ export const SERVICES: ServiceDef[] = [
 ];
 
 /** Usługi z własnym ekranem (ServiceScreen); pozostałe mówią „Ta usługa jest teraz niedostępna”. */
-const OWN_SCREEN = ['rodzina', 'historia-pojazdu', 'punkty-karne', 'sprawdz-oc'];
+const OWN_SCREEN = ['rodzina', 'historia-pojazdu', 'punkty-karne', 'sprawdz-oc', 'zastrzez-pesel', 'zastrzez-dokument', 'mstluczka'];
 
 /** Usługa prowadzi dokądś: ma własny ekran albo sprawę tej osoby. Kółka pod dokumentem są tylko dla takich usług. */
 export function serviceWorks(serviceId: string, persona: Persona): boolean {

@@ -35,6 +35,8 @@ const PATHS: Record<IconName, string> = {
   cards: `<rect x="3.500" y="9" width="17" height="11.500" rx="3"${F}/><path d="M6.500 5.800h11M9 2.800h6"/>`,
   grid: `<rect x="4" y="4" width="6.500" height="6.500" rx="2"${F}/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><circle cx="16.750" cy="16.750" r="3.250"${F}/>`,
   qr: `${FRAME}<rect x="7.800" y="7.800" width="3.400" height="3.400" rx="1"${DOT}/><rect x="12.800" y="7.800" width="3.400" height="3.400" rx="1"${DOT}/><rect x="7.800" y="12.800" width="3.400" height="3.400" rx="1"${DOT}/><circle cx="14.500" cy="14.500" r="1.300"${DOT}/>`,
+  // Sam celownik: nad obrazem z aparatu, gdzie ✓ wyglądałby jak już odczytany kod.
+  frame: FRAME,
   scan: `${FRAME}<path d="M8.500 12.500l2.300 2.300 4.700-5"/>`,
   // asystent: dymek rozmowy z falą głosu (mówi i słucha), zamiast ogólnych gwiazdek „AI”
   assistant: `<path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-4.500 3.500V18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"${F}/><path class="w" d="M8.500 10v2"/><path class="w" d="M10.800 8.500v5"/><path class="w" d="M13.200 9.300v3.400"/><path class="w" d="M15.500 10.300v1.400"/>`,
@@ -60,6 +62,7 @@ const PATHS: Record<IconName, string> = {
   crash: `<path d="M4.5 12.5l1.100-3.200A2 2 0 0 1 7.500 8h4a2 2 0 0 1 1.900 1.300l1.100 3.200"/><rect x="3" y="12.500" width="13" height="5" rx="2"${F}/><path d="M6 17.500v1.700M13 17.500v1.700M19.500 3l-1.800 3.400h3.400l-1.800 3.400"/>`,
   pill: `<path d="M9.620 18.620A3 3 0 0 1 5.380 14.380L14.380 5.380A3 3 0 0 1 18.620 9.620Z"/><path d="M9.880 9.880l4.240 4.240-4.500 4.500A3 3 0 0 1 5.380 14.380z"${F}/>`,
   heart: `<path d="M12 19.500s-7-4.200-7-9.600A4 4 0 0 1 12 7.600a4 4 0 0 1 7 2.300c0 5.400-7 9.600-7 9.600z"${F}/><path d="M7.500 12.500H10l1.200-2.200 2 4 1.100-1.800h2.200"/>`,
+  archive: `<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v8.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"${F}/><path d="M10 13h4"/>`,
   alert: `<path d="M10.300 5.200a2 2 0 0 1 3.400 0l6.600 11.300a2 2 0 0 1-1.700 3H5.400a2 2 0 0 1-1.700-3z"${F}/><path d="M12 10v4M12 16.800v.100"/>`,
   train: `<rect x="5" y="3" width="14" height="14" rx="3.500"${F}/><path d="M5 10.500h14M8.500 21l2-4M15.500 21l-2-4"/><circle cx="8.800" cy="13.800" r="1.100"${DOT}/><circle cx="15.200" cy="13.800" r="1.100"${DOT}/>`,
   tree: `<path d="M12 3 6.200 10.200h3.300L5 16.500h14l-4.500-6.300h3.300z"${F}/><path d="M12 16.500V21"/>`,
@@ -71,6 +74,36 @@ const PATHS: Record<IconName, string> = {
   tune: `<path d="M4.500 7h8M17 7h2.500M4.500 17h2M11 17h8.500"/><circle cx="15" cy="7" r="2"${F}/><circle cx="9" cy="17" r="2"${F}/>`,
   db: `<ellipse cx="12" cy="6" rx="7" ry="2.800"${F}/><path d="M5 6v12c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V6M5 12c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800"/>`,
   history: '<path d="M4 12a8 8 0 1 0 2.400-5.700M4 4.500v3.800h3.800"/><path d="M12 8v4.500l3 1.800"/>',
+  // Nowa rozmowa: dymek z plusem.
+  chatNew: `<path d="M7 4.5h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6.5l-5 3v-3.4A3 3 0 0 1 4 14.5v-7a3 3 0 0 1 3-3z"${F}/><path d="M12 7.4v7.2M8.4 11h7.2"/>`,
+  letterAsk: `<path d="M6.5 11.7v-5A2.7 2.7 0 0 1 9.2 4h5.6a2.7 2.7 0 0 1 2.7 2.7v5"/><path d="M4 10.2l7 4.2a2 2 0 0 0 2 0l7-4.2V17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"${F}/><path d="M10.3 7.6c.4-1.5 3.5-1.5 3.5.3 0 1.2-1.8 1.3-1.8 2.5"/><circle cx="12" cy="12.2" r=".8"${DOT}/>`,
+  deadline: `<path d="M6.5 4h11v1.5c0 3.1-2.1 4.7-4.3 6.5 2.2 1.8 4.3 3.4 4.3 6.5V20h-11v-1.5c0-3.1 2.1-4.7 4.3-6.5-2.2-1.8-4.3-3.4-4.3-6.5z"${F}/><path d="M5.2 4h13.6M5.2 20h13.6M9.2 7.5h5.6M9.5 17.5l2.5-2 2.5 2"/>`,
+  steps: `<rect x="4.5" y="4" width="15" height="16" rx="3"${F}/><path d="M7.1 9l1.3 1.3 2.3-2.7M13 9.1h3.7M7.1 14.9l1.3 1.3 2.3-2.7M13 15h3.7"/>`,
+  points: `<path d="M4 14a8 8 0 0 1 16 0v1.5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"${F}/><path d="M6.8 12.5l1 .4M11.9 8.5v1.2M12 14.8l4-4.2"/><circle cx="12" cy="14.8" r="1.4"${DOT}/>`,
+  insurance: `<path d="M12 3.9l7.5 2.5v5.1c0 4-2.9 7-7.5 9-4.6-2-7.5-5-7.5-9V6.4z"${F}/><path d="M8 11.7l1.3-2.8h5.4l1.3 2.8v2.5H8zM8 11.7h8M9.2 14.2v1M14.8 14.2v1"/>`,
+  inspection: `<path d="M19.9 8.2a5 5 0 0 1-6.5 6.1l-5.2 5.2a2.5 2.5 0 0 1-3.5-3.5l5.2-5.2a5 5 0 0 1 6.1-6.5l-3 3 .7 2.6 2.6.7z"${F}/><circle cx="6.9" cy="17.3" r=".9"${DOT}/>`,
+  valid: `<rect x="3.9" y="5.5" width="16.2" height="13" rx="3"${F}/><circle cx="8.3" cy="10.3" r="1.5"${DOT}/><path d="M5.9 15c.4-2.2 4.4-2.2 4.8 0"/><circle cx="15.3" cy="12.1" r="3.2"/><path d="M15.3 10.4v1.7l1.1.7"/>`,
+  renew: `<rect x="3.9" y="5.5" width="16.2" height="13" rx="3"${F}/><path d="M15.5 10.7a3.8 3.8 0 1 0 .1 2.8M15.6 8.2v2.7h-2.7"/>`,
+  discount: `<path d="M6.8 4.3h5.3a3 3 0 0 1 2.1.9l5.1 5.1a2.8 2.8 0 0 1 0 4l-5.1 5.1a2.8 2.8 0 0 1-4 0l-5.3-5.3a3 3 0 0 1-.9-2.1V7.1a2.8 2.8 0 0 1 2.8-2.8z"${F}/><circle cx="7.3" cy="7.6" r=".9"${DOT}/><path d="M10.9 15.6l2.5-6.1"/><circle cx="9.5" cy="11.1" r="1.1"${DOT}/><circle cx="15" cy="14" r="1.1"${DOT}/>`,
+  pay: `<rect x="3.9" y="6.3" width="16.2" height="11.4" rx="2.7"${F}/><circle cx="9" cy="12" r="2.5"/><path d="M13.3 12h4.1M15.6 10.1l1.9 1.9-1.9 1.9"/>`,
+  lost: `<path d="M4.2 9.2V8a2.7 2.7 0 0 1 2.1-2.6l8.8-1.5a2.5 2.5 0 0 1 2.9 2.5v1.1"/><rect x="4" y="7.5" width="16" height="12" rx="3"${F}/><path d="M9.9 11.4c.5-2 4.3-2 4.3.4 0 1.6-2.2 1.6-2.2 3.1"/><circle cx="12" cy="17" r=".9"${DOT}/>`,
+  sms: `<rect x="6" y="3.9" width="12" height="16.2" rx="3"${F}/><path d="M10.3 4.2h3.4M12 8.2v4.5"/><circle cx="12" cy="15.7" r="1.1"${DOT}/>`,
+  question: `<path d="M20.1 11.6c0 4.2-3.6 7.2-8.1 7.2-1.1 0-2.2-.2-3.2-.5L4.6 20l.9-4.1a6.6 6.6 0 0 1-1.6-4.3c0-4.1 3.6-7.2 8.1-7.2s8.1 3.1 8.1 7.2z"${F}/><path d="M9.7 9.1c.5-2.2 4.9-2.3 4.9.4 0 1.9-2.6 1.9-2.6 3.7"/><circle cx="12" cy="15.8" r="1"${DOT}/>`,
+  mic: `<rect x="9" y="4" width="6" height="10.5" rx="3"${F}/><path d="M6 10.5v1a6 6 0 0 0 12 0v-1M12 17.5v2.5M9 20h6"/>`,
+  voice: `<path d="M4.5 10.5v3M8.25 7.5v9M12 4.5v15M15.75 6.5v11M19.5 10v4"/>`,
+  micOff: `<rect x="9" y="4" width="6" height="10.5" rx="3"${F}/><path d="M6 10.5v1a6 6 0 0 0 12 0v-1M12 17.5v2.5M9 20h6M4 4l16 16"/>`,
+  stop: `<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"${F}/>`,
+  // Odcisk palca, klucz i historia: wg Phosphor „fingerprint” i Lucide „key-round”/„history”, przerysowane w naszym kroju (Codex gpt-6.2-astra).
+  fingerprint: `<path d="M3.45 15.25C4.42 12.73 3.83 10.25 5.28 7.76C6.95 4.89 9.53 3.45 12.67 3.45C17.4 3.45 20.6 7.02 20.6 11.57C20.6 13.53 20.37 15.74 19.97 17.7M5.35 18.28C7.08 15.61 6.72 13.05 7.4 10.52C7.7 9.41 8.25 8.53 9.08 7.82M12.5 6.69C15.61 6.69 17.62 8.78 17.49 12.26C17.4 15.02 16.98 17.63 16 19.94M9.92 11.48C10.31 10.3 11.23 9.73 12.4 9.78C13.84 9.83 14.64 10.95 14.52 12.71C14.34 15.33 13.69 18.31 12.51 20.58M11.43 13.99C11.19 16.24 10.19 18.39 8.91 20.03"/>`,
+  bell: `<path d="M12 4v1.5"/><path d="M5.1 15.5c1.3-1.6 1.4-3.2 1.4-4.5a5.5 5.5 0 0 1 11 0c0 1.3.1 2.9 1.4 4.5.7.9.2 1.7-.9 1.7H6c-1.1 0-1.6-.8-.9-1.7z"${F}/><path d="M10.3 19.2a1.9 1.9 0 0 0 3.4 0"/>`,
+  key: `<path fill-rule="evenodd" d="M13.7 15.45a5.15 5.15 0 1 1-10.3 0 5.15 5.15 0 1 1 10.3 0ZM10.35 15.45a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 1 1 3.6 0Z"${F}/><path d="m12.19 11.81 8.26-8.26M18.32 5.68l2.05 2.05M15.68 8.32l2.05 2.05"/>`,
+  activity: `<path d="M3.65 13.6a8.5 8.5 0 1 0 1.84-7.06L3.65 8.75M3.65 4.5v4.25H8"/><path d="M12.2 7.65v4.5l3.15 2"/>`,
+  lifebuoy: `<path fill-rule="evenodd" d="M20.1 12a8.1 8.1 0 1 1-16.2 0 8.1 8.1 0 1 1 16.2 0zM15.5 12a3.5 3.5 0 1 0-7 0 3.5 3.5 0 1 0 7 0z"${F}/><path d="M5.3 7.5l3.4 3.4M7.5 5.3l3.4 3.4M16.5 5.3l-3.4 3.4M18.7 7.5l-3.4 3.4M18.7 16.5l-3.4-3.4M16.5 18.7l-3.4-3.4M7.5 18.7l3.4-3.4M5.3 16.5l3.4-3.4"/>`,
+  power: `<path d="M8.4 6.4a7.3 7.3 0 1 0 7.2 0"/><path d="M12 4v8.2"/>`,
+  logout: `<path d="M13.4 8.1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3.4a3 3 0 0 0 3-3v-1.1"${F}/><path d="M9.5 12H20m-3.5-3.5L20 12l-3.5 3.5"/>`,
+  tips: `<path d="M9.5 16.5c0-2.5-3.75-3.2-3.75-6.25a6.25 6.25 0 0 1 12.5 0c0 3.05-3.75 3.75-3.75 6.25z"${F}/><path d="M10 19.75h4"/>`,
+  // Ten sam zegar co `history`, z miękkim wypełnieniem jak dymek `chatNew` obok.
+  chatHistory: `<circle cx="12" cy="12" r="8"${F} stroke="none"/><path d="M4 12a8 8 0 1 0 2.400-5.700M4 4.500v3.800h3.800"/><path d="M12 8v4.500l3 1.800"/>`,
 };
 
 /** Jeden ukryty zestaw symboli, wstawiany raz w powłoce. */
@@ -85,8 +118,8 @@ const GLASS_MAP = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 
 /** Gradient znaku AI dla iskry (`--ai-fill`). */
-const AI_GRAD = '<linearGradient id="ai-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F3CED"/>'
-  + '<stop offset=".5" stop-color="#7C4DE8"/><stop offset="1" stop-color="#C04BD9"/></linearGradient>';
+const AI_GRAD = '<linearGradient id="ai-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C8102E"/>'
+  + '<stop offset=".5" stop-color="#E8364F"/><stop offset="1" stop-color="#FF6A4D"/></linearGradient>';
 
 const GLASS_FILTER = `<filter id="lg" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">`
   + `<feImage href="${GLASS_MAP}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/>`

@@ -1,28 +1,32 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { CaseScreen } from './CaseScreen';
 import { Shell } from '../shell/Shell';
 import { renderWithApp, storageWithSentCase } from '../test/render';
 
 const now = new Date(2026, 10, 17, 9, 41);
 
-test('sprawa pokazuje czyja jest, skrót, oś i termin', () => {
+test('sprawa pokazuje urząd, skrót, oś i termin przy kroku osoby', () => {
   renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now });
-  expect(screen.getByText('Sprawa: Marta Kowalska, Urząd Skarbowy Warszawa-Mokotów')).toBeInTheDocument();
+  expect(screen.getByText('Urząd Skarbowy Warszawa-Mokotów')).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 2, name: 'O co chodzi' })).toBeInTheDocument();
   expect(screen.getByText('Pismo odebrane').closest('li')).toHaveTextContent('zakończone');
   expect(screen.getByText('Przygotuj odpowiedź').closest('li')).toHaveTextContent('w toku');
   // Etap, który się jeszcze nie zaczął, to sama nazwa: „czekamy” pasuje dopiero, gdy trwa.
   expect(screen.getByText('Doręczenie').closest('li')).not.toHaveTextContent('czekamy');
-  expect(screen.getByText(/pon\. 23\.11, zostało 6 dni/)).toHaveClass('warm');
+  const due = screen.getByText(/Termin: pon\. 23\.11, zostało 6 dni/);
+  expect(due).toHaveClass('warm');
+  expect(due.closest('li')).toHaveTextContent('Przygotuj odpowiedź');
   expect(within(screen.getByText('Przygotuj odpowiedź').closest('li')!).getByRole('button', { name: 'Wypełnij samodzielnie' })).toBeInTheDocument();
 });
 
-test('po wysłaniu jest status z numerem i etap doręczenia w toku, bez terminu', () => {
+test('po wysłaniu jest status z numerem i ta sama oś z doręczeniem w toku, bez terminu', () => {
   renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
   expect(screen.getByText('Wysłane')).toBeInTheDocument();
   expect(screen.getByText(/Numer nadania ED-2026-\d{4}/)).toBeInTheDocument();
-  expect(screen.getByText(/Doręczenie: czekamy, zwykle do 2 dni/)).toBeInTheDocument();
-  expect(screen.queryByText('Termin')).not.toBeInTheDocument();
+  const delivery = screen.getByText('Doręczenie').closest('li')!;
+  expect(delivery).toHaveTextContent('w toku');
+  expect(delivery).toHaveTextContent('czekamy, zwykle do 2 dni');
+  expect(screen.queryByText(/Termin/)).not.toBeInTheDocument();
   expect(screen.getByText('Teraz nie musisz nic robić. Powiadomimy Cię, gdy urząd potwierdzi odbiór.')).toBeInTheDocument();
 });
 
@@ -56,11 +60,15 @@ test('historia działań: wpisy od najnowszego', async () => {
 test('u Ewy po wysłaniu jest ramka z jej następnym krokiem', () => {
   renderWithApp(<CaseScreen caseId="ewa-dowod" />, { persona: 'ewa', now, storage: storageWithSentCase('ewa', 'ewa-dowod') });
   expect(screen.getByText('Wniosek wysłany')).toBeInTheDocument();
-  expect(screen.getByText(/Wizyta: do 30 dni od wysłania/)).toBeInTheDocument();
+  expect(screen.getByText('Wizyta w urzędzie').closest('li')).toHaveTextContent('do 30 dni od wysłania');
   expect(screen.getByText(/Teraz Twoja kolej/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Pokaż, co wysłałam' }));
-  // Przycisk znika, więc fokus idzie na nagłówek nowej sekcji, a nie na początek strony.
-  expect(screen.getByRole('heading', { name: 'Co wysłałaś' })).toHaveFocus();
+});
+
+test('„Pokaż, co wysłałem” otwiera arkusz z tym, co poszło do urzędu', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'kacper', now, storage: storageWithSentCase('kacper', 'kacper-mandat') });
+  await user.click(screen.getByRole('button', { name: /Mandat 200 zł/ }));
+  await user.click(screen.getByRole('button', { name: 'Pokaż, co wysłałem' }));
+  expect(screen.getByRole('dialog', { name: 'Co wysłałeś' })).toHaveTextContent('Kto płaci, z mDowodu');
 });
 
 test('status po wysłaniu pisma i po płatności nie ma dopisku o symulacji', () => {
@@ -79,5 +87,5 @@ test('po wysłaniu jedna karta stanu mówi, co teraz, a akcje są listą bez „
   expect([...container.querySelectorAll('.case-acts button')].map((b) => b.querySelector('b')?.textContent))
     .toEqual(['Pokaż pismo', 'Pokaż, co wysłałam', 'Historia działań']);
   expect(screen.queryByRole('button', { name: 'Wróć do Dziś' })).not.toBeInTheDocument();
-  expect(screen.queryByText('Pismo odebrane')).not.toBeInTheDocument();
+  expect(within(st).getByText('Pismo odebrane').closest('li')).toHaveTextContent('zakończone');
 });

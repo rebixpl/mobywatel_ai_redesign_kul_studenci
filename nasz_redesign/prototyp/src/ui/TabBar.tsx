@@ -5,6 +5,7 @@ import type { Tab } from '../state/types';
 import { useT } from '../i18n/useT';
 import { AssistantFace } from './AssistantFace';
 import { Icon } from './Icon';
+import { localScale } from './SwipeRow';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'today', label: 'Dziś', icon: 'cal' },
@@ -68,7 +69,7 @@ export function TabBar(p: { tab: Tab; onTab: (t: Tab) => void; onAssistant: () =
       cap.setPointerCapture?.(e.pointerId);
       setMoved(true);
     }
-    const left = e.clientX - cap.getBoundingClientRect().left - lens.w / 2;
+    const left = (e.clientX - cap.getBoundingClientRect().left) * localScale(cap) - lens.w / 2;
     setDragX(Math.min(Math.max(left, 5), cap.clientWidth - 5 - lens.w));
   };
   const onUp = (e: PointerEvent<HTMLDivElement>) => {
@@ -115,7 +116,7 @@ export function TabBar(p: { tab: Tab; onTab: (t: Tab) => void; onAssistant: () =
         ))}
       </div>
       <button type="button" className="n-fab ai-orb" aria-label={tr('Asystent')} onClick={p.onAssistant}>
-        <AssistantFace />
+        <AssistantFace alive />
       </button>
     </nav>
   );

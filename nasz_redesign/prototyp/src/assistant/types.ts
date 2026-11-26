@@ -20,6 +20,8 @@ export type AgentRef =
   | { kind: 'consent'; caseId: string }
   | { kind: 'answer'; caseId: string; stepId: string }
   | { kind: 'paused'; caseId: string }
+  /** Po odpowiedzi, z którą sprawy nie da się załatwić w aplikacji: co dalej i powrót do pytania. */
+  | { kind: 'exit'; caseId: string; stepId: string }
   | { kind: 'payment'; itemId: string };
 
 /** Liczba z odpowiedzi do pokazania wizualnie: licznik z limitem (punkty karne) albo duża wartość z podpisem (data, kwota). */

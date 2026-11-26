@@ -1,9 +1,11 @@
 export type PersonaId = 'marta' | 'jan' | 'ewa' | 'kacper';
 export type Tone = 'ok' | 'warn' | 'alert';
-export type IconName = 'back' | 'chev' | 'check' | 'vol' | 'mail' | 'info' | 'cal' | 'cards' | 'grid'
-  | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send'
+export type IconName = 'back' | 'archive' | 'chev' | 'check' | 'vol' | 'mail' | 'info' | 'cal' | 'cards' | 'grid'
+  | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'frame' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send'
   | 'lock' | 'userlock' | 'usercheck' | 'globe' | 'passport' | 'house' | 'gauge' | 'wheel' | 'crash' | 'pill' | 'heart'
-  | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history' | 'db' | 'train' | 'tree' | 'ticket' | 'stroller' | 'spark'
+  | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history' | 'chatNew' | 'letterAsk' | 'deadline' | 'steps' | 'points' | 'insurance' | 'inspection' | 'valid' | 'renew' | 'discount' | 'pay' | 'lost' | 'sms' | 'question' | 'chatHistory' | 'tips' | 'mic' | 'voice' | 'micOff' | 'stop'
+  | 'fingerprint' | 'bell' | 'key' | 'activity' | 'lifebuoy' | 'power' | 'logout'
+  | 'db' | 'train' | 'tree' | 'ticket' | 'stroller' | 'spark'
   | 'copy' | 'up' | 'down' | 'phone' | 'bang' | 'reorder' | 'docAdd';
 export type Tint = 'violet' | 'blue' | 'green' | 'red' | 'amber' | 'teal';
 
@@ -11,7 +13,8 @@ export type Tint = 'violet' | 'blue' | 'green' | 'red' | 'amber' | 'teal';
 /** `icon`: rodzaj źródła (rejestr `db`, dokument `cards`, pismo `mail`, wysłany wniosek `send`); domyślnie plik `doc`. */
 /** Dokąd prowadzi kliknięcie źródła: dokument z portfela, pismo ze Skrzynki albo wysłany wniosek. */
 export type SourceLink = { document: string } | { letter: string } | { sent: string };
-export interface Source { label: string; detail?: string; icon?: IconName; link?: SourceLink }
+/** `short`: nazwa na kafelku karty sprawy na Dziś („Pismo”, „JPK za {M-3}”). */
+export interface Source { label: string; short?: string; detail?: string; icon?: IconName; link?: SourceLink }
 /** Wniosek wysłany wcześniej (przykładowy): pokazuje, co poszło i dokąd. */
 export interface SentDoc { id: string; title: string; to: string; sentDaysAgo: number; reference: string; status: string; fields: Field[] }
 export interface Field { label: string; value: string; sensitive?: boolean; /** sekcja pod kartą, np. „Ubezpieczenie OC”; bez niej „Dane dokumentu” */ group?: string }
@@ -36,6 +39,10 @@ export interface TodayItem {
   id: string; section: 'upcoming' | 'background'; icon: IconName; tint: Tint;
   title: string; subtitle: string; dueInDays?: number; agoDays?: number; amount?: number;
   detail?: string; sources: Source[]; documentId?: string;
+  /** Pozycja w tle już załatwiona (przyznane, aktywne); bez tego trwa (urząd rozpatruje). */
+  done?: boolean;
+  /** Szybki przycisk w wierszu Dziś: pytanie do asystenta (np. zapłata), dokument albo usługa. */
+  action?: { label: string } & ({ ask: string } | { document: string } | { service: string });
 }
 export interface Letter {
   id: string; from: string; subject: string; datedDaysAgo: number; receivedDaysAgo: number;
@@ -50,6 +57,15 @@ export interface Persona {
   photo: string;
   documents: DocumentDef[]; today: TodayItem[]; inbox: Letter[]; sent?: SentDoc[];
   heroCaseId: string; hints: [string, string, string]; assistantSuggestions: string[];
+  /** „Twoje dane” w profilu: kontakt, adres zameldowania (pola jak w dokumencie) i paszporty, także unieważnione. */
+  contact: { email: string; phone: string };
+  residence: Field[];
+  passports: Passport[];
+}
+/** `cancelled`: paszport unieważniony (data i powód); bez niego ważny. */
+export interface Passport {
+  number: string; issued: string; validUntil: string; authority: string;
+  cancelled?: { date: string; reason: string };
 }
 export interface ServiceDef {
   id: string; group: string; title: string; icon: IconName; tint: Tint;
@@ -111,8 +127,6 @@ export interface CaseDef {
   serviceId: string;
   /** Frazy (po `normalize`), którymi osoba prosi asystenta o załatwienie tej sprawy, np. „zaplac mandat”. */
   intents: string[];
-  /** Co agent już ma do tej sprawy, w bierniku po „Agent ma…”, np. „fakturę FV 114/2026 i szkic wyjaśnienia”. */
-  agentHas: string;
 }
 export interface LogEntry {
   at: string;

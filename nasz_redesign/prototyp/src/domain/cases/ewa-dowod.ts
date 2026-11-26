@@ -24,7 +24,7 @@ export const ewaDowod: CaseDef = {
     'Dowód osobisty przestaje być ważny za 18 dni. Wniosek o nowy możesz złożyć tutaj. Potem trzeba raz przyjść do urzędu, żeby złożyć odciski palców i podpis.',
   sourceLinkLabel: 'Pokaż dowód',
   deadlineInDays: 18,
-  sources: [{ label: 'Data ważności w Twoim dowodzie', icon: 'cards', link: { document: 'mdowod' } }, { label: 'Rejestr Dowodów Osobistych', icon: 'db' }],
+  sources: [{ label: 'Data ważności w Twoim dowodzie', short: 'Data ważności', icon: 'cards', link: { document: 'mdowod' } }, { label: 'Rejestr Dowodów Osobistych', short: 'Rejestr dowodów', icon: 'db' }],
   stages: [
     { id: 'przygotowany', label: 'Wniosek przygotowany', doing: 'Przygotuj wniosek', short: 'Wniosek' },
     { id: 'wyslany', label: 'Podpisany i wysłany', doing: 'Podpisz i wyślij', short: 'Wysyłka' },
@@ -79,5 +79,4 @@ export const ewaDowod: CaseDef = {
   userActsAfterSend: true,
   serviceId: 'dowod-osobisty',
   intents: ['nowy dowod', 'wyrobic dowod', 'wymienic dowod'],
-  agentHas: 'Twoje dane z mDowodu',
 };

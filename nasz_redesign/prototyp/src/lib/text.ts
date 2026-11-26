@@ -28,11 +28,6 @@ export function formatPLN(amount: number, opts?: { decimals?: boolean }): string
   return `${body}${NBSP}zł`;
 }
 
-/** Zostawia 4 ostatnie znaki: "••••••• 7765". */
-export function maskSensitive(value: string): string {
-  return `••••••• ${value.replace(/\s+/g, '').slice(-4)}`;
-}
-
 /** Nierozdzielny łącznik po literze przed cyfrą („PIT‑37”) i po jednoliterowym przedrostku („e‑Doręczenia”). */
 export function keepHyphen(s: string): string {
   return s.replace(/(\p{L})-(\d)/gu, '$1\u2011$2').replace(/(^|[^\p{L}])(\p{L})-(\p{L})/gu, '$1$2\u2011$3');

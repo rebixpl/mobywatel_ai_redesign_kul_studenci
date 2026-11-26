@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { Shell } from '../shell/Shell';
-import { renderWithApp, setLangForTest, storageWithChat } from '../test/render';
+import { dispatchForTest, pickTip, pickTipNow, renderWithApp, setLangForTest, storageWithChat } from '../test/render';
 
 const now = new Date(2026, 10, 17, 9, 41);
 const AI_NOTE = 'Rozmawiasz ze sztuczną inteligencją. Może się pomylić, a płatność lub wysyłkę zatwierdzisz osobno.';
@@ -11,7 +11,7 @@ test('podpowiedź daje odpowiedź ze źródłem i akcją prowadzącą do sprawy'
   // Bez „Tryb: Przygotowane odpowiedzi” i dopisku o prototypie; o AI jedno zdanie na starcie.
   expect(screen.queryByText(/Przygotowane odpowiedzi|prototypie/)).toBeNull();
   expect(screen.getByText(AI_NOTE)).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
+  await pickTip(user, 'Co to za pismo z Urzędu Skarbowego?');
   const log = screen.getByRole('log');
   expect(await within(log).findByText(/faktury za docieplenie domu/)).toBeInTheDocument();
   await user.click(within(log).getByRole('button', { name: 'Otwórz sprawę' }));
@@ -54,7 +54,7 @@ test('„Zapytaj asystenta” z Usług wysyła wpisany tekst', async () => {
 test('podpowiedź nie otwiera klawiatury, a asystent pokazuje „Myślę…”', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
-  await user.click(screen.getByRole('button', { name: 'Kiedy kończy się OC?' }));
+  await pickTip(user, 'Kiedy kończy się OC?');
   expect(screen.getByRole('textbox', { name: 'Twoje pytanie' })).not.toHaveFocus();
   expect(within(screen.getByRole('log')).getByText('Myślę…')).toBeVisible();
 });
@@ -64,7 +64,7 @@ test('sprawdzenie terminu OC trwa krócej niż pytanie o skutki w sprawie', asyn
   try {
     renderWithApp(<Shell />, { persona: 'marta', now });
     fireEvent.click(screen.getByRole('button', { name: 'Asystent' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Kiedy kończy się OC?' }));
+    pickTipNow('Kiedy kończy się OC?');
     const log = within(screen.getByRole('log'));
 
     await act(async () => { await vi.advanceTimersByTimeAsync(550); });
@@ -83,34 +83,45 @@ test('sprawdzenie terminu OC trwa krócej niż pytanie o skutki w sprawie', asyn
   }
 });
 
-test('źródła są listą „Na podstawie”, a pod odpowiedzią są dwa dopytania', async () => {
+test('źródła są listą „Na podstawie”, a pod odpowiedzią jest jedno dopytanie, reszta pod ✦', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
-  await user.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
+  await pickTip(user, 'Co to za pismo z Urzędu Skarbowego?');
   const log = screen.getByRole('log');
   const sources = await within(log).findByRole('list', { name: 'Na podstawie' });
   expect(within(sources).getAllByRole('listitem').length).toBeGreaterThan(0);
   const more = screen.getByRole('group', { name: 'Możesz też zapytać' });
   const asks = within(more).getAllByRole('button').map((b) => b.textContent);
-  expect(asks).toHaveLength(2);
+  expect(asks).toHaveLength(1);
   expect(asks).not.toContain('Co to za pismo z Urzędu Skarbowego?');
+  await user.click(screen.getByRole('button', { name: 'Podpowiedzi' }));
+  const tips = within(screen.getByRole('dialog', { name: 'Podpowiedzi' })).getAllByRole('button').map((b) => b.textContent);
+  expect(tips).toContain(asks[0]);
+  expect(tips).not.toContain('Co to za pismo z Urzędu Skarbowego?');
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Zamknij' }));
   await user.click(within(more).getAllByRole('button')[0]!);
   expect(within(log).getByText(asks[0]!)).toBeInTheDocument();
 });
 
-test('przycisk „Nowa” zaczyna rozmowę od nowa i pozwala cofnąć zmianę', async () => {
+test('przycisk „Nowa” odkłada rozmowę do historii (z „Cofnij”), a z historii można do niej wrócić', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
-  await user.click(screen.getByRole('button', { name: 'Kiedy kończy się OC?' }));
+  await pickTip(user, 'Kiedy kończy się OC?');
   await within(screen.getByRole('log')).findByRole('list', { name: 'Na podstawie' });
   const newChat = screen.getByRole('button', { name: 'Nowa rozmowa' });
-  expect(newChat).toHaveTextContent(/^Nowa$/);
+  expect(newChat.querySelector('svg.ic')).not.toBeNull();
   await user.click(newChat);
   expect(within(screen.getByRole('log')).queryByText('Kiedy kończy się OC?')).not.toBeInTheDocument();
-  expect(screen.getByText('Rozmowa wyczyszczona.')).toBeInTheDocument();
+  expect(screen.getByText('Poprzednia rozmowa jest w historii.')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Cofnij' }));
   expect(within(screen.getByRole('log')).getByText('Kiedy kończy się OC?')).toBeInTheDocument();
-  expect(screen.queryByText('Rozmowa wyczyszczona.')).not.toBeInTheDocument();
+  expect(screen.queryByText('Poprzednia rozmowa jest w historii.')).not.toBeInTheDocument();
+  // Druga „Nowa” i powrót z historii: wpis ma tytuł pierwszego pytania.
+  await user.click(screen.getByRole('button', { name: 'Nowa rozmowa' }));
+  await user.click(screen.getByRole('button', { name: 'Historia rozmów' }));
+  await user.click(within(screen.getByRole('dialog', { name: 'Historia rozmów' })).getByRole('button', { name: /^Kiedy kończy się OC\?/ }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(within(screen.getByRole('log')).getByText('Kiedy kończy się OC?')).toBeInTheDocument();
 });
 
 test('przy sprawie podpowiedzi dotyczą tej sprawy', async () => {
@@ -118,9 +129,11 @@ test('przy sprawie podpowiedzi dotyczą tej sprawy', async () => {
   await user.click(screen.getByRole('button', { name: /Mandat 200 zł/ }));
   await user.click(screen.getByRole('button', { name: 'Zapytaj o tę sprawę…' }));
   const sugg = screen.getByRole('group', { name: 'Przykładowe pytania' });
-  expect(within(sugg).getAllByRole('button').map((b) => b.textContent))
+  expect(within(sugg).getAllByRole('button').map((b) => b.textContent)).toEqual(['Załatw to za mnie']);
+  await user.click(screen.getByRole('button', { name: 'Podpowiedzi' }));
+  expect(within(screen.getByRole('dialog')).getAllByRole('button').filter((b) => !b.getAttribute('aria-label')).map((b) => b.textContent))
     .toEqual(['Załatw to za mnie', 'O co chodzi w tej sprawie?', 'Co mam zrobić?', 'Co będzie, jeśli tego nie zrobię?']);
-  await user.click(within(sugg).getByRole('button', { name: 'Co mam zrobić?' }));
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Co mam zrobić?' }));
   expect(await within(screen.getByRole('log')).findByText(/Przeprowadzę Cię przez to/)).toBeInTheDocument();
 });
 
@@ -153,7 +166,7 @@ test('start: buźka, „W czym pomóc?” i jedno zdanie o AI; bez „Nowa”, p
 test('w rozmowie: odpowiedź jest kartą „Asystent AI” z buźką, dopytania stoją przy polu, start znika', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
-  await user.click(screen.getByRole('button', { name: 'Kiedy kończy się OC?' }));
+  await pickTip(user, 'Kiedy kończy się OC?');
   const log = screen.getByRole('log');
   await within(log).findByRole('list', { name: 'Na podstawie' });
   const who = log.querySelector('.chat-msg.bot .chat-who')!;
@@ -170,7 +183,8 @@ test('podpowiedź, którą asystent załatwia sam, ma znak AI i zaczyna sprawę'
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
   const agent = screen.getByRole('button', { name: 'Przygotuj płatność mandatu' });
   expect(agent).toHaveClass('ai-edge');
-  expect(screen.getByRole('button', { name: 'Ile mam punktów karnych?' })).not.toHaveClass('ai-edge');
+  // Reszta podpowiedzi (bez znaku AI) jest pod ✦.
+  expect(screen.queryByRole('button', { name: 'Ile mam punktów karnych?' })).toBeNull();
   await user.click(agent);
   expect(await within(screen.getByRole('log')).findByText(/Przygotuję to za Ciebie/)).toBeInTheDocument();
 });
@@ -182,7 +196,7 @@ test('dymek rośnie z tekstem, a źródła, akcje i dopytania pojawiają się po
   try {
     renderWithApp(<Shell />, { persona: 'marta', now });
     fireEvent.click(screen.getByRole('button', { name: 'Asystent' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
+    pickTipNow('Co to za pismo z Urzędu Skarbowego?');
     const log = screen.getByRole('log');
     await act(async () => { await vi.advanceTimersByTimeAsync(500); });
     expect(within(log).getByText('Myślę…')).toBeVisible();
@@ -225,7 +239,7 @@ test('nowe pytanie staje na górze widoku (odpowiedź czyta się od początku), 
     const rect = vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (this: HTMLElement) {
       return this.matches('.chat-msg.me') ? 500 : 0;
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Co to za pismo z Urzędu Skarbowego?' }));
+    pickTipNow('Co to za pismo z Urzędu Skarbowego?');
     await act(async () => { await vi.advanceTimersByTimeAsync(20); });
     expect(scroll.scrollTop).toBe(484);
 
@@ -260,7 +274,7 @@ test('po angielsku chip „Pytasz o” pokazuje przetłumaczoną nazwę dokument
 test('punkty karne w odpowiedzi: duża liczba i pasek z kratką na każdy punkt limitu', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
-  await user.click(screen.getByRole('button', { name: 'Ile mam punktów karnych?' }));
+  await pickTip(user, 'Ile mam punktów karnych?');
   const log = screen.getByRole('log');
   await within(log).findByRole('list', { name: 'Na podstawie' });
   const stat = log.querySelector('.chat-msg.bot .chat-stat')!;
@@ -275,7 +289,7 @@ test('punkty karne w odpowiedzi: duża liczba i pasek z kratką na każdy punkt 
 test('lista pojazdów w odpowiedzi jest czytelna dla czytnika (nazwa, dni, ubezpieczyciel, data)', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
-  await user.click(screen.getByRole('button', { name: 'Kiedy kończy się OC Transportera?' }));
+  await pickTip(user, 'Kiedy kończy się OC Transportera?');
   const list = await within(screen.getByRole('log')).findByRole('list', { name: 'Ubezpieczenie OC' });
   const rows = within(list).getAllByRole('listitem');
   expect(rows).toHaveLength(2);
@@ -285,7 +299,7 @@ test('lista pojazdów w odpowiedzi jest czytelna dla czytnika (nazwa, dni, ubezp
 test('karta z liczbą: czytnik słyszy ją, gdy tekst jej nie powtarza, a pomija, gdy tekst mówi to samo', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
   await user.click(screen.getByRole('button', { name: 'Asystent' }));
-  await user.click(screen.getByRole('button', { name: 'Do kiedy ważna jest legitymacja?' }));
+  await pickTip(user, 'Do kiedy ważna jest legitymacja?');
   const log = screen.getByRole('log');
   // Ważność: zdanie pod kartą podaje tę samą datę.
   await vi.waitFor(() => expect(log.querySelector('.chat-stat')).toHaveAttribute('aria-hidden', 'true'), { timeout: 3000 });
@@ -295,4 +309,47 @@ test('karta z liczbą: czytnik słyszy ją, gdy tekst jej nie powtarza, a pomija
   const deadline = log.querySelectorAll('.chat-stat')[1]!;
   expect(deadline).not.toHaveAttribute('aria-hidden');
   expect(deadline).toHaveTextContent(/Termin.*zostało 5 dni/);
+});
+
+test('każda podpowiedź ma ikonę swojego tematu, a „Odpowiedz za mnie” znak AI', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  await user.click(screen.getByRole('button', { name: 'Podpowiedzi' }));
+  const rows = within(screen.getByRole('dialog', { name: 'Podpowiedzi' })).getAllByRole('button').filter((b) => b.textContent !== 'Zamknij');
+  const icon = (b: HTMLElement) => b.querySelector('use')?.getAttribute('href');
+  expect(icon(rows.find((b) => b.textContent === 'Odpowiedz urzędowi za mnie')!)).toBe('#i-spark');
+  expect(icon(rows.find((b) => b.textContent === 'Kiedy kończy się OC?')!)).toBe('#i-insurance');
+  expect(new Set(rows.map(icon)).size).toBe(rows.length);
+});
+
+test('pytanie z przycisku poza czatem zaczyna nową rozmowę; o starej tylko informacja, że jest w historii', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now, storage: storageWithChat('jan', 'Co to za pismo?') });
+  dispatchForTest({ type: 'push', screen: { name: 'assistant', context: { documentId: 'mdowod' }, ask: 'Co zrobić, gdy zgubię dowód?' } });
+  const log = within(await screen.findByRole('log'));
+  expect(log.getByText('Co zrobić, gdy zgubię dowód?')).toBeInTheDocument();
+  expect(log.queryByText('Co to za pismo?')).not.toBeInTheDocument();
+  expect(screen.getByText('Poprzednia rozmowa jest w historii.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Cofnij' })).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Historia rozmów' }));
+  expect(screen.getByRole('button', { name: /Co to za pismo\?/ })).toBeInTheDocument();
+});
+
+test('informację o historii zamyka kliknięcie (albo ✕), ze zjazdem zamiast znikania', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'jan', now, storage: storageWithChat('jan', 'Co to za pismo?') });
+  dispatchForTest({ type: 'push', screen: { name: 'assistant', ask: 'Co zrobić, gdy zgubię dowód?' } });
+  const note = await screen.findByText('Poprzednia rozmowa jest w historii.');
+  await user.click(note);
+  expect(note.parentElement).toHaveClass('out');
+  await act(() => new Promise((r) => setTimeout(r, 250)));
+  expect(screen.queryByText('Poprzednia rozmowa jest w historii.')).toBeNull();
+});
+
+test('pasek ważności w karcie zapełnia się w miarę zbliżania terminu: 21 dni do badania to prawie pełny', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'ewa', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  await user.type(screen.getByRole('textbox', { name: 'Twoje pytanie' }), 'Kiedy mam badanie techniczne?');
+  await user.click(screen.getByRole('button', { name: 'Wyślij' }));
+  const log = screen.getByRole('log');
+  await within(log).findByText(/^Badanie techniczne pojazdu/, undefined, { timeout: 3000 });
+  expect(parseFloat(log.querySelector<HTMLElement>('.chat-bar i')!.style.width)).toBeGreaterThan(90);
 });

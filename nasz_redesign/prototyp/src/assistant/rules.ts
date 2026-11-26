@@ -6,7 +6,7 @@ import type { AssistantInput } from './types';
 
 export type RuleId =
   | 'case-start' | 'case-what' | 'case-ignore' | 'case-how' | 'points' | 'oc' | 'inspection' | 'id-valid'
-  | 'service' | 'student' | 'kdr-valid' | 'kdr-extend' | 'kdr-discounts' | 'qr' | 'zus-pay' | 'zus' | 'lost' | 'sms' | 'hello' | 'fallback';
+  | 'service' | 'student' | 'student-discounts' | 'renew' | 'sell' | 'crash' | 'pesel' | 'kdr-valid' | 'kdr-extend' | 'kdr-discounts' | 'qr' | 'zus-pay' | 'zus' | 'lost' | 'sms' | 'hello' | 'fallback';
 
 /**
  * Słowo kluczowe w tekście po `normalize`. Krótkie słowa („oc", „sms", „zus") tylko jako
@@ -33,6 +33,19 @@ export const DOC_SUGGESTIONS: Record<DocKind, string[]> = {
   kdr: ['Do kiedy jest ważna karta?', 'Jak przedłużyć kartę dziecka?', 'Jakie mam zniżki z kartą?'],
 };
 
+/** Dokument, o który chodzi: z ekranu, z którego otwarto asystenta, albo z nazwy w treści („dowód rejestracyjny” przed „dowodem”). */
+const DOC_WORDS: [DocKind, string[]][] = [
+  ['pojazd', ['rejestracyjn']],
+  ['prawo-jazdy', ['prawo jazdy', 'prawa jazdy', 'prawem jazdy']],
+  ['legitymacja', ['legitymacj']],
+  ['kdr', ['karta duzej', 'karty duzej', 'karte duzej', 'kdr']],
+  ['mdowod', ['dowod']],
+];
+export function docKindOf(text: string, input: AssistantInput): DocKind | undefined {
+  return input.persona.documents.find((d) => d.id === input.context?.documentId)?.kind
+    ?? DOC_WORDS.find(([, words]) => any(text, words))?.[0];
+}
+
 /** Pytanie o KDR: z ekranu karty albo z nazwą karty w treści. */
 const aboutKdr = (t: string, i: AssistantInput) => i.context?.documentId === 'kdr' || any(t, ['karta duzej', 'karty duzej', 'karte duzej', 'kdr']);
 
@@ -57,10 +70,18 @@ const RULES: Rule[] = [
   { id: 'qr', test: (t) => any(t, ['qr']) },
   // przed regułami dokumentów: „zgubię legitymację” to pytanie o zgubienie, nie o ważność
   { id: 'lost', test: (t) => any(t, ['zgubi', 'portfel', 'ukradl']) },
+  // Pytania z przycisku „Zapytaj asystenta” w arkuszach pod dokumentem (docQuestion w domain/docHelp.ts).
+  { id: 'pesel', test: (t) => any(t, ['pesel']) && any(t, ['zastrz']) },
+  { id: 'renew', test: (t, i) => any(t, ['wymien', 'przedluz', 'odnow', 'nowy dowod', 'nowego dowodu'])
+    && ['mdowod', 'prawo-jazdy', 'legitymacja'].includes(docKindOf(t, i) ?? '') },
+  { id: 'sell', test: (t) => any(t, ['sprzeda', 'zbyci']) },
+  { id: 'crash', test: (t) => any(t, ['stluczk', 'stluczc', 'kolizj']) },
   { id: 'points', test: (t) => any(t, ['punkt']) },
   { id: 'oc', test: (t) => any(t, ['oc', 'ubezpiecz']) },
   { id: 'inspection', test: (t) => any(t, ['badanie', 'przeglad']) },
   { id: 'id-valid', test: (t) => any(t, ['dowod']) && any(t, ['wazn', 'kiedy']) },
+  { id: 'student-discounts', test: (t, i) => (any(t, ['legitymacj', 'studenck']) || docKindOf(t, i) === 'legitymacja')
+    && any(t, ['ulgi', 'ulga', 'ulgow', 'znizk']) },
   { id: 'student', test: (t) => any(t, ['legitymacj']) },
   { id: 'kdr-extend', test: (t, i) => aboutKdr(t, i) && any(t, ['przedluz']) },
   { id: 'kdr-discounts', test: (t, i) => aboutKdr(t, i) && any(t, ['znizk', 'ulg', 'ulgi', 'ulga', 'ulgam']) },

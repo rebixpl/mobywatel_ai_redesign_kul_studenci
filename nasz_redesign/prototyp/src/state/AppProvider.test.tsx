@@ -1,5 +1,8 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { AppProvider, useApp, useCase } from './AppProvider';
+import { AppProvider, useApp, useCase, withCaseProgress } from './AppProvider';
+import { PERSONAS } from '../domain/personas';
+import { CASES } from '../domain/cases';
+import { initialCaseState } from '../domain/caseEngine';
 import { STORAGE_KEY, loadState, saveState } from './persistence';
 import { appReducer, initialAppState } from './appReducer';
 import { memoryStorage } from '../test/render';
@@ -187,4 +190,15 @@ test('zegar aplikacji idzie sam, bez klikania: po pełnej minucie `now` pokazuje
   } finally {
     vi.useRealTimers();
   }
+});
+
+test('po zapłacie mandatu prawo jazdy wychodzi z „Wymaga uwagi”, punkty zostają w statusie; alarm dowodu Ewy zostaje', () => {
+  const kacper = PERSONAS.kacper;
+  const paid = { 'kacper-mandat': { ...initialCaseState(CASES['kacper-mandat']!), status: 'sent' as const } };
+  const licence = (p: typeof kacper) => p.documents.find((d) => d.kind === 'prawo-jazdy')!.status;
+  expect(licence(withCaseProgress(kacper, {}))).toEqual({ tone: 'warn', text: '3 z 20 punktów' });
+  expect(licence(withCaseProgress(kacper, paid))).toEqual({ tone: 'ok', text: '3 z 20 punktów' });
+  const ewa = PERSONAS.ewa;
+  const sent = { 'ewa-dowod': { ...initialCaseState(CASES['ewa-dowod']!), status: 'sent' as const } };
+  expect(withCaseProgress(ewa, sent).documents.find((d) => d.kind === 'mdowod')!.status.tone).toBe('alert');
 });
