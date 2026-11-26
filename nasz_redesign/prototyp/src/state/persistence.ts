@@ -4,7 +4,7 @@ import { initialCaseState } from '../domain/caseEngine';
 import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
 import type { Answers, CaseDef, CaseState, CaseStatus, LogEntry, PersonaId, StepDef } from '../domain/types';
 import { DEFAULT_SETTINGS, defaultNav, initialPersonaState } from './appReducer';
-import type { AppState, ChatMessage, PersonaState, Theme } from './types';
+import type { AppState, ChatMessage, DocLayout, PersonaState, Theme } from './types';
 
 export const STORAGE_KEY = 'sprawy-na-dzis:v1';
 
@@ -69,7 +69,7 @@ function readCase(def: CaseDef, raw: unknown): CaseState {
 }
 
 const AGENT_FIELDS: Record<string, string[]> = {
-  intro: ['caseId'], step: ['caseId', 'stepId'], consent: ['caseId'], answer: ['caseId', 'stepId'], paused: ['caseId'], payment: ['itemId'],
+  intro: ['caseId'], step: ['caseId', 'stepId'], consent: ['caseId'], answer: ['caseId', 'stepId'], paused: ['caseId'], exit: ['caseId', 'stepId'], payment: ['itemId'],
 };
 const validAgent = (a: unknown) => a === undefined
   || (isObject(a) && typeof a.kind === 'string' && AGENT_FIELDS[a.kind] !== undefined && AGENT_FIELDS[a.kind]!.every((f) => str(a[f])));
@@ -82,6 +82,15 @@ function readChat(raw: unknown): ChatMessage[] {
     && (m.actions === undefined || (Array.isArray(m.actions) && m.actions.every((x) => isObject(x) && str(x.label) && str(x.kind))))
     // Wiadomość agenta musi mieć tekst (czytnik ekranu i historia rozmowy go czytają).
     && validAgent(m.agent) && (m.agent === undefined || (m.text as string).length > 0));
+}
+
+function readChats(raw: unknown): PersonaState['chats'] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((c) => {
+    if (!isObject(c) || !str(c.id) || !str(c.title) || !str(c.at)) return [];
+    const messages = readChat(c.messages);
+    return messages.length ? [{ id: c.id, title: c.title, at: c.at, messages }] : [];
+  });
 }
 
 function readPersona(id: PersonaId, raw: unknown): PersonaState | null {
@@ -99,6 +108,7 @@ function readPersona(id: PersonaId, raw: unknown): PersonaState | null {
     chat: readChat(raw.chat),
     paid: strings(raw.paid),
     docOrder: strings(raw.docOrder),
+    chats: readChats(raw.chats),
   };
 }
 
@@ -121,6 +131,7 @@ export function loadState(storage: Storage | null): AppState | null {
       simulateOffline: s.simulateOffline === true,
       lang: isLang(s.lang) ? s.lang : 'pl' as const,
       theme: (s.theme === 'light' || s.theme === 'dark' ? s.theme : 'auto') as Theme,
+      docLayout: (['stos', 'lista', 'siatka'].includes(s.docLayout as string) ? s.docLayout : 'karuzela') as DocLayout,
     };
     return { version: 1, personaId: data.personaId, byPersona, settings: { ...DEFAULT_SETTINGS, ...settings }, nav: defaultNav() };
   } catch {

@@ -12,6 +12,7 @@ import { SampleCode } from '../ui/SampleCode';
 import { relativeDue } from '../lib/dates';
 import { CARD_FIELDS, CardUse, cardIdentity, docGroups, orderedDocs, statusText, vehicleDates } from './docParts';
 import { TopBar } from './TopBar';
+import { DocsLayouts } from './DocsLayouts';
 import { useNav } from './useNav';
 
 const VALID_S = 180;
@@ -42,7 +43,7 @@ function CardCode({ seed, title, onBack }: { seed: number; title: string; onBack
 }
 
 export function DocumentsScreen() {
-  const { persona, personaState, now } = useApp();
+  const { persona, personaState, now, state: { settings } } = useApp();
   const nav = useNav();
   const t = useT();
   const groups = docGroups(orderedDocs(persona.documents, personaState.docOrder));
@@ -138,6 +139,14 @@ export function DocumentsScreen() {
   const swallowClick = (e: MouseEvent<HTMLDivElement>) => { if (drag.current?.moved) { e.stopPropagation(); e.preventDefault(); } };
 
   if (!docs.length) return null;
+  if (settings.docLayout !== 'karuzela') {
+    return (
+      <div className="screen documents">
+        <TopBar title={t('Dokumenty')} />
+        <DocsLayouts layout={settings.docLayout} groups={groups} />
+      </div>
+    );
+  }
   return (
     <div className="screen documents">
       <TopBar title={t('Dokumenty')} />

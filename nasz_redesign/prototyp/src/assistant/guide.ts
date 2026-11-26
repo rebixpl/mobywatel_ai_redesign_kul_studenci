@@ -23,12 +23,11 @@ export function guideCaseId(chat: ChatMessage[]): string | undefined {
   return undefined;
 }
 
-/** Najnowszy dymek kroku albo karta zgody tej sprawy: tylko on może przyjmować odpowiedzi. Po odłożeniu sprawy żaden. */
+/** Najnowsza wiadomość prowadząca tę sprawę (krok, karta zgody, wyjście, odłożenie): tylko ona ma czynne przyciski. */
 export function activeGuideId(chat: ChatMessage[], caseId: string): string | undefined {
   for (let i = chat.length - 1; i >= 0; i--) {
     const a = chat[i]!.agent;
-    if (a?.kind === 'paused' && a.caseId === caseId) return undefined;
-    if ((a?.kind === 'step' || a?.kind === 'consent') && a.caseId === caseId) return chat[i]!.id;
+    if ((a?.kind === 'step' || a?.kind === 'consent' || a?.kind === 'exit' || a?.kind === 'paused') && a.caseId === caseId) return chat[i]!.id;
   }
   return undefined;
 }
@@ -48,7 +47,8 @@ export function guideIntro(def: CaseDef, state: CaseState, persona: Persona, now
 /** Następna wiadomość prowadząca (dymek bieżącego kroku albo karta zgody) albo null, gdy nic nie trzeba dopisywać. */
 export function nextGuideMessage(def: CaseDef, state: CaseState, chat: ChatMessage[], now: Date, lang: Lang):
   { id: string; text: string; agent: AgentRef } | null {
-  if (state.status !== 'draft' && state.status !== 'notSent' && state.status !== 'unknown') return null;
+  const exited = state.status === 'exited' && state.exitStepId;
+  if (state.status !== 'draft' && state.status !== 'notSent' && state.status !== 'unknown' && !exited) return null;
   const last = chat[chat.length - 1];
   // Zwykłe pytanie człowieka: najpierw odpowiada dostawca, potem wracamy do sprawy.
   if (last?.role === 'user' && !isGuideAnswer(last)) return null;
@@ -57,10 +57,17 @@ export function nextGuideMessage(def: CaseDef, state: CaseState, chat: ChatMessa
   for (let i = chat.length - 1; i >= 0; i--) {
     const a = chat[i]!.agent;
     // `intro` też się liczy: nowe „Dokończ z asystentem” po odłożeniu wraca do pytań.
-    if ((a?.kind === 'step' || a?.kind === 'consent' || a?.kind === 'paused' || a?.kind === 'intro') && a.caseId === def.id) { guideAt = i; break; }
+    if ((a?.kind === 'step' || a?.kind === 'consent' || a?.kind === 'paused' || a?.kind === 'intro' || a?.kind === 'exit') && a.caseId === def.id) { guideAt = i; break; }
   }
   const guide = chat[guideAt]?.agent;
   const humanSince = chat.slice(guideAt + 1).some((m) => m.role === 'user' && !isGuideAnswer(m));
+
+  // Po „nie” w kroku potwierdzenia: jedna wiadomość z tym, co dalej (tytuł wyjścia zostaje tekstem dla historii).
+  if (exited) {
+    const step = def.steps.find((s) => s.id === state.exitStepId);
+    if (guide?.kind === 'exit' || step?.kind !== 'confirm') return null;
+    return { id: `guide:${def.id}:exit:${chat.length}`, text: step.exit.title, agent: { kind: 'exit', caseId: def.id, stepId: step.id } };
+  }
 
   const review = isReview(def, state) || state.status !== 'draft';
   const step = def.steps[state.stepIndex];
@@ -68,7 +75,8 @@ export function nextGuideMessage(def: CaseDef, state: CaseState, chat: ChatMessa
     ? { kind: 'consent', caseId: def.id }
     : { kind: 'step', caseId: def.id, stepId: step.id };
 
-  if (guide?.kind === 'paused' && !humanSince) return null;
+  // Odłożone: czeka na człowieka, chyba że kliknął „Wracam do pytania” (odpowiedź przyciskiem pod wiadomością o szkicu).
+  if (guide?.kind === 'paused' && !humanSince && !chat.slice(guideAt + 1).some(isGuideAnswer)) return null;
   const same = guide?.kind === target.kind && (target.kind !== 'step' || (guide.kind === 'step' && guide.stepId === target.stepId));
   if (same && !humanSince) return null;
 

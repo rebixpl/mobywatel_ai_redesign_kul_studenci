@@ -14,6 +14,7 @@ import { ConsentCard } from '../../ui/ConsentCard';
 import { Icon } from '../../ui/Icon';
 import { StepView } from '../FlowScreen';
 import { StepFrameContext } from '../steps/StepFrame';
+import { useNav } from '../useNav';
 
 /** Tekst dymka człowieka po odpowiedzi w rozmowie: to, co wybrał, krótko. */
 export function answerText(step: StepDef, answer: Answer, now: Date, t: T): string {
@@ -105,15 +106,62 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
   const caseId = 'caseId' in agent ? agent.caseId : '';
   const { persona, now, dispatch } = useApp();
   const { def, state, send } = useCase(caseId);
+  const nav = useNav();
   const sender = useSubmitCase(caseId);
   const t = useT();
   const at = () => now.toISOString();
   const focusRef = useCatchFocus(latest);
 
+  if (agent.kind === 'paused') {
+    // Szkic czeka; przycisk wraca do bieżącego pytania bez pisania do asystenta.
+    const step = def.steps[state.stepIndex];
+    const resumed = !latest || state.status !== 'draft' || !step;
+    const resume = () => dispatch({ type: 'chatAppend', message: {
+      id: makeId(Math.random), role: 'user', text: t('Wracam do pytania'), at: at(),
+      agent: { kind: 'answer', caseId, stepId: step!.id },
+    } });
+    return (
+      <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
+        <span className="sr-only">{t('Asystent:')} </span>
+        <p>{m.text}</p>
+        {resumed ? null : <div className="chat-exit-act"><Button variant="tint" onClick={resume}>{t('Wracam do pytania')}</Button></div>}
+      </div>
+    );
+  }
+
+  if (agent.kind === 'exit') {
+    const step = def.steps.find((s) => s.id === agent.stepId);
+    if (step?.kind !== 'confirm') return null;
+    const active = latest && state.status === 'exited';
+    const reopen = () => {
+      send({ type: 'reopen' });
+      dispatch({ type: 'chatAppend', message: {
+        id: makeId(Math.random), role: 'user', text: t('Wróć do pytania'), at: at(),
+        agent: { kind: 'answer', caseId, stepId: agent.stepId },
+      } });
+    };
+    const openSource = () => def.letterId ? nav.sheet({ name: 'letter', letterId: def.letterId }) : nav.sheet({ name: 'caseSources', caseId });
+    return (
+      <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
+        <span className="sr-only">{t('Asystent:')} </span>
+        <div className="chat-exit" lang="pl">
+          <span className="chat-exit-ic" aria-hidden="true"><Icon name="info" /></span>
+          <b>{step.exit.title}</b>
+          <p>{fillTemplate(step.exit.body, now)}</p>
+        </div>
+        {active ? (
+          <div className="chat-exit-act">
+            <Button variant="tint" onClick={reopen}>{t('Wróć do pytania')}</Button>
+            <Button variant="secondary" onClick={openSource}>{t(def.sourceLinkLabel)}</Button>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
   if (agent.kind === 'step') {
     const step = def.steps.find((s) => s.id === agent.stepId);
     const active = latest && state.status === 'draft' && def.steps[state.stepIndex]?.id === agent.stepId;
-    const exited = latest && state.status === 'exited' && state.exitStepId === agent.stepId && step?.kind === 'confirm' ? step : null;
     const onAnswer = (answer: Answer) => {
       send({ type: 'answer', stepId: agent.stepId, answer, at: at() });
       dispatch({ type: 'chatAppend', message: {
@@ -138,12 +186,6 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
               <StepView step={step} answer={state.answers[step.id]} answers={state.answers} onAnswer={onAnswer} onDefer={onDefer} />
             </div>
           </StepFrameContext.Provider>
-        ) : null}
-        {exited ? (
-          <div className="chat-exit" lang="pl">
-            <b>{exited.exit.title}</b>
-            <p>{fillTemplate(exited.exit.body, now)}</p>
-          </div>
         ) : null}
       </div>
     );

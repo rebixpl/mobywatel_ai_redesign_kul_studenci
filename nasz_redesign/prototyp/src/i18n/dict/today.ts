@@ -24,8 +24,6 @@ const uk: Record<string, string> = {
   'Zapłać mandat': 'Сплатіть штраф',
   'pytanie {n} z {total}': 'питання {n} з {total}',
   'zostało sprawdzenie': 'лишилася перевірка',
-  '{stage}: {detail}': '{stage}: {detail}',
-  '{step}, potem {next}': '{step}, далі {next}',
   'Marto': 'Марто',
   'Janie': 'Яне',
   'Ewo': 'Єво',
@@ -81,6 +79,7 @@ const uk: Record<string, string> = {
   'Księgowanie': 'Зарахування',
   'zwykle do 3 dni roboczych': 'зазвичай до 3 робочих днів',
   'Zamknięty': 'Закрито',
+  'Sprawa zamknięta': 'Справу закрито',
   'Wkrótce': 'Незабаром',
   'Krok {n} z {total}: {stage}': 'Крок {n} з {total}: {stage}',
 };
@@ -110,8 +109,6 @@ const en: Record<string, string> = {
   'Zapłać mandat': 'Pay the fine',
   'pytanie {n} z {total}': 'question {n} of {total}',
   'zostało sprawdzenie': 'only the review is left',
-  '{stage}: {detail}': '{stage}: {detail}',
-  '{step}, potem {next}': '{step}, then {next}',
   'Marto': 'Marta',
   'Janie': 'Jan',
   'Ewo': 'Ewa',
@@ -167,6 +164,7 @@ const en: Record<string, string> = {
   'Księgowanie': 'Booking',
   'zwykle do 3 dni roboczych': 'usually up to 3 working days',
   'Zamknięty': 'Closed',
+  'Sprawa zamknięta': 'Case closed',
   'Wkrótce': 'Coming up',
   'Krok {n} z {total}: {stage}': 'Step {n} of {total}: {stage}',
 };

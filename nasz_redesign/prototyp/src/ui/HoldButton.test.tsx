@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { FACE_ID_MS } from './FaceId';
 import { HoldButton } from './HoldButton';
 
 beforeEach(() => vi.useFakeTimers());
@@ -11,8 +12,13 @@ test('potwierdza dopiero po pełnym przytrzymaniu, tylko raz', () => {
   fireEvent.pointerDown(b); act(() => vi.advanceTimersByTime(1199));
   expect(onConfirm).not.toHaveBeenCalled();
   act(() => vi.advanceTimersByTime(1));
+  // Najpierw Face ID, dopiero po nim potwierdzenie.
+  expect(screen.getByRole('status')).toHaveTextContent('Face ID');
+  expect(onConfirm).not.toHaveBeenCalled();
+  act(() => vi.advanceTimersByTime(FACE_ID_MS));
   expect(onConfirm).toHaveBeenCalledTimes(1);
-  fireEvent.pointerUp(b); fireEvent.pointerDown(b); act(() => vi.advanceTimersByTime(2000));
+  expect(screen.queryByRole('status')).toBeNull();
+  fireEvent.pointerUp(b); fireEvent.pointerDown(b); act(() => vi.advanceTimersByTime(2000 + FACE_ID_MS));
   expect(onConfirm).toHaveBeenCalledTimes(1);
 });
 
@@ -40,7 +46,7 @@ test('działa z klawiatury', () => {
   render(<HoldButton label="Zapłać" holdLabel="Przytrzymaj" onConfirm={onConfirm} />);
   const b = screen.getByRole('button', { name: /Zapłać/ });
   fireEvent.keyDown(b, { key: ' ' }); fireEvent.keyDown(b, { key: ' ', repeat: true });
-  act(() => vi.advanceTimersByTime(1200));
+  act(() => vi.advanceTimersByTime(1200 + FACE_ID_MS));
   expect(onConfirm).toHaveBeenCalledTimes(1);
 });
 

@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react';
+import { FACE_ID_MS } from './ui/FaceId';
 import type { PersonaId } from './domain/types';
 import { Shell } from './shell/Shell';
 import { DemoPanel } from './shell/DemoPanel';
@@ -36,7 +37,7 @@ test('całą sprawę Kacpra da się przejść klawiaturą', async () => {
     screen.getByRole('button', { name: 'Wybierz' }).focus(); await user.keyboard('{Enter}');
     const pay = screen.getByRole('button', { name: /Zapłać 200,00 zł/ });
     fireEvent.keyDown(pay, { key: 'Enter' });
-    act(() => vi.advanceTimersByTime(1200 + 900));
+    act(() => vi.advanceTimersByTime(1200 + FACE_ID_MS + 900));
     expect(await screen.findByText('Zapłacone')).toBeInTheDocument();
   } finally {
     vi.useRealTimers();

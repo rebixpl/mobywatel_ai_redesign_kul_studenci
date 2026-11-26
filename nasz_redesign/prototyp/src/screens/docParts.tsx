@@ -12,6 +12,15 @@ import { useOpenService } from '../state/effects';
 import { useApp } from '../state/AppProvider';
 import { serviceWorks } from '../domain/services';
 import { Icon } from '../ui/Icon';
+import type { DocLayout } from '../state/types';
+
+/** Układy Dokumentów do wyboru w „Dostosuj widok”; karuzela jest domyślna. */
+export const DOC_LAYOUTS: { id: DocLayout; title: string; sub: string }[] = [
+  { id: 'karuzela', title: 'Karuzela', sub: 'Duża karta przewijana w bok' },
+  { id: 'stos', title: 'Stos', sub: 'Karty jedna na drugiej, jak w portfelu' },
+  { id: 'lista', title: 'Lista ze statusem', sub: 'Nazwa i stan w jednym wierszu' },
+  { id: 'siatka', title: 'Siatka 2×2', sub: 'Wszystkie dokumenty naraz' },
+];
 
 /** Główna linia przedniej karty: osoba albo (dla pojazdu) model i numer rejestracyjny. */
 /** Dokumenty w kolejności ustawionej przez osobę; nieznane id i nowe dokumenty zostają w kolejności z danych. */

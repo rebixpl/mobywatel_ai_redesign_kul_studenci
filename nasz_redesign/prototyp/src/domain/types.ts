@@ -1,9 +1,11 @@
 export type PersonaId = 'marta' | 'jan' | 'ewa' | 'kacper';
 export type Tone = 'ok' | 'warn' | 'alert';
 export type IconName = 'back' | 'chev' | 'check' | 'vol' | 'mail' | 'info' | 'cal' | 'cards' | 'grid'
-  | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send'
+  | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'frame' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send'
   | 'lock' | 'userlock' | 'usercheck' | 'globe' | 'passport' | 'house' | 'gauge' | 'wheel' | 'crash' | 'pill' | 'heart'
-  | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history' | 'db' | 'train' | 'tree' | 'ticket' | 'stroller' | 'spark'
+  | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history' | 'chatNew' | 'letterAsk' | 'deadline' | 'steps' | 'points' | 'insurance' | 'inspection' | 'valid' | 'renew' | 'discount' | 'pay' | 'lost' | 'sms' | 'question' | 'chatHistory' | 'tips' | 'mic' | 'voice' | 'micOff' | 'stop'
+  | 'fingerprint' | 'bell' | 'key' | 'activity' | 'lifebuoy' | 'power' | 'logout'
+  | 'db' | 'train' | 'tree' | 'ticket' | 'stroller' | 'spark'
   | 'copy' | 'up' | 'down' | 'phone' | 'bang' | 'reorder' | 'docAdd';
 export type Tint = 'violet' | 'blue' | 'green' | 'red' | 'amber' | 'teal';
 
@@ -50,6 +52,15 @@ export interface Persona {
   photo: string;
   documents: DocumentDef[]; today: TodayItem[]; inbox: Letter[]; sent?: SentDoc[];
   heroCaseId: string; hints: [string, string, string]; assistantSuggestions: string[];
+  /** „Twoje dane” w profilu: kontakt, adres zameldowania (pola jak w dokumencie) i paszporty, także unieważnione. */
+  contact: { email: string; phone: string };
+  residence: Field[];
+  passports: Passport[];
+}
+/** `cancelled`: paszport unieważniony (data i powód); bez niego ważny. */
+export interface Passport {
+  number: string; issued: string; validUntil: string; authority: string;
+  cancelled?: { date: string; reason: string };
 }
 export interface ServiceDef {
   id: string; group: string; title: string; icon: IconName; tint: Tint;

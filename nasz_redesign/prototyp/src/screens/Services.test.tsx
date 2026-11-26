@@ -24,9 +24,9 @@ test('„Dla Ciebie” zależy od osoby', () => {
 test('usługa bez sprawy otwiera ekran poza zakresem, ze sprawą – sprawę', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
   await user.click(screen.getByRole('button', { name: 'Usługi' }));
-  await user.click(screen.getByRole('button', { name: /Zastrzeż PESEL/ }));
-  expect(screen.getByRole('heading', { level: 1, name: 'Zastrzeż PESEL' })).toBeInTheDocument();
-  expect(screen.getByText('Blokuje użycie Twojego numeru PESEL, na przykład przy zaciąganiu kredytu.')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /Sprawdź PESEL/ }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Sprawdź PESEL' })).toBeInTheDocument();
+  expect(screen.getByText('Pozwala sprawdzić, czy Twój numer PESEL jest zastrzeżony.')).toBeInTheDocument();
   // Pusty stan z drogą dalej: zamiast powrotu (jest strzałka) działająca sprawa tej osoby i asystent.
   expect(screen.getByText('Ta usługa jest teraz niedostępna. Możesz przejść do swojej sprawy „Mandat 200 zł”.')).toBeInTheDocument();
   expect(screen.queryByText(/pokaz|prototyp/i)).toBeNull();
@@ -69,10 +69,39 @@ describe('Kod QR', () => {
     expect(screen.getByLabelText(/^Kod: /)).toHaveFocus();
   });
 
-  test('zakładka otwiera się na skanerze, który mówi wprost, że kamera nie jest używana', () => {
+  test('zakładka otwiera się na skanerze; bez aparatu mówi to wprost', () => {
     renderWithApp(<QrScreen />, { persona: 'marta', now });
     // Zakładka otwiera się od razu na skanerze; własny kod jest pod przyciskiem.
-    expect(screen.getByText('Skanowanie jest niedostępne. Aplikacja nie używa kamery.')).toBeInTheDocument();
+    expect(screen.getByText('Nie widzę aparatu w tym urządzeniu.')).toBeInTheDocument();
+  });
+
+  describe('z aparatem', () => {
+    // Skaner czeka na obietnicę aparatu, a findBy na udawanym zegarze stoi.
+    beforeEach(() => vi.useRealTimers());
+    const stop = vi.fn();
+    const stream = { getTracks: () => [{ stop }], getVideoTracks: () => [{ getSettings: () => ({ facingMode: 'environment' }) }] };
+    const media = navigator as unknown as { mediaDevices?: { getUserMedia: (c: unknown) => Promise<unknown> } };
+    afterEach(() => { delete media.mediaDevices; stop.mockClear(); });
+
+    test('skaner włącza tylny aparat, pokazuje obraz i gasi go po przejściu do „Pokaż kod QR”', async () => {
+      const getUserMedia = vi.fn(() => Promise.resolve(stream));
+      media.mediaDevices = { getUserMedia };
+      const { user } = renderWithApp(<QrScreen />, { persona: 'marta', now });
+      expect(await screen.findByText('Skieruj aparat na kod QR')).toBeInTheDocument();
+      expect(getUserMedia).toHaveBeenCalledWith({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      expect((document.querySelector('.qr-finder video') as HTMLVideoElement & { srcObject: unknown }).srcObject).toBe(stream);
+      await user.click(screen.getByRole('button', { name: 'Pokaż kod QR' }));
+      expect(stop).toHaveBeenCalled();
+    });
+
+    test('bez zgody na aparat mówi, co zrobić, i pozwala spróbować ponownie', async () => {
+      const getUserMedia = vi.fn(() => Promise.reject(new DOMException('no', 'NotAllowedError')));
+      media.mediaDevices = { getUserMedia };
+      const { user } = renderWithApp(<QrScreen />, { persona: 'marta', now });
+      expect(await screen.findByText('Brak dostępu do aparatu. Zezwól na aparat w ustawieniach strony.')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Spróbuj ponownie' }));
+      expect(getUserMedia).toHaveBeenCalledTimes(2);
+    });
   });
 });
 

@@ -115,7 +115,7 @@ export function TabBar(p: { tab: Tab; onTab: (t: Tab) => void; onAssistant: () =
         ))}
       </div>
       <button type="button" className="n-fab ai-orb" aria-label={tr('Asystent')} onClick={p.onAssistant}>
-        <AssistantFace />
+        <AssistantFace alive />
       </button>
     </nav>
   );

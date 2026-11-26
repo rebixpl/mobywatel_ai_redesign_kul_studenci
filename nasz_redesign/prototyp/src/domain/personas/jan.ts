@@ -23,6 +23,20 @@ export const jan: Persona = {
   initials: 'JW',
   photo,
   address: 'ul. Wielicka 28 m. 15, Kraków',
+  contact: { email: 'jan.wisniewski@example.com', phone: '+48 600 200 528' },
+  residence: [
+    { label: 'Adres', value: 'ul. Wielicka 28 m. 15' },
+    { label: 'Kod pocztowy i miejscowość', value: '30-552 Kraków' },
+    { label: 'Gmina', value: 'Kraków' },
+    { label: 'Powiat', value: 'Kraków' },
+    { label: 'Województwo', value: 'małopolskie' },
+    { label: 'Rodzaj pobytu', value: 'Stały' },
+    { label: 'Zameldowanie od', value: '21.11.2012' },
+  ],
+  passports: [
+    { number: 'ER 7730412', issued: '08.02.2022', validUntil: '08.02.2032', authority: 'Wojewoda Małopolski' },
+    { number: 'EG 1904577', issued: '17.07.2017', validUntil: '17.07.2027', authority: 'Wojewoda Małopolski', cancelled: { date: '03.01.2022', reason: 'Zgłoszono utratę' } },
+  ],
   documents: [
     {
       ...mDowod({

@@ -9,6 +9,7 @@ import { NavBar } from '../ui/NavBar';
 import { ShortcutButton, Shortcuts } from './docParts';
 import { DocFace } from './DocFace';
 import { useNav } from './useNav';
+import { LOST_LABEL, RENEW_LABEL } from '../domain/docHelp';
 
 const initialsOf = (name: string) => name.split(' ').map((w) => w[0]).join('');
 
@@ -38,6 +39,8 @@ export function FamilyCardScreen({ doc: own, relative }: { doc: DocumentDef; rel
       </div>
       <Shortcuts doc={doc} onQr={() => nav.sheet({ name: 'documentQr', documentId: doc.id, relative })}>
         <ShortcutButton icon="search" label={t('Znajdź zniżki')} onClick={() => nav.sheet({ name: 'discounts', documentId: doc.id, relative })} />
+        <ShortcutButton icon="renew" label={t(RENEW_LABEL.kdr)} onClick={() => nav.sheet({ name: 'docAction', documentId: doc.id, action: 'renew' })} />
+        <ShortcutButton icon="lost" label={t(LOST_LABEL.kdr)} onClick={() => nav.sheet({ name: 'docAction', documentId: doc.id, action: 'lost' })} />
       </Shortcuts>
       {doc.relatives?.length ? (
         <Group label={t('Moi bliscy')}>

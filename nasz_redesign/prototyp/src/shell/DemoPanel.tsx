@@ -108,7 +108,7 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
       <footer className="demo-foot">
         <div className="demo-links">
           <button type="button" className="n-link" onClick={() => dispatch({ type: 'resetPersona' })}>Zacznij tę osobę od nowa</button>
-          <button type="button" className="n-link" onClick={() => nav.push({ name: 'about' })}>O prototypie</button>
+          <button type="button" className="n-link" onClick={() => nav.push({ name: 'about' })}>O aplikacji</button>
         </div>
         <p>Osoby i dane są fikcyjne. To nie jest usługa administracji publicznej.</p>
       </footer>

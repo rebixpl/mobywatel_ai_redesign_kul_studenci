@@ -66,7 +66,8 @@
   .phone-frame::before,.phone-frame::after{content:"";position:absolute;width:3px;border-radius:2px;background:#383A40}
   .phone-frame::before{left:-2px;top:118px;height:23px;box-shadow:0 43px #383A40,0 79px #383A40}
   .phone-frame::after{right:-2px;top:185px;height:54px}
-  .phone-screen{border-radius:54px;overflow:hidden;overflow:clip}
+  /* clip-path robi z ekranu korzeń tła dla backdrop-filter: rozmycie arkusza i szkła nie łapie czarnej ramki, która w zaokrąglonych rogach zostawiała ciemne plamy */
+  .phone-screen{border-radius:54px;overflow:hidden;overflow:clip;clip-path:inset(0 round 54px)}
   .app{padding-top:0}
   .sb{flex:none;display:grid;grid-template-columns:1fr 124px 1fr;place-items:center;
     height:var(--phone-status-height);padding-top:6px;color:var(--n-ink);font-size:16px;font-weight:650;line-height:1;font-variant-numeric:tabular-nums}
@@ -91,6 +92,8 @@
   /* Jak w iOS: treść przewija się pod paskiem statusu i łagodnie w nim gaśnie, zamiast urywać się na jego krawędzi. */
   .sb{position:absolute;top:0;left:0;right:0;z-index:31;pointer-events:none;
     background:linear-gradient(to bottom,var(--n-bg) 62%,color-mix(in srgb,var(--n-bg) 0%,transparent))}
+  /* Przy otwartym arkuszu pasek stanu leży nad jego tłem (z-index 60): godzina, ikony i kamera to system, więc nie gasną ani się nie rozmywają. Bez własnego tła, bo jasny pas odcinałby się od przyciemnienia. */
+  .app:has(.sheet-layer) .sb{z-index:61;background:none}
   .app.has-tabs .app-body{padding-bottom:112px}
   .app.has-ask .app-body{padding-bottom:104px}
   .toast{bottom:104px}
@@ -108,4 +111,4 @@
 /* Komunikat o błędzie (poza tokenami aplikacji, bo może się pojawić zamiast niej). */
 .crash{max-width:420px;margin:15vh auto 0;padding:24px;display:flex;flex-direction:column;gap:12px;color:#15172B;font-size:17px;line-height:1.45}
 .crash h1{font-size:28px;font-weight:700}
-.crash button{align-self:flex-start;min-height:48px;padding:0 22px;border-radius:16px;background:#2F3CED;color:#fff;font-weight:650}
+.crash button{align-self:flex-start;min-height:48px;padding:0 22px;border-radius:16px;background:#C8102E;color:#fff;font-weight:650}

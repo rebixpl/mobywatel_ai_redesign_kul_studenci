@@ -22,12 +22,11 @@
 /* sprawa */
 /* Sprawa: grupy 24 px od siebie (wcześniej sześć bloków po 14 px bez podziału). */
 .case .n-pad{gap:24px;padding-bottom:8px}
-.n-casest{--h-rest:var(--n-line);--h-step:var(--n-ok);--h-fg:var(--n-pri);--h-sub:var(--n-mut);
-  padding:4px 16px 16px;border-radius:var(--r-hero);background:var(--n-sf);box-shadow:var(--sh-card),0 10px 30px -18px rgba(21,23,60,.35)}
+.n-casest{padding:4px 16px 16px;border-radius:var(--r-hero);background:var(--n-sf);box-shadow:var(--sh-card),0 10px 30px -18px rgba(21,23,60,.35)}
 .n-casest .n-status{padding:12px 0 0}
-.n-casest .n-steps-cap{text-wrap:pretty}
 .n-casest .n-status b{font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title)}
 .n-casest-now{margin:10px 0 16px;font-size:var(--fs-13);line-height:1.42}
+.n-casest .n-tl{padding:16px 0 0;border-top:1px solid var(--n-line)}
 .n-casest-now.act{font-weight:600}
 .sent-state{margin:0}
 .sent-state .n-status{padding:2px 0 0}
@@ -141,9 +140,18 @@
 /* kod QR */
 /* Skaner: ciemne okno z ramką celownika; pod nim przycisk, który pokazuje własny kod. */
 .qr-body{display:flex;flex-direction:column;gap:14px}
-.qr-finder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;aspect-ratio:1;padding:24px;border-radius:var(--r-hero);background:#15172B;color:#fff;text-align:center}
+.qr-finder{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;aspect-ratio:1;padding:24px;border-radius:var(--r-hero);background:#15172B;color:#fff;text-align:center}
 .qr-finder .ic{font-size:132px;stroke-width:.7;opacity:.9}
 .qr-finder p{max-width:22ch;font-size:var(--fs-12);line-height:1.4;color:rgba(255,255,255,.82)}
+.qr-finder video{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qr-finder video.mirror{transform:scaleX(-1)}
+/* Z obrazem: ramka celownika na środku, podpowiedź na dole, ciemny brzeg, żeby oboje były czytelne na każdym tle. */
+.qr-finder.live{justify-content:flex-end}
+.qr-finder.live video{display:block}
+.qr-finder.live::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(closest-side,transparent 62%,rgba(0,0,0,.45))}
+.qr-finder.live .ic{position:absolute;inset:0;margin:auto;z-index:1;width:64%;height:64%;stroke-width:.9;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.qr-finder.live p{position:relative;z-index:1;padding:8px 14px;border-radius:var(--r-pill);background:rgba(0,0,0,.55);color:#fff;font-weight:600;max-width:none}
+.qr-retry{min-height:44px;padding:0 20px;border-radius:var(--r-pill);background:rgba(255,255,255,.16);color:#fff;font-size:var(--fs-12);font-weight:600}
 .qr-panel{background:var(--n-sf);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:20px 18px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .qr-code{width:min(220px,70%);height:auto;border-radius:10px}
 .qr-digits{font-size:var(--fs-22);font-weight:800;letter-spacing:.08em;font-variant-numeric:tabular-nums}
@@ -160,7 +168,11 @@
 .lt .tx{display:flex;flex-direction:column;gap:3px}
 .lt-top{display:flex;align-items:baseline;gap:10px}
 .lt-top small{flex:1;min-width:0;margin:0}
-.lt.unread .lt-top small::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--n-pri);vertical-align:1px}
+/* Kropka jest zawsze; po przeczytaniu kurczy się do zera, więc tekst płynnie dojeżdża do lewej zamiast skakać. */
+.lt .lt-top small::before{content:"";display:inline-block;width:0;height:8px;margin-right:0;border-radius:50%;background:var(--n-pri);vertical-align:1px;
+  opacity:0;transform:scale(.3);transition:width var(--dur-in) var(--ease-std),margin-right var(--dur-in) var(--ease-std),opacity var(--dur-fast) var(--ease-out),transform var(--dur-in) var(--ease-std)}
+.lt.unread .lt-top small::before{width:8px;margin-right:7px;opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){ .lt .lt-top small::before{transition:none} }
 .lt:not(.unread) b{font-weight:500}
 /* Termin pod pismem do odpowiedzi: ta sama linijka co na karcie sprawy na Dziś, mniejsza. */
 .lt-due{margin:0 16px;padding:11px 0 13px;border-top:1px solid var(--n-line)}
@@ -185,6 +197,37 @@
 .profile-card .n-av{flex:none;font-size:var(--fs-15);background:var(--n-pri);color:var(--n-on-pri)}
 .profile-card .tx{display:flex;flex-direction:column;min-width:0}
 .profile-card b{font-size:var(--fs-15);font-weight:700;line-height:1.25}
+.n-ic.off{color:var(--n-mut)}
+/* Pusta lista w arkuszu (historia adresów): ikona i jedno zdanie, co tu się pojawi. */
+.data-empty{display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px 24px;text-align:center}
+.data-empty .n-ic{width:auto;height:auto;font-size:56px;stroke-width:1.4}
+.data-empty .n-btn{align-self:stretch;margin-top:8px}
+/* Zmiana hasła: etykieta nad polem, podpowiedź i błąd pod nim. */
+.pw-form{display:flex;flex-direction:column;gap:16px;padding:4px 0 8px}
+.n-input{display:flex;flex-direction:column;gap:6px}
+.n-input>label{padding:0 4px;font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
+.n-input input{min-height:52px;padding:0 16px;border:0;border-radius:16px;background:var(--n-sf);box-shadow:inset 0 0 0 1px var(--n-line);
+  color:var(--n-ink);font:inherit;font-size:var(--fs-13)}
+.n-input input:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--n-pri)}
+.n-input input[aria-invalid="true"]{box-shadow:inset 0 0 0 2px var(--tint-red-fg)}
+.n-input small{min-height:1.4em;padding:0 4px;font-size:var(--fs-11);color:var(--n-mut)}
+.n-input small:empty{display:none}
+.n-input small.bad{color:var(--tint-red-fg);font-weight:600}
+.pw-form .n-btn{margin-top:4px}
+/* Potwierdzenie wylogowania i dezaktywacji: ikona, jedno zdanie, dwa przyciski. */
+.leave{display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 8px 20px;text-align:center}
+.leave .n-ic{width:auto;height:auto;font-size:48px;stroke-width:1.5}
+.leave p{max-width:32ch;font-size:var(--fs-13);line-height:1.45;color:var(--n-mut);text-wrap:pretty}
+.leave-acts{display:flex;flex-direction:column;gap:10px}
+/* Po wylogowaniu: cały ekran aplikacji, na środku co się stało i jeden przycisk. */
+.signed-out{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:32px 28px;background:var(--n-bg);text-align:center;animation:rise var(--dur-in) var(--ease-out)}
+.signed-out .n-ic{width:auto;height:auto;font-size:64px;stroke-width:1.4;margin-bottom:4px}
+.signed-out h2{font-size:var(--fs-22);font-weight:700;letter-spacing:-.02em}
+.signed-out p{max-width:30ch;font-size:var(--fs-13);line-height:1.45;color:var(--n-mut);text-wrap:balance}
+.signed-out .n-btn{align-self:stretch;max-width:360px;margin:12px auto 0;width:100%}
+.signed-out .lang-note{margin-top:0}
+.data-empty p{max-width:28ch;font-size:var(--fs-13);line-height:1.45;color:var(--n-mut);text-wrap:balance}
 .profile-card small{font-size:var(--fs-11);line-height:1.35;color:var(--n-mut)}
 .n-switch{justify-content:space-between}
 .n-switch .track{flex:none;width:52px;height:32px;border-radius:16px;background:var(--n-ctl);position:relative;
@@ -200,9 +243,9 @@
 @keyframes knob-off{from{transform:translateX(20px)}50%{transform:translateX(10px) scale(1.12,.89)}to{transform:none}}
 @media (min-width:900px) and (min-height:620px){ .only-phone{display:none} }
 
-/* o prototypie */
-.about-sec h2{font-size:var(--fs-15);font-weight:700;margin-bottom:6px}
-.about-sec ul{list-style:disc;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-13);line-height:1.45}
+/* O aplikacji: zdanie, czym jest, potem części aplikacji i wersja w grupach jak w profilu. */
+.about-body{display:flex;flex-direction:column;gap:20px}
+.about-lead{font-size:var(--fs-13);line-height:1.5;color:var(--n-mut);padding:0 4px;text-wrap:pretty}
 
 /* asystent */
 .assistant .n-nav{position:relative;z-index:1;flex:none;display:flex;flex-wrap:wrap;row-gap:4px;padding-bottom:6px}
@@ -213,8 +256,10 @@
 .assistant .n-nav>.n-circ::after{content:"";position:absolute;inset:-6px}
 .assistant .n-nav-title{flex:1 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .assistant .n-nav-trail{margin-inline-start:auto;max-width:100%;white-space:normal}
-.chat-clear{min-width:44px;min-height:44px;padding:0 2px;font-size:var(--fs-12);font-weight:600;color:var(--n-pri);overflow-wrap:anywhere}
-.chat-clear:disabled{color:var(--n-off-fg)}
+.assistant .n-nav-trail{display:flex;align-items:center;gap:6px}
+/* Historia i nowa rozmowa: szklane kółka jak ✕ po lewej (36 px, cel 44 px). */
+.chat-btn{position:relative;width:36px;height:36px;font-size:19px}
+.chat-btn::after{content:"";position:absolute;inset:-4px}
 .chat-ctx{display:flex;align-items:center;gap:2px;align-self:flex-start;max-width:calc(100% - 32px);margin:0 16px 6px;padding:0 2px 0 14px;min-height:40px;
   border-radius:var(--r-pill);background:var(--n-tint);color:var(--n-pri);font-size:var(--fs-11);font-weight:600}
 .chat-ctx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -223,11 +268,13 @@
 .assistant-scroll>.chat-hello{flex:1}
 /* Start rozmowy: buźka z kuli, jedno pytanie i jedno zdanie o AI; podpowiedzi są nad polem. */
 .chat-hello{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 32px;text-align:center}
-.chat-hello-orb{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:34px;margin-bottom:4px}
+.chat-hello-orb{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:34px;margin-bottom:4px;
+  transition:transform var(--dur-press) var(--ease-out)}
+.chat-hello-orb:active{transform:scale(.94)}
 .chat-hello h2{font-size:var(--fs-22);font-weight:700;letter-spacing:-.02em}
 .chat-hello p{max-width:300px;font-size:var(--fs-12);line-height:1.45;color:var(--n-mut);text-wrap:balance}
 .chat-sugg{display:flex;flex-wrap:wrap;gap:8px}
-.chat-sugg button{min-height:44px;padding:9px 15px;border-radius:var(--r-pill);background:var(--n-sf);color:var(--n-pri);
+.chat-sugg button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:9px 15px;border-radius:var(--r-pill);background:var(--n-sf);color:var(--n-pri);
   box-shadow:inset 0 0 0 1.5px var(--n-infoline);font-size:var(--fs-12);font-weight:600;line-height:1.3;text-align:left}
 .chat-log{display:flex;flex-direction:column;gap:10px;padding:10px 16px 12px}
 .chat-msg{max-width:88%;font-size:var(--fs-13);line-height:1.42;overflow-wrap:anywhere;animation:rise var(--dur-in) var(--ease-out)}
@@ -302,12 +349,22 @@
 .chat-compose .chat-sugg{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
 .chat-compose .chat-sugg::-webkit-scrollbar{display:none}
 .chat-compose .chat-sugg button{flex:none;white-space:nowrap}
-.chat-sugg button.ai-edge{display:inline-flex;align-items:center;gap:7px;color:var(--n-ink);box-shadow:none}
+.chat-sugg button.ai-edge{color:var(--n-ink);box-shadow:none}
+.chat-sugg button .ic{flex:none}
 .chat-sugg button.ai-edge::before{padding:2px}
 .chat-sugg button .ic{font-size:17px}
-.chat-undo{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 4px 0 16px;border-radius:16px;
-  background:var(--n-toast);color:var(--n-toast-fg);font-size:var(--fs-12);font-weight:600;animation:toast-in var(--dur-in) var(--ease-out)}
-.chat-undo button{min-height:44px;padding:0 12px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* Tekst w jednej linii, gdy się mieści; gdy się zawija (duży tekst, wąski ekran), ma oddech u góry i u dołu,
+   a „Cofnij” i ✕ stoją na środku wysokości. Przyciski zachowują 44 px do dotknięcia ujemnym marginesem. */
+.chat-undo{display:flex;align-items:center;gap:4px;min-height:44px;padding:10px 2px 10px 16px;border-radius:16px;cursor:pointer;
+  background:var(--n-toast);color:var(--n-toast-fg);font-size:var(--fs-12);font-weight:600;line-height:1.3;animation:toast-in var(--dur-in) var(--ease-out)}
+.chat-undo>span{flex:1;min-width:0}
+.chat-undo button{flex:none;min-height:44px;margin:-10px 0;padding:0 10px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.chat-undo .chat-undo-x{width:40px;padding:0;display:grid;place-items:center;text-decoration:none;opacity:.7}
+.chat-undo .chat-undo-x .ic{font-size:16px}
+/* Zjazd w dół jak wjazd, krócej (EXIT_MS). */
+.chat-undo.out{animation:toast-out var(--dur-out) var(--ease-in) forwards;pointer-events:none}
+@keyframes toast-out{to{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion: reduce){ .chat-undo,.chat-undo.out{animation:none} }
 /* Asystent: pełny ekran wjeżdżający od dołu nad ekranem, który pod nim zostaje (250 ms wjazd, 200 ms zjazd). */
 .assistant-layer{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;
   background:var(--n-bg);padding-top:env(safe-area-inset-top,0px);
@@ -327,6 +384,57 @@
   background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--n-bg) 85%,transparent) 14px,var(--n-bg))}
 @media (min-width:900px) and (min-height:620px){ .chat-compose{padding-bottom:22px} }
 .chat-field{position:relative;display:flex;align-items:flex-end;gap:8px;background:var(--n-sf);border-radius:24px;padding:4px 4px 4px 16px;box-shadow:0 0 0 1px var(--n-line)}
+.chat-field:has(.chat-tips){padding-left:4px}
+/* ✦ przy polu otwiera wszystkie podpowiedzi; znak AI w kolorze asystenta. */
+.chat-tips{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;color:var(--ai-ink);background:var(--n-tint);
+  transition:transform var(--dur-press) var(--ease-out)}
+.chat-tips:active{transform:scale(.94)}
+/* Mikrofon nie działa: ostrzeżenie (bursztyn, nie czerwień: to przeglądarka, nie błąd osoby), co się stało i co zrobić. */
+.chat-note{display:flex;align-items:center;gap:12px;padding:6px 4px 6px 10px;border-radius:18px;background:var(--n-warnbg);color:var(--n-warnfg);
+  box-shadow:inset 0 0 0 1px var(--n-warnline);animation:toast-in var(--dur-in) var(--ease-out)}
+.chat-note-ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:19px;
+  background:color-mix(in srgb,var(--n-warnline) 28%,transparent)}
+.chat-note p{flex:1;min-width:0;font-size:var(--fs-12);line-height:1.4;text-wrap:pretty}
+.chat-note b{display:block;font-weight:700}
+.chat-note button{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:inherit}
+/* Mikrofon przy polu: dyktowanie; w trakcie czerwone kółko ze „stop”. */
+.chat-mic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;color:var(--n-mut);
+  transition:transform var(--dur-press) var(--ease-out),background-color var(--dur-press) var(--ease-out)}
+.chat-mic:active{transform:scale(.94)}
+.chat-mic.on{background:var(--n-pri);color:var(--n-on-pri);font-size:18px}
+@media (prefers-reduced-motion:no-preference){ .chat-mic.on{animation:mic-pulse 1.6s ease-in-out infinite} }
+@keyframes mic-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--n-pri) 45%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--n-pri) 0%,transparent)}}
+/* Rozmowa głosowa: cały ekran asystenta, kula z buźką na środku, dwa duże przyciski na dole (jak w ChatGPT). */
+.voice{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;padding:24px 24px max(28px,env(safe-area-inset-bottom));
+  background:radial-gradient(90% 60% at 50% 38%,color-mix(in srgb,#E8364F 14%,var(--n-bg)) 0%,var(--n-bg) 70%);color:var(--n-ink);
+  animation:rise var(--dur-in) var(--ease-out)}
+.voice-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;width:100%;max-width:360px;text-align:center}
+.voice-orb{width:168px;height:168px;border-radius:50%;display:grid;place-items:center;font-size:84px;margin-bottom:12px;
+  transition:transform .4s var(--ease-out),filter .4s var(--ease-out)}
+.voice.thinking .voice-orb{transform:scale(.9)}
+.voice.muted:not(.thinking,.speaking) .voice-orb{filter:grayscale(.85);transform:scale(.92)}
+.voice-status{font-size:var(--fs-15);font-weight:700;letter-spacing:-.01em}
+.voice-text{min-height:4.4em;font-size:var(--fs-13);line-height:1.45;color:var(--n-mut);
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.voice-bar{display:flex;gap:40px}
+.voice-btn{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--n-sf);color:var(--n-ink);
+  box-shadow:0 0 0 1px var(--n-line),0 8px 20px -12px rgba(0,0,0,.4);transition:transform var(--dur-press) var(--ease-out)}
+.voice-btn:active{transform:scale(.94)}
+.voice-btn.on{background:var(--n-ink);color:var(--n-bg)}
+.voice-end{background:var(--n-pri);color:var(--n-on-pri);box-shadow:none}
+/* Ruch tylko w odpowiedzi na to, co się dzieje (słucha, mówi) i tylko póki trwa ta faza. */
+@media (prefers-reduced-motion:no-preference){
+  .voice.listening:not(.muted) .voice-orb{animation:v-breathe 2.4s ease-in-out infinite}
+  .voice.thinking .voice-orb .ai-face{animation:v-think 1.2s ease-in-out infinite}
+  .voice.speaking .voice-orb{animation:v-talk .9s ease-in-out infinite}
+  .voice.speaking .ai-face .f-smile{animation:v-mouth-a .42s steps(1) infinite}
+  .voice.speaking .ai-face .f-grin{animation:v-mouth-b .42s steps(1) infinite}
+}
+@keyframes v-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes v-think{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes v-talk{0%,100%{transform:scale(1)}30%{transform:scale(1.04)}60%{transform:scale(.99)}}
+@keyframes v-mouth-a{0%{opacity:1}50%{opacity:0}}
+@keyframes v-mouth-b{0%{opacity:0}50%{opacity:1}}
 .chat-field:focus-within{box-shadow:0 0 0 2px var(--n-pri)}
 .chat-field textarea{flex:1;min-width:0;min-height:44px;max-height:132px;resize:none;border:0;background:transparent;color:var(--n-ink);
   font:inherit;font-size:var(--fs-13);line-height:1.35;padding:11px 0;field-sizing:content}
@@ -396,8 +504,14 @@
 .chat-step .grow{display:none}
 .chat-step .n-end{position:static;padding:10px 0 0;margin:0;background:none;display:flex;flex-direction:column;gap:8px}
 .chat-step .n-grp{margin:0}
-.chat-exit{border-top:1px solid var(--n-line);padding-top:10px;font-size:var(--fs-12)}
-.chat-exit p{margin-top:4px;color:var(--n-mut)}
+/* Wyjście po „nie”: znak, tytuł i wyjaśnienie, pod spodem co dalej. */
+.chat-exit{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:4px;align-items:start}
+.chat-exit-ic{grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;
+  background:var(--n-tint);color:var(--n-pri)}
+.chat-exit-ic .ic{font-size:18px}
+.chat-exit b{font-size:var(--fs-15);line-height:1.3;padding-top:4px}
+.chat-exit p{color:var(--n-mut);font-size:var(--fs-13);line-height:1.4}
+.chat-exit-act{display:flex;flex-direction:column;gap:8px}
 .consent{display:flex;flex-direction:column;gap:6px;margin:-12px -14px;padding:14px;border-radius:inherit;background:var(--n-sf)}
 .consent h3{font-size:var(--fs-15);line-height:1.25}
 .consent-to{font-size:var(--fs-11);color:var(--n-mut)}

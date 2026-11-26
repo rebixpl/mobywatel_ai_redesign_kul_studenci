@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, within } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
@@ -136,6 +136,7 @@ export function storageWithChat(persona: PersonaId, text: string): Storage {
 
 import { act, fireEvent, screen } from '@testing-library/react';
 import { SEND_DELAY_MS } from '../state/effects';
+import { FACE_ID_MS } from '../ui/FaceId';
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -178,5 +179,21 @@ export async function holdConfirm(): Promise<void> {
   const button = document.querySelector<HTMLElement>('.hold-btn');
   if (!button) throw new Error('Brak przycisku potwierdzenia przez przytrzymanie');
   fireEvent.keyDown(button, { key: 'Enter' });
-  await act(async () => { vi.advanceTimersByTime(1200 + SEND_DELAY_MS); });
+  await act(async () => { vi.advanceTimersByTime(1200 + FACE_ID_MS + SEND_DELAY_MS); });
+}
+
+/** Podpowiedź asystenta: nad polem stoi tylko pierwsza, resztę wybiera się z arkusza pod ✦ (`.chat-tips`). */
+export async function pickTip(user: UserEvent, name: string) {
+  const chip = screen.queryAllByRole('button', { name }).find((b) => b.closest('.chat-sugg'));
+  if (chip) return user.click(chip);
+  await user.click(document.querySelector<HTMLElement>('.chat-tips')!);
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name }));
+}
+
+/** To samo bez czekania (testy na sztucznym zegarze z fireEvent). */
+export function pickTipNow(name: string) {
+  const chip = screen.queryAllByRole('button', { name }).find((b) => b.closest('.chat-sugg'));
+  if (chip) return void fireEvent.click(chip);
+  fireEvent.click(document.querySelector<HTMLElement>('.chat-tips')!);
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name }));
 }

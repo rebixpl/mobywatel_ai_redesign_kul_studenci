@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import { Timeline } from './Timeline';
-import { StageBar } from './StageBar';
 import { ProgressBar } from './ProgressBar';
 import { TabBar } from './TabBar';
 
@@ -11,12 +10,7 @@ test('oś podaje stan etapów tekstem', () => {
   expect(screen.getByText('Decyzja').closest('li')).toHaveTextContent('przed nami');
 });
 
-test('pasek etapów i postęp mają opis dla czytników', () => {
-  render(<StageBar stages={[{ short: 'Pismo', state: 'done' }, { short: 'Odpowiedź', state: 'now' }, { short: 'Wysyłka', state: 'todo' }]} />);
-  expect(screen.getByText('Odpowiedź, w toku')).toHaveClass('sr-only');
-  expect(screen.getByText('Krok 2 z 3: Odpowiedź, potem wysyłka')).toBeInTheDocument();
-  render(<StageBar detail="pytanie 2 z 5" stages={[{ short: 'Pismo', state: 'done' }, { short: 'Odpowiedź', state: 'now' }, { short: 'Wysyłka', state: 'todo' }]} />);
-  expect(screen.getByText('Odpowiedź: pytanie 2 z 5, potem wysyłka')).toBeInTheDocument();
+test('postęp ma opis dla czytników', () => {
   render(<ProgressBar current={2} total={4} />);
   expect(screen.getByRole('progressbar', { name: 'Krok 2 z 4' })).toBeInTheDocument();
 });

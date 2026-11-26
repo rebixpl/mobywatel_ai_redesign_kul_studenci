@@ -13,6 +13,8 @@ import { useT } from '../i18n/useT';
 import { Button } from '../ui/Button';
 import { NavBar } from '../ui/NavBar';
 import { useNav } from './useNav';
+import { CrashSteps, PeselLock } from './sheets/DocActionSheet';
+import { DOC_ICON } from '../ui/DocCard';
 
 /** Kategoria Rodzina jak w mObywatelu: lista usług zamiast ekranu „nie działa w prototypie”. */
 function FamilyServices() {
@@ -57,6 +59,21 @@ function VehicleList({ oc }: { oc?: boolean }) {
   );
 }
 
+/** „Zastrzeż dokument”: dokumenty osoby, każdy otwiera ten sam arkusz co kółko „Zgubiony?” pod kartą. */
+function LostDocuments() {
+  const { persona } = useApp();
+  const nav = useNav();
+  const t = useT();
+  return (
+    <Group label={t('Który dokument?')}>
+      {persona.documents.map((d) => (
+        <Row key={d.id} icon={{ name: DOC_ICON[d.kind], tint: 'violet' }} title={t(d.title)} chevron
+          onClick={() => nav.sheet({ name: 'docAction', documentId: d.id, action: 'lost' })} />
+      ))}
+    </Group>
+  );
+}
+
 /** Punkty karne z ewidencji kierowców; karta prawa jazdy ich nie pokazuje. */
 function PenaltyPoints({ licence }: { licence: DocumentDef }) {
   const t = useT();
@@ -84,6 +101,9 @@ export function ServiceScreen({ serviceId }: { serviceId: string }) {
     : serviceId === 'historia-pojazdu' ? <VehicleList />
     : serviceId === 'sprawdz-oc' && persona.documents.some((d) => d.kind === 'pojazd') ? <VehicleList oc />
     : serviceId === 'punkty-karne' && licence ? <PenaltyPoints licence={licence} />
+    : serviceId === 'zastrzez-pesel' ? <PeselLock />
+    : serviceId === 'mstluczka' ? <CrashSteps />
+    : serviceId === 'zastrzez-dokument' ? <LostDocuments />
     : null;
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return (

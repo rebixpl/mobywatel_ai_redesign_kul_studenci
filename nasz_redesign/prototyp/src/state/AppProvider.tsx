@@ -10,6 +10,18 @@ import { appReducer, initialAppState } from './appReducer';
 import { STORAGE_KEY, loadState, saveState } from './persistence';
 import type { AppAction, AppState, PersonaState } from './types';
 
+/**
+ * Ostrzeżenie dokumentu, które bierze się z jego sprawy (punkty z niezapłaconego mandatu), gaśnie po wysłaniu sprawy:
+ * dokument wychodzi z „Wymaga uwagi”, a tekst (np. „3 z 20 punktów”) zostaje, bo zapłata punktów nie kasuje.
+ * Alarm zostaje (dowód Ewy traci ważność, dopóki nie odbierze nowego).
+ */
+export function withCaseProgress(persona: Persona, cases: Partial<Record<string, CaseState>>): Persona {
+  const done = (id: string) => cases[id]?.status === 'sent' || cases[id]?.status === 'delivered';
+  if (!persona.documents.some((d) => d.status.tone === 'warn' && d.relatedCaseIds.some(done))) return persona;
+  return { ...persona, documents: persona.documents.map((d) => (d.status.tone === 'warn' && d.relatedCaseIds.some(done)
+    ? { ...d, status: { ...d.status, tone: 'ok' } } : d)) };
+}
+
 interface AppContextValue {
   state: AppState;
   dispatch: Dispatch<AppAction>;
@@ -143,8 +155,8 @@ export function AppProvider(props: {
     return () => window.clearTimeout(timer);
   }, [props.now]);
   const now = (props.now ?? (() => new Date()))();
-  const persona = PERSONAS[state.personaId];
   const personaState = state.byPersona[state.personaId];
+  const persona = useMemo(() => withCaseProgress(PERSONAS[state.personaId], personaState.cases), [state.personaId, personaState.cases]);
 
   const value = useMemo<AppContextValue>(
     () => ({ state, dispatch, persona, personaState, now }),

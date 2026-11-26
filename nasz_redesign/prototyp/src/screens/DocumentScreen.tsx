@@ -22,6 +22,7 @@ import { CopyButton } from '../ui/CopyButton';
 import { relativeDue } from '../lib/dates';
 import { Callout } from '../ui/Callout';
 import { AgentNote } from '../ui/AgentNote';
+import { LOST_LABEL, RENEW_LABEL, type DocAction } from '../domain/docHelp';
 
 /** Imię i nazwisko stoi na karcie w jednej linii, więc te pola nie powtarzają się niżej. */
 const NAME_LABELS = ['Imię', 'Nazwisko', 'Imię i nazwisko'];
@@ -73,11 +74,14 @@ export function DocumentScreen({ documentId, relative }: { documentId: string; r
   // Stopka karty pojazdu: dwa terminy (te same co na karcie w Dokumentach).
   const terms = vehicleDates(doc, now).map(({ field, text, date, days, tone }) => (
     { key: field, tone, text: t(text, { date }) + (tone === 'ok' ? '' : `, ${relativeDue(days, t.lang)}`) }));
-  // Kod QR, skrót ekranu i usługi: najwyżej 3 kółka usług (jak przy KDR); reszta idzie jako wiersze pod danymi.
-  const room = 4 - (person ? 1 : 0) - 1;
-  const services = doc.shortcuts.filter((s) => s.serviceId && serviceWorks(s.serviceId, persona));
-  const circles = services.slice(0, room);
-  const more = services.slice(room);
+  // Cztery kółka z tą samą rolą na każdym dokumencie: pokaż, główna usługa, odnów, zgubiony. Inne usługi dokumentu to wiersze pod danymi.
+  const more = doc.shortcuts.filter((s) => s.serviceId && serviceWorks(s.serviceId, persona));
+  const sheet = (action: DocAction) => () => nav.sheet({ name: 'docAction', documentId: doc.id, action });
+  const main = doc.kind === 'mdowod' ? <ShortcutButton icon="userlock" label={t('Zastrzeż PESEL')} onClick={sheet('pesel')} />
+    : doc.kind === 'prawo-jazdy' ? <ShortcutButton icon="gauge" label={t('Punkty karne')} onClick={() => openService('punkty-karne')} />
+    : <ShortcutButton icon="ticket" label={t('Ulgi studenckie')} onClick={() => nav.sheet({ name: 'discounts', documentId: doc.id })} />;
+  // Ewa ma już sprawę nowego dowodu, więc jej „Nowy dowód” otwiera tę sprawę zamiast opisu.
+  const renew = doc.kind === 'mdowod' && serviceWorks('dowod-osobisty', persona) ? () => openService('dowod-osobisty') : sheet('renew');
 
   return (
     <div className="screen document">
@@ -107,10 +111,17 @@ export function DocumentScreen({ documentId, relative }: { documentId: string; r
           </DocCard>
         )}
       </div>
-      <Shortcuts doc={doc} items={circles}
+      <Shortcuts doc={doc} items={[]}
         onQr={person ? () => nav.sheet({ name: 'documentQr', documentId: doc.id }) : undefined}>
-        {doc.kind === 'pojazd' ? <ShortcutButton icon="history" label={t('Historia pojazdu')} onClick={() => nav.push({ name: 'vehicleHistory', documentId: doc.id })} /> : null}
-        {doc.kind === 'legitymacja' ? <ShortcutButton icon="ticket" label={t('Ulgi studenckie')} onClick={() => nav.sheet({ name: 'discounts', documentId: doc.id })} /> : null}
+        {person ? <>
+          {main}
+          <ShortcutButton icon="renew" label={t(RENEW_LABEL[doc.kind])} onClick={renew} />
+        </> : <>
+          <ShortcutButton icon="history" label={t('Historia pojazdu')} onClick={() => nav.push({ name: 'vehicleHistory', documentId: doc.id })} />
+          <ShortcutButton icon="coin" label={t('Sprzedaż')} onClick={sheet('sell')} />
+          <ShortcutButton icon="crash" label={t('mStłuczka')} onClick={sheet('crash')} />
+        </>}
+        <ShortcutButton icon="lost" label={t(LOST_LABEL[doc.kind])} onClick={sheet('lost')} />
       </Shortcuts>
       {/* Okrągłe przyciski zawsze zaraz pod kartą, jak na innych dokumentach; ostrzeżenie, przypomnienie i dopisek agenta pod nimi. */}
       {(person && doc.status.tone !== 'ok') || reminders.length || doc.agentNote ? <div className="n-pad doc-notes">

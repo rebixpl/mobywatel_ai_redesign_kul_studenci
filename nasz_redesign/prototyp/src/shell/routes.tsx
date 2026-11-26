@@ -3,7 +3,10 @@ import type { Screen, SheetState, Tab } from '../state/types';
 import { TodayScreen } from '../screens/TodayScreen';
 import { SentSheet } from '../screens/sheets/SentSheet';
 import { DevicesSheet } from '../screens/sheets/DevicesSheet';
+import { AddressHistorySheet, ContactSheet, PassportSheet, PassportsSheet, ResidenceSheet } from '../screens/sheets/PersonalDataSheets';
+import { ActivitySheet, LeaveSheet, NotificationsSheet, PasswordSheet, SignedOut, SupportSheet } from '../screens/sheets/SettingsSheets';
 import { DocMenuSheet } from '../screens/sheets/DocMenuSheet';
+import { CarsSheet } from '../screens/sheets/CarsSheet';
 import { AddDocSheet } from '../screens/sheets/AddDocSheet';
 import { DocOrderSheet } from '../screens/sheets/DocOrderSheet';
 import { SheetVia } from '../ui/Sheet';
@@ -11,6 +14,8 @@ import { SourcesSheet } from '../screens/sheets/SourcesSheet';
 import { CaseScreen } from '../screens/CaseScreen';
 import { LetterSheet } from '../screens/sheets/LetterSheet';
 import { HistorySheet } from '../screens/sheets/HistorySheet';
+import { CaseSentSheet } from '../screens/sheets/CaseSentSheet';
+import { DocActionSheet } from '../screens/sheets/DocActionSheet';
 import { DiscountsSheet } from '../screens/sheets/DiscountsSheet';
 import { DocumentQrSheet } from '../screens/sheets/DocumentQrSheet';
 import { FlowScreen } from '../screens/FlowScreen';
@@ -81,14 +86,42 @@ function sheetBody(sheet: Exclude<SheetState, null>): ReactNode {
       return <SentSheet sentId={sheet.sentId} back={sheet.back} />;
     case 'history':
       return <HistorySheet caseId={sheet.caseId} />;
+    case 'docAction':
+      return <DocActionSheet documentId={sheet.documentId} action={sheet.action} />;
+    case 'caseSent':
+      return <CaseSentSheet caseId={sheet.caseId} />;
     case 'documentQr':
       return <DocumentQrSheet documentId={sheet.documentId} relative={sheet.relative} back={sheet.back} />;
     case 'discounts':
       return <DiscountsSheet documentId={sheet.documentId} relative={sheet.relative} />;
     case 'devices':
       return <DevicesSheet />;
+    case 'contact':
+      return <ContactSheet />;
+    case 'residence':
+      return <ResidenceSheet />;
+    case 'addressHistory':
+      return <AddressHistorySheet />;
+    case 'passports':
+      return <PassportsSheet />;
+    case 'passport':
+      return <PassportSheet number={sheet.number} />;
+    case 'notifications':
+      return <NotificationsSheet />;
+    case 'password':
+      return <PasswordSheet />;
+    case 'activity':
+      return <ActivitySheet />;
+    case 'support':
+      return <SupportSheet />;
+    case 'leave':
+      return <LeaveSheet kind={sheet.kind} />;
+    case 'signedOut':
+      return <SignedOut kind={sheet.kind} />;
     case 'docMenu':
       return <DocMenuSheet documentId={sheet.documentId} />;
+    case 'cars':
+      return <CarsSheet />;
     case 'docOrder':
       return <DocOrderSheet documentId={sheet.documentId} />;
     case 'addDoc':

@@ -17,6 +17,20 @@ export const kacper: Persona = {
   initials: 'KZ',
   photo,
   address: 'ul. Grunwaldzka 102 m. 7, Gdańsk',
+  contact: { email: 'kacper.zielinski@example.com', phone: '+48 600 400 336' },
+  residence: [
+    { label: 'Adres', value: 'ul. Grunwaldzka 102 m. 7' },
+    { label: 'Kod pocztowy i miejscowość', value: '80-244 Gdańsk' },
+    { label: 'Gmina', value: 'Gdańsk' },
+    { label: 'Powiat', value: 'Gdańsk' },
+    { label: 'Województwo', value: 'pomorskie' },
+    { label: 'Rodzaj pobytu', value: 'Stały' },
+    { label: 'Zameldowanie od', value: '21.03.2006' },
+  ],
+  passports: [
+    { number: 'EZ 2047761', issued: '09.04.2024', validUntil: '09.04.2034', authority: 'Wojewoda Pomorski' },
+    { number: 'EP 6184420', issued: '11.08.2018', validUntil: '11.08.2023', authority: 'Wojewoda Pomorski', cancelled: { date: '11.08.2023', reason: 'Upłynął termin ważności' } },
+  ],
   documents: [
     {
       id: 'legitymacja',

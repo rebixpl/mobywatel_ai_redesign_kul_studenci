@@ -22,6 +22,20 @@ export const marta: Persona = {
   initials: 'MK',
   photo,
   address: 'ul. Kwiatowa 12, Warszawa',
+  contact: { email: 'marta.kowalska@example.com', phone: '+48 600 100 214' },
+  residence: [
+    { label: 'Adres', value: 'ul. Kwiatowa 12' },
+    { label: 'Kod pocztowy i miejscowość', value: '02-583 Warszawa' },
+    { label: 'Gmina', value: 'Warszawa (Mokotów)' },
+    { label: 'Powiat', value: 'Warszawa' },
+    { label: 'Województwo', value: 'mazowieckie' },
+    { label: 'Rodzaj pobytu', value: 'Stały' },
+    { label: 'Zameldowanie od', value: '03.09.2016' },
+  ],
+  passports: [
+    { number: 'EA 4821937', issued: '14.05.2019', validUntil: '14.05.2029', authority: 'Wojewoda Mazowiecki' },
+    { number: 'AU 3318205', issued: '02.06.2009', validUntil: '02.06.2019', authority: 'Wojewoda Mazowiecki', cancelled: { date: '14.05.2019', reason: 'Wydano nowy paszport' } },
+  ],
   documents: [
     mDowod({
       holder, firstName: 'Marta', lastName: 'Kowalska', birthDate: '14.07.1991',

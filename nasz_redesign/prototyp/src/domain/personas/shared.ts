@@ -2,23 +2,13 @@ import type { DocShortcut, DocumentDef, Field, Tone, VehicleEvent } from '../typ
 
 /** Wspólne skróty i budowanie dokumentów, żeby cztery osoby miały ten sam układ danych. */
 
-export const ID_SHORTCUTS: DocShortcut[] = [
-  { icon: 'lock', label: 'Zastrzeż dokument', serviceId: 'zastrzez-dokument' },
-  { icon: 'id', label: 'Nowy dowód', serviceId: 'dowod-osobisty' },
-  { icon: 'usercheck', label: 'Sprawdź PESEL', serviceId: 'sprawdz-pesel' },
-];
+/** Usługi dokumentu poza czterema kółkami (pokaż, główna, odnów, zgubiony): wiersze pod danymi, gdy prowadzą dokądś. */
+export const ID_SHORTCUTS: DocShortcut[] = [];
 
-export const DRIVER_SHORTCUTS: DocShortcut[] = [
-  { icon: 'gauge', label: 'Punkty karne', serviceId: 'punkty-karne' },
-  { icon: 'coin', label: 'Mandaty', serviceId: 'mandaty' },
-  { icon: 'crash', label: 'mStłuczka', serviceId: 'mstluczka' },
-];
+// Bez „Mandatów”: prowadziły do tej samej sprawy co wiersz w „Sprawach związanych” pod danymi.
+export const DRIVER_SHORTCUTS: DocShortcut[] = [];
 
-/** „Historia pojazdu” jest skrótem ekranu pojazdu (otwiera historię tego auta), więc nie ma jej tu. */
-export const VEHICLE_SHORTCUTS: DocShortcut[] = [
-  { icon: 'shield', label: 'Sprawdź OC', serviceId: 'sprawdz-oc' },
-  { icon: 'crash', label: 'mStłuczka', serviceId: 'mstluczka' },
-];
+export const VEHICLE_SHORTCUTS: DocShortcut[] = [];
 
 interface VehicleInput {
   /** `title`: przy kilku autach nazwa karty, żeby dało się je odróżnić w stosie */

@@ -19,6 +19,24 @@ export function stopSpeech() {
   try { window.speechSynthesis?.cancel(); } catch { /* bez syntezy mowy */ }
 }
 
+/**
+ * Czyta tekst głosem systemu i woła `onEnd` po skończeniu (także po przerwaniu).
+ * Bez głosu w tym języku nic nie mówi i zwraca false.
+ */
+export function say(text: string, lang: Lang, onEnd: () => void): boolean {
+  const voice = voiceFor(lang);
+  if (!voice) return false;
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice;
+  u.lang = localeOf(lang);
+  u.onend = onEnd;
+  u.onerror = onEnd;
+  synth.speak(u);
+  return true;
+}
+
 export function useSpeech(forLang?: Lang): { available: boolean; speak: (text: string) => void } {
   const current = useLang();
   const lang = forLang ?? current;

@@ -42,6 +42,56 @@ function ShowCode() {
   );
 }
 
+type Camera = 'starting' | 'live' | 'denied' | 'busy' | 'none';
+const CAMERA_TEXT: Record<Exclude<Camera, 'live'>, string> = {
+  starting: 'Włączam aparat…',
+  denied: 'Brak dostępu do aparatu. Zezwól na aparat w ustawieniach strony.',
+  busy: 'Aparat jest zajęty przez inną aplikację.',
+  none: 'Nie widzę aparatu w tym urządzeniu.',
+};
+
+/**
+ * Podgląd z aparatu (tylny w telefonie, kamerka w komputerze, wtedy jak lustro). Aparat gaśnie po wyjściu ze skanera.
+ * shortcut: tylko podgląd, kod nie jest odczytywany; do odczytu BarcodeDetector (Chrome na Androidzie) albo biblioteka.
+ */
+function Scanner() {
+  const t = useT();
+  const video = useRef<HTMLVideoElement>(null);
+  const [camera, setCamera] = useState<Camera>('starting');
+  const [mirror, setMirror] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const devices = navigator.mediaDevices;
+    // Bez bezpiecznego połączenia (http poza localhost) przeglądarka nie daje aparatu wcale.
+    if (!devices?.getUserMedia) { setCamera('none'); return; }
+    let stream: MediaStream | undefined;
+    let gone = false;
+    setCamera('starting');
+    devices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then((s) => {
+      if (gone) { s.getTracks().forEach((track) => track.stop()); return; }
+      stream = s;
+      setMirror(s.getVideoTracks()[0]?.getSettings().facingMode !== 'environment');
+      if (video.current) video.current.srcObject = s;
+      setCamera('live');
+    }, (e: unknown) => {
+      if (gone) return;
+      const name = e instanceof DOMException ? e.name : '';
+      setCamera(name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : name === 'NotReadableError' ? 'busy' : 'none');
+    });
+    return () => { gone = true; stream?.getTracks().forEach((track) => track.stop()); };
+  }, [attempt]);
+  return (
+    <div className={`qr-finder${camera === 'live' ? ' live' : ''}`}>
+      <video ref={video} className={mirror ? 'mirror' : undefined} autoPlay playsInline muted aria-hidden="true" />
+      <Icon name={camera === 'live' ? 'frame' : 'scan'} />
+      {camera === 'live' ? <p>{t('Skieruj aparat na kod QR')}</p> : <p role="status">{t(CAMERA_TEXT[camera])}</p>}
+      {camera === 'denied' || camera === 'busy' ? (
+        <button type="button" className="qr-retry" onClick={() => setAttempt((a) => a + 1)}>{t('Spróbuj ponownie')}</button>
+      ) : null}
+    </div>
+  );
+}
+
 /** Zakładka otwiera się od razu na skanerze (najczęstsze użycie); kod do okazania jest pod jednym przyciskiem. */
 export function QrScreen() {
   const t = useT();
@@ -51,10 +101,7 @@ export function QrScreen() {
       <TopBar title={t('Kod QR')} subtitle={t(mode === 'scan' ? 'Sprawdzisz dane z kodu innej osoby' : 'Druga osoba zeskanuje go swoim telefonem')} />
       <div className="n-pad qr-body">
         {mode === 'scan' ? (
-          <div className="qr-finder">
-            <Icon name="scan" />
-            <p>{t('Skanowanie jest niedostępne. Aplikacja nie używa kamery.')}</p>
-          </div>
+          <Scanner />
         ) : <ShowCode />}
         <Button variant="secondary" onClick={() => setMode(mode === 'scan' ? 'show' : 'scan')}>
           {t(mode === 'scan' ? 'Pokaż kod QR' : 'Zeskanuj kod')}

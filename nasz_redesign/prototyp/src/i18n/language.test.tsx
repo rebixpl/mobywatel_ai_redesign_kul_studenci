@@ -41,12 +41,12 @@ test('w profilu jest wiersz języka, który otwiera wybór', async () => {
   expect(screen.getByRole('dialog', { name: 'Język' })).toBeInTheDocument();
 });
 
-test('pasek u góry to tytuł ekranu, Skrzynka i profil, bez flagi języka', () => {
+test('pasek u góry to godło, tytuł ekranu, Skrzynka i profil, bez flagi języka', () => {
   renderWithApp(<Shell />, { persona: 'marta', now });
   const bar = screen.getByRole('heading', { level: 1, name: 'Dziś' }).closest('.n-top')!;
   expect(bar).not.toBeNull();
   expect(within(bar as HTMLElement).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
-    'Skrzynka, 1 nieprzeczytana', 'Profil: Marta Kowalska',
+    'Strona główna', 'Skrzynka, 1 nieprzeczytana', 'Profil: Marta Kowalska',
   ]);
 });
 

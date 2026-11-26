@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react';
+import { FACE_ID_MS } from '../ui/FaceId';
 import { FlowScreen } from './FlowScreen';
 import { Shell } from '../shell/Shell';
 import { loadState } from '../state/persistence';
@@ -11,7 +12,7 @@ afterEach(() => vi.useRealTimers());
 const hold = (name: RegExp) => {
   const b = screen.getByRole('button', { name });
   fireEvent.pointerDown(b);
-  act(() => vi.advanceTimersByTime(1200));
+  act(() => vi.advanceTimersByTime(1200 + FACE_ID_MS));
   fireEvent.pointerUp(b);
 };
 

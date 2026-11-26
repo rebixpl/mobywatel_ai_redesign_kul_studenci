@@ -17,6 +17,19 @@ export const ewa: Persona = {
   initials: 'EN',
   photo,
   address: 'ul. Narutowicza 18 m. 3, Lublin',
+  contact: { email: 'ewa.nowak@example.com', phone: '+48 600 300 917' },
+  residence: [
+    { label: 'Adres', value: 'ul. Narutowicza 18 m. 3' },
+    { label: 'Kod pocztowy i miejscowość', value: '20-016 Lublin' },
+    { label: 'Gmina', value: 'Lublin' },
+    { label: 'Powiat', value: 'Lublin' },
+    { label: 'Województwo', value: 'lubelskie' },
+    { label: 'Rodzaj pobytu', value: 'Stały' },
+    { label: 'Zameldowanie od', value: '12.04.1998' },
+  ],
+  passports: [
+    { number: 'AS 5512089', issued: '22.03.2011', validUntil: '22.03.2021', authority: 'Wojewoda Lubelski', cancelled: { date: '22.03.2021', reason: 'Upłynął termin ważności' } },
+  ],
   documents: [
     { ...mDowod({
       holder, firstName: 'Ewa', lastName: 'Nowak', birthDate: '03.02.1969',

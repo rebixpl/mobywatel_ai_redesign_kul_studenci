@@ -26,6 +26,25 @@ describe.each(Object.values(CASES).map((d) => [d.id, d] as const))('%s', (_id, d
     expect(text.match(/○/g)?.length).toBe(def.steps.length);
   });
 
+  test('po „nie” w potwierdzeniu: wiadomość co dalej, a „Wróć do pytania” pyta jeszcze raz', () => {
+    const at = def.steps.findIndex((st) => st.kind === 'confirm');
+    expect(at).toBeGreaterThanOrEqual(0);
+    const stepId = def.steps[at]!.id;
+    let s = started(def);
+    for (let i = 0; i < at; i++) s = answer(def, s, i);
+    s = caseReducer(def, s, { type: 'answer', stepId, answer: { kind: 'confirm', value: false }, at: AT });
+    expect(s.status).toBe('exited');
+    const chat = [bot({ kind: 'step', caseId: def.id, stepId }), human('nie', { kind: 'answer', caseId: def.id, stepId })];
+    const exit = nextGuideMessage(def, s, chat, now, 'pl');
+    expect(exit?.agent).toEqual({ kind: 'exit', caseId: def.id, stepId });
+    const withExit = [...chat, bot(exit!.agent, 'e')];
+    expect(nextGuideMessage(def, s, withExit, now, 'pl')).toBeNull();
+    expect(activeGuideId(withExit, def.id)).toBe('e');
+    const back = caseReducer(def, s, { type: 'reopen' });
+    expect(nextGuideMessage(def, back, [...withExit, human('Wróć do pytania', { kind: 'answer', caseId: def.id, stepId })], now, 'pl')?.agent)
+      .toEqual({ kind: 'step', caseId: def.id, stepId });
+  });
+
   test('kolejne wiadomości: krok po kroku, potem karta zgody', () => {
     let s = started(def);
     const intro = bot({ kind: 'intro', caseId: def.id });
@@ -80,6 +99,13 @@ test('po odłożeniu kroku prowadzenie stoi do następnej wiadomości człowieka
   expect(nextGuideMessage(jan, s, chat, now, 'pl')?.agent).toEqual({ kind: 'step', caseId: jan.id, stepId: jan.steps[0]!.id });
 });
 
+test('po odłożeniu przycisk „Wracam do pytania” wraca do bieżącego kroku bez pisania', () => {
+  const s = started(jan);
+  const paused = bot({ kind: 'paused', caseId: jan.id });
+  const back = human('Wracam do pytania', { kind: 'answer', caseId: jan.id, stepId: jan.steps[0]!.id });
+  expect(nextGuideMessage(jan, s, [paused, back], now, 'pl')?.agent).toEqual({ kind: 'step', caseId: jan.id, stepId: jan.steps[0]!.id });
+});
+
 test('ten sam stan i czat dają to samo id', () => {
   const s = started(jan);
   const chat = [bot({ kind: 'intro', caseId: jan.id }, 'i')];
@@ -100,9 +126,9 @@ test('guideCaseId i isGuideAnswer', () => {
   expect(isGuideAnswer(human('x'))).toBe(false);
 });
 
-test('activeGuideId: po odłożeniu sprawy żaden dymek nie jest aktywny', () => {
+test('activeGuideId: po odłożeniu sprawy aktywna jest tylko wiadomość o szkicu', () => {
   const a = bot({ kind: 'step', caseId: jan.id, stepId: jan.steps[0]!.id }, 'a');
-  expect(activeGuideId([a, bot({ kind: 'paused', caseId: jan.id })], jan.id)).toBeUndefined();
+  expect(activeGuideId([a, bot({ kind: 'paused', caseId: jan.id }, 'p')], jan.id)).toBe('p');
 });
 
 describe('heroAgentLine', () => {

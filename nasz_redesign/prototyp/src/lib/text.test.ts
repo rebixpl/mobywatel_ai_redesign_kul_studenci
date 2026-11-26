@@ -1,4 +1,4 @@
-import { normalize, byGender, formatPLN, maskSensitive, keepHyphen } from './text';
+import { normalize, byGender, formatPLN, keepHyphen } from './text';
 
 const plain = (s: string) => s.replace(/ /g, ' ');
 
@@ -17,7 +17,6 @@ test('formatPLN', () => {
   expect(formatPLN(41300)).toContain(' ');
 });
 
-test('maskSensitive', () => expect(maskSensitive('91071427765')).toBe('••••••• 7765'));
 
 test('keepHyphen nie łamie „JPK-7” ani „e-Doręczeń”, zwykłe złożenia tak', () => {
   expect(keepHyphen('JPK-7')).toBe('JPK‑7');

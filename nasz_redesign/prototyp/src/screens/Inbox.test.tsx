@@ -38,20 +38,22 @@ test('przełączniki wyglądu zmieniają tryb aplikacji', async () => {
   await user.click(screen.getByRole('button', { name: /Profil: Ewa Nowak/ }));
   const dialog = screen.getByRole('dialog', { name: 'Twój profil' });
   expect(within(dialog).getByText('Ewa Nowak')).toBeInTheDocument();
-  expect(within(dialog).getByText(/^PESEL ••••••• \d{4}$/)).toBeInTheDocument();
-  expect(within(dialog).queryByText(/Lublin|57 lat|nauczycielka/)).not.toBeInTheDocument();
+  expect(within(dialog).getByText(/^PESEL \d{11}$/)).toBeInTheDocument();
+  expect(within(dialog).queryByText(/57 lat|nauczycielka/)).not.toBeInTheDocument();
   await user.click(screen.getByRole('switch', { name: 'Większy tekst' }));
   expect(container.querySelector('.app')).toHaveAttribute('data-large', 'on');
   expect(screen.getByRole('switch', { name: 'Większy tekst' })).toHaveAttribute('aria-checked', 'true');
 });
 
-test('„O prototypie” mówi wprost, czym prototyp nie jest', async () => {
+test('„O aplikacji” mówi, czym jest aplikacja i co w niej jest', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
   await user.click(screen.getByRole('button', { name: /Profil: Jan Wiśniewski/ }));
-  await user.click(screen.getByRole('button', { name: 'O prototypie' }));
-  expect(screen.getByRole('heading', { level: 1, name: 'O prototypie' })).toBeInTheDocument();
-  expect(screen.getByText(/To nie jest aplikacja mObywatel ani usługa administracji publicznej/)).toBeInTheDocument();
-  expect(screen.getByText(/Nic nie jest wysyłane do urzędów/)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /O aplikacji/ }));
+  expect(screen.getByRole('heading', { level: 1, name: 'O aplikacji' })).toBeInTheDocument();
+  expect(screen.getByText(/Koncepcja nowego mObywatela z asystentem AI/)).toBeInTheDocument();
+  expect(screen.getByText(/Osoby, pisma i numery w pokazie są fikcyjne/)).toBeInTheDocument();
+  expect(within(screen.getByRole('group', { name: 'Co znajdziesz w aplikacji' })).getByText('Asystent AI')).toBeInTheDocument();
+  expect(screen.queryByText('Czego nie robi')).toBeNull();
 });
 
 test('stare pismo pokazuje datę zamiast „200 dni temu”', async () => {

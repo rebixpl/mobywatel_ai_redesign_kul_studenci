@@ -14,6 +14,13 @@
 .n-top .n-lt{flex:1;min-width:0;padding-top:7px}
 .today .n-top{align-items:center}
 .today .n-top .n-lt{padding-top:0}
+.n-home{flex:none;height:46px;width:40px;margin:0 -4px;display:grid;place-items:center;border-radius:10px}
+/* wciśnięcie: godło zapada się i lekko przechyla w 100ms, po puszczeniu odbija sprężyną z małym przestrzeleniem */
+.n-home img{width:32px;height:32px;display:block;border-radius:9px;box-shadow:0 0 0 0 rgba(220,20,60,0);
+  transition:transform 420ms cubic-bezier(.34,1.56,.64,1),box-shadow 420ms var(--ease-out)}
+.n-home:active img{transform:scale(.84);box-shadow:0 0 0 6px rgba(220,20,60,.16);
+  transition-duration:var(--dur-press);transition-timing-function:var(--ease-out)}
+@media (prefers-reduced-motion: reduce){ .n-home img{transition:none} .n-home:active img{transform:none;opacity:.7} }
 .n-ltw.n-ltw-bar{padding:6px 16px 14px 20px}
 .flag{display:block;width:100%;height:100%}
 .lang-flag{flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px rgba(21,23,43,.14)}
@@ -72,12 +79,6 @@
 .n-hlabel,.n-hfrom{font-size:var(--fs-11);color:var(--h-sub)}
 .n-hlabel{font-weight:600}
 .n-ht{display:block;width:100%;font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.2;text-align:left;color:inherit;text-wrap:balance}
-.n-stagebar{margin:4px 0 2px}
-.n-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
-.n-steps li{height:4px;border-radius:2px;background:var(--h-rest)}
-.n-steps .done{background:var(--h-step)}
-.n-steps .now{background:var(--h-fg)}
-.n-steps-cap{margin-top:8px;font-size:var(--fs-11);font-weight:600;color:var(--h-sub);text-wrap:balance}
 .n-hbtn{align-self:flex-start;max-width:100%;margin-top:6px;background:var(--h-btn);color:var(--h-btnfg);font-weight:650;font-size:var(--fs-13);padding:0 20px 0 16px;min-height:var(--btn-h-s);border-radius:var(--r-pill);text-align:center;box-shadow:0 6px 16px -8px rgba(10,16,90,.5)}
 .n-hbtn.ai-edge::before{padding:2px}
 
@@ -89,18 +90,19 @@
 .n-pad :is(.n-h2,.n-sub),.n-qn{padding-inline:4px}
 .n-r{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:11px 14px;text-align:left;color:inherit}
 .n-r+.n-r::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--n-line)}
-.n-r-btn:active{background:var(--n-press)}
+:is(.n-r-btn,.n-switch,.choice .opt,.check-row):active{background:var(--n-press)}
 .n-r .tx{flex:1;min-width:0}
 .n-r b{display:block;font-size:var(--fs-13);font-weight:600;line-height:1.28;text-wrap:pretty}
 .n-r small{display:block;font-size:var(--fs-11);color:var(--n-mut);line-height:1.3;margin-top:1px}
 .n-r em{flex:none;font-style:normal;font-size:var(--fs-11);color:var(--n-mut);white-space:nowrap;text-align:right}
 .n-r em.hot{color:var(--n-alert);font-weight:700}
 .n-r em.warm{color:var(--n-warnfg);font-weight:600}
-.n-cal{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:calc(38px * var(--ts,1));height:calc(44px * var(--ts,1));border-radius:11px;color:var(--n-pri);background:var(--n-tint)}
+.n-cal{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:calc(38px * var(--ts,1));height:calc(44px * var(--ts,1));border-radius:11px;color:var(--n-ink);background:var(--n-search)}
 /* Kafel rośnie z większym tekstem, inaczej „gru” wchodzi na ramkę wysokiego kontrastu. */
 .n-cal b{font-size:var(--fs-15);font-weight:700;line-height:1.05}
 .n-cal span{font-size:var(--fs-10);font-weight:600;line-height:1.2}
-.n-cal.hot{color:var(--n-alert);background:color-mix(in srgb,var(--n-alert) 10%,var(--n-sf))}
+/* Pilny termin pełnym kolorem alarmu, żeby nie mylił się z czerwonym akcentem marki. */
+.n-cal.hot{color:var(--n-on-pri);background:var(--n-alert)}
 .n-cal.warm{color:var(--n-warnfg);background:var(--n-warnbg)}
 .app[data-contrast="on"] .n-cal{background:#fff;box-shadow:inset 0 0 0 2px currentColor}
 .n-chev{flex:none;color:var(--n-chev);font-size:16px;display:grid}
@@ -146,12 +148,12 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-cap.dragging .n-cap-lens i{transform:scale(1.08)}
 .n-fab{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#fff}
 /* Kula asystenta: wypełniona kolorami znaku AI, biała iskra; najmocniejszy punkt obok szklanego paska. */
-.ai-orb{--ai-fill:#fff;background:radial-gradient(120% 120% at 30% 20%,#5B6BFF 0%,#2F3CED 38%,#7C4DE8 72%,#C04BD9 100%);
-  box-shadow:0 12px 26px -10px rgba(76,52,230,.75),inset 0 1px 1px rgba(255,255,255,.45),inset 0 -6px 12px -6px rgba(20,10,90,.5)}
-.app[data-theme="dark"] .ai-orb{box-shadow:0 12px 26px -10px rgba(0,0,0,.8),0 0 22px -6px rgba(124,77,232,.6),inset 0 1px 1px rgba(255,255,255,.35),inset 0 -6px 12px -6px rgba(20,10,90,.5)}
-.app[data-contrast="on"] .ai-orb{background:var(--n-pri);box-shadow:0 0 0 2px var(--n-ink)}
-/* Buźka asystenta: stoi. Raz w sesji, po wejściu do aplikacji, wita się (mrugnięcie i uśmiech „^ ^”, 2,4 s),
-   potem bez ruchu: pętla rozprasza przy czytaniu terminów (WCAG 2.2.2). Klasę .greet daje AssistantFace. */
+.ai-orb{--ai-fill:#fff;background:radial-gradient(120% 120% at 30% 20%,#FF5A6E 0%,#C8102E 38%,#E8364F 72%,#FF6A4D 100%);
+  box-shadow:0 12px 26px -10px rgba(200,16,46,.75),inset 0 1px 1px rgba(255,255,255,.45),inset 0 -6px 12px -6px rgba(90,10,20,.5)}
+.app[data-theme="dark"] .ai-orb{box-shadow:0 12px 26px -10px rgba(0,0,0,.8),0 0 22px -6px rgba(232,54,79,.6),inset 0 1px 1px rgba(255,255,255,.35),inset 0 -6px 12px -6px rgba(90,10,20,.5)}
+.app[data-contrast="on"] .ai-orb{background:#9B0015;box-shadow:0 0 0 2px var(--n-ink)}
+/* Buźka asystenta. Raz w sesji, po wejściu do aplikacji, wita się (mrugnięcie i uśmiech „^ ^”, 2,4 s).
+   Bez pętli, która rozpraszałaby przy czytaniu terminów (WCAG 2.2.2): reszta ruchu to reakcja na kursor (niżej). Klasę .greet daje AssistantFace. */
 .ai-face{width:1.2em;height:1.2em;overflow:visible;fill:none}
 .ai-face rect{fill:#fff}
 .ai-face path{stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -166,9 +168,21 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 @keyframes f-hi-calm{0%,36%,80%,100%{opacity:1}39%,77%{opacity:0}}
 @keyframes f-hi-happy{0%,36%,80%,100%{opacity:0}39%,77%{opacity:1}}
 @keyframes f-hi-bob{0%,38%,58%,100%{transform:translateY(0)}44%{transform:translateY(-1.5px)}51%{transform:translateY(.4px)}}
-/* Naciśnięcie: buźka się cieszy. !important zamiast animation:none, bo zdjęcie animacji po puszczeniu odpaliłoby powitanie od nowa. */
-.n-fab:active .ai-face :is(.f-open,.f-smile){opacity:0!important}
-.n-fab:active .ai-face :is(.f-happy,.f-grin){opacity:1!important}
+/* Żywa buźka (AssistantFace alive): patrzy w stronę kursora (--lx/--ly z JS, oczy o połowę dalej niż reszta twarzy)
+   i, póki ktoś rusza kursorem, czasem mruga (.blink). */
+.ai-face :is(.f-look,.f-eyes){transition:transform .35s var(--ease-out)}
+.ai-face .f-look{transform:translate(calc(var(--lx,0) * 1px),calc(var(--ly,0) * 1px))}
+.ai-face .f-eyes{transform:translate(calc(var(--lx,0) * .5px),calc(var(--ly,0) * .5px))}
+.ai-face :is(.f-open,.f-happy,.f-smile,.f-grin){transition:opacity .15s ease-out,transform 90ms ease-out}
+.ai-face.blink .f-open{animation:none;transform:scaleY(.12);transition:transform 70ms ease-in}
+/* Najechanie: oczy „^ ^”; naciśnięcie: szeroki uśmiech, kula lekko się wgniata.
+   !important zamiast animation:none, bo zdjęcie animacji po puszczeniu odpaliłoby powitanie od nowa. */
+@media (hover:hover){
+  :is(.n-fab,.chat-hello-orb):hover .ai-face .f-open{opacity:0!important}
+  :is(.n-fab,.chat-hello-orb):hover .ai-face .f-happy{opacity:1!important}
+}
+:is(.n-fab,.chat-hello-orb):active .ai-face :is(.f-open,.f-smile){opacity:0!important}
+:is(.n-fab,.chat-hello-orb):active .ai-face :is(.f-happy,.f-grin){opacity:1!important}
 @media (prefers-reduced-motion:reduce){ .ai-face,.ai-face *{animation:none!important;transition:none!important} }
 @media (max-width:359px){ .n-tabs{left:8px;right:8px;gap:6px} .n-fab{width:54px;height:54px} }
 /* Ikona asystenta (przycisk na pasku, „Zapytaj asystenta”, „Zapytaj”): kreski fali „oddychają” po kolei trzy razy po wejściu, potem stoją (ruch bez końca rozprasza). */
@@ -210,13 +224,15 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .vh-tl li>small:first-of-type{margin:0 0 1px;font-variant-numeric:tabular-nums}
 .vh-tl .flag .n-dot{width:22px;height:22px;left:0;top:-1px;border-color:var(--tint-amber-fg);background:var(--tint-amber-bg);color:var(--tint-amber-fg)}
 .vh-tl .flag .n-dot .ic{font-size:13px;stroke-width:2.4}
+/* Trójkąt ma ciężar nisko (szpic u góry): w kółku podnosimy go o 1px, żeby wyglądał na środku. */
+:is(.vh-tl .flag .n-dot,.n-wflag) .ic{transform:translateY(-1px)}
 .vh-tl .flag b{color:var(--tint-amber-fg)}
-.n-tl-act{margin-top:10px}
-.n-tl-act .n-btn{display:inline-flex;width:auto;padding:0 22px;min-height:var(--btn-h-s);border-radius:var(--r-pill);font-size:var(--fs-13)}
-.n-due{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;border-radius:var(--r-card);background:var(--n-sf);box-shadow:var(--sh-card);font-size:var(--fs-12)}
-.n-due b{text-align:right}
-.n-due b.hot{color:var(--n-alert)}
-.n-due b.warm{color:var(--n-warnfg)}
+.n-tl small :is(.hot,.warm){font-weight:600}
+.n-tl small .hot{color:var(--n-alert)}
+.n-tl small .warm{color:var(--n-warnfg)}
+/* Akcje kroku: jedna kolumna równej szerokości pod nazwą kroku, główna nad drugą. */
+.n-tl-act{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.n-tl-act .n-btn{width:100%;padding:0 16px;min-height:var(--btn-h-s);border-radius:var(--r-pill);font-size:var(--fs-13)}
 
 /* ---------- przyciski ---------- */
 .n-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;font-weight:650;font-size:var(--fs-15);min-height:var(--btn-h);padding:10px 20px;border-radius:var(--r-btn);background:var(--n-pri);color:var(--n-on-pri);line-height:1.25}
@@ -268,7 +284,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* ---------- arkusz ---------- */
 .sheet-layer{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end}
 /* Tło pod arkuszem: rozmyte i tylko lekko przyciemnione, żeby dalej było widać, skąd się przyszło. */
-.sheet-scrim{position:absolute;inset:0;background:var(--scrim);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);animation:fade-in var(--dur-sheet-in) var(--ease-out)}
+.sheet-scrim{position:absolute;inset:0;background:var(--scrim);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fade-in var(--dur-sheet-in) var(--ease-out)}
 .sheet{position:relative;max-height:88%;display:flex;flex-direction:column;background:var(--n-bg);border-radius:28px 28px 0 0;
   box-shadow:0 -12px 40px -12px rgba(8,16,36,.4);animation:sheet-up var(--dur-sheet-in) var(--ease-std);padding-bottom:env(safe-area-inset-bottom,0px)}
 .sheet-grip{display:block;width:40px;height:5px;border-radius:3px;background:var(--n-off);margin:8px auto 0}
@@ -283,6 +299,8 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .sheet-head h2{flex:1;min-width:0;font-size:var(--fs-19);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.2;outline:none}
 .sheet-body{overflow-y:auto;padding:4px 16px 24px;display:flex;flex-direction:column;gap:16px}
 .sheet-body .n-grp{margin:0}
+/* Długi arkusz przewija się, a nie ściska: grupa z overflow:hidden w kolumnie flex mogła zejść do zera wysokości. */
+.sheet-body>*{flex-shrink:0}
 /* Zamknięcie z arkusza (X, tło, Escape): Sheet.tsx czeka 200 ms z onClose. */
 .sheet-layer.closing .sheet{animation:sheet-down var(--dur-sheet-out) var(--ease-in) forwards}
 .sheet-layer.closing .sheet-scrim{animation:fade-out var(--dur-sheet-out) var(--ease-in) forwards}
@@ -330,9 +348,10 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-tail b{display:block;font-size:var(--fs-17);font-weight:700;letter-spacing:-.01em;line-height:1.2}
 .n-tail small{display:block;margin-top:4px;font-size:var(--fs-12);color:var(--n-mut)}
 .n-tail .n-chev{font-size:20px}
-/* Dodaj: niski przerywany wiersz z giloszką, miejsce na kolejną kartę; ikona bez tła jak w wierszach list. */
+/* Dodaj: niski przerywany wiersz z giloszką, miejsce na kolejną kartę; ikona bez tła jak w wierszach list.
+   Ramka 2 px: w skalowanej ramce telefonu 1,5 px na ułamkowej pozycji wychodziło bledsze na jednej krawędzi. */
 .n-tail-add{position:relative;overflow:hidden;flex:none;display:flex;align-items:center;gap:12px;min-height:72px;padding:0 18px;border-radius:var(--r-doc);
-  border:1.5px dashed color-mix(in srgb,var(--n-pri) 45%,transparent);color:var(--n-ink);text-align:left}
+  border:2px dashed color-mix(in srgb,var(--n-pri) 38%,transparent);color:var(--n-ink);text-align:left}
 .n-tail-add::before{content:"";position:absolute;inset:0;background:var(--n-pri);opacity:.08;-webkit-mask:var(--tx-contour) center/cover no-repeat;mask:var(--tx-contour) center/cover no-repeat;pointer-events:none}
 .n-tail-add>*{position:relative}
 .n-tail-add b{font-size:var(--fs-15)}
@@ -525,10 +544,11 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-card .n-av.photo img,.upload-row .n-av.photo img{object-position:50% 40%}
 
 /* ---------- naciśnięcie ---------- */
-/* Wszystko, co się naciska, odpowiada od razu lekkim zmniejszeniem. */
-:is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-next,.n-cacts button:not(.n-vehicle-details),.n-cap button,.n-fab,button.n-circ,
+/* Wszystko, co się naciska, odpowiada od razu lekkim zmniejszeniem. Poza wierszami w kartach: zmniejszone tło
+   robiło prostokąt w środku zaokrąglonej karty, więc wiersz tylko ciemnieje na całą szerokość. */
+:is(.n-btn,.n-hbtn,.n-next,.n-cacts button:not(.n-vehicle-details),.n-cap button,.n-fab,button.n-circ,
   button.n-pill,.n-short button,.qr-tile,.chat-sugg button,.chat-send,.demo-person){transition:transform var(--dur-press) var(--ease-out)}
-:is(.n-btn,.n-hbtn,.n-r-btn,.n-switch,.choice .opt,.check-row,.n-next,.n-cacts button:not(.n-vehicle-details),.n-cap button,.n-fab,button.n-circ,
+:is(.n-btn,.n-hbtn,.n-next,.n-cacts button:not(.n-vehicle-details),.n-cap button,.n-fab,button.n-circ,
   button.n-pill,.n-short button,.qr-tile,.chat-sugg button,.chat-send,.demo-person):active:not(:disabled){transform:scale(.97)}
 
 /* ---------- większy tekst ---------- */
@@ -721,7 +741,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-stack .n-card:has(.n-use){min-height:auto}
 .n-stack .n-card .n-cbody:has(.n-use){gap:12px}
 .n-stack .n-card .n-cbody:has(.n-use)>.n-cid{margin-block:6px 0}
-.n-card[data-kind="mdowod"]{--n-card-ink:#2A36E4}
+.n-card[data-kind="mdowod"]{--n-card-ink:#B50E29}
 .n-card[data-kind="prawo-jazdy"]{--n-card-ink:#7A2FC0}
 .n-card[data-kind="kdr"]{--n-card-ink:#5B2FD6}
 .n-card[data-kind="legitymacja"]{--n-card-ink:#0B6B5A}
@@ -754,3 +774,153 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-fam img{width:36px;height:36px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
 .n-fam img+img{margin-left:-9px}
 .n-fam b{font-size:var(--fs-13);font-weight:700}
+
+/* ---------- Dokumenty: układy do wyboru w „Dostosuj widok” (stos, lista ze statusem, siatka 2×2) ---------- */
+.n-docs{display:flex;flex-direction:column;gap:16px;padding:4px 16px 24px}
+.n-docs .n-grp{margin:0}
+.n-docs .n-r:active{background:var(--n-press)}
+/* Stan dokumentu: kolor i ikona, nigdy sam kolor. */
+.n-dstat{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-11);font-weight:600;line-height:1.3}
+.n-dstat svg.ic{font-size:14px}
+.n-dstat.ok{color:var(--n-ok)} .n-dstat.warn{color:var(--tint-amber-fg)} .n-dstat.alert{color:var(--n-alert)}
+/* Na kolorowej karcie stan stoi na białej pigułce, więc kolory są stałe (jak w jasnym motywie). */
+.n-card .n-dstat{align-self:flex-start;padding:5px 10px 5px 8px;border-radius:var(--r-pill);background:rgba(255,255,255,.94)}
+.n-card .n-dstat.ok{color:#1F7A45} .n-card .n-dstat.warn{color:#8A5200} .n-card .n-dstat.alert{color:#C21E3A}
+.n-whead{display:flex;align-items:center;gap:8px;width:100%;font-size:var(--fs-15)}
+.n-whead b{flex:1;min-width:0;font-weight:650;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n-whead>svg.ic{font-size:22px;opacity:.9}
+/* Stos jak w Google Portfelu (zmierzone na telefonie): karta 1,586:1. Zwinięty: nad wybraną dwa paski po 10 px, każdy węższy o 8 px z boku
+   i ciemniejszy. Rozłożony: każda karta wystaje górną połową (krok 100 dp przy karcie 194 dp), wybrana cała na dole, reszta ekranu przygasa. */
+.n-wallet{position:relative;display:flex;flex-direction:column;margin-inline:8px;container-type:inline-size;touch-action:pan-x}
+.n-wallet.open{touch-action:auto}
+/* Rozłożony stos jest wysoki i na PC dostaje pasek przewijania, który zwęża karty o ~15 px; migawka przejścia rozciągała je wtedy
+   z powrotem i tekst skakał po złożeniu. Stałe miejsce na pasek trzyma tę samą szerokość w obu stanach. */
+.app-body:has(.n-wallet){scrollbar-gutter:stable}
+.n-wallet .n-card{flex:none}
+.n-wcard{aspect-ratio:1.586;padding:18px 20px 16px;justify-content:space-between;gap:8px;border-radius:18px;transition:transform var(--dur-press) var(--ease-out);
+  box-shadow:0 -1px 0 rgba(255,255,255,.3) inset,0 -6px 14px -8px rgba(0,0,0,.45),0 16px 28px -18px rgba(21,23,60,.55)}
+.n-wcard:active{transform:scale(.985)}
+:is(.n-wcard,.n-wsliver) .n-whead{font-size:var(--fs-17)}
+:is(.n-wcard,.n-wsliver) .n-whead>svg.ic{font-size:24px}
+/* Rozłożony: karta zachodzi na poprzednią o 22% wysokości (zmierzone w Portfelu: krok 152 dp przy karcie 196 dp), wybrana cała na dole. */
+.n-wallet.open .n-wcard:not(.n-wfront){margin-bottom:calc(-100cqw / 1.586 * .224)}
+.n-wmore{position:relative;display:block;height:20px}
+.n-wmore::before{content:"";position:absolute;inset:-24px 0 0}
+.n-wsliver{position:absolute;top:calc((2 - var(--k)) * 10px);left:calc(var(--k) * 8px * (1 - var(--p, 0)));right:calc(var(--k) * 8px * (1 - var(--p, 0)));
+  width:auto;height:auto;aspect-ratio:1.586;padding:18px 20px 16px;justify-content:space-between;gap:8px;border-radius:16px;font-style:normal;filter:brightness(calc(1 - var(--k) * .16 * (1 - var(--p, 0))))}
+/* Pociąganie w dół: karty idą za palcem (--d z JS), schowane rozchodzą się do pełnej szerokości i jasności (--p 0…1). */
+.n-wallet.drag .n-wcard,.n-wallet.drag .n-wsliver{transition:none}
+.n-wallet:is(.drag,.settle){z-index:2}
+.n-wallet.drag .n-wfront{z-index:1;transform:translateY(var(--d))}
+.n-wallet.drag .n-wsliver{transform:translateY(calc(var(--d) * var(--f)))}
+.n-wallet.settle :is(.n-wfront,.n-wsliver){transition:transform 200ms var(--ease-out),left 200ms var(--ease-out),right 200ms var(--ease-out),opacity 200ms}
+/* Rozłożony stos to osobny widok: ✕ 48 dp nad pierwszą kartą (8 dp przerwy), reszta ekranu znika. */
+.n-wclose{align-self:flex-start;width:48px;height:48px;margin:-8px 0 8px -8px}
+.documents:has(.n-wallet.open)>.n-ltw{display:none}
+:root:has(.n-wallet.open) .n-tabs,.app:has(.n-wallet.open)::after{display:none}
+.app.has-tabs .app-body:has(.n-wallet.open){padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+/* Imię i tablica schodzą pod następną kartę; tablica wystawałaby w zaokrąglonym rogu, więc karty niewybrane jej nie pokazują. */
+.n-wallet.open .n-wcard:not(.n-wfront) .n-wname{visibility:hidden}
+.n-docs:has(.n-wallet.open){padding-top:20px}
+.n-docs:has(.n-wallet.open)>:not(.n-wallet){display:none}
+.n-wflag{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#FFE08A;color:#5A4200;font-size:14px}
+/* Stopka: stan nad imieniem, imię na dole w jednej linii, jak wytłoczone na karcie płatniczej. */
+.n-wfoot{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:10px;min-width:0}
+.n-wname{max-width:100%;min-width:0}
+.n-wname>b{display:block;font-size:var(--fs-12);font-weight:650;letter-spacing:.06em;text-transform:uppercase;opacity:.92;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Rozkładanie i składanie stosu: 240 ms ease-out (w Portfelu zmierzone ok. 220 ms). Karta nie przenika się sama ze sobą:
+   przy rozkładaniu widać tylko nową migawkę, odsłanianą od góry, przy składaniu tylko starą, chowaną do góry. */
+::view-transition-group(*){animation-duration:240ms;animation-timing-function:var(--ease-out)}
+/* Portfel: rozkładanie ~220 ms z mocnym wyhamowaniem, składanie krócej (wyjście). */
+[data-wallet="open"]::view-transition-group(*){animation-duration:220ms;animation-timing-function:cubic-bezier(.05,.7,.1,1)}
+[data-wallet="close"]::view-transition-group(*){animation-duration:200ms;animation-timing-function:cubic-bezier(.2,0,0,1)}
+::view-transition-old(.wcard),::view-transition-new(.wcard){animation:none;height:100%;object-fit:cover;object-position:top}
+[data-wallet="open"]::view-transition-old(.wcard),[data-wallet="close"]::view-transition-new(.wcard){opacity:0}
+[data-wallet="close"]::view-transition-group(.wtop){z-index:4}
+[data-wallet="close"]::view-transition-group(.wd1){z-index:3}
+[data-wallet="close"]::view-transition-group(.wd2){z-index:2}
+[data-wallet="close"]::view-transition-group(.wd3){z-index:1}
+/* Lista ze statusem: miniatura jak prawdziwa karta (znaczek u góry po prawej, zdjęcie na dole po lewej), nazwa, czyj, stan.
+   Dokumenty wymagające uwagi idą pierwsze, w grupie z żółtą ramką. */
+.n-dlist .n-r{min-height:76px;padding:12px 14px;gap:14px}
+.n-dlist .n-r+.n-r::before{left:92px}
+.n-dlist .tx{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.n-dlist .tx b{font-size:var(--fs-15)}
+.n-dlist .tx small{font-size:var(--fs-12)}
+.n-dlist.attn{box-shadow:inset 0 0 0 1.5px var(--n-warnline)}
+.n-mini{flex:none;width:64px;height:41px;padding:0;gap:0;border-radius:8px;font-size:15px;
+  box-shadow:0 -1px 0 rgba(255,255,255,.35) inset,0 3px 8px -4px rgba(21,23,60,.45)}
+.n-mini>svg.ic{position:absolute;top:5px;right:6px}
+.n-mini .n-av{position:absolute;left:6px;bottom:5px;width:17px;height:21px;border-radius:4px;background:rgba(255,255,255,.25);color:#fff;font-size:7px}
+/* Siatka 2×2: kolorowy kafel z treścią w środku: ikona w kółku i znak ostrzeżenia u góry, nazwa i stan na dole.
+   Proporcja jest minimum; przy większym tekście kafel rośnie. */
+.n-dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.n-gtile{aspect-ratio:1/1.02;padding:14px 12px;gap:12px;justify-content:space-between;border-radius:22px;min-width:0;
+  box-shadow:0 6px 16px -8px rgba(21,23,60,.45);transition:transform var(--dur-press) var(--ease-out)}
+.n-gtile:active{transform:scale(.97)}
+.n-gtop{display:flex;justify-content:space-between;align-items:flex-start}
+.n-gic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);font-size:21px}
+.n-gtile .n-wflag{width:28px;height:28px;font-size:15px}
+.n-gtx{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.n-gtx>b{font-size:var(--fs-15);font-weight:650;line-height:1.2;letter-spacing:-.01em;text-wrap:pretty}
+.n-gtx>small{max-width:100%;font-size:var(--fs-10);opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-gst{display:flex;align-items:flex-start;gap:3px;font-size:var(--fs-10);font-weight:600;line-height:1.3}
+.n-gst svg.ic{flex:none;font-size:13px;margin-top:1px}
+.app[data-contrast="on"] :is(.n-wallet .n-card,.n-gtile,.n-mini,.n-carcard){box-shadow:0 0 0 2px var(--n-ink)}
+/* Arkusz „Moje pojazdy”: karta na każde auto, model i tablica obok zdjęcia, pod nimi OC i badanie. */
+.n-cars-sheet{display:flex;flex-direction:column;gap:12px;padding:4px 16px 8px}
+.n-carcard{gap:14px;padding:16px 18px;border-radius:var(--r-doc);box-shadow:var(--sh-card);transition:transform var(--dur-press) var(--ease-out)}
+.n-carcard:active{transform:scale(.98)}
+.n-carhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.n-carname{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.n-carname>b{font-size:var(--fs-15);font-weight:650;line-height:1.25;text-wrap:pretty}
+.n-carcard .n-av.car{flex:none;width:112px;height:auto;background:none;border-radius:0}
+.n-cardates{display:flex;flex-wrap:wrap;gap:6px}
+.app[data-contrast="on"] .n-card .n-dstat{background:#fff}
+/* Wybór układu w arkuszu: podgląd z kolorów Twoich kart, zaznaczony ma obwódkę i znaczek. */
+.lay-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lay-opt{position:relative;display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:var(--r-card);background:var(--n-sf);box-shadow:var(--sh-card);text-align:left;
+  transition:box-shadow var(--dur-fast) var(--ease-out),transform var(--dur-press) var(--ease-out)}
+.lay-opt:active{transform:scale(.98)}
+.lay-opt.on{box-shadow:0 0 0 2px var(--n-pri)}
+.lay-tx{padding-inline:4px}
+.lay-tx b{display:block;font-size:var(--fs-13);font-weight:650;line-height:1.25}
+.lay-tx small{display:block;margin-top:2px;font-size:var(--fs-11);color:var(--n-mut);line-height:1.3}
+.lay-check{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--n-pri);color:var(--n-on-pri);font-size:15px;box-shadow:0 0 0 2px var(--n-sf)}
+.lay-pic{display:grid;height:88px;padding:10px;border-radius:12px;background:var(--n-bg);overflow:hidden}
+.lay-pic i{display:block;min-width:0;border-radius:5px}
+.lay-pic.karuzela{grid-template-columns:8px 1fr 8px;gap:5px;align-items:center}
+.lay-pic.karuzela i{height:100%}
+.lay-pic.karuzela i:nth-child(1){order:2}
+.lay-pic.karuzela i:nth-child(2){order:1;height:78%;opacity:.5}
+.lay-pic.karuzela i:nth-child(3){order:3;height:78%;opacity:.5}
+.lay-pic.karuzela i:nth-child(4){display:none}
+.lay-pic.stos{display:flex;flex-direction:column;padding-inline:20px}
+.lay-pic.stos i{flex:none;height:17px;margin-bottom:-5px;box-shadow:0 -2px 4px -2px rgba(21,23,60,.35)}
+.lay-pic.stos i:last-child{flex:1;margin:0}
+.lay-pic.lista{grid-template-rows:repeat(4,1fr);gap:5px;align-items:center}
+.lay-pic.lista i{position:relative;width:20px;height:13px;border-radius:3px;overflow:visible}
+.lay-pic.lista i::after{content:"";position:absolute;left:28px;top:3px;width:68px;height:7px;border-radius:4px;background:var(--n-rest)}
+.lay-pic.siatka{grid-template-columns:1fr 1fr;gap:5px}
+
+/* ---------- Face ID po przytrzymaniu (FaceId.tsx) ---------- */
+/* Jak w iPhone'ach z Dynamic Island: wyspa najpierw rozciąga się w bok, potem rośnie w dół w czarny zaokrąglony kwadrat
+   i na końcu wraca do swojego kształtu. --fid-* ustawia FaceId z pomiaru wyspy. Zasłona blokuje dotyk, nie przyciemnia. */
+.faceid{position:absolute;inset:0;z-index:70}
+.faceid-hud{position:absolute;left:50%;top:var(--fid-top);width:var(--fid-size);height:var(--fid-size);margin-left:calc(var(--fid-size) / -2);
+  border-radius:calc(var(--fid-size) * .3);background:#000;color:#8EE59B;display:grid;place-items:center;overflow:hidden;
+  animation:faceid-grow 220ms cubic-bezier(.3,1.15,.45,1) both}
+.faceid-hud.closing{animation:faceid-shrink 250ms cubic-bezier(.4,0,.2,1) forwards}
+.faceid-content{display:flex;flex-direction:column;align-items:center}
+.faceid-glyph{display:block;width:calc(var(--fid-size) * .62);height:calc(var(--fid-size) * .62)}
+@font-face{font-family:"Inter Face ID";src:url("../assets/fonty/inter-latin-500.woff2") format("woff2");font-weight:500;font-display:swap}
+/* Na Apple prawdziwe SF; gdzie indziej Inter, najbliższy wolny krój. */
+.faceid-content span{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Face ID",var(--font);font-weight:500;font-size:12px;line-height:16px;letter-spacing:-.01em;color:rgba(255,255,255,.6)}
+@keyframes faceid-grow{
+  from{width:var(--fid-w);height:var(--fid-h);margin-left:calc(var(--fid-w) / -2);border-radius:calc(var(--fid-h) / 2)}
+  45%{width:calc(var(--fid-size) * 1.12);height:calc(var(--fid-size) * .55);margin-left:calc(var(--fid-size) * -.56);border-radius:calc(var(--fid-size) * .27)}}
+@keyframes faceid-shrink{
+  55%{width:calc(var(--fid-size) * 1.08);height:calc(var(--fid-size) * .5);margin-left:calc(var(--fid-size) * -.54);border-radius:calc(var(--fid-size) * .25)}
+  to{width:var(--fid-w);height:var(--fid-h);margin-left:calc(var(--fid-w) / -2);border-radius:calc(var(--fid-h) / 2)}}
+@media (prefers-reduced-motion: reduce){ .faceid-hud,.faceid-hud.closing{animation:none} }

@@ -31,7 +31,7 @@ export const kacperMandat: CaseDef = {
     { id: 'wystawiony', label: 'Mandat wystawiony', short: 'Mandat' },
     { id: 'zaplacony', label: 'Zapłacony', doing: 'Zapłać mandat', short: 'Zapłata' },
     { id: 'ksiegowanie', label: 'Zaksięgowanie', short: 'Księgowanie', note: 'zwykle do 3 dni roboczych' },
-    { id: 'zamkniety', label: 'Zamknięty', short: 'Zamknięty' },
+    { id: 'zamkniety', label: 'Sprawa zamknięta', short: 'Zamknięty' },
   ],
   stageAt: { before: 1, sent: 2, delivered: 3 },
   steps: [
