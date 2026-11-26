@@ -90,13 +90,13 @@ export function nextGuideMessage(def: CaseDef, state: CaseState, chat: ChatMessa
 const LEFT: readonly [string, string, string] = ['Zostało {n} pytanie.', 'Zostały {n} pytania.', 'Zostało {n} pytań.'];
 
 /**
- * Linijka agenta na karcie sprawy w Dziś: co już ma i ile pytań zostało. Agent nie odpowiada za człowieka,
- * więc liczą się tylko pytania bez odpowiedzi. Po wysłaniu albo po „nie” linijki nie ma.
+ * Ile zostało na karcie sprawy w Dziś: „Zostały 4 pytania · ok. 2 min” (pół minuty na pytanie). Agent nie odpowiada za człowieka,
+ * więc liczą się tylko pytania bez odpowiedzi. Po wysłaniu albo po „nie” nic.
  */
-export function heroAgentLine(def: CaseDef, state: CaseState, lang: Lang): string | null {
+export function heroQuestions(def: CaseDef, state: CaseState, lang: Lang): string | null {
   if (state.status !== 'new' && state.status !== 'draft') return null;
   const left = def.steps.filter((s) => !state.answers[s.id]).length;
-  const has = translate(lang, 'Asystent ma {what}.', { what: translate(lang, def.agentHas) });
-  const rest = left ? translate(lang, plural(lang, left, LEFT), { n: left }) : translate(lang, 'Zostało sprawdzenie i wysłanie.');
-  return `${has} ${rest}`;
+  if (!left) return translate(lang, 'Zostało sprawdzenie i wysłanie.').replace(/\.$/, '');
+  const count = translate(lang, plural(lang, left, LEFT), { n: left }).replace(/\.$/, '');
+  return `${count} · ${translate(lang, 'ok. {n} min', { n: Math.ceil(left / 2) })}`;
 }

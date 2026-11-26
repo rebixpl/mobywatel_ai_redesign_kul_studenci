@@ -77,8 +77,13 @@
 .n-sub{font-size:var(--fs-12);color:var(--n-mut);margin-top:4px}
 
 /* ---------- kafel sprawy ---------- */
-.n-hero{position:relative;overflow:hidden;margin:0 16px;border-radius:var(--r-hero);background:var(--h-bg);color:var(--h-fg);box-shadow:var(--h-sh);display:flex;flex-direction:column}
-.n-hero::before{content:"";position:absolute;inset:0;background:var(--tx-contour) center/cover no-repeat;pointer-events:none}
+.n-hero{position:relative;overflow:hidden;overflow:clip;margin:0 16px;border-radius:var(--r-hero);background:var(--h-bg);color:var(--h-fg);box-shadow:var(--h-sh);display:flex;flex-direction:column}
+/* Tło karty sprawy celowo bez wzoru linii z kart dokumentów (to nie dokument): gładki gradient z poświatą w rogu
+   i blady rysunek rodzaju sprawy (koperta, wniosek, płatność). */
+.n-hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,110,130,.5) 0%,transparent 55%),linear-gradient(160deg,rgba(80,0,16,.28),transparent 60%)}
+.n-hmotif{position:absolute;right:-14px;top:-6px;width:150px;height:110px;fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;
+  opacity:.15;transform:rotate(-8deg);pointer-events:none}
 .n-hero>*{position:relative}
 .n-htop{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px}
 .n-hfoot{display:flex;flex-direction:column;gap:12px;padding:14px 16px 12px;background:var(--n-sf);color:var(--n-ink)}
@@ -94,12 +99,47 @@
 .n-hfrom{font-size:var(--fs-12);color:var(--h-sub)}
 .n-ht{display:block;width:100%;padding-block:6px;margin-block:-6px;font-size:var(--fs-22);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.15;text-align:left;color:inherit;text-wrap:balance}
 /* Co ma asystent: pasek z odcinkami (dane, pytania, wysłanie) i linijka pod nim. */
-.n-hagent{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:12px 12px 11px;border-radius:14px;background:rgba(0,0,0,.16)}
-.n-hsteps{display:flex;gap:4px}
-.n-hsteps i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.26)}
-.n-hsteps i.on{background:var(--h-fg)}
-.n-hagent p{display:flex;gap:6px;font-size:var(--fs-12);line-height:1.35;color:var(--h-fg)}
-.n-hagent .ic{flex:none;font-size:14px;margin-top:1px}
+.n-hlabel .ic{font-size:13px;margin:-1px 4px 0 -2px;vertical-align:-2px}
+/* Co asystent już ma: kafelki z ptaszkiem, dotknięcie otwiera źródło. Wjeżdżają po kolei (400 ms, co 80 ms). */
+.n-hhave{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.n-hchip{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 10px 4px 6px;border-radius:var(--r-pill);background:rgba(255,255,255,.16);
+  color:var(--h-fg);font-size:var(--fs-12);font-weight:600;position:relative;animation:hchip-in 400ms var(--ease-out) backwards}
+.n-hchip::after{content:"";position:absolute;inset:-7px -2px}
+.n-hchip:nth-child(2){animation-delay:80ms}.n-hchip:nth-child(3){animation-delay:160ms}
+.n-hchip:active{background:rgba(255,255,255,.26)}
+.n-hchip .k{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#C8102E;font-size:11px}
+.n-hchip .k .ic{stroke-width:3}
+@keyframes hchip-in{from{opacity:0;transform:translateY(6px) scale(.96)}}
+/* Ile zostało pytań: kropka na pytanie (odpowiedziane z ptaszkiem), czas, a dotknięcie rozwija listę pytań (300 ms). */
+.n-hq{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:10px;padding:9px 12px;border-radius:14px;background:rgba(0,0,0,.2);
+  color:var(--h-fg);font-size:var(--fs-12);font-weight:600;text-align:left}
+.n-hq-t{flex:1;min-width:0;text-wrap:balance}
+.n-hq>.ic{flex:none;font-size:16px;transform:rotate(90deg);transition:transform 300ms var(--ease-out)}
+.n-hq[aria-expanded="true"]>.ic{transform:rotate(-90deg)}
+.n-hdots{flex:none;display:flex;gap:4px}
+.n-hdots i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6);font-style:normal;font-size:10px;font-weight:700}
+.n-hdots i.on{background:#fff;color:#C8102E;box-shadow:none;font-size:11px}
+.n-hdots i.on .ic{stroke-width:3}
+.n-hlist{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows 300ms var(--ease-out),visibility 0s 300ms}
+.n-hlist.open{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
+.n-hlist>ol{overflow:hidden;margin:0;padding:8px 6px 0 26px;font-size:var(--fs-12);line-height:1.45;color:var(--h-fg)}
+.n-hlist li+li{margin-top:5px}
+.n-hlist li.done{opacity:.65;text-decoration:line-through;text-decoration-thickness:1px}
+/* Po wysłaniu: etapy sprawy w jednej linii, bieżący pulsuje. */
+.n-hpath{display:flex;list-style:none;margin:14px 0 0;padding:12px 6px 10px;border-radius:14px;background:rgba(0,0,0,.18)}
+.n-hpath li{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:var(--fs-10);font-weight:600;text-align:center;opacity:.72}
+.n-hpath li::before{content:"";position:absolute;top:8px;right:50%;left:-50%;height:2px;background:rgba(255,255,255,.35)}
+.n-hpath li:first-child::before{display:none}
+.n-hpath i{position:relative;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);background:#A30C25;font-size:11px}
+.n-hpath span{max-width:100%;overflow:hidden;white-space:nowrap;line-height:1.25}
+.n-hpath.tight li:not(.now) span{opacity:0}
+.n-hpath.tight .now span{overflow:visible;max-width:none}
+.n-hpath .done,.n-hpath .now{opacity:1}
+.n-hpath .done::before,.n-hpath .now::before{background:#fff}
+.n-hpath .done i{background:#fff;color:#C8102E;box-shadow:none}
+.n-hpath .now i{box-shadow:inset 0 0 0 2px #fff,0 0 0 4px rgba(255,255,255,.22);animation:hstage 1.8s ease-in-out infinite}
+@keyframes hstage{50%{box-shadow:inset 0 0 0 2px #fff,0 0 0 7px rgba(255,255,255,.08)}}
+@media (prefers-reduced-motion: reduce){ .n-hchip,.n-hpath .now i{animation:none} .n-hlist,.n-hq>.ic{transition:none} }
 .n-hacts{display:flex;flex-direction:column}
 /* Przycisk asystenta w karcie: pełny gradient karty z poświatą zamiast przyciemnionego odcienia. */
 .n-btn.n-hai{background:var(--h-bg);color:#fff;box-shadow:var(--ai-glow),inset 0 1px 0 rgba(255,255,255,.18)}
@@ -601,7 +641,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 
 /* ---------- wysoki kontrast ---------- */
 .app[data-contrast="on"] .glass{-webkit-backdrop-filter:none;backdrop-filter:none;border-width:2px}
-.app[data-contrast="on"] :is(.n-hero,.n-card,.n-next)::before{display:none}
+.app[data-contrast="on"] :is(.n-hero,.n-card,.n-next)::before,.app[data-contrast="on"] .n-hmotif{display:none}
 .app[data-contrast="on"] :is(.n-hero,.n-grp,.profile-card,.letter,.draft,.chat-msg.bot,.chat-field,.demo-person,.sheet){border:2px solid var(--n-line)}
 .app[data-contrast="on"] :is(.n-pill,.n-short i,.n-av){box-shadow:inset 0 0 0 2px var(--n-line)}
 .app[data-contrast="on"] :is(.n-info,.n-warn){border-width:2px}

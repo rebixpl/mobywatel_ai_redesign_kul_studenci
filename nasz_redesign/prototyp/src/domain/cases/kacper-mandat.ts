@@ -26,7 +26,7 @@ export const kacperMandat: CaseDef = {
   sourceLinkLabel: 'Pokaż mandat',
   deadlineInDays: 5,
   reference: 'CD 1184220',
-  sources: [{ label: 'Mandat z {D-2} w ewidencji kierowców', icon: 'db' }, { label: 'Twoje mPrawo jazdy', icon: 'cards', link: { document: 'prawo-jazdy' } }],
+  sources: [{ label: 'Mandat z {D-2} w ewidencji kierowców', short: 'Mandat z ewidencji', icon: 'db' }, { label: 'Twoje mPrawo jazdy', short: 'mPrawo jazdy', icon: 'cards', link: { document: 'prawo-jazdy' } }],
   stages: [
     { id: 'wystawiony', label: 'Mandat wystawiony', short: 'Mandat' },
     { id: 'zaplacony', label: 'Zapłacony', doing: 'Zapłać mandat', short: 'Zapłata' },
@@ -78,5 +78,4 @@ export const kacperMandat: CaseDef = {
   userActsAfterSend: false,
   serviceId: 'mandaty',
   intents: ['zaplac mandat', 'oplac mandat', 'przyjmij mandat', 'przygotuj platnosc'],
-  agentHas: 'dane mandatu z CEPiK',
 };

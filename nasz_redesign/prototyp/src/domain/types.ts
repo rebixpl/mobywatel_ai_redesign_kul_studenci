@@ -13,7 +13,8 @@ export type Tint = 'violet' | 'blue' | 'green' | 'red' | 'amber' | 'teal';
 /** `icon`: rodzaj źródła (rejestr `db`, dokument `cards`, pismo `mail`, wysłany wniosek `send`); domyślnie plik `doc`. */
 /** Dokąd prowadzi kliknięcie źródła: dokument z portfela, pismo ze Skrzynki albo wysłany wniosek. */
 export type SourceLink = { document: string } | { letter: string } | { sent: string };
-export interface Source { label: string; detail?: string; icon?: IconName; link?: SourceLink }
+/** `short`: nazwa na kafelku karty sprawy na Dziś („Pismo”, „JPK za {M-3}”). */
+export interface Source { label: string; short?: string; detail?: string; icon?: IconName; link?: SourceLink }
 /** Wniosek wysłany wcześniej (przykładowy): pokazuje, co poszło i dokąd. */
 export interface SentDoc { id: string; title: string; to: string; sentDaysAgo: number; reference: string; status: string; fields: Field[] }
 export interface Field { label: string; value: string; sensitive?: boolean; /** sekcja pod kartą, np. „Ubezpieczenie OC”; bez niej „Dane dokumentu” */ group?: string }
@@ -126,8 +127,6 @@ export interface CaseDef {
   serviceId: string;
   /** Frazy (po `normalize`), którymi osoba prosi asystenta o załatwienie tej sprawy, np. „zaplac mandat”. */
   intents: string[];
-  /** Co agent już ma do tej sprawy, w bierniku po „Agent ma…”, np. „fakturę FV 114/2026 i szkic wyjaśnienia”. */
-  agentHas: string;
 }
 export interface LogEntry {
   at: string;

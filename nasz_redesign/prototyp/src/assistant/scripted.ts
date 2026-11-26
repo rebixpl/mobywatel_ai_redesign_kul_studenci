@@ -69,7 +69,8 @@ function day(now: Date, days: number, lang: Lang): string {
 }
 
 function formatSources(sources: Source[], fill: (text: string) => string): Source[] {
-  return sources.map((s) => ({ ...s, label: fill(s.label), detail: s.detail && fill(s.detail) }));
+  // `short` jest tylko na kafelki karty sprawy; w wiadomości źródło ma pełną nazwę.
+  return sources.map(({ short: _short, ...s }) => ({ ...s, label: fill(s.label), detail: s.detail && fill(s.detail) }));
 }
 
 function caseReply(rule: 'case-what' | 'case-ignore' | 'case-how', input: AssistantInput, tr: Tr, lang: Lang): Draft {

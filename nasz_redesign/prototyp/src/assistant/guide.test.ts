@@ -4,7 +4,7 @@ import { PERSONAS } from '../domain/personas';
 import type { CaseDef, CaseState } from '../domain/types';
 import type { ChatMessage } from '../state/types';
 import { happyAnswer } from '../test/render';
-import { activeGuideId, guideCaseId, guideIntro, heroAgentLine, isGuideAnswer, nextGuideMessage } from './guide';
+import { activeGuideId, guideCaseId, guideIntro, heroQuestions, isGuideAnswer, nextGuideMessage } from './guide';
 import type { AgentRef } from './types';
 
 const now = new Date(2026, 10, 17, 9, 41);
@@ -131,21 +131,18 @@ test('activeGuideId: po odłożeniu sprawy aktywna jest tylko wiadomość o szki
   expect(activeGuideId([a, bot({ kind: 'paused', caseId: jan.id }, 'p')], jan.id)).toBe('p');
 });
 
-describe('heroAgentLine', () => {
-  const JAN_HAS = 'Asystent ma fakturę FV 114/2026 i szkic wyjaśnienia.';
-  test('Jan przed startem: co agent ma i ile pytań zostało', () =>
-    expect(heroAgentLine(jan, initialCaseState(jan), 'pl')).toBe(`${JAN_HAS} Zostały 4 pytania.`));
+describe('heroQuestions', () => {
+  test('Jan przed startem: ile pytań zostało i ile to potrwa', () =>
+    expect(heroQuestions(jan, initialCaseState(jan), 'pl')).toBe('Zostały 4 pytania · ok. 2 min'));
   test('po odpowiedzi liczba pytań spada, odmiana też', () => {
-    expect(heroAgentLine(jan, answer(jan, started(jan), 0), 'pl')).toBe(`${JAN_HAS} Zostały 3 pytania.`);
+    expect(heroQuestions(jan, answer(jan, started(jan), 0), 'pl')).toBe('Zostały 3 pytania · ok. 2 min');
     const oneLeft = [0, 1, 2].reduce((s, i) => answer(jan, s, i), started(jan));
-    expect(heroAgentLine(jan, oneLeft, 'pl')).toBe(`${JAN_HAS} Zostało 1 pytanie.`);
+    expect(heroQuestions(jan, oneLeft, 'pl')).toBe('Zostało 1 pytanie · ok. 1 min');
   });
   test('po wysłaniu nic', () => {
     const sent = caseReducer(jan, allAnswered(jan), { type: 'submit', at: AT, online: true, submissionId: 's', reference: 'R/1' });
-    expect(heroAgentLine(jan, sent, 'pl')).toBeNull();
+    expect(heroQuestions(jan, sent, 'pl')).toBeNull();
   });
-  test('po angielsku przetłumaczona', () =>
-    expect(heroAgentLine(jan, initialCaseState(jan), 'en')).toBe('The assistant has invoice FV 114/2026 and a draft explanation. 4 questions left.'));
-  test.each(Object.values(CASES).map((d) => [d.id, d] as const))('%s ma linijkę przed startem', (_id, def) =>
-    expect(heroAgentLine(def, initialCaseState(def), 'pl')).toMatch(/^Asystent ma .+\. Zosta(ło|ły) \d+ pyta/));
+  test('po angielsku przetłumaczone', () =>
+    expect(heroQuestions(jan, initialCaseState(jan), 'en')).toBe('4 questions left · about 2 min'));
 });

@@ -1,7 +1,8 @@
 import { CASES } from '../domain/cases';
-import { heroAgentLine } from '../assistant/guide';
-import { currentStage, dueTone, heroAction, needsDecision, stageLabel } from '../domain/caseSelectors';
-import type { CaseState, TodayItem } from '../domain/types';
+import { useEffect, useId, useRef, useState } from 'react';
+import { heroQuestions } from '../assistant/guide';
+import { currentStage, dueTone, heroAction, needsDecision, stageLabel, stageStates } from '../domain/caseSelectors';
+import type { CaseDef, CaseState, IconName, TodayItem } from '../domain/types';
 import { addDays, countdown, formatLong, formatShort, monthShort, relativeDue, relativeSince } from '../lib/dates';
 import { formatPLN } from '../lib/text';
 import { fillTemplate } from '../lib/template';
@@ -18,6 +19,18 @@ import { TopBar } from './TopBar';
 import { useNav } from './useNav';
 
 const HERO_LABEL = { reply: 'Do odpowiedzi', application: 'Do złożenia', payment: 'Do zapłaty' } as const;
+const HERO_ICON: Record<CaseDef['kind'], IconName> = { reply: 'mail', application: 'doc', payment: 'pay' };
+
+/** Blady rysunek w rogu karty: kształt mówi, jaka to sprawa (pismo, wniosek, płatność); kolor zostaje ten sam. */
+function HeroMotif({ kind }: { kind: CaseDef['kind'] }) {
+  return (
+    <svg className="n-hmotif" viewBox="0 0 150 110" aria-hidden="true">
+      {kind === 'reply' ? <><rect x="5" y="5" width="140" height="100" rx="14" /><path d="M12 14l63 48 63-48" /></>
+        : kind === 'application' ? <><path d="M30 5h66l34 34v66H30z" /><path d="M96 5v34h34M48 58h62M48 76h62M48 94h40" /></>
+          : <><rect x="5" y="14" width="120" height="80" rx="12" /><path d="M5 38h120M22 70h34" /><circle cx="118" cy="82" r="26" /><path d="M118 70v24M110 76h12a5 5 0 010 10h-8" /></>}
+    </svg>
+  );
+}
 /** Po wysłaniu; przed nim karta ma przyciski z `caseEntry`. */
 const ACTION_LABEL = { check: 'Sprawdź status', details: 'Zobacz szczegóły' } as const;
 
@@ -35,6 +48,21 @@ function HeroTile({ caseId }: { caseId: string }) {
   const nav = useNav();
   const tr = useT();
   const action = heroAction(def, state);
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  const path = useRef<HTMLOListElement>(null);
+  // Nazwy etapów, które się nie mieszczą (wąski telefon, duży tekst, długie słowa): widać wtedy tylko nazwę bieżącego.
+  useEffect(() => {
+    const ol = path.current;
+    if (!ol || typeof ResizeObserver === 'undefined') return;
+    const fit = () => {
+      ol.classList.remove('tight');
+      ol.classList.toggle('tight', [...ol.querySelectorAll('span')].some((sp) => sp.scrollWidth > sp.clientWidth + 1));
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(ol);
+    return () => ro.disconnect();
+  }, [action]);
   if (!action) return null;
 
   const t = (s: string) => fillTemplate(tr(s), now, tr.lang);
@@ -48,27 +76,51 @@ function HeroTile({ caseId }: { caseId: string }) {
   const tone = details ? undefined : dueTone(def.deadlineInDays);
 
   const guided = action === 'start' || action === 'resume';
-  const agentLine = heroAgentLine(def, state, tr.lang);
+  const questions = guided ? heroQuestions(def, state, tr.lang) : null;
   const onAction = () => {
     if (action === 'start') send({ type: 'start', at: now.toISOString() });
     nav.push(action === 'details' ? { name: 'case', caseId } : { name: 'flow', caseId });
   };
+  const stages = stageStates(def, state);
 
-  // Kolorowa góra: czego chce urząd i ile asystent już ma (paski). Dół: termin i przyciski, bez chowania w „Szczegółach”.
-  const answered = def.steps.filter((st) => state.answers[st.id]).length;
-  // Pasek: dane z rejestrów, każde pytanie, wysłanie. Pierwszy zawsze gotowy, bo asystent zaczyna z danymi.
-  const segments = [true, ...def.steps.map((_, i) => i < answered), false];
+  // Kolorowa góra: czego chce urząd, co asystent już ma (kafelki otwierają źródło) i ile zostało pytań (rozwijana lista).
+  // Po wysłaniu zamiast pytań etapy sprawy. Dół: termin i przyciski.
   return (
-    <section className="n-hero" aria-label={tr('Sprawa do załatwienia')}>
+    <section className={`n-hero kind-${def.kind}`} aria-label={tr('Sprawa do załatwienia')}>
       <div className="n-htop">
-        <p className="n-hlabel">{label}</p>
+        <HeroMotif kind={def.kind} />
+        <p className="n-hlabel"><Icon name={HERO_ICON[def.kind]} />{label}</p>
         <button type="button" className="n-ht" onClick={() => nav.push({ name: 'case', caseId })}>{t(def.title)}</button>
         <p className="n-hfrom">{def.authority}</p>
-        {guided && agentLine ? (
-          <div className="n-hagent">
-            <span className="n-hsteps" aria-hidden="true">{segments.map((on, i) => <i key={i} className={on ? 'on' : undefined} />)}</span>
-            <p><Icon name="spark" />{agentLine}</p>
+        {questions ? (<>
+          <div className="n-hhave" role="group" aria-label={tr('Asystent ma już')}>
+            {def.sources.map((src) => (
+              <button key={src.label} type="button" className="n-hchip" aria-label={t(src.label)}
+                onClick={() => (src.link ? nav.openSource(src.link, { name: 'caseSources', caseId }) : nav.sheet({ name: 'caseSources', caseId }))}>
+                <span className="k"><Icon name="check" /></span>{t(src.short ?? src.label)}
+              </button>
+            ))}
           </div>
+          <button type="button" className="n-hq" aria-expanded={open} aria-controls={listId} onClick={() => setOpen((o) => !o)}>
+            <span className="n-hdots" aria-hidden="true">
+              {def.steps.map((st, i) => (state.answers[st.id] ? <i key={st.id} className="on"><Icon name="check" /></i> : <i key={st.id}>{i + 1}</i>))}
+            </span>
+            <span className="n-hq-t">{questions}</span>
+            <Icon name="chev" />
+          </button>
+          <div className={open ? 'n-hlist open' : 'n-hlist'} id={listId}>
+            <ol lang="pl">
+              {def.steps.map((st) => <li key={st.id} className={state.answers[st.id] ? 'done' : undefined}>{t(st.question)}</li>)}
+            </ol>
+          </div>
+        </>) : !guided ? (
+          <ol ref={path} className="n-hpath" aria-label={tr('Etapy sprawy')}>
+            {def.stages.map((st, i) => (
+              <li key={st.id} className={stages[i]} aria-current={stages[i] === 'now' ? 'step' : undefined}>
+                <i>{stages[i] === 'done' ? <Icon name="check" /> : null}</i><span>{tr(st.short)}</span>
+              </li>
+            ))}
+          </ol>
         ) : null}
       </div>
       <div className="n-hfoot">

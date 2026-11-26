@@ -1,5 +1,16 @@
 /** Tłumaczenia: klucz to polski tekst, wartość to tłumaczenie. Znaczniki {nazwa} muszą się zgadzać. */
 const uk: Record<string, string> = {
+  // Karta sprawy na Dziś: co asystent już ma (kafelki), ile zostało pytań, etapy po wysłaniu.
+  'Asystent ma już': 'Асистент уже має',
+  'ok. {n} min': 'бл. {n} хв',
+  'Etapy sprawy': 'Етапи справи',
+  'JPK za {M-3}': 'JPK за {M-3}',
+  'Faktura FV 114': 'Рахунок FV 114',
+  'PIT-37 za 2025': 'PIT-37 за 2025',
+  '3 faktury': '3 рахунки',
+  'Rejestr dowodów': 'Реєстр посвідчень',
+  'Mandat z ewidencji': 'Штраф з обліку',
+  'mPrawo jazdy': 'mPrawo jazdy',
   'Archiwum': 'Архів',
   'Archiwizuj': 'Архівувати',
   'Przywróć': 'Повернути',
@@ -100,6 +111,17 @@ const uk: Record<string, string> = {
 };
 
 const en: Record<string, string> = {
+  // Karta sprawy na Dziś: co asystent już ma (kafelki), ile zostało pytań, etapy po wysłaniu.
+  'Asystent ma już': 'The assistant already has',
+  'ok. {n} min': 'about {n} min',
+  'Etapy sprawy': 'Case stages',
+  'JPK za {M-3}': 'JPK for {M-3}',
+  'Faktura FV 114': 'Invoice FV 114',
+  'PIT-37 za 2025': 'PIT-37 for 2025',
+  '3 faktury': '3 invoices',
+  'Rejestr dowodów': 'ID register',
+  'Mandat z ewidencji': 'Ticket from the register',
+  'mPrawo jazdy': 'mPrawo jazdy',
   'Archiwum': 'Archive',
   'Archiwizuj': 'Archive',
   'Przywróć': 'Restore',

@@ -13,8 +13,9 @@ test('Marta widzi tytuł Dziś, sprawę do odpowiedzi i termin', () => {
   expect(within(hero).getByText('Urząd Skarbowy Warszawa-Mokotów')).toBeInTheDocument();
   expect(within(hero).queryByText(/Krok \d z/)).not.toBeInTheDocument();
   expect(within(hero).getByText('pon. 23.11')).toBeInTheDocument();
-  // Bez rozwijania: linijka agenta z paskiem odcinków, termin i obie drogi od razu.
-  expect(within(hero).getByText(/^Asystent ma/).closest('.n-hagent')!.querySelectorAll('.n-hsteps i')).toHaveLength(5);
+  // Bez rozwijania: co asystent ma, ile zostało pytań, termin i obie drogi od razu.
+  expect(within(hero).getByRole('group', { name: 'Asystent ma już' })).toHaveTextContent('3 faktury');
+  expect(within(hero).getByRole('button', { name: 'Zostały 3 pytania · ok. 2 min' })).toBeInTheDocument();
   expect(within(hero).getByText('Zostało 6 dni')).toHaveClass('warm');
   expect(within(hero).getByRole('button', { name: 'Załatw z asystentem' })).toBeInTheDocument();
   expect(within(hero).getByRole('button', { name: 'Wypełnij samodzielnie' })).toBeInTheDocument();
@@ -55,7 +56,7 @@ test('po wysłaniu kafel znika, a sprawa toczy się bez udziału', () => {
 
 test('szkic pokazuje numer pytania i przycisk „Dokończ sprawę”', () => {
   renderWithApp(<Shell />, { persona: 'jan', now, storage: storageWithDraft('jan', 'jan-vat', 1) });
-  expect(screen.getByText(/Zostały 3 pytania\./)).toBeInTheDocument();
+  expect(screen.getByText(/Zostały 3 pytania ·/)).toBeInTheDocument();
   expect(screen.queryByText(/Krok \d z/)).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Dokończ samodzielnie' })).toBeInTheDocument();
 });
@@ -63,6 +64,8 @@ test('szkic pokazuje numer pytania i przycisk „Dokończ sprawę”', () => {
 test('u Ewy po wysłaniu kafel zostaje z wizytą w urzędzie', () => {
   renderWithApp(<Shell />, { persona: 'ewa', now, storage: storageWithSentCase('ewa', 'ewa-dowod') });
   expect(screen.getByText(/^Wizyta w urzędzie$/)).toBeInTheDocument();
+  // Po wysłaniu zamiast pytań etapy sprawy z bieżącym zaznaczonym.
+  expect(within(screen.getByRole('list', { name: 'Etapy sprawy' })).getAllByRole('listitem').filter((li) => li.getAttribute('aria-current') === 'step')).toHaveLength(1);
   expect(screen.getByText(/^do \S+ \d\d\.\d\d$/)).not.toHaveClass('hot');
   expect(screen.queryByRole('button', { name: 'Wypełnij samodzielnie' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Zobacz szczegóły' })).toBeInTheDocument();

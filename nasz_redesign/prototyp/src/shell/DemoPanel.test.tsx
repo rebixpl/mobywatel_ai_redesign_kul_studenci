@@ -22,7 +22,7 @@ test('zmiana osoby w połowie sprawy nie gubi szkicu', async () => {
   await user.click(screen.getByRole('button', { name: /Jan/ }));
   expect(screen.getByRole('button', { name: /^Profil: Jan/ })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: /Marta/ }));
-  expect(screen.getByText(/Zostało 1 pytanie\./)).toBeInTheDocument();
+  expect(screen.getByText(/Zostało 1 pytanie ·/)).toBeInTheDocument();
 });
 
 test('„Urząd potwierdził odbiór” jest aktywne dopiero po wysłaniu', async () => {
@@ -48,7 +48,7 @@ test('reset jednej osoby nie rusza szkicu innej', async () => {
   const { user } = renderWithApp(app(), { persona: 'marta', now, storage: storageWithDraft('jan', 'jan-vat', 1) });
   await user.click(screen.getByRole('button', { name: 'Zacznij tę osobę od nowa' }));
   await user.click(screen.getByRole('button', { name: /Jan/ }));
-  expect(screen.getByText(/Zostały 3 pytania\./)).toBeInTheDocument();
+  expect(screen.getByText(/Zostały 3 pytania ·/)).toBeInTheDocument();
 });
 
 test('przełączniki panelu zmieniają ustawienia aplikacji', async () => {
