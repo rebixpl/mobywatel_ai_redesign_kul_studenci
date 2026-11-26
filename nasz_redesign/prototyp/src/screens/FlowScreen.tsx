@@ -18,6 +18,8 @@ import { StepFrameContext } from './steps/StepFrame';
 import { TextStep } from './steps/TextStep';
 import { UploadStep } from './steps/UploadStep';
 import { useNav } from './useNav';
+import { Button } from '../ui/Button';
+import { SERVICES } from '../domain/services';
 import { stopSpeech, useSpeech } from './useSpeech';
 
 const KIND_TITLE: Record<CaseDef['kind'], string> = {
@@ -39,7 +41,7 @@ export function StepView(p: { step: StepDef; answer?: Answer; answers: Record<st
 }
 
 export function FlowScreen({ caseId }: { caseId: string }) {
-  const { now, state: app } = useApp();
+  const { now, state: app, persona } = useApp();
   const { def, state, send } = useCase(caseId);
   const nav = useNav();
   const announce = useAnnounce();
@@ -53,7 +55,8 @@ export function FlowScreen({ caseId }: { caseId: string }) {
   const pendingRef = useRef<{ stepId: string; answer: Answer } | null>(null);
 
   useEffect(() => {
-    if (state.status === 'new') send({ type: 'start', at: at() });
+    // Sprawa z ekranem powitalnym zaczyna się dopiero po „Rozpocznij”.
+    if (state.status === 'new' && !def.intro) send({ type: 'start', at: at() });
     // tylko przy wejściu
   }, []);
 
@@ -95,6 +98,38 @@ export function FlowScreen({ caseId }: { caseId: string }) {
     announce(t(message));
   };
 
+  const menu = (
+    <button type="button" className="n-circ glass" aria-label={t('Więcej')} onClick={() => nav.sheet({ name: 'flowMenu', caseId })}>
+      <Icon name="dots" />
+    </button>
+  );
+
+  // Ekran powitalny przed pytaniami (wzór: Diia): co trzeba podać, ile trwa i ile kosztuje.
+  if (def.intro && state.status === 'new') {
+    const service = SERVICES.find((s) => s.id === def.serviceId);
+    return (
+      <div className="screen flow">
+        <NavBar title={t(service?.title ?? KIND_TITLE[def.kind])} onBack={leaveToCase} trailing={menu} />
+        <div className="n-pad flow-intro">
+          <h1 className="n-h2" ref={headingRef} tabIndex={-1}>{t('Witaj, {name}', { name: t.lang === 'pl' ? persona.vocative : persona.firstName })} <span aria-hidden="true">👋</span></h1>
+          <div className="flow-intro-card">
+            <p>{t(def.intro.lead)}</p>
+            <ul>{def.intro.needs.map((n) => <li key={n}>{t(n)}</li>)}</ul>
+            <p>{t(def.intro.time)}</p>
+            <h2>{t('Ile to kosztuje')}</h2>
+            <dl className="flow-intro-prices">
+              {def.intro.prices.map((p) => <div key={p.label}><dt>{t(p.label)}</dt><dd>{p.value}</dd></div>)}
+            </dl>
+          </div>
+        </div>
+        <div className="grow" />
+        <div className="n-end">
+          <Button onClick={() => send({ type: 'start', at: at() })}>{t('Rozpocznij')}</Button>
+        </div>
+      </div>
+    );
+  }
+
   if (sender.sending) {
     return (
       <div className="screen flow">
@@ -135,7 +170,7 @@ export function FlowScreen({ caseId }: { caseId: string }) {
   if (!step) {
     return (
       <div className="screen flow">
-        <NavBar title={kindTitle} onBack={onBack} />
+        <NavBar title={kindTitle} onBack={onBack} trailing={menu} />
         <ProgressBar current={total} total={total} />
         <ReviewStep caseId={caseId} onSubmit={sender.submit}
           onSaveLater={() => saveAndExit('Szkic zapisany. Wrócisz do tego samego pytania.')} />
@@ -169,7 +204,7 @@ export function FlowScreen({ caseId }: { caseId: string }) {
 
   return (
     <div className="screen flow">
-      <NavBar title={kindTitle} onBack={onBack} trailing={readAloud} />
+      <NavBar title={kindTitle} onBack={onBack} trailing={<span className="flow-trail">{readAloud}{menu}</span>} />
       <ProgressBar current={index + 1} total={total} />
       <StepFrameContext.Provider value={{ head, links, foot: saveLink, setPending: (answer) => {
         pendingRef.current = answer ? { stepId: step.id, answer } : null;

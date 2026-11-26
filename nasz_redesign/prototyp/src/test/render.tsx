@@ -159,7 +159,7 @@ async function answerHappyInUi(user: UserEvent, step: StepDef): Promise<void> {
       await user.click(screen.getByRole('button', { name: step.keep }));
       return;
     case 'upload':
-      await user.click(screen.getByRole('button', { name: 'Dodaj zdjęcie' }));
+      await user.click(screen.getByRole('button', { name: /^Dodaj (zdjęcie|plik)$/ }));
       await user.click(screen.getByRole('button', { name: 'Dalej' }));
   }
 }

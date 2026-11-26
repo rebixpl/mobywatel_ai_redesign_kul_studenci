@@ -87,6 +87,34 @@
 - Wskazówki: „Zapłać mandat i zobacz różnicę między »zapłacone« a »zaksięgowane«." / „Na pierwszym pytaniu wybierz »Nie zgadzam się«." / „Pokaż legitymację bez rozmowy z asystentem."
 - Podpowiedzi asystenta: „Ile mam punktów karnych?", „Jak zapłacić mandat?", „Do kiedy ważna jest legitymacja?", „Zgubiłem portfel".
 
+### Zuzanna Wójcik (`zuzanna`)
+
+- Wołacz: Zuzanno. Płeć: K. Poznań, 24 lata. Opis: „po pedagogice, za tydzień zaczyna pracę w przedszkolu". Inicjały: ZW. Portret wygenerowany, fikcyjny.
+- Adres: ul. Głogowska 51 m. 12, Poznań.
+- Dokumenty:
+  1. **mDowód** – ważny do 19.07.2031. PESEL `02261403846`, ur. 14.06.2002, nr `MCEE 31877`.
+  2. **mPrawo jazdy** – kat. B od 05.09.2020, ważne do 05.09.2035.
+  Zaświadczenie o niekaralności nie jest dokumentem w Dokumentach: to plik PDF w zakończonej sprawie („Pokaż zaświadczenie (PDF)") i załącznik w piśmie z KRK. Ekran „Kopia PDF" pokazuje stronę „Informacja o osobie z Krajowego Rejestru Karnego" (dane osoby z mDowodu, cel wybrany we wniosku, treść „Osoba o podanych danych nie figuruje w kartotece karnej", data wydania, kod QR, znak „WZÓR" i dopisek, że to wzór w prototypie). Przy papierowym zaświadczeniu pliku nie ma, a tekst mówi, gdzie czeka (sąd) albo że poszło listem poleconym.
+- Główna sprawa: `zuzanna-krk` (wniosek z opłatą 20 zł).
+- Toczy się bez udziału: „Ulga dla młodych w PIT" – „Do 26. urodzin nie zapłacisz podatku od pensji".
+- Skrzynka: „Dokumenty przed rozpoczęciem pracy" od Przedszkola nr 54 w Poznaniu (`D-1`, prosi o zaświadczenie z KRK przed `D+7`, art. 21 ustawy o przeciwdziałaniu zagrożeniom przestępczością na tle seksualnym). Po wydaniu: „Zaświadczenie o niekaralności jest gotowe" od Krajowego Rejestru Karnego.
+- Wskazówki: „Złóż wniosek o zaświadczenie o niekaralności i zapłać 20 zł." / „Po wysłaniu pokaż w panelu, że zaświadczenie jest gotowe." / „Otwórz gotową sprawę albo pismo z KRK i pokaż zaświadczenie w PDF."
+- Podpowiedzi asystenta: „Potrzebuję zaświadczenia o niekaralności", „Czy muszę iść do sądu po zaświadczenie?", „Ile kosztuje zaświadczenie o niekaralności?".
+
+### Bartosz Mazur (`bartek`)
+
+- Wołacz: Bartoszu. Płeć: M. Wrocław, 17 lat. Opis: „uczeń liceum, jeździ skuterem, zapisuje się na kurs prawa jazdy". Inicjały: BM. Portret wygenerowany, fikcyjny.
+- Adres: ul. Legnicka 33 m. 4, Wrocław.
+- Dokumenty:
+  1. **mDowód** – ważny do 20.04.2031. PESEL `09241204574`, ur. 12.04.2009, nr `MCFF 40218`. Na karcie kafelek „Niepełnoletni, 18 lat skończy 12.04.2027".
+  2. **mPrawo jazdy** – kat. AM (motorower) od 03.07.2024, bezterminowo.
+- Główna sprawa: `bartek-pkk` (wniosek o profil kandydata na kierowcę).
+- Toczy się bez udziału: „Ubezpieczenie zdrowotne" – „Zgłosiła Cię mama, jako członka rodziny".
+- Skrzynka: pusta.
+- Scenariusz kasy samoobsługowej: kod QR z mDowodu, kasa (panel) skanuje, telefon sprawdza twarz; tożsamość się zgadza, ale kasa dostaje „niepełnoletni" i wstrzymuje sprzedaż napoju 18+. Ten sam pokaz u Kacpra kończy się „pełnoletni". Przełącznik „Twarz się nie zgadza" bez aparatu pokazuje w „Teraz" zdjęcie innej osoby (Ewy, u Ewy Jana).
+- Wskazówki: „Pokaż kod QR z mDowodu i w panelu wybierz »Kasa skanuje kod«. Telefon sam sprawdzi twarz." / „Bartosz ma 17 lat, więc kasa nie sprzeda napoju 18+. Ten sam pokaz u Kacpra kończy się zakupem." / „Złóż wniosek o profil kandydata na kierowcę ze zgodą mamy."
+- Podpowiedzi asystenta: „Chcę zrobić prawo jazdy", „Jak potwierdzić wiek przy kasie?", „Do kiedy jest ważny mój dowód?".
+
 ## Sprawy główne
 
 Wspólne dla wszystkich: po potwierdzeniu status „wysłane", numer w formacie `{prefiks}-{rok}-{4 cyfry}`, notatka „Teraz nie musisz nic robić. Dam znać, gdy …".
@@ -156,7 +184,28 @@ Wspólne dla wszystkich: po potwierdzeniu status „wysłane", numer w formacie 
 - Potwierdzenie: „Zapłać 200,00 zł", przytrzymanie „Przytrzymaj, żeby zapłacić".
 - Po wysłaniu: „Zapłacone", „Numer płatności MP-{rok}-{4 cyfry}". Aktualny etap: „Zaksięgowanie". Notatka: „… gdy płatność zostanie zaksięgowana."
 
+### `zuzanna-krk` – zaświadczenie o niekaralności
+
+- Dziś: e-KRK z profilem zaufanym, 20 zł, plik XML (gov.pl). Wzór z Diia (витяг про несудимість): dane z rejestrów, sprawdzenie automatyczne, wynik w aplikacji z kodem QR i na e-mail.
+- Rodzaj: wniosek. Instytucja: Krajowy Rejestr Karny. Termin: `D+7` (pierwszy dzień pracy).
+- Tytuł: „Przedszkole prosi o zaświadczenie o niekaralności".
+- Etapy: Wniosek przygotowany → Opłacony i wysłany → Sprawdzanie w rejestrze („zwykle tego samego dnia") → Zaświadczenie gotowe.
+- Ekran powitalny przed pytaniami (jak w Diia): „Witaj, Zuzanno", co trzeba podać (cel, dane osobowe z mDowodu i PESEL, kontakt, forma, odbiór), czas („zwykle tego samego dnia, czasem dłużej") i ceny: elektroniczne 20 zł, papierowe 30 zł. Przycisk „Rozpocznij"; sprawa zaczyna się dopiero po nim.
+- Pytania: 1. Potwierdzenie danych (imię i nazwisko, nazwisko rodowe, urodzona, imiona rodziców, PESEL; „Coś się nie zgadza" kończy w urzędzie gminy). 2. Cel (10 celów jak w formularzu KRK i w Diia: praca z dziećmi, zatrudnienie, służba publiczna, licencja, broń, przetarg, adopcja, obywatelstwo, wiza, inny). 3. Forma: elektroniczne (20 zł) / papierowe z odbiorem w sądzie (30 zł) / papierowe pocztą (30 zł). 4. Płatność: BLIK / karta / przelew.
+- Skutek i przycisk z kwotą zależną od formy: „Z Twojego konta zejdzie {kwota}…", „Zapłać {kwota} i wyślij". Papierowe zaświadczenie nie trafia do Dokumentów ani do Skrzynki.
+- Menu „⋯" w przebiegu każdej sprawy: Pytania i odpowiedzi (asystent o tę sprawę), Pomoc, Oceń usługę (1–5 gwiazdek).
+- Po etapie „Zaświadczenie gotowe": przycisk „Pokaż zaświadczenie (PDF)" w sprawie i pismo z KRK z załącznikiem PDF w Skrzynce (tylko przy formie elektronicznej).
+
+### `bartek-pkk` – profil kandydata na kierowcę
+
+- Rodzaj: wniosek, bezpłatny. Instytucja: Urząd Miejski Wrocławia. Termin: `D+21` (zapis do szkoły jazdy).
+- Etapy: Wniosek przygotowany → Podpisany i wysłany → Nadanie numeru profilu („zwykle do 2 dni roboczych") → Profil gotowy.
+- Wynik: sam numer PKK (20 cyfr, `2026 0264 1512 7834 0519`) z przyciskiem kopiowania. Profil to wpis w systemie kierowców, bez papieru ani PDF; szkoła jazdy sprawdza go po numerze.
+- Pytania: 1. Potwierdzenie danych (kategoria B). 2. Orzeczenie lekarskie (plik PDF: przycisk „Dodaj plik", ikona dokumentu zamiast twarzy). 3. Zdjęcie (plik). 4. Zgoda rodzica (mama albo tata potwierdzi w swoim mObywatelu), bo Bartosz ma 17 lat.
+
 ## Usługi
+
+- **Wyciągi** (Sprawy urzędowe): gotowe PDF i zamawianie wyciągów z rejestrów. Dostępność z danych osoby: wszyscy zameldowanie i akt urodzenia; dorośli niezaleganie w podatkach; z dochodem zaświadczenie o dochodach (wszyscy oprócz Bartosza); małżeństwo: Marta, Jan; księga wieczysta: Marta (dom przy Kwiatowej 12, hipoteka); firma (CEIDG, ZUS): Jan. Gotowe przed pokazem: Marta zaświadczenie o dochodach (40 dni temu), Jan wyciąg z CEIDG i ZUS (9 dni temu). Asystent: „Pokaż moje wyciągi”, „Potrzebuję zaświadczenia o zameldowaniu” (reguła `extract`).
 
 Kolejność grup i pozycji. `→ sprawa` otwiera sprawę, gdy należy do wybranej osoby, w przeciwnym razie ekran „Poza zakresem prototypu".
 
@@ -191,6 +240,8 @@ Dopasowanie po słowach kluczowych po zamianie na małe litery i usunięciu pols
 | `zus` | „zus", „skladk" | Tylko Jan: kwota i termin składek. Inne osoby: brak dopasowania | termin z Dziś | – |
 | `sms` | „sms", „oszust", „dziwn" | „Nie klikaj linków z wiadomości. Podejrzany SMS możesz zgłosić w usłudze Bezpiecznie w sieci." | – | „Przejdź do usługi: Bezpiecznie w sieci" |
 | `hello` | „czesc", „dzien dobry", „pomoz", „w czym" | Lista czterech podpowiedzi osoby | – | – |
+| `krk` | („niekaraln", „rejestr karn", „krk" albo „zaswiadczen" + sąd lub pracodawca) + pytanie („ile", „czy", „jak", „sad", „pokaz"…) | Bez sądu, 20 zł elektroniczne (PDF w aplikacji i na e-mail) albo 30 zł papierowe, dane z mDowodu i PESEL; przy wydanym zaświadczeniu i pytaniu o pokazanie: PDF w sprawie i w piśmie z KRK | Krajowy Rejestr Karny | „Otwórz sprawę" |
+| `age` | „pelnolet", „potwierdzic wiek", „samoobslug", „energetyk", „alkohol" | Kod QR z mDowodu, kasa skanuje, telefon sprawdza twarz, kasa dostaje tylko odpowiedź 18+ | mDowód | „Pokaż kod QR" |
 | `fallback` | (reszta) | „Na to pytanie nie mam przygotowanej odpowiedzi w tej wersji. Zobacz Usługi albo zapytaj o swoją sprawę, dokumenty lub terminy." | – | „Otwórz Usługi" |
 
 ## Teksty wspólne

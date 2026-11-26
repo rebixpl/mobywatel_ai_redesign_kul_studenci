@@ -72,6 +72,8 @@ const PATHS: Record<IconName, string> = {
   flag: `<path d="M6 4.500h11l-2 4 2 4H6z"${F}/><path d="M6 21V4"/>`,
   cap: `<path d="M2.500 9.500L12 5l9.500 4.500L12 14z"${F}/><path d="M6.500 11.600v4.200c1.400 1.400 3.300 2.200 5.500 2.200s4.100-.8 5.500-2.200v-4.200M21.500 9.500v5"/>`,
   tune: `<path d="M4.500 7h8M17 7h2.500M4.500 17h2M11 17h8.500"/><circle cx="15" cy="7" r="2"${F}/><circle cx="9" cy="17" r="2"${F}/>`,
+  // wyciągi: kartka z rejestru na drugiej, z linijkami i ptaszkiem (potwierdzone przez urząd)
+  extract: `<path d="M7 18H6.500A2 2 0 0 1 4.500 16V5.500A2.500 2.500 0 0 1 7 3h7.500A2 2 0 0 1 16.500 5v1"/><path d="M10.500 6h5.500l4 4v8.500a2.500 2.500 0 0 1-2.500 2.500h-7A2.500 2.500 0 0 1 8 18.500v-10A2.500 2.500 0 0 1 10.500 6z"${F}/><path d="M16 6v2.500a1.500 1.500 0 0 0 1.500 1.500H20M11 10.500h4M11 13.300h2.500M11.500 16.800l2 2 4-4.200"/>`,
   db: `<ellipse cx="12" cy="6" rx="7" ry="2.800"${F}/><path d="M5 6v12c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V6M5 12c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800"/>`,
   history: '<path d="M4 12a8 8 0 1 0 2.400-5.700M4 4.500v3.800h3.800"/><path d="M12 8v4.500l3 1.800"/>',
   // Nowa rozmowa: dymek z plusem.

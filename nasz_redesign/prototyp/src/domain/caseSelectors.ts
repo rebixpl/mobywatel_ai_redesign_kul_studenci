@@ -35,7 +35,19 @@ export function currentStage(def: CaseDef, s: CaseState): number {
 
 export function stageStates(def: CaseDef, s: CaseState): ('done' | 'now' | 'todo')[] {
   const now = currentStage(def, s);
-  return def.stages.map((_, i) => (i < now ? 'done' : i === now ? 'now' : 'todo'));
+  // Zakończona sprawa na ostatnim etapie: wszystko odhaczone, nic już nie trwa.
+  const finished = s.status === 'delivered' && now === def.stages.length - 1;
+  return def.stages.map((_, i) => (i < now || (finished && i === now) ? 'done' : i === now ? 'now' : 'todo'));
+}
+
+/** Sprawa zakończona (ostatni etap), a z `when` także z tą odpowiedzią (np. zaświadczenie elektroniczne, nie papierowe). */
+export function caseDone(s: CaseState | undefined, when?: { stepId: string; optionId: string }): boolean {
+  return s?.status === 'delivered' && (!when || (s.answers[when.stepId] as { optionId?: string } | undefined)?.optionId === when.optionId);
+}
+
+/** Co aplikacja mówi po zakończeniu sprawy; może zależeć od odpowiedzi (np. papierowe albo elektroniczne zaświadczenie). */
+export function deliveredNote(def: CaseDef, s: CaseState): string {
+  return typeof def.deliveredNote === 'function' ? def.deliveredNote(s.answers) : def.deliveredNote;
 }
 
 export function heroAction(def: CaseDef, s: CaseState): 'start' | 'resume' | 'check' | 'details' | null {

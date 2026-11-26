@@ -19,6 +19,8 @@ export function ReviewStep(p: { caseId: string; onSubmit: () => void; onSaveLate
   const ref = useRef<HTMLHeadingElement>(null);
   const baseId = useId();
   const retry = state.status === 'notSent';
+  // Kwota zależna od odpowiedzi (np. forma zaświadczenia) wchodzi za {kwota}.
+  const kwota = { kwota: def.amount?.(state.answers) ?? '' };
 
   useEffect(() => {
     const main = ref.current?.closest('main');
@@ -39,11 +41,11 @@ export function ReviewStep(p: { caseId: string; onSubmit: () => void; onSaveLate
               ) : null} />
           ))}
         </Group>
-        <Callout kind="warn"><p><b>{t('Co się stanie:')}</b> {keepHyphen(fillTemplate(t(def.effect), now, t.lang))}</p></Callout>
+        <Callout kind="warn"><p><b>{t('Co się stanie:')}</b> {keepHyphen(fillTemplate(t(def.effect, kwota), now, t.lang))}</p></Callout>
       </div>
       <div className="grow" />
       <div className="n-end">
-        <HoldButton label={t(retry ? 'Wyślij ponownie' : def.confirmLabel)} holdLabel={t(def.holdLabel)} onConfirm={p.onSubmit} />
+        <HoldButton label={t(retry ? 'Wyślij ponownie' : def.confirmLabel, kwota)} holdLabel={t(def.holdLabel)} onConfirm={p.onSubmit} />
         <Button variant="secondary" onClick={p.onSaveLater}>{t('Zapisz i wróć później')}</Button>
       </div>
     </>

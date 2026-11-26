@@ -107,8 +107,21 @@ export function CardUse({ doc, persona, now }: { doc: DocumentDef; persona: Pers
   if (doc.kind === 'mdowod') {
     const birth = value('Data urodzenia');
     const age = birth ? ageOn(birth, now) : 0;
-    // shortcut: osoba niepełnoletnia nie dostaje bloku; dodać „Niepełnoletni/a”, gdy pojawi się taka persona.
-    if (age < 18) return null;
+    if (age < 18) {
+      // Niepełnoletni: liczba lat i dzień 18. urodzin (to samo sprawdza kasa samoobsługowa).
+      const adult = birth.replace(/\d{4}$/, (y) => String(Number(y) + 18));
+      return (
+        <div className="n-use">
+          <p className="n-tile minor">
+            <i>{age}</i>
+            <span>
+              <b>{t(byGender(persona.gender, 'Niepełnoletnia', 'Niepełnoletni'))}</b>
+              <small>{t('18 lat skończy {date}', { date: adult })}</small>
+            </span>
+          </p>
+        </div>
+      );
+    }
     const citizenship = value('Obywatelstwo');
     return (
       <div className="n-use">

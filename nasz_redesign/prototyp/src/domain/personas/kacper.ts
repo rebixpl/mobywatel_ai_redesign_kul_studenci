@@ -114,6 +114,7 @@ export const kacper: Persona = {
       unreadByDefault: true,
     },
   ],
+  registry: { taxOffice: 'Pierwszy Urząd Skarbowy w Gdańsku', income: { year: 2025, amount: 14200 } },
   heroCaseId: 'kacper-mandat',
   hints: [
     'Zapłać mandat i zobacz różnicę między „zapłacone” a „zaksięgowane”.',

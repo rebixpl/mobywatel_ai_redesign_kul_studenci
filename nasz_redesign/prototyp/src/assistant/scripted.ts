@@ -1,9 +1,10 @@
 import { CASES } from '../domain/cases';
 import { SERVICES } from '../domain/services';
 import type { CaseDef, DocKind, DocumentDef, Persona, Source, Tone } from '../domain/types';
-import { dueTone } from '../domain/caseSelectors';
+import { caseDone, deliveredNote, dueTone } from '../domain/caseSelectors';
+import { EXTRACTS, feeText, issuedExtracts } from '../domain/extracts';
 import { DICT, plural, translate, type Lang, type Vars } from '../i18n';
-import { addDays, daysUntil, formatShort, relativeDue } from '../lib/dates';
+import { addDays, daysUntil, formatNumeric, formatShort, relativeDue } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
 import { formatPLN } from '../lib/text';
 import { docKindOf, hasKeyword, matchRule, startCase, zusItem } from './rules';
@@ -59,7 +60,7 @@ function caseFor(input: AssistantInput): CaseDef {
 /** Po wysłaniu termin przestaje być ważny: mówimy, co dalej. */
 function afterSend(def: CaseDef, input: AssistantInput, tr: Tr): string | null {
   const status = input.caseStates[def.id]?.status;
-  if (status === 'delivered') return `${tr(def.deliveredLabel)}. ${tr(def.deliveredNote)}`;
+  if (status === 'delivered') return `${tr(def.deliveredLabel)}. ${tr(deliveredNote(def, input.caseStates[def.id]!))}`;
   return status === 'sent' ? `${tr(def.sentTitle)}. ${tr(def.afterNote)}` : null;
 }
 
@@ -271,6 +272,59 @@ function qrReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
   };
 }
 
+/**
+ * Zaświadczenie z KRK: jak je pokazać (z ekranu zaświadczenia albo pytanie o pracodawcę), skąd wziąć nowe, czy trzeba iść do sądu.
+ * Osoba, która ma tę sprawę, dostaje przycisk do niej; po wydaniu do zaświadczenia.
+ */
+function krkReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
+  const text = normalize(polishText(lang, input.text));
+  const def = Object.values(CASES).find((d) => d.personaId === input.persona.id && d.serviceId === 'zaswiadczenie-krk');
+  const issued = def?.result && caseDone(input.caseStates[def.id], def.result.when);
+  const sources = [{ label: tr('Krajowy Rejestr Karny'), icon: 'db' as const }];
+  if (def && issued && ['pokaz', 'pracodaw'].some((k) => hasKeyword(text, k))) {
+    return {
+      text: tr('Zaświadczenie w PDF jest w sprawie i w piśmie z KRK. Prześlij plik pracodawcy: sprawdzi go, skanując kod QR na zaświadczeniu. Ma podpis elektroniczny i moc papierowego.'),
+      sources, actions: [{ kind: 'openCase', caseId: def.id, label: tr('Otwórz sprawę') }],
+    };
+  }
+  const how = tr('Dane wezmę z mDowodu i z rejestru PESEL. Elektroniczne kosztuje 20 zł i trafi do aplikacji jako PDF i na e-mail, zwykle tego samego dnia. Papierowe kosztuje 30 zł.');
+  const lead = text.includes('now') ? tr('Złóż nowy wniosek w mObywatelu, bez wizyty w sądzie.') : tr('Nie musisz iść do sądu. Wniosek złożysz w mObywatelu.');
+  return { text: `${lead} ${how}`, sources, actions: def ? [{ kind: 'openCase', caseId: def.id, label: tr('Otwórz sprawę') }] : [] };
+}
+
+/**
+ * Wyciągi: o konkretny (jest już, można zamówić albo brak danych w rejestrach) albo lista gotowych osoby.
+ * Zaświadczenie z KRK ze sprawy też jest na liście gotowych.
+ */
+function extractReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
+  const text = normalize(polishText(lang, input.text));
+  const ready = issuedExtracts(input.persona, input.extracts ?? {}, input.now);
+  const sources = [{ label: tr('Rejestry państwowe'), icon: 'db' as const }];
+  const all = { kind: 'openService' as const, serviceId: 'wyciagi', label: tr('Otwórz Wyciągi') };
+  const def = EXTRACTS.find((e) => e.words.some((w) => hasKeyword(text, w)));
+  if (def) {
+    const had = ready.find((r) => r.def.id === def.id);
+    const title = tr(def.title);
+    if (had) {
+      return { text: tr('Masz już: {title}, wydane {date}. Otworzysz je jako PDF albo zamówisz nowe.', { title, date: formatNumeric(had.at) }), sources,
+        actions: [{ kind: 'openExtract', extractId: def.id, pdf: true, label: tr('Pokaż PDF') }, { kind: 'openExtract', extractId: def.id, label: tr('Zamów nowe') }] };
+    }
+    if (!def.available(input.persona)) {
+      return { text: tr('Nie widzę w rejestrach danych do tego wyciągu: {title}. Sprawdź listę w Wyciągach.', { title }), sources, actions: [all] };
+    }
+    return { text: tr('{title}: zamówisz w Wyciągach, opłata {fee}. PDF dostaniesz od razu, bez wizyty w urzędzie.', { title, fee: tr(feeText(def.fee)) }), sources,
+      actions: [{ kind: 'openExtract', extractId: def.id, label: tr('Zamów') }] };
+  }
+  const krk = Object.values(CASES).find((d) => d.personaId === input.persona.id && d.result?.pdf);
+  const krkReady = krk && caseDone(input.caseStates[krk.id], krk.result!.when);
+  const lines = [...(krkReady ? [`• ${tr('Zaświadczenie o niekaralności')}`] : []), ...ready.map((r) => `• ${tr(r.def.title)}, ${formatNumeric(r.at)}`)];
+  if (!lines.length) {
+    return { text: tr('Nie masz jeszcze wyciągów. W Wyciągach zamówisz np. zaświadczenie o zameldowaniu albo odpis aktu urodzenia, jako PDF od razu.'), sources, actions: [all] };
+  }
+  return { text: [tr('Twoje wyciągi:'), ...lines].join('\n'), sources,
+    actions: [...ready.slice(0, 2).map((r) => ({ kind: 'openExtract' as const, extractId: r.def.id, pdf: true as const, label: tr(r.def.title) })), all] };
+}
+
 /** Odpowiedź z tej samej treści co arkusz pod dokumentem: tytuł i kroki, każdy w jednej linii. */
 function helpReply(kind: DocKind, action: DocAction, tr: Tr): Draft {
   const help = docHelp(kind, action);
@@ -327,6 +381,18 @@ function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
       return idReply(input, tr, lang);
     case 'student':
       return studentReply(input, tr, lang);
+    case 'krk':
+      return krkReply(input, tr, lang);
+    case 'extract':
+      return extractReply(input, tr, lang);
+    case 'age': {
+      const id = input.persona.documents.find((d) => d.kind === 'mdowod');
+      return {
+        text: tr('Pokaż kasie kod QR z mDowodu. Gdy kasa go zeskanuje, telefon sam włączy aparat i sprawdzi, czy to Ty. Kasa dostanie tylko odpowiedź, czy masz 18 lat: bez daty urodzenia i bez zdjęcia.'),
+        sources: [{ label: 'mDowód', icon: 'cards' }],
+        actions: id ? [{ kind: 'openQr', documentId: id.id, label: tr('Pokaż kod QR') }] : [],
+      };
+    }
     case 'kdr-valid':
     case 'kdr-extend':
     case 'kdr-discounts':

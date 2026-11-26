@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { dueTone, heroAction, stageLabel, stageStates } from '../domain/caseSelectors';
+import { caseDone, deliveredNote, dueTone, heroAction, stageLabel, stageStates } from '../domain/caseSelectors';
 import { addDays, formatShort, relativeDue } from '../lib/dates';
 import { byGender } from '../lib/text';
 import { fillTemplate } from '../lib/template';
 import { useT } from '../i18n/useT';
 import { useApp, useCase } from '../state/AppProvider';
 import { Button } from '../ui/Button';
+import { CopyButton } from '../ui/CopyButton';
 import { AGENT_LABEL, SELF_LABEL } from './caseEntry';
 import { Group } from '../ui/Group';
 import { NavBar } from '../ui/NavBar';
@@ -32,11 +33,18 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
   }, []);
 
   const isSent = state.status === 'sent' || state.status === 'delivered';
+  const delivered = state.status === 'delivered';
+  // Etap zmieniony, gdy ekran jest otwarty (np. „Pokaż” w panelu): karta stanu wchodzi płynnie zamiast podmienić się w miejscu.
+  const openedAs = useRef(state.status);
+  const changed = state.status !== openedAs.current;
+  // Wynik sprawy (plik albo numer); papierowe zaświadczenie nie ma pliku w aplikacji.
+  const result = def.result && caseDone(state, def.result.when) ? def.result : undefined;
   const action = heroAction(def, state);
   const states = stageStates(def, state);
 
   const openFlow = () => {
-    if (action === 'start') send({ type: 'start', at: now.toISOString() });
+    // Sprawa z ekranem powitalnym zaczyna się dopiero po „Rozpocznij” w przebiegu.
+    if (action === 'start' && !def.intro) send({ type: 'start', at: now.toISOString() });
     nav.push({ name: 'flow', caseId });
   };
 
@@ -80,14 +88,25 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
 
         {isSent ? (
           // Po wysłaniu jedna karta: stan, co teraz i ta sama oś etapów co przed wysłaniem.
-          <section className="n-casest" aria-label={tr('Stan sprawy')}>
-            <StatusRow tone="ok" title={tr(def.sentTitle)} titleRef={statusRef} />
+          <section key={state.status} className={changed ? 'n-casest n-anim' : 'n-casest'} aria-label={tr('Stan sprawy')}>
+            <StatusRow tone="ok" title={tr(delivered ? def.deliveredLabel : def.sentTitle)} titleRef={statusRef} />
             <p className={def.userActsAfterSend && state.status === 'sent' ? 'n-casest-now act' : 'n-casest-now'}>
-              {t(state.status === 'delivered' ? def.deliveredNote : def.afterNote)}
+              {t(delivered ? deliveredNote(def, state) : def.afterNote)}
             </p>
+            {result?.number ? (
+              <p className="n-casest-number">
+                <span><small>{tr(result.number.label)}</small><b lang="pl">{result.number.value}</b></span>
+                <CopyButton value={result.number.value.replace(/\s/gu, '')} label={tr(result.number.label)} />
+              </p>
+            ) : null}
+            {result?.pdf ? (
+              <div className="n-casest-result">
+                <Button icon="doc" onClick={() => nav.push({ name: 'pdf', caseId })}>{tr(result.pdf.label)}</Button>
+              </div>
+            ) : null}
             <Timeline stages={stages} />
             <div className="n-casest-meta">
-              <p>{`${tr(def.refLabel)} ${state.reference ?? ''}${state.status === 'delivered' ? `. ${tr(def.deliveredLabel)}.` : ''}`}</p>
+              <p>{`${tr(def.refLabel)} ${state.reference ?? ''}`}</p>
             </div>
           </section>
         ) : (

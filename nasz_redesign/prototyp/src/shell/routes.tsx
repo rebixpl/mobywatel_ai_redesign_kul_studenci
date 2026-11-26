@@ -24,12 +24,15 @@ import { DocumentScreen } from '../screens/DocumentScreen';
 import { ServicesScreen } from '../screens/ServicesScreen';
 import { ServiceScreen } from '../screens/ServiceScreen';
 import { VehicleHistoryScreen } from '../screens/VehicleHistoryScreen';
+import { PdfScreen } from '../screens/PdfScreen';
+import { ExtractScreen } from '../screens/ExtractsScreen';
 import { QrScreen } from '../screens/QrScreen';
 import { InboxScreen } from '../screens/InboxScreen';
 import { AboutScreen } from '../screens/AboutScreen';
 import { LanguageSheet } from '../screens/sheets/LanguageSheet';
 import { ProfileSheet } from '../screens/sheets/ProfileSheet';
 import { WhySheet } from '../screens/sheets/WhySheet';
+import { FlowMenuSheet } from '../screens/sheets/FlowMenuSheet';
 import { AssistantScreen } from '../screens/AssistantScreen';
 import { DemoPanel } from './DemoPanel';
 
@@ -56,6 +59,10 @@ export function renderScreen(screen: Screen): ReactNode {
       return <ServiceScreen serviceId={screen.serviceId} />;
     case 'vehicleHistory':
       return <VehicleHistoryScreen documentId={screen.documentId} />;
+    case 'pdf':
+      return 'caseId' in screen ? <PdfScreen caseId={screen.caseId} /> : <PdfScreen extractId={screen.extractId} />;
+    case 'extract':
+      return <ExtractScreen extractId={screen.extractId} />;
     case 'inbox':
       return <InboxScreen archive={screen.archive} />;
     case 'about':
@@ -132,6 +139,8 @@ function sheetBody(sheet: Exclude<SheetState, null>): ReactNode {
       return <LanguageSheet fromProfile={sheet.fromProfile} />;
     case 'why':
       return <WhySheet caseId={sheet.caseId} stepId={sheet.stepId} />;
+    case 'flowMenu':
+      return <FlowMenuSheet caseId={sheet.caseId} />;
     default:
       return null;
   }

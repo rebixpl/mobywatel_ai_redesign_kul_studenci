@@ -1,4 +1,5 @@
 import { isLang } from '../i18n';
+import { extractDef } from '../domain/extracts';
 import { CASES } from '../domain/cases';
 import { initialCaseState } from '../domain/caseEngine';
 import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
@@ -110,6 +111,9 @@ function readPersona(id: PersonaId, raw: unknown): PersonaState | null {
     paid: strings(raw.paid),
     docOrder: strings(raw.docOrder),
     chats: readChats(raw.chats),
+    extracts: isObject(raw.extracts)
+      ? Object.fromEntries(Object.entries(raw.extracts).filter(([id, at]) => extractDef(id) && str(at) && !Number.isNaN(Date.parse(at))) as [string, string][])
+      : {},
   };
 }
 

@@ -227,9 +227,9 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
         // Gdy urząd stoi już w wierszu („Do kogo”), linijka „Do: …” tylko by go powtórzyła.
         to={def.kind === 'payment' || rows.some((r) => r.value === def.authority) ? undefined : def.authority}
         rows={rows.map((r) => ({ ...r, editable: Boolean(r.editStepId) && latest && state.status === 'draft' }))}
-        confirmLabel={t(state.status === 'notSent' ? 'Wyślij ponownie' : def.confirmLabel)}
+        confirmLabel={t(state.status === 'notSent' ? 'Wyślij ponownie' : def.confirmLabel, { kwota: def.amount?.(state.answers) ?? '' })}
         holdLabel={t(def.holdLabel)}
-        note={fillTemplate(t(def.effect), now, t.lang)}
+        note={fillTemplate(t(def.effect, { kwota: def.amount?.(state.answers) ?? '' }), now, t.lang)}
         status={status}
         canConfirm={latest && !sender.sending && canSubmit(def, state)}
         attempt={state.attempts}

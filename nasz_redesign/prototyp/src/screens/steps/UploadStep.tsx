@@ -4,6 +4,7 @@ import { useApp } from '../../state/AppProvider';
 import { useT } from '../../i18n/useT';
 import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
+import { Icon } from '../../ui/Icon';
 import type { StepProps } from './types';
 import { StepBody, StepFooter, usePendingAnswer } from './StepFrame';
 import { Group } from '../../ui/Group';
@@ -17,6 +18,8 @@ export function UploadStep({ def, answer, onAnswer }: StepProps<Def>) {
   const addRef = useRef<HTMLButtonElement>(null);
   useFocusOnChange(file, file ? nextRef : addRef);
   usePendingAnswer(file ? { kind: 'upload', fileName: file } : null);
+  // Zdjęcie (do dowodu, prawa jazdy) ma podgląd twarzy; inny plik (np. orzeczenie w PDF) ikonę dokumentu.
+  const photo = /\.(jpe?g|png|heic)$/iu.test(def.sampleFileName);
   return (
     <>
       <StepBody>
@@ -24,7 +27,7 @@ export function UploadStep({ def, answer, onAnswer }: StepProps<Def>) {
         {file ? (
           <Group>
             <div className="n-r upload-row">
-              <Avatar initials={persona.initials} photo={persona.photo} size={56} />
+              {photo ? <Avatar initials={persona.initials} photo={persona.photo} size={56} /> : <span className="n-ic blue"><Icon name="doc" /></span>}
               <span className="tx"><b>{file}</b></span>
             </div>
           </Group>
@@ -37,7 +40,7 @@ export function UploadStep({ def, answer, onAnswer }: StepProps<Def>) {
             <Button variant="secondary" onClick={() => setFile(null)}>{t('Usuń')}</Button>
           </>
         ) : (
-          <Button ref={addRef} icon="doc" onClick={() => setFile(def.sampleFileName)}>{t('Dodaj zdjęcie')}</Button>
+          <Button ref={addRef} icon="doc" onClick={() => setFile(def.sampleFileName)}>{t(photo ? 'Dodaj zdjęcie' : 'Dodaj plik')}</Button>
         )}
       </StepFooter>
     </>

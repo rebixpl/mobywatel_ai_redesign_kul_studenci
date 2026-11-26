@@ -45,7 +45,7 @@ const TIP_ICON: Record<RuleId, IconName> = {
   oc: 'insurance', inspection: 'inspection', 'id-valid': 'valid', student: 'valid', 'kdr-valid': 'valid',
   'kdr-extend': 'renew', 'kdr-discounts': 'discount', qr: 'qr', 'zus-pay': 'pay', zus: 'pay', lost: 'lost', sms: 'sms',
   'student-discounts': 'discount', renew: 'renew', sell: 'coin', crash: 'crash', pesel: 'userlock',
-  service: 'question', hello: 'question', fallback: 'question',
+  service: 'question', hello: 'question', fallback: 'question', krk: 'shield', extract: 'extract', age: 'usercheck',
 };
 /** Przy sprawie: pytania, na które odpowiada każda sprawa (reguły case-what, case-how, case-ignore). */
 const CASE_SUGGESTIONS = ['Załatw to za mnie', 'O co chodzi w tej sprawie?', 'Co mam zrobić?', 'Co będzie, jeśli tego nie zrobię?'];
@@ -387,7 +387,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   useEffect(() => {
     if (!last || last.role !== 'user' || isGuideAnswer(last)) return;
     const ctrl = new AbortController();
-    const input = { persona, caseStates: personaState.cases, paid: personaState.paid, context, history: chat.slice(0, -1), text: last.text, now, lang: t.lang };
+    const input = { persona, caseStates: personaState.cases, paid: personaState.paid, extracts: personaState.extracts, context, history: chat.slice(0, -1), text: last.text, now, lang: t.lang };
     let timer: ReturnType<typeof setTimeout> | undefined;
     void provider.reply(input, ctrl.signal).then((r) => {
       if (ctrl.signal.aborted) return;
@@ -521,6 +521,9 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
       case 'openQr':
         if (below?.name !== 'document' || below.documentId !== a.documentId) nav.push({ name: 'document', documentId: a.documentId });
         nav.sheet({ name: 'documentQr', documentId: a.documentId });
+        return;
+      case 'openExtract':
+        nav.push(a.pdf ? { name: 'pdf', extractId: a.extractId } : { name: 'extract', extractId: a.extractId });
     }
   };
 

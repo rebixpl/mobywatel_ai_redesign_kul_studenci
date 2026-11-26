@@ -21,7 +21,8 @@ test.each(Object.values(CASES))('$id jest spójna', (c) => {
 });
 
 test('każda osoba ma dokładnie jedną sprawę', () => {
-  expect(Object.keys(CASES).sort()).toEqual(['ewa-dowod', 'jan-vat', 'kacper-mandat', 'marta-us']);
+  expect(Object.keys(CASES).sort()).toEqual(['bartek-pkk', 'ewa-dowod', 'jan-vat', 'kacper-mandat', 'marta-us', 'zuzanna-krk']);
+  for (const p of Object.values(PERSONAS)) expect(Object.values(CASES).filter((c) => c.personaId === p.id).map((c) => c.id)).toEqual([p.heroCaseId]);
 });
 
 test('zmiana kwoty u Jana usuwa zależny szkic', () => {
@@ -73,4 +74,11 @@ test('sprawdzenie u Kacpra pokazuje kwotę i sposób płatności', () => {
   expect(rows.find((x) => x.label === 'Kto wystawił')?.value).toBe('Komenda Miejska Policji w Gdańsku');
   expect(rows.find((x) => x.label === 'Odbiorca płatności')?.value).toBe('Pierwszy Urząd Skarbowy w Opolu');
   expect(rows.find((x) => x.label === 'Komu')).toBeUndefined();
+});
+
+// Plan w czacie pokazuje wiersze bez „Zmień” jako „Mam już”; nie mogą zależeć od odpowiedzi (np. opłata zależna od formy).
+test.each(Object.values(CASES))('$id: wiersze sprawdzenia bez kroku do zmiany nie zależą od odpowiedzi', (c) => {
+  const p = PERSONAS[c.personaId];
+  const last = Object.fromEntries(c.steps.flatMap((s) => (s.kind === 'choice' ? [[s.id, { kind: 'choice' as const, optionId: s.options.at(-1)!.id }]] : [])));
+  for (const row of c.review.filter((r) => !r.editStepId)) expect([row.label, row.value(last, p)]).toEqual([row.label, row.value({}, p)]);
 });

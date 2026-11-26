@@ -2,12 +2,13 @@ import { PERSONAS, PERSONA_ORDER } from './index';
 import { SERVICES } from '../services';
 import { CASES } from '../cases';
 
-test('są cztery osoby w ustalonej kolejności', () =>
-  expect(PERSONA_ORDER).toEqual(['marta', 'jan', 'ewa', 'kacper']));
+test('jest sześć osób w ustalonej kolejności', () =>
+  expect(PERSONA_ORDER).toEqual(['marta', 'jan', 'ewa', 'kacper', 'zuzanna', 'bartek']));
 
 test.each(PERSONA_ORDER)('%s ma komplet danych', (id) => {
   const p = PERSONAS[id];
-  expect(p.documents.length).toBeGreaterThanOrEqual(3);
+  // Bartosz (17 lat) i Zuzanna mają tylko mDowód i prawo jazdy (zaświadczenie z KRK to PDF w sprawie); pozostali co najmniej trzy dokumenty.
+  expect(p.documents.length).toBeGreaterThanOrEqual(id === 'bartek' || id === 'zuzanna' ? 2 : 3);
   expect(new Set(p.documents.map((d) => d.id)).size).toBe(p.documents.length);
   expect(p.today.every((t) => t.sources.length > 0)).toBe(true);
   expect(p.today.filter((t) => t.documentId).every((t) => p.documents.some((d) => d.id === t.documentId))).toBe(true);

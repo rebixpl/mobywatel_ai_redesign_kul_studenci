@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { useApp } from '../state/AppProvider';
 import { translate } from '../i18n';
 import { PhoneFrame } from './PhoneFrame';
+import { AgeCheck } from './AgeCheck';
+import { useKiosk } from '../state/kiosk';
 import { IconSprite } from '../ui/Icon';
 import { TAB_ORDER, TabBar } from '../ui/TabBar';
 import { AskBar, askTarget } from '../ui/AskBar';
@@ -39,6 +41,7 @@ function StatusBar({ now }: { now: Date }) {
 }
 
 export function Shell({ children }: { children?: ReactNode }) {
+  const kioskPhone = useKiosk().phone;
   const { state, now, dispatch, persona } = useApp();
   const t = useT();
   const mainRef = useRef<HTMLElement>(null);
@@ -151,6 +154,8 @@ export function Shell({ children }: { children?: ReactNode }) {
           ) : null}
           {overlay && !children ? renderScreen(overlay) : null}
           {children ? null : renderSheet(sheet)}
+          {/* Kasa samoobsługowa z panelu demonstracji zeskanowała kod: sprawdzanie twarzy nad wszystkim. */}
+          {kioskPhone && !children ? <AgeCheck /> : null}
           <div className="toast" role="status" aria-live="polite">
             {message ? <span key={message.id} className={message.srOnly ? 'sr-only' : undefined}>{message.text}</span> : null}
           </div>
