@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Shell } from '../shell/Shell';
 import { renderWithApp, storageWithSentCase } from '../test/render';
 
@@ -95,4 +95,46 @@ test('pismo zostaje w „Do odpowiedzi”, gdy nie wiadomo, czy odpowiedź dotar
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us', false) });
   await user.click(screen.getByRole('button', { name: /Skrzynka/ }));
   expect(within(screen.getByRole('group', { name: 'Do odpowiedzi' })).getByRole('button')).toHaveTextContent('Zostało 6 dni');
+});
+
+test('przesunięcie pisma w lewo przenosi je do Archiwum (z „Cofnij”), a w Archiwum pismo da się przywrócić przyciskiem', async () => {
+  Element.prototype.setPointerCapture ??= () => {};
+  // jsdom nie ma PointerEvent: bez tego zdarzenie nie niesie clientX.
+  (window as { PointerEvent?: unknown }).PointerEvent ??= class extends MouseEvent {};
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: /Skrzynka/ }));
+  const row = () => screen.queryByRole('button', { name: /Decyzja podatkowa 2026/ })?.closest<HTMLElement>('.n-swipe-fg') ?? null;
+  const el = row()!;
+  fireEvent.pointerDown(el, { clientX: 300, clientY: 10, button: 0 });
+  fireEvent.pointerMove(el, { clientX: 290, clientY: 10 });
+  fireEvent.pointerMove(el, { clientX: 160, clientY: 10 });
+  fireEvent.pointerUp(el, { clientX: 160, clientY: 10 });
+  await waitFor(() => expect(row()).toBeNull());
+  expect(screen.getByText('Pismo jest w Archiwum.')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Cofnij' }));
+  expect(row()).toBeInTheDocument();
+
+  // Bez gestu: przycisk w piśmie, potem Archiwum w prawym górnym rogu.
+  await user.click(screen.getByRole('button', { name: /Decyzja podatkowa 2026/ }));
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Przenieś do Archiwum' }));
+  await waitFor(() => expect(row()).toBeNull());
+  await user.click(screen.getByRole('button', { name: 'Archiwum' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Archiwum' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /Decyzja podatkowa 2026/ }));
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Przywróć do Skrzynki' }));
+  await waitFor(() => expect(screen.getByText(/Archiwum jest puste/)).toBeInTheDocument());
+});
+
+test('zarchiwizowane nieprzeczytane pismo nie liczy się na ikonie Skrzynki', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
+  await user.click(screen.getByRole('button', { name: /Skrzynka, 1 nieprzeczytana/ }));
+  // Przesunięcie (bez otwierania, więc pismo zostaje nieprzeczytane).
+  const el = screen.getByRole('button', { name: /Decyzja o stypendium rektora/ }).closest<HTMLElement>('.n-swipe-fg')!;
+  fireEvent.pointerDown(el, { clientX: 300, clientY: 10, button: 0 });
+  fireEvent.pointerMove(el, { clientX: 290, clientY: 10 });
+  fireEvent.pointerMove(el, { clientX: 160, clientY: 10 });
+  fireEvent.pointerUp(el, { clientX: 160, clientY: 10 });
+  await waitFor(() => expect(screen.queryByRole('button', { name: /Decyzja o stypendium rektora/ })).toBeNull());
+  await user.click(screen.getByRole('button', { name: 'Wstecz' }));
+  expect(screen.getByRole('button', { name: 'Skrzynka, brak nieprzeczytanych' })).toBeInTheDocument();
 });

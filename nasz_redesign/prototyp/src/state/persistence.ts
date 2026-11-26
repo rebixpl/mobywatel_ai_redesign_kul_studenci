@@ -105,6 +105,7 @@ function readPersona(id: PersonaId, raw: unknown): PersonaState | null {
     cases,
     readLetters: strings(raw.readLetters),
     hiddenItems: strings(raw.hiddenItems),
+    archivedLetters: strings(raw.archivedLetters),
     chat: readChat(raw.chat),
     paid: strings(raw.paid),
     docOrder: strings(raw.docOrder),

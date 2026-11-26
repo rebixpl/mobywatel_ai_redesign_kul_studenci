@@ -12,6 +12,7 @@ import { DOC_ICON } from '../ui/DocCard';
 import { Icon } from '../ui/Icon';
 import { Plate, isPlate } from '../ui/Plate';
 import { animates } from '../ui/Sheet';
+import { localScale } from '../ui/SwipeRow';
 import { DOC_LAYOUTS, cardIdentity, statusText } from './docParts';
 import { useNav } from './useNav';
 
@@ -76,7 +77,8 @@ function Wallet({ items, open }: { items: Item[]; open: (i: Item) => void }) {
   // `data-wallet` mówi CSS, którą migawkę karty pokazać: przy rozkładaniu nową (wysuwa się), przy składaniu starą (chowa się).
   // `then` rusza dopiero po końcu ruchu, bo nowe przejście widoku przerwałoby trwające.
   const change = (dir: 'open' | 'close', fn: () => void, then?: () => void) => {
-    if (!animates() || !('startViewTransition' in document)) { fn(); then?.(); return; }
+    // Bez `view-transition-class` (Safari < 18.2, starsze przeglądarki) migawki tracą kolejność warstw i rozciągają się, więc wtedy bez ruchu.
+    if (!animates() || !('startViewTransition' in document) || !globalThis.CSS?.supports?.('view-transition-class', 'a')) { fn(); then?.(); return; }
     const root = document.documentElement;
     root.dataset.wallet = dir;
     document.startViewTransition(() => flushSync(fn)).finished.finally(() => { delete root.dataset.wallet; then?.(); });
@@ -85,6 +87,7 @@ function Wallet({ items, open }: { items: Item[]; open: (i: Item) => void }) {
   // więc najwyższa zostaje, a odstępy rosną do rozłożonych (78% wysokości). Za tą drogą palec ciągnie już z oporem.
   const setDrag = (d: number) => {
     const el = box.current!;
+    d *= localScale(el);
     const max = Math.max(1, rest.length * (el.clientWidth / 1.586) * .776);
     const y = d <= max ? d : max + (d - max) * .3;
     el.style.setProperty('--d', `${y}px`);

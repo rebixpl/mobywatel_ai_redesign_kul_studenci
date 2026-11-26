@@ -8,7 +8,7 @@ export type Screen =
   | { name: 'case'; caseId: string; focusStatus?: boolean } | { name: 'flow'; caseId: string }
   | { name: 'document'; documentId: string; reveal?: boolean; relative?: number } | { name: 'service'; serviceId: string }
   | { name: 'vehicleHistory'; documentId: string }
-  | { name: 'inbox' } | { name: 'assistant'; context?: AssistantContext; ask?: string; start?: string } | { name: 'about' }
+  | { name: 'inbox'; archive?: boolean } | { name: 'assistant'; context?: AssistantContext; ask?: string; start?: string } | { name: 'about' }
   | { name: 'demo' };
 /** `via`: arkusz otwarty jako kolejna strona tego samego arkusza (push) albo powrót do poprzedniej (pop). */
 export type SheetState = ((
@@ -31,6 +31,8 @@ export interface ChatMessage {
 }
 export interface PersonaState {
   cases: Record<string, CaseState>; readLetters: string[]; hiddenItems: string[]; chat: ChatMessage[];
+  /** Pisma przeniesione do Archiwum Skrzynki (id). */
+  archivedLetters: string[];
   /** Pozycje z Dziś zapłacone przez asystenta (np. składka ZUS). */
   paid: string[];
   /** Kolejność dokumentów ustawiona przez osobę (id); puste: kolejność z danych. */
@@ -58,7 +60,7 @@ export type AppAction =
   | { type: 'case'; caseId: string; action: CaseAction }
   | { type: 'setSetting'; key: SettingToggle; value: boolean } | { type: 'setLang'; lang: Lang } | { type: 'setTheme'; theme: Theme } | { type: 'setDocLayout'; layout: DocLayout }
   | { type: 'setWalletFront'; front: NonNullable<NavState['front']> }
-  | { type: 'setDocOrder'; order: string[] } | { type: 'markLetterRead'; letterId: string } | { type: 'hideItem'; itemId: string } | { type: 'unhideItem'; itemId: string } | { type: 'payItem'; itemId: string }
+  | { type: 'setDocOrder'; order: string[] } | { type: 'markLetterRead'; letterId: string } | { type: 'archiveLetter'; letterId: string; archived: boolean } | { type: 'hideItem'; itemId: string } | { type: 'unhideItem'; itemId: string } | { type: 'payItem'; itemId: string }
   | { type: 'chatAppend'; message: ChatMessage } | { type: 'chatClear' }
   | { type: 'chatNew'; id: string; at: string } | { type: 'chatOpen'; id: string; newId: string; at: string }
   | { type: 'resetPersona' }

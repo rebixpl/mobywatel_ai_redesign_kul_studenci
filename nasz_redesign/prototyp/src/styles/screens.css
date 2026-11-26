@@ -12,12 +12,21 @@
 
 /* arkusze */
 .sheet-lead{font-size:var(--fs-15);font-weight:650;line-height:1.3;padding:0 6px}
-.sheet-sub{margin-top:-10px;padding:0 6px;font-size:var(--fs-12);color:var(--n-mut)}
+/* Podtytuł blisko tytułu, ale nie wyżej niż górny margines treści: przewijana treść by go ucięła. */
+.sheet-sub{margin-top:-4px;padding:0 6px;font-size:var(--fs-12);color:var(--n-mut)}
 .sheet-text{font-size:var(--fs-13);line-height:1.45;padding:0 6px}
 /* W arkuszu nagłówek grupy to etykieta, nie drugi tytuł: treść (sheet-lead) ma być pierwsza. */
 .sheet-body .n-grp-wrap .n-sec{padding:4px 6px 10px;font-size:var(--fs-12);font-weight:600;letter-spacing:0;color:var(--n-mut)}
 .sheet-body .n-note{padding:0 6px}
 .sheet-actions{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+/* „Na podstawie” w arkuszu pozycji: nagłówek nad kartą jak w grupach, wiersze w karcie z kreską między nimi. */
+.sheet-body .src-card .src-note{padding:0}
+.src-card .src-note>small{padding:0 6px 6px;margin:0}
+.src-card .src-note ul{gap:0;overflow:hidden;padding:4px 12px;border-radius:var(--r-card);background:var(--n-sf);box-shadow:var(--sh-card)}
+.src-card .src-note li{position:relative}
+.src-card .src-note li+li::before{content:"";position:absolute;left:40px;right:0;top:0;height:1px;background:var(--n-line)}
+.src-card .src-row{padding-block:8px}
+.src-card .src-link{width:calc(100% + 24px);margin-inline:-12px;padding-inline:12px;border-radius:0}
 
 /* sprawa */
 /* Sprawa: grupy 24 px od siebie (wcześniej sześć bloków po 14 px bez podziału). */
@@ -179,6 +188,12 @@
 .lt-due b{font-size:var(--fs-12)}
 .lt-due small{font-size:var(--fs-11)}
 .inbox .n-grp-wrap:first-of-type .n-sec{padding-top:8px}
+.inbox .n-swipe-fg>.lt-card{flex:1;min-width:0}
+.inbox li+li .n-swipe::before{content:"";position:absolute;z-index:2;left:16px;right:16px;top:0;height:1px;background:var(--n-line)}
+.inbox-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 32px;text-align:center;color:var(--n-mut);font-size:var(--fs-13);line-height:1.4}
+.inbox-empty .ic{font-size:48px;stroke-width:1.5}
+.letter-archive{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:center;min-height:44px;margin-top:4px}
+.letter-archive .ic{font-size:18px}
 .inbox li+li .n-r::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--n-line)}
 
 /* profil */
@@ -331,13 +346,13 @@
 .sheet-body .src-note{padding:6px 6px 0}
 .src-note small{margin-bottom:4px;font-size:var(--fs-11);font-weight:600;color:var(--n-mut)}
 .src-note ul{display:flex;flex-direction:column;gap:2px}
-.src-row{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:10px;
+.src-row{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:10px;
   padding:4px 0;font-size:var(--fs-12);line-height:1.3;color:var(--n-ink)}
-/* Kafelek z ikoną mówi, jakie to źródło: rejestr, dokument, pismo, przepisy. */
-.src-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--n-tint);color:var(--n-pri)}
+/* Ikona (bez tła, jak w Usługach) mówi, jakie to źródło: rejestr, dokument, pismo, przepisy. */
+.src-ic{display:grid;place-items:center;width:30px;height:30px;font-size:28px;color:var(--n-pri)}
 .src-copy{display:grid;min-width:0;gap:1px;overflow-wrap:anywhere;text-wrap:pretty}
 .src-detail{font-size:var(--fs-11);font-weight:400;color:var(--n-mut)}
-.src-link{grid-template-columns:28px minmax(0,1fr) 14px;width:calc(100% + 16px);min-height:44px;margin-inline:-8px;
+.src-link{grid-template-columns:30px minmax(0,1fr) 14px;width:calc(100% + 16px);min-height:44px;margin-inline:-8px;
   align-content:center;padding:6px 8px;border-radius:12px;text-align:left;color:var(--n-ink);font-weight:600}
 .src-link:active{background:var(--n-press)}
 .src-link .n-chev{align-self:center;font-size:14px;color:var(--n-mut)}
@@ -363,6 +378,7 @@
 .chat-undo .chat-undo-x .ic{font-size:16px}
 /* Zjazd w dół jak wjazd, krócej (EXIT_MS). */
 .today-undo{position:absolute;left:16px;right:16px;bottom:calc(84px + var(--bar-bottom));z-index:40}
+.app:not(.has-tabs) .today-undo{bottom:calc(20px + var(--bar-bottom))}
 .chat-undo.out{animation:toast-out var(--dur-out) var(--ease-in) forwards;pointer-events:none}
 @keyframes toast-out{to{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion: reduce){ .chat-undo,.chat-undo.out{animation:none} }
@@ -507,9 +523,8 @@
 .chat-step .n-grp{margin:0}
 /* Wyjście po „nie”: znak, tytuł i wyjaśnienie, pod spodem co dalej. */
 .chat-exit{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:4px;align-items:start}
-.chat-exit-ic{grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;
-  background:var(--n-tint);color:var(--n-pri)}
-.chat-exit-ic .ic{font-size:18px}
+.chat-exit-ic{grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;color:var(--n-pri)}
+.chat-exit-ic .ic{font-size:28px}
 .chat-exit b{font-size:var(--fs-15);line-height:1.3;padding-top:4px}
 .chat-exit p{color:var(--n-mut);font-size:var(--fs-13);line-height:1.4}
 .chat-exit-act{display:flex;flex-direction:column;gap:8px}

@@ -9,6 +9,7 @@ import { Plate, isPlate } from '../ui/Plate';
 import { Icon } from '../ui/Icon';
 import { animates } from '../ui/Sheet';
 import { SampleCode } from '../ui/SampleCode';
+import { localScale } from '../ui/SwipeRow';
 import { relativeDue } from '../lib/dates';
 import { CARD_FIELDS, CardUse, cardIdentity, docGroups, orderedDocs, statusText, vehicleDates } from './docParts';
 import { TopBar } from './TopBar';
@@ -122,7 +123,7 @@ export function DocumentsScreen() {
     if (!d) return;
     if (!d.moved && Math.abs(e.clientX - d.x) < 6) return;
     if (!d.moved) { d.moved = true; target.current = null; e.currentTarget.classList.add('free', 'drag'); e.currentTarget.setPointerCapture(e.pointerId); }
-    e.currentTarget.scrollLeft = d.left - (e.clientX - d.x);
+    e.currentTarget.scrollLeft = d.left - (e.clientX - d.x) * localScale(e.currentTarget);
   }
   function onPointerUp(e: PointerEvent<HTMLDivElement>) {
     const d = drag.current;

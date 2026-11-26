@@ -7,6 +7,7 @@ import { useApp } from '../../state/AppProvider';
 import type { SheetState } from '../../state/types';
 import { AgentNote } from '../../ui/AgentNote';
 import { Button } from '../../ui/Button';
+import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
 import { useNav } from '../useNav';
 import { CASES } from '../../domain/cases';
@@ -31,6 +32,7 @@ export function LetterSheet({ letterId, back }: { letterId: string; back?: Exclu
   const def = letter.caseId ? CASES[letter.caseId] : undefined;
   const hero = def ? heroAction(def, personaState.cases[def.id] ?? initialCaseState(def)) : null;
   const action = hero === 'start' || hero === 'resume' ? hero : null;
+  const archived = personaState.archivedLetters.includes(letter.id);
 
   return (
     <Sheet title={letter.subject} titleLang="pl" onClose={nav.closeSheet} onBack={back ? () => nav.sheetBack(back) : undefined}>
@@ -54,6 +56,13 @@ export function LetterSheet({ letterId, back }: { letterId: string; back?: Exclu
       {letter.caseId && !onThisCase ? (
         <Button variant={action ? 'secondary' : 'primary'} onClick={() => { nav.closeSheet(); nav.push({ name: 'case', caseId: letter.caseId! }); }}>{t('Przejdź do sprawy')}</Button>
       ) : null}
+      {/* Odłożenie pisma bez gestu: to samo co przesunięcie w lewo w Skrzynce. */}
+      <button type="button" className="n-link letter-archive" onClick={() => {
+        dispatch({ type: 'archiveLetter', letterId: letter.id, archived: !archived });
+        nav.closeSheet();
+      }}>
+        <Icon name="archive" />{t(archived ? 'Przywróć do Skrzynki' : 'Przenieś do Archiwum')}
+      </button>
     </Sheet>
   );
 }

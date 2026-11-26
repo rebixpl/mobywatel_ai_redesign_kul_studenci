@@ -57,7 +57,7 @@ export function renderScreen(screen: Screen): ReactNode {
     case 'vehicleHistory':
       return <VehicleHistoryScreen documentId={screen.documentId} />;
     case 'inbox':
-      return <InboxScreen />;
+      return <InboxScreen archive={screen.archive} />;
     case 'about':
       return <AboutScreen />;
     case 'document':

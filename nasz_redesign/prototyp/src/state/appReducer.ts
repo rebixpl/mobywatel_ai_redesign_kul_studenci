@@ -27,6 +27,7 @@ export function initialPersonaState(id: PersonaId): PersonaState {
     cases: def ? { [def.id]: initialCaseState(def) } : {},
     readLetters: p.inbox.filter((l) => !l.unreadByDefault).map((l) => l.id),
     hiddenItems: [],
+    archivedLetters: [],
     chat: [],
     paid: [],
     docOrder: [],
@@ -101,6 +102,12 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'markLetterRead':
       return updatePersona(state, (p) =>
         p.readLetters.includes(action.letterId) ? p : { ...p, readLetters: [...p.readLetters, action.letterId] });
+
+    case 'archiveLetter':
+      return updatePersona(state, (p) => {
+        const rest = p.archivedLetters.filter((id) => id !== action.letterId);
+        return { ...p, archivedLetters: action.archived ? [...rest, action.letterId] : rest };
+      });
 
     case 'unhideItem':
       return updatePersona(state, (p) => ({ ...p, hiddenItems: p.hiddenItems.filter((id) => id !== action.itemId) }));

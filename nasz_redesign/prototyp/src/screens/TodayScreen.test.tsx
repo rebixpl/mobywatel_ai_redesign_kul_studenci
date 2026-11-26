@@ -195,3 +195,22 @@ test('przesunięcie wiersza w lewo chowa przypomnienie, „Cofnij” przywraca; 
   await user.click(screen.getByRole('button', { name: 'Cofnij' }));
   expect(row()).toBeInTheDocument();
 });
+
+test('„Nie musisz nic robić”: pozycję i wysłaną sprawę da się schować przesunięciem, pozycję też przyciskiem w szczegółach', async () => {
+  Element.prototype.setPointerCapture ??= () => {};
+  (window as { PointerEvent?: unknown }).PointerEvent ??= class extends MouseEvent {};
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
+  const quiet = () => screen.queryByRole('group', { name: 'Nie musisz nic robić' });
+  const swipe = (name: RegExp) => {
+    const el = within(quiet()!).getByRole('button', { name }).closest<HTMLElement>('.n-swipe-fg')!;
+    fireEvent.pointerDown(el, { clientX: 300, clientY: 10, button: 0 });
+    fireEvent.pointerMove(el, { clientX: 290, clientY: 10 });
+    fireEvent.pointerMove(el, { clientX: 160, clientY: 10 });
+    fireEvent.pointerUp(el, { clientX: 160, clientY: 10 });
+  };
+  swipe(/Urząd prosi o 3 faktury/);
+  await waitFor(() => expect(within(quiet()!).queryByRole('button', { name: /Urząd prosi o 3 faktury/ })).toBeNull());
+  await user.click(within(quiet()!).getByRole('button', { name: /800\+ dla Heleny/ }));
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Nie przypominaj o tym' }));
+  await waitFor(() => expect(quiet()).toBeNull());
+});

@@ -9,14 +9,23 @@ import { NavBar } from '../ui/NavBar';
 import { toneClass } from '../ui/Row';
 import { useNav } from './useNav';
 import { Group } from '../ui/Group';
+import { Icon } from '../ui/Icon';
+import { SwipeRow, useUndo } from '../ui/SwipeRow';
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function InboxScreen() {
-  const { persona, personaState, now } = useApp();
+/** Skrzynka albo jej Archiwum (`archive`). Pismo przesunięte w lewo idzie do Archiwum (w Archiwum: wraca), z „Cofnij” na dole. */
+export function InboxScreen({ archive = false }: { archive?: boolean }) {
+  const { persona, personaState, now, dispatch } = useApp();
   const nav = useNav();
   const t = useT();
-  const letters = [...persona.inbox].sort((a, b) => a.receivedDaysAgo - b.receivedDaysAgo);
+  const undo = useUndo();
+  const inArchive = (l: Letter) => personaState.archivedLetters.includes(l.id);
+  const letters = persona.inbox.filter((l) => inArchive(l) === archive).sort((a, b) => a.receivedDaysAgo - b.receivedDaysAgo);
+  const move = (l: Letter) => {
+    dispatch({ type: 'archiveLetter', letterId: l.id, archived: !archive });
+    undo.show(t(archive ? 'Pismo wróciło do Skrzynki.' : 'Pismo jest w Archiwum.'), () => dispatch({ type: 'archiveLetter', letterId: l.id, archived: archive }), l.id);
+  };
   const isUnread = (l: Letter) => !personaState.readLetters.includes(l.id);
   // Pismo czeka na odpowiedź, dopóki sprawa na Dziś pokazuje termin: także gdy nie wiadomo, czy wysyłka dotarła.
   const dueIn = (l: Letter) => {
@@ -24,16 +33,18 @@ export function InboxScreen() {
     const action = def ? heroAction(def, personaState.cases[def.id] ?? initialCaseState(def)) : null;
     return def && action && action !== 'details' ? def.deadlineInDays : undefined;
   };
-  const todo = letters.filter((l) => dueIn(l) !== undefined);
-  const rest = letters.filter((l) => dueIn(l) === undefined);
+  // W Archiwum bez podziału: to, co odłożone, nie czeka na odpowiedź w tym widoku.
+  const todo = archive ? [] : letters.filter((l) => dueIn(l) !== undefined);
+  const rest = archive ? letters : letters.filter((l) => dueIn(l) === undefined);
 
   // Nadawca i data w jednej linii, temat na całą szerokość; pod pismem do odpowiedzi termin jak na karcie sprawy na Dziś.
   const list = (items: Letter[]) => (
     <ul>
       {items.map((l) => {
-        const days = dueIn(l);
+        const days = archive ? undefined : dueIn(l);
         return (
           <li key={l.id}>
+            <SwipeRow id={l.id} label={t(archive ? 'Przywróć' : 'Archiwizuj')} icon="archive" last={items.length === 1} onDone={() => move(l)}>
             <button type="button" className="n-r-btn lt-card" onClick={() => nav.sheet({ name: 'letter', letterId: l.id })}>
               <span className={`n-r lt${isUnread(l) ? ' unread' : ''}`}>
                 <span className="tx">
@@ -52,6 +63,7 @@ export function InboxScreen() {
                 </span>
               ) : null}
             </button>
+            </SwipeRow>
           </li>
         );
       })}
@@ -60,9 +72,21 @@ export function InboxScreen() {
 
   return (
     <div className="screen inbox">
-      <NavBar large title={t('Skrzynka')} onBack={nav.pop} />
+      <NavBar large title={t(archive ? 'Archiwum' : 'Skrzynka')} onBack={nav.pop}
+        trailing={archive ? undefined : (
+          <button type="button" className="n-circ glass" aria-label={t('Archiwum')} onClick={() => nav.push({ name: 'inbox', archive: true })}>
+            <Icon name="archive" />
+          </button>
+        )} />
       {todo.length > 0 ? <Group label={t('Do odpowiedzi')}>{list(todo)}</Group> : null}
       {rest.length > 0 ? <Group label={todo.length > 0 ? t('Pozostałe pisma') : undefined}>{list(rest)}</Group> : null}
+      {letters.length === 0 ? (
+        <div className="inbox-empty">
+          <Icon name="archive" />
+          <p>{t(archive ? 'Archiwum jest puste. Przesuń pismo w lewo, żeby je tu odłożyć.' : 'Wszystkie pisma są w Archiwum.')}</p>
+        </div>
+      ) : null}
+      {undo.bar}
     </div>
   );
 }

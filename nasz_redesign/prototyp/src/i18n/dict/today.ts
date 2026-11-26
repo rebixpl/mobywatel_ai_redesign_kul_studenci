@@ -1,5 +1,14 @@
 /** Tłumaczenia: klucz to polski tekst, wartość to tłumaczenie. Znaczniki {nazwa} muszą się zgadzać. */
 const uk: Record<string, string> = {
+  'Archiwum': 'Архів',
+  'Archiwizuj': 'Архівувати',
+  'Przywróć': 'Повернути',
+  'Pismo wróciło do Skrzynki.': 'Лист повернувся до Скриньки.',
+  'Pismo jest w Archiwum.': 'Лист в Архіві.',
+  'Archiwum jest puste. Przesuń pismo w lewo, żeby je tu odłożyć.': 'Архів порожній. Посуньте лист вліво, щоб відкласти його сюди.',
+  'Wszystkie pisma są w Archiwum.': 'Усі листи в Архіві.',
+  'Przywróć do Skrzynki': 'Повернути до Скриньки',
+  'Przenieś do Archiwum': 'Перенести до Архіву',
   'Nie przypominaj': 'Не нагадувати',
   'Nie przypomnimy o tym.': 'Ми не нагадуватимемо про це.',
   'Pokaż auto': 'Показати авто',
@@ -91,6 +100,15 @@ const uk: Record<string, string> = {
 };
 
 const en: Record<string, string> = {
+  'Archiwum': 'Archive',
+  'Archiwizuj': 'Archive',
+  'Przywróć': 'Restore',
+  'Pismo wróciło do Skrzynki.': 'The letter is back in your Inbox.',
+  'Pismo jest w Archiwum.': 'The letter is in the Archive.',
+  'Archiwum jest puste. Przesuń pismo w lewo, żeby je tu odłożyć.': 'The Archive is empty. Swipe a letter left to put it here.',
+  'Wszystkie pisma są w Archiwum.': 'All letters are in the Archive.',
+  'Przywróć do Skrzynki': 'Back to Inbox',
+  'Przenieś do Archiwum': 'Move to Archive',
   'Nie przypominaj': 'Don\'t remind',
   'Nie przypomnimy o tym.': 'We won\'t remind you about this.',
   'Pokaż auto': 'Show car',

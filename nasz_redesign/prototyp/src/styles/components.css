@@ -12,9 +12,12 @@
 /* ---------- nagłówki ---------- */
 .n-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:52px}
 .n-top .n-lt{flex:1;min-width:0;padding-top:7px}
+/* Na wąskim telefonie (≤ 370 px) najdłuższy tytuł zakładki („Dokumenty”, „Документи”) wchodził pod Skrzynkę: tytuł maleje razem z szerokością paska. */
+.n-ltw-bar{container-type:inline-size}
+.n-ltw-bar .n-lt{font-size:clamp(20px,17.5cqi - 29px,var(--fs-28))}
 .today .n-top{align-items:center}
 .today .n-top .n-lt{padding-top:0}
-.n-home{flex:none;height:46px;width:40px;margin:0 -4px;display:grid;place-items:center;border-radius:10px}
+.n-home{flex:none;height:46px;width:44px;margin:0 -6px;display:grid;place-items:center;border-radius:10px}
 /* wciśnięcie: godło zapada się i lekko przechyla w 100ms, po puszczeniu odbija sprężyną z małym przestrzeleniem */
 .n-home img{width:32px;height:32px;display:block;border-radius:9px;box-shadow:0 0 0 0 rgba(220,20,60,0);
   transition:transform 420ms cubic-bezier(.34,1.56,.64,1),box-shadow 420ms var(--ease-out)}
@@ -49,9 +52,8 @@
 .n-next .n-chev{position:absolute;right:16px;top:50%;transform:translateY(-50%)}
 /* ten sam wzór warstwic co karty, w kolorze akcentu, pod treścią */
 .n-next::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--n-pri);-webkit-mask:var(--tx-contour) center/cover no-repeat;mask:var(--tx-contour) center/cover no-repeat;pointer-events:none}
-/* Drugi plan („Nie musisz nic robić”): ikona w cichym kafelku, a w podpisie stan: pulsująca kropka (urząd działa) albo ptaszek. */
+/* Drugi plan („Nie musisz nic robić”): sama ikona jak w Usługach, a w podpisie stan: pulsująca kropka (urząd działa) albo ptaszek. */
 .n-grp.quiet .n-r .tx b{font-weight:600}
-.n-grp.quiet .n-ic{width:36px;height:36px;border-radius:11px;font-size:20px;background:color-mix(in srgb,currentColor 13%,transparent)}
 .n-grp.quiet .n-r small{display:flex;align-items:flex-start;gap:6px}
 .n-st{flex:none;position:relative;width:7px;height:7px;margin-top:4px;border-radius:50%;background:var(--tint-blue-fg)}
 .n-st::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:st-pulse 1.8s var(--ease-out) infinite}
@@ -66,6 +68,8 @@
 .n-nav>.n-circ::after{content:"";position:absolute;inset:-4px}
 /* Duży tytuł obok przycisku wstecz (Skrzynka, O prototypie): bez pustego miejsca po prawej od przycisku. */
 .n-nav.big{grid-template-columns:auto 1fr;gap:12px;padding-bottom:14px}
+.n-nav.big:has(>.n-nav-trail){grid-template-columns:auto 1fr auto}
+.n-nav.big>.n-nav-trail{min-width:0}
 .n-nav-title{text-align:center;font-size:var(--fs-13);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n-nav-trail{min-width:44px;text-align:right;font-size:var(--fs-11);color:var(--n-mut);white-space:nowrap}
 .n-pad{padding:0 16px;display:flex;flex-direction:column;gap:14px}
@@ -88,7 +92,7 @@
 .n-hlabel{align-self:flex-start;margin-bottom:4px;padding:3px 10px;border-radius:var(--r-pill);background:rgba(255,255,255,.18);
   color:var(--h-fg);font-size:var(--fs-11);font-weight:700;letter-spacing:.01em}
 .n-hfrom{font-size:var(--fs-12);color:var(--h-sub)}
-.n-ht{display:block;width:100%;font-size:var(--fs-22);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.15;text-align:left;color:inherit;text-wrap:balance}
+.n-ht{display:block;width:100%;padding-block:6px;margin-block:-6px;font-size:var(--fs-22);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.15;text-align:left;color:inherit;text-wrap:balance}
 /* Co ma asystent: pasek z odcinkami (dane, pytania, wysłanie) i linijka pod nim. */
 .n-hagent{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:12px 12px 11px;border-radius:14px;background:rgba(0,0,0,.16)}
 .n-hsteps{display:flex;gap:4px}
@@ -124,6 +128,13 @@
 .n-swipe-fg.drag{transition:none}
 /* Wciśnięty jest cały wiersz (z przyciskiem), a nie prostokąt do przycisku; przy przesuwaniu nic się nie podświetla. */
 .n-swipe-fg .n-r-btn:active{background:none}
+/* Obrys fokusu do środka: na zewnątrz wiersz go przycina i zostaje sama pionowa kreska przy przycisku. */
+/* W kartach list (overflow:hidden) obrys fokusu idzie do środka, inaczej zostaje z niego ucięta kreska. */
+.n-grp :focus-visible{outline-offset:-3px}
+.n-swipe-fg :focus-visible{outline-offset:-3px;border-radius:inherit}
+.n-swipe-fg>.n-ract:focus-visible{outline-offset:2px;border-radius:var(--r-pill)}
+/* Przesuwany wiersz ma z prawej takie same rogi jak karta, a nie prostą krawędź. */
+.n-swipe-fg.moved,.n-swipe.out .n-swipe-fg{border-top-right-radius:var(--r-card);border-bottom-right-radius:var(--r-card)}
 .n-swipe-fg:not(.drag):has(.n-r-btn:active){background:var(--n-press)}
 .n-collapse{overflow:hidden;opacity:0;margin-top:0!important;margin-bottom:0!important;
   transition:height 240ms var(--ease-in-out),opacity 200ms var(--ease-in),margin 240ms var(--ease-in-out)}
@@ -832,14 +843,15 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-wallet.open .n-wcard:not(.n-wfront){margin-bottom:calc(-100cqw / 1.586 * .224)}
 .n-wmore{position:relative;display:block;height:20px}
 .n-wmore::before{content:"";position:absolute;inset:-24px 0 0}
-.n-wsliver{position:absolute;top:calc((2 - var(--k)) * 10px);left:calc(var(--k) * 8px * (1 - var(--p, 0)));right:calc(var(--k) * 8px * (1 - var(--p, 0)));
-  width:auto;height:auto;aspect-ratio:1.586;padding:18px 20px 16px;justify-content:space-between;gap:8px;border-radius:16px;font-style:normal;filter:brightness(calc(1 - var(--k) * .16 * (1 - var(--p, 0))))}
+/* Szerokość wprost, nie przez left+right: Safari/WebKit liczył wtedy wysokość z treści, a szerokość z proporcji, więc paski były o ok. 70 px węższe i przyklejone do lewej. */
+.n-wsliver{position:absolute;top:calc((2 - var(--k)) * 10px);left:calc(var(--k) * 8px * (1 - var(--p, 0)));width:calc(100% - var(--k) * 16px * (1 - var(--p, 0)));
+  height:auto;aspect-ratio:1.586;padding:18px 20px 16px;justify-content:space-between;gap:8px;border-radius:16px;font-style:normal;filter:brightness(calc(1 - var(--k) * .16 * (1 - var(--p, 0))))}
 /* Pociąganie w dół: karty idą za palcem (--d z JS), schowane rozchodzą się do pełnej szerokości i jasności (--p 0…1). */
 .n-wallet.drag .n-wcard,.n-wallet.drag .n-wsliver{transition:none}
 .n-wallet:is(.drag,.settle){z-index:2}
 .n-wallet.drag .n-wfront{z-index:1;transform:translateY(var(--d))}
 .n-wallet.drag .n-wsliver{transform:translateY(calc(var(--d) * var(--f)))}
-.n-wallet.settle :is(.n-wfront,.n-wsliver){transition:transform 200ms var(--ease-out),left 200ms var(--ease-out),right 200ms var(--ease-out),opacity 200ms}
+.n-wallet.settle :is(.n-wfront,.n-wsliver){transition:transform 200ms var(--ease-out),left 200ms var(--ease-out),width 200ms var(--ease-out),opacity 200ms}
 /* Rozłożony stos to osobny widok: ✕ 48 dp nad pierwszą kartą (8 dp przerwy), reszta ekranu znika. */
 .n-wclose{align-self:flex-start;width:48px;height:48px;margin:-8px 0 8px -8px}
 .documents:has(.n-wallet.open)>.n-ltw{display:none}
@@ -875,6 +887,9 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-dlist .tx b{font-size:var(--fs-15)}
 .n-dlist .tx small{font-size:var(--fs-12)}
 .n-dlist.attn{box-shadow:inset 0 0 0 1.5px var(--n-warnline)}
+/* Sekcje w Dokumentach: odstęp układu (16 px) plus mały nagłówek, a nie 48 px; nagłówek w linii z tytułami na Dziś. */
+.n-docs .n-grp-wrap{margin-top:0}
+.n-docs .n-grp-wrap .n-sec{padding:8px 4px 10px}
 .n-mini{flex:none;width:64px;height:41px;padding:0;gap:0;border-radius:8px;font-size:15px;
   box-shadow:0 -1px 0 rgba(255,255,255,.35) inset,0 3px 8px -4px rgba(21,23,60,.45)}
 .n-mini>svg.ic{position:absolute;top:5px;right:6px}
