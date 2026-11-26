@@ -81,6 +81,7 @@ export const kacper: Persona = {
   today: [
     {
       id: 'kacper-punkty',
+      action: { label: 'Sprawdź', service: 'punkty-karne' },
       section: 'upcoming',
       icon: 'gauge',
       tint: 'amber',
@@ -92,13 +93,14 @@ export const kacper: Persona = {
     },
     {
       id: 'kacper-stypendium',
+      done: true,
       section: 'background',
       icon: 'coin',
       tint: 'green',
       title: 'Stypendium rektora',
       subtitle: 'Przyznane, 1 100 zł miesięcznie',
       agoDays: 9,
-      sources: [{ label: 'Decyzja Politechniki Gdańskiej z {D-9} w Skrzynce', icon: 'mail', link: { letter: 'kacper-stypendium-decyzja' } }],
+      sources: [{ label: 'Decyzja Politechniki Gdańskiej z {D-9}', icon: 'mail', link: { letter: 'kacper-stypendium-decyzja' } }],
     },
   ],
   inbox: [

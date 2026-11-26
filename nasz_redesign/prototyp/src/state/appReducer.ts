@@ -102,6 +102,9 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return updatePersona(state, (p) =>
         p.readLetters.includes(action.letterId) ? p : { ...p, readLetters: [...p.readLetters, action.letterId] });
 
+    case 'unhideItem':
+      return updatePersona(state, (p) => ({ ...p, hiddenItems: p.hiddenItems.filter((id) => id !== action.itemId) }));
+
     case 'hideItem':
       return updatePersona(state, (p) =>
         p.hiddenItems.includes(action.itemId) ? p : { ...p, hiddenItems: [...p.hiddenItems, action.itemId] });

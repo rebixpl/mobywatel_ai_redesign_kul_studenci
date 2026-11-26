@@ -38,6 +38,10 @@ export interface TodayItem {
   id: string; section: 'upcoming' | 'background'; icon: IconName; tint: Tint;
   title: string; subtitle: string; dueInDays?: number; agoDays?: number; amount?: number;
   detail?: string; sources: Source[]; documentId?: string;
+  /** Pozycja w tle już załatwiona (przyznane, aktywne); bez tego trwa (urząd rozpatruje). */
+  done?: boolean;
+  /** Szybki przycisk w wierszu Dziś: pytanie do asystenta (np. zapłata), dokument albo usługa. */
+  action?: { label: string } & ({ ask: string } | { document: string } | { service: string });
 }
 export interface Letter {
   id: string; from: string; subject: string; datedDaysAgo: number; receivedDaysAgo: number;

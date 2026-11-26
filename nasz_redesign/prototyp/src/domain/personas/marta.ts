@@ -85,6 +85,7 @@ export const marta: Persona = {
   today: [
     {
       id: 'marta-oc',
+      action: { label: 'Pokaż auto', document: 'pojazd' },
       section: 'upcoming',
       icon: 'shield',
       tint: 'amber',
@@ -104,7 +105,7 @@ export const marta: Persona = {
       subtitle: 'Urząd m.st. Warszawy',
       dueInDays: 20,
       amount: 210,
-      sources: [{ label: 'Decyzja Urzędu m.st. Warszawy w Skrzynce', icon: 'mail', link: { letter: 'marta-decyzja-podatkowa' } }],
+      sources: [{ label: 'Decyzja Urzędu m.st. Warszawy', icon: 'mail', link: { letter: 'marta-decyzja-podatkowa' } }],
     },
     {
       id: 'marta-800',

@@ -58,7 +58,7 @@ export type AppAction =
   | { type: 'case'; caseId: string; action: CaseAction }
   | { type: 'setSetting'; key: SettingToggle; value: boolean } | { type: 'setLang'; lang: Lang } | { type: 'setTheme'; theme: Theme } | { type: 'setDocLayout'; layout: DocLayout }
   | { type: 'setWalletFront'; front: NonNullable<NavState['front']> }
-  | { type: 'setDocOrder'; order: string[] } | { type: 'markLetterRead'; letterId: string } | { type: 'hideItem'; itemId: string } | { type: 'payItem'; itemId: string }
+  | { type: 'setDocOrder'; order: string[] } | { type: 'markLetterRead'; letterId: string } | { type: 'hideItem'; itemId: string } | { type: 'unhideItem'; itemId: string } | { type: 'payItem'; itemId: string }
   | { type: 'chatAppend'; message: ChatMessage } | { type: 'chatClear' }
   | { type: 'chatNew'; id: string; at: string } | { type: 'chatOpen'; id: string; newId: string; at: string }
   | { type: 'resetPersona' }

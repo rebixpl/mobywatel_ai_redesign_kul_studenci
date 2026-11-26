@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { CASES } from '../domain/cases';
 import { heroAgentLine } from '../assistant/guide';
 import { currentStage, dueTone, heroAction, needsDecision, stageLabel } from '../domain/caseSelectors';
@@ -8,8 +9,10 @@ import { fillTemplate } from '../lib/template';
 import type { T } from '../i18n/useT';
 import { useT } from '../i18n/useT';
 import { useApp, useCase } from '../state/AppProvider';
+import { Button } from '../ui/Button';
 import { Group } from '../ui/Group';
 import { Icon } from '../ui/Icon';
+import { EXIT_MS } from '../ui/Sheet';
 import { AGENT_LABEL, SELF_LABEL } from './caseEntry';
 import { Row, toneClass } from '../ui/Row';
 import { TopBar } from './TopBar';
@@ -52,40 +55,37 @@ function HeroTile({ caseId }: { caseId: string }) {
     nav.push(action === 'details' ? { name: 'case', caseId } : { name: 'flow', caseId });
   };
 
-  // Niebieska góra: czego chce urząd i jeden przycisk; biały dół: termin. Reszta po rozwinięciu.
+  // Kolorowa góra: czego chce urząd i ile asystent już ma (paski). Dół: termin i przyciski, bez chowania w „Szczegółach”.
+  const answered = def.steps.filter((st) => state.answers[st.id]).length;
+  // Pasek: dane z rejestrów, każde pytanie, wysłanie. Pierwszy zawsze gotowy, bo asystent zaczyna z danymi.
+  const segments = [true, ...def.steps.map((_, i) => i < answered), false];
   return (
     <section className="n-hero" aria-label={tr('Sprawa do załatwienia')}>
       <div className="n-htop">
         <p className="n-hlabel">{label}</p>
         <button type="button" className="n-ht" onClick={() => nav.push({ name: 'case', caseId })}>{t(def.title)}</button>
         <p className="n-hfrom">{def.authority}</p>
-        {/* Akcja na niebieskim jako biała pigułka; droga przez asystenta ma obwódkę AI. */}
-        {guided ? (
-          <button type="button" className="n-hbtn ai-edge" onClick={() => nav.push({ name: 'assistant', start: caseId })}>
-            <Icon name="spark" />{tr(AGENT_LABEL[action])}
-          </button>
-        ) : <button type="button" className="n-hbtn" onClick={onAction}>{tr(ACTION_LABEL[action as keyof typeof ACTION_LABEL])}</button>}
+        {guided && agentLine ? (
+          <div className="n-hagent">
+            <span className="n-hsteps" aria-hidden="true">{segments.map((on, i) => <i key={i} className={on ? 'on' : undefined} />)}</span>
+            <p><Icon name="spark" />{agentLine}</p>
+          </div>
+        ) : null}
       </div>
       <div className="n-hfoot">
         <p className="n-hdue">
           <b className={toneClass(tone)}>{dueMain}</b>
           <small>{dueDate}</small>
         </p>
-      </div>
-      {guided ? (
-        <details className="n-hmore">
-          <summary>{tr('Szczegóły i inne opcje')}<Icon name="chev" /></summary>
-          <div className="n-hmore-in">
-            {/* Tylko streszczenie asystenta i droga samodzielna; źródła są na ekranie sprawy. */}
-            <div className="n-hnote">
-              <p className="ai-who"><Icon name="spark" />{tr('W skrócie')}</p>
-              <p>{t(def.summary)}</p>
-              {agentLine ? <p className="n-hagent">{agentLine}</p> : null}
-            </div>
-            <button type="button" className="n-hself" onClick={onAction}>{tr(SELF_LABEL[action])}<Icon name="chev" /></button>
+        {guided ? (
+          <div className="n-hacts">
+            <button type="button" className="n-btn n-hai" onClick={() => nav.push({ name: 'assistant', start: caseId })}>
+              <Icon name="spark" /><span>{tr(AGENT_LABEL[action])}</span>
+            </button>
+            <button type="button" className="n-hself" onClick={onAction}>{tr(SELF_LABEL[action])}</button>
           </div>
-        </details>
-      ) : null}
+        ) : <Button variant="tint" onClick={onAction}>{tr(ACTION_LABEL[action as keyof typeof ACTION_LABEL])}</Button>}
+      </div>
     </section>
   );
 }
@@ -112,6 +112,80 @@ function NextDue({ item, onOpen }: { item: TodayItem; onOpen: () => void }) {
   );
 }
 
+const SWIPE_HIDE = 96;
+const COLLAPSE_MS = 240;
+
+/**
+ * Wiersz terminu: dotknięcie otwiera szczegóły, przycisk z prawej robi najczęstszą rzecz od razu (zapłać, pokaż auto),
+ * a przesunięcie w lewo chowa przypomnienie (z „Cofnij” na dole). Bez gestu to samo daje „Nie przypominaj o tym” w szczegółach.
+ */
+function TodayRow({ item, last, onHide }: { item: TodayItem; last: boolean; onHide: () => void }) {
+  const { now } = useApp();
+  const nav = useNav();
+  const t = useT();
+  const [dx, setDx] = useState(0);
+  const [gone, setGone] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; on: boolean } | null>(null);
+  const moved = useRef(false);
+  const act = item.action;
+  const run = () => {
+    if (!act) return;
+    if ('ask' in act) nav.push({ name: 'assistant', ask: t(act.ask) });
+    else if ('document' in act) nav.push({ name: 'document', documentId: act.document });
+    else nav.push({ name: 'service', serviceId: act.service });
+  };
+  const end = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.on) return;
+    if (dx <= -SWIPE_HIDE) { setGone(true); setTimeout(collapse, EXIT_MS); } else setDx(0);
+  };
+  // Po zjeździe wiersz (a gdy był ostatni, cała sekcja z nagłówkiem) zwija się do zera, więc to, co niżej, podjeżdża płynnie.
+  const collapse = () => {
+    const el = last ? ref.current?.closest<HTMLElement>('.n-grp-wrap') : ref.current;
+    if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { onHide(); return; }
+    el.style.height = `${el.offsetHeight}px`;
+    el.classList.add('n-collapse');
+    void el.offsetHeight;
+    el.style.height = '0px';
+    setTimeout(onHide, COLLAPSE_MS);
+  };
+  return (
+    <div ref={ref} className={gone ? 'n-swipe out' : 'n-swipe'}>
+      <span className="n-swipe-bg" aria-hidden="true" style={{ opacity: Math.min(1, -dx / SWIPE_HIDE) }}>
+        <Icon name="close" />{t('Nie przypominaj')}
+      </span>
+      <div className={drag.current?.on ? 'n-swipe-fg drag' : 'n-swipe-fg'} style={dx ? { transform: `translateX(${dx}px)` } : undefined}
+        onPointerDown={(e) => { if (e.button === 0) { drag.current = { x: e.clientX, y: e.clientY, on: false }; moved.current = false; } }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (!d) return;
+          const x = e.clientX - d.x;
+          if (!d.on) {
+            if (Math.abs(x) < 8 || Math.abs(x) < Math.abs(e.clientY - d.y)) return;
+            d.on = moved.current = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }
+          setDx(Math.min(0, x));
+        }}
+        onPointerUp={end} onPointerCancel={end}
+        // Po przesunięciu puszczenie palca nie jest kliknięciem.
+        onClickCapture={(e) => { if (moved.current) { e.stopPropagation(); e.preventDefault(); moved.current = false; } }}>
+        <Row
+          icon={{ name: item.icon, tint: item.tint }}
+          title={fillTemplate(t(item.title), now, t.lang)}
+          subtitle={itemSubtitle(item, now, t)}
+          cal={itemCal(item, now, t)}
+          tone={item.dueInDays !== undefined ? dueTone(item.dueInDays) : undefined}
+          onClick={() => nav.sheet({ name: 'sources', itemId: item.id })}
+        />
+        {act ? <button type="button" className="n-ract" onClick={run}>{t(act.label)}</button> : null}
+      </div>
+    </div>
+  );
+}
+
 function itemCal(item: TodayItem, now: Date, t: T) {
   if (item.dueInDays === undefined) return undefined;
   const d = addDays(now, item.dueInDays);
@@ -119,7 +193,7 @@ function itemCal(item: TodayItem, now: Date, t: T) {
 }
 
 export function TodayScreen() {
-  const { persona, personaState, now } = useApp();
+  const { persona, personaState, now, dispatch } = useApp();
   const nav = useNav();
   const t = useT();
   const tt = (s: string) => fillTemplate(t(s), now, t.lang);
@@ -136,8 +210,22 @@ export function TodayScreen() {
   const nextDue = !decide && upcoming[0]?.dueInDays !== undefined ? upcoming[0] : undefined;
   const later = nextDue ? upcoming.slice(1) : upcoming;
   const upcomingLabel = nextDue ? 'Później' : later.length === 1 ? 'Najbliższy termin' : 'Najbliższe terminy';
-  const quietDot = <span className="n-qdot" aria-hidden="true" />;
+  // Stan w tle: pulsująca kropka, gdy urząd jeszcze działa; ptaszek, gdy już załatwione.
+  const status = (text: string, done?: boolean) => <><i className={done ? 'n-st done' : 'n-st'} aria-hidden="true" />{text}</>;
   const showCaseInBackground = !decide && caseState;
+  // Ostatnio schowane przypomnienie: pasek z „Cofnij” na 5 s.
+  const [undo, setUndo] = useState<{ id: string; leaving?: boolean } | null>(null);
+  useEffect(() => {
+    if (!undo || undo.leaving) return;
+    const timer = setTimeout(() => setUndo((u) => u && { ...u, leaving: true }), 5000);
+    return () => clearTimeout(timer);
+  }, [undo]);
+  useEffect(() => {
+    if (!undo?.leaving) return;
+    const timer = setTimeout(() => setUndo(null), EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [undo]);
+  const hide = (id: string) => { dispatch({ type: 'hideItem', itemId: id }); setUndo({ id }); };
 
   return (
     <div className="screen today">
@@ -147,17 +235,7 @@ export function TodayScreen() {
 
       {later.length > 0 ? (
         <Group label={t(upcomingLabel)}>
-          {later.map((item) => (
-            <Row
-              key={item.id}
-              icon={{ name: item.icon, tint: item.tint }}
-              title={tt(item.title)}
-              subtitle={itemSubtitle(item, now, t)}
-              cal={itemCal(item, now, t)}
-              tone={item.dueInDays !== undefined ? dueTone(item.dueInDays) : undefined}
-              onClick={() => nav.sheet({ name: 'sources', itemId: item.id })}
-            />
-          ))}
+          {later.map((item) => <TodayRow key={item.id} item={item} last={later.length === 1} onHide={() => hide(item.id)} />)}
         </Group>
       ) : null}
 
@@ -167,9 +245,9 @@ export function TodayScreen() {
             const stage = def.stages[currentStage(def, caseState)]!;
             return (
               <Row
-                lead={quietDot}
+                icon={{ name: 'send', tint: 'blue' }}
                 title={tt(def.title)}
-                subtitle={stage.note ? `${t(stageLabel(stage, 'now'))}, ${t(stage.note)}` : t(stageLabel(stage, 'now'))}
+                subtitle={status(stage.note ? `${t(stageLabel(stage, 'now'))}, ${t(stage.note)}` : t(stageLabel(stage, 'now')))}
                 chevron
                 onClick={() => nav.push({ name: 'case', caseId: def.id })}
               />
@@ -178,14 +256,21 @@ export function TodayScreen() {
           {background.map((item) => (
             <Row
               key={item.id}
-              lead={quietDot}
+              icon={{ name: item.icon, tint: item.tint }}
               title={tt(item.title)}
-              subtitle={tt(item.subtitle)}
+              subtitle={status(tt(item.subtitle), item.done)}
               trailing={item.agoDays !== undefined ? relativeSince(item.agoDays, t.lang) : undefined}
               onClick={() => nav.sheet({ name: 'sources', itemId: item.id })}
             />
           ))}
         </Group>
+      ) : null}
+
+      {undo ? (
+        <div className={undo.leaving ? 'chat-undo today-undo out' : 'chat-undo today-undo'} role="status">
+          <span>{t('Nie przypomnimy o tym.')}</span>
+          <button type="button" onClick={() => { dispatch({ type: 'unhideItem', itemId: undo.id }); setUndo(null); }}>{t('Cofnij')}</button>
+        </div>
       ) : null}
     </div>
   );

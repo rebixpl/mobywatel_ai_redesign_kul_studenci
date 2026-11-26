@@ -96,7 +96,7 @@
   .app:has(.sheet-layer) .sb{z-index:61;background:none}
   .app.has-tabs .app-body{padding-bottom:112px}
   .app.has-ask .app-body{padding-bottom:104px}
-  .toast{bottom:104px}
+  .toast,.app .today-undo{bottom:104px}
   .side-panel{display:flex;flex:none;width:clamp(420px,calc(100vw - var(--phone-width)*var(--s) - 112px),640px);
     height:min(704px,calc(100dvh - 48px));overflow:hidden;container-type:inline-size}
   @media (max-width:959px){ .page{--phone-width-scale:.86} }

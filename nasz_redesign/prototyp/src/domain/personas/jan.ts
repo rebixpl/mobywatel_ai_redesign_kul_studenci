@@ -103,6 +103,7 @@ export const jan: Persona = {
   today: [
     {
       id: 'jan-zus',
+      action: { label: 'Zapłać', ask: 'Zapłać składki ZUS' },
       section: 'upcoming',
       icon: 'coin',
       tint: 'blue',
@@ -114,6 +115,7 @@ export const jan: Persona = {
     },
     {
       id: 'jan-oc',
+      action: { label: 'Pokaż auto', document: 'pojazd-transporter' },
       section: 'upcoming',
       icon: 'shield',
       tint: 'amber',

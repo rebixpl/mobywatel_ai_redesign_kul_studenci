@@ -1,5 +1,11 @@
 /** Tłumaczenia: klucz to polski tekst, wartość to tłumaczenie. Znaczniki {nazwa} muszą się zgadzać. */
 const uk: Record<string, string> = {
+  'Nie przypominaj': 'Не нагадувати',
+  'Nie przypomnimy o tym.': 'Ми не нагадуватимемо про це.',
+  'Pokaż auto': 'Показати авто',
+  'Sprawdź': 'Перевірити',
+  'Zapłać': 'Оплатити',
+  'Zapłać składki ZUS': 'Сплатити внески ZUS',
   'Do odpowiedzi': 'Потрібна відповідь',
   'Do złożenia': 'Потрібно подати',
   'Do zapłaty': 'До сплати',
@@ -85,6 +91,12 @@ const uk: Record<string, string> = {
 };
 
 const en: Record<string, string> = {
+  'Nie przypominaj': 'Don\'t remind',
+  'Nie przypomnimy o tym.': 'We won\'t remind you about this.',
+  'Pokaż auto': 'Show car',
+  'Sprawdź': 'Check',
+  'Zapłać': 'Pay',
+  'Zapłać składki ZUS': 'Pay ZUS contributions',
   'Do odpowiedzi': 'Reply needed',
   'Do złożenia': 'To submit',
   'Do zapłaty': 'To pay',
