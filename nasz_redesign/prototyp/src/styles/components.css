@@ -300,7 +300,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* Iskra AI na pełnym przycisku: gradient znaku znika na niebieskim tle, więc bierze kolor napisu. */
 .n-btn:not(.sec,.tint){--ai-fill:currentColor}
 .n-end{padding:16px 16px 10px;display:flex;flex-direction:column;gap:12px}
-.n-sim{font-size:var(--fs-10);text-align:center;color:var(--n-mut)}
 .n-prog{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:0 16px 14px}
 .n-prog i{position:relative;overflow:hidden;height:5px;border-radius:3px;background:var(--n-rest)}
 .n-prog i::after{content:"";position:absolute;inset:0;background:var(--n-pri);transform:scaleX(0);transform-origin:left center;
@@ -468,7 +467,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-face-row dt{color:#fff;font-size:var(--fs-10)}
 .n-face-row dd{font-size:var(--fs-11);font-variant-numeric:tabular-nums}
 .n-face-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent);padding-top:8px;font-size:var(--fs-11);font-weight:600}
-.n-face-foot .n-badge{width:32px;height:32px;font-size:21px;border-radius:9px}
 .n-face-valid{display:flex;align-items:center;gap:5px}
 .n-face-rp{margin:-6px 0 18px;font-size:var(--fs-10);font-weight:700;letter-spacing:.08em;opacity:.9}
 .n-card.face .n-face-row+.n-face-row{margin-top:6px}
@@ -543,10 +541,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* długa nazwa na wąskim ekranie przechodzi do drugiej linii (pasek 62 px mieści dwie), ze statusem pod spodem ma jedną */
 .n-ctitle{max-width:100%;overflow:hidden;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .n-cname{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-/* znaczek rodzaju: półprzezroczysty biały kwadrat z ikoną, jak znaczek wydawcy w mObywatelu */
-.n-badge{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#fff;font-size:24px}
-.n-stack .n-badge{width:36px;height:36px;border-radius:10px}
-:is(.n-stack,.n-face-foot) .n-badge{background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff26;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .n-cvalid{display:flex;align-items:center;gap:6px;font-size:var(--fs-11);font-weight:600;color:rgba(255,255,255,.92);margin:-8px 0 -6px}
 /* Termin, który wymaga uwagi: ta sama linijka co „Ważny do…”, ze znakiem i w żółci z karty sprawy; bez białej pigułki. */
 .n-cvalid.warn{color:var(--h-note);font-weight:700}
@@ -574,15 +568,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-plate svg{width:11px;height:11px}
 .n-plate b{padding:3px 8px 4px 7px;font-family:"DIN 1451 Mittelschrift","DIN Condensed","Arial Narrow",var(--font);font-size:var(--fs-19);line-height:1;font-weight:400;letter-spacing:.02em;word-spacing:.2em;white-space:nowrap}
 .n-face-data .n-plate{margin-top:3px}
-.n-cacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.n-cacts.one{grid-template-columns:1fr}
-.n-cacts button{text-align:center;font-size:var(--fs-12);font-weight:600;min-height:44px;padding:6px 6px;border-radius:var(--r-pill);background:rgba(255,255,255,.18);color:#fff}
-.n-cacts .fill{background:#fff;color:var(--h-btnfg);border-color:#fff}
-.n-card[data-kind="pojazd"] .n-cacts{border-top:1px solid #ffffff42}
-.n-card[data-kind="pojazd"] .n-cacts.one{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px}
-.n-cacts .n-vehicle-details{display:flex;align-items:center;margin-inline-start:auto;padding-inline:0;border-radius:8px;background:transparent;text-align:left;-webkit-tap-highlight-color:transparent}
-.n-vehicle-details>span{display:flex;align-items:center;gap:4px}
-.n-vehicle-details .ic{font-size:.82em;stroke-width:2.6;transform:translateY(.08em)}
 .n-short{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:16px 16px 0;text-align:center;font-size:var(--fs-10);line-height:1.25}
 .n-short button,.n-short span.off{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:44px;color:var(--n-ink)}
 /* skróty: szklane kółka (klasa .glass), większe ikony */
@@ -601,10 +586,10 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* ---------- naciśnięcie ---------- */
 /* Wszystko, co się naciska, odpowiada od razu lekkim zmniejszeniem. Poza wierszami w kartach: zmniejszone tło
    robiło prostokąt w środku zaokrąglonej karty, więc wiersz tylko ciemnieje na całą szerokość. */
-:is(.n-btn,.n-next,.n-cacts button:not(.n-vehicle-details),.n-cap button,.n-fab,button.n-circ,
-  button.n-pill,.n-short button,.qr-tile,.chat-sugg button,.chat-send,.demo-person){transition:transform var(--dur-press) var(--ease-out)}
-:is(.n-btn,.n-next,.n-cacts button:not(.n-vehicle-details),.n-cap button,.n-fab,button.n-circ,
-  button.n-pill,.n-short button,.qr-tile,.chat-sugg button,.chat-send,.demo-person):active:not(:disabled){transform:scale(.97)}
+:is(.n-btn,.n-next,.n-cap button,.n-fab,button.n-circ,
+  button.n-pill,.n-short button,.chat-sugg button,.chat-send,.demo-person){transition:transform var(--dur-press) var(--ease-out)}
+:is(.n-btn,.n-next,.n-cap button,.n-fab,button.n-circ,
+  button.n-pill,.n-short button,.chat-sugg button,.chat-send,.demo-person):active:not(:disabled){transform:scale(.97)}
 
 /* ---------- większy tekst ---------- */
 /* Pasek zakładek, jak w iOS, nie rośnie z tekstem (stałe 12 px wyżej). Na kaflu widać nazwę
@@ -617,7 +602,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* ---------- wysoki kontrast ---------- */
 .app[data-contrast="on"] .glass{-webkit-backdrop-filter:none;backdrop-filter:none;border-width:2px}
 .app[data-contrast="on"] :is(.n-hero,.n-card,.n-next)::before{display:none}
-.app[data-contrast="on"] :is(.n-hero,.n-grp,.profile-card,.letter,.draft,.chat-msg.bot,.chat-empty>p,.chat-field,.demo-person,.sheet){border:2px solid var(--n-line)}
+.app[data-contrast="on"] :is(.n-hero,.n-grp,.profile-card,.letter,.draft,.chat-msg.bot,.chat-field,.demo-person,.sheet){border:2px solid var(--n-line)}
 .app[data-contrast="on"] :is(.n-pill,.n-short i,.n-av){box-shadow:inset 0 0 0 2px var(--n-line)}
 .app[data-contrast="on"] :is(.n-info,.n-warn){border-width:2px}
 .app[data-contrast="on"] :is(.n-btn.tint,.chat-sugg button,.n-cap .on,.chat-ctx){box-shadow:inset 0 0 0 2px var(--n-pri)}
@@ -630,7 +615,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .app[data-contrast="on"] .n-switch[aria-checked="true"] .knob{background:#fff}
 .app[data-contrast="on"] ::placeholder{color:#2B2B2B}
 .app[data-contrast="on"] .search input{background:#fff;box-shadow:inset 0 0 0 2px #000}
-.app[data-contrast="on"] :is(.n-cacts button:not(.fill),.n-badge){background:transparent;border:2px solid #fff;box-shadow:none}
 .app[data-contrast="on"] .n-card .n-av:not(.car){background:transparent;border:2px solid #fff;box-shadow:none}
 /* wysoki kontrast: obwódka na kropli, nie na całej kolumnie */
 .app[data-contrast="on"] .n-cap .on{box-shadow:none}

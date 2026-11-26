@@ -54,6 +54,14 @@ export function yearsText(n: number, lang: Lang = 'pl'): string {
   return `${n} ${plural(lang, n, YEAR_FORMS[lang])}`;
 }
 
+/** Dni od dziś do daty „dd.mm.rrrr” (data w innej postaci: undefined). */
+export function daysUntil(date: string, now: Date): number | undefined {
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(date);
+  if (!m) return undefined;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime() - start.getTime()) / 86_400_000);
+}
+
 /** Wiek w pełnych latach w dniu `now`; data urodzenia jak w dokumencie: dd.mm.rrrr. */
 export function ageOn(birth: string, now: Date): number {
   const [d = 1, m = 1, y = now.getFullYear()] = birth.split('.').map(Number);

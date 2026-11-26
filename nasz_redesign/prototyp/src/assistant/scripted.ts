@@ -3,7 +3,7 @@ import { SERVICES } from '../domain/services';
 import type { CaseDef, DocKind, DocumentDef, Persona, Source, Tone } from '../domain/types';
 import { dueTone } from '../domain/caseSelectors';
 import { DICT, plural, translate, type Lang, type Vars } from '../i18n';
-import { addDays, formatShort, relativeDue } from '../lib/dates';
+import { addDays, daysUntil, formatShort, relativeDue } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
 import { formatPLN } from '../lib/text';
 import { docKindOf, hasKeyword, matchRule, startCase, zusItem } from './rules';
@@ -108,14 +108,6 @@ function pointsReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
     actions: [{ kind: 'openService', serviceId: 'punkty-karne', label: tr('Przejdź do usługi: Punkty karne') }],
     stat: { kind: 'meter', value: n, max, tone },
   };
-}
-
-/** Dni od dziś do daty „DD.MM.RRRR” (bez daty w tej postaci: undefined). */
-function daysUntil(date: string, now: Date): number | undefined {
-  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(date);
-  if (!m) return undefined;
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime() - start.getTime()) / 864e5);
 }
 
 /** Ważność (dokument, OC, karta): w ciągu 30 dni bursztynowo, do 7 dni czerwono; „zostało X dni” tylko w ostatnim roku. */

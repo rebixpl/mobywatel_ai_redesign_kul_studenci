@@ -34,6 +34,8 @@ const FOLLOW_DISTANCE = 24;
 /** Odstęp nad początkiem nowej wymiany, gdy staje na górze widoku (pod cieniem paska). */
 const TURN_GAP = 16;
 const MAX_LENGTH = 500;
+/** Do MAX_LENGTH znaków, liczonych po całych znakach: `slice` przecinał emoji na końcu na pół („�”). */
+const clip = (s: string) => Array.from(s).slice(0, MAX_LENGTH).join('');
 const provider: AssistantProvider = scriptedProvider;
 /** Tyle widać „Poprzednia rozmowa jest w historii.” z przyciskiem „Cofnij”. */
 const UNDO_MS = 5000;
@@ -298,7 +300,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
 
   /** `fresh`: rozmowa właśnie odłożona do historii, więc niedokończona odpowiedź w niej nie blokuje pytania. */
   const send = (raw: string, fresh = false) => {
-    const text = raw.trim().slice(0, MAX_LENGTH);
+    const text = clip(raw.trim());
     if (!text || (waiting && !fresh)) return;
     followEnd.current = true;
     setFresh(null);
@@ -315,7 +317,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
     const base = draft.trim() ? `${draft.trim()} ` : '';
     setMicNote(null);
     dictation.current = listen(t.lang, true, {
-      onText: (text) => setDraft((base + text).slice(0, MAX_LENGTH)),
+      onText: (text) => setDraft(clip(base + text)),
       onError: (code) => setMicNote(micProblem(code)),
       onEnd: () => { dictation.current = null; setDictating(false); focusField(); },
     }) ?? null;

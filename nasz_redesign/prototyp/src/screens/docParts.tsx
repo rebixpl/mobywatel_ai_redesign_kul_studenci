@@ -5,7 +5,7 @@ import { localeOf, plural } from '../i18n';
 import type { T } from '../i18n/useT';
 import { useT } from '../i18n/useT';
 import { penaltyPoints } from '../domain/personas/shared';
-import { ageOn, relativeDue, yearsText } from '../lib/dates';
+import { ageOn, daysUntil, relativeDue, yearsText } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
 import { byGender } from '../lib/text';
 import { useOpenService } from '../state/effects';
@@ -35,13 +35,6 @@ export function docGroups(docs: DocumentDef[]): DocumentDef[][] {
   return docs.filter((d) => d.kind !== 'pojazd' || d === cars[0]).map((d) => (d.kind === 'pojazd' ? cars : [d]));
 }
 
-/** Dni do daty „dd.mm.rrrr” liczone od dziś. */
-function daysUntil(value: string, now: Date): number {
-  const [d, m, y] = value.split('.').map(Number);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((new Date(y!, m! - 1, d!).getTime() - today.getTime()) / 86_400_000);
-}
-
 /** Dwa terminy pojazdu, jak dwa wskaźniki na kafelku w „Moich pojazdach”: po terminie czerwony, do 30 dni bursztynowy. */
 const VEHICLE_DATES = [
   { short: 'OC', text: 'OC do {date}', field: 'OC ważne do' },
@@ -53,6 +46,7 @@ export function vehicleDates(doc: DocumentDef, now: Date) {
     if (doc.kind !== 'pojazd' || !value) return [];
     const date = fillTemplate(value, now);
     const days = daysUntil(date, now);
+    if (days === undefined) return [];
     const tone: Tone = days < 0 ? 'alert' : days <= 30 ? 'warn' : 'ok';
     return [{ field, short, text, date, days, tone }];
   });
