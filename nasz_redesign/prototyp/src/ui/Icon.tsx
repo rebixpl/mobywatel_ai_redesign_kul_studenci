@@ -11,9 +11,11 @@ const PERSON = `<circle cx="9.5" cy="8" r="3.5"${F}/>`;
 const FRAME = '<path d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H8M16 4h1.5A2.5 2.5 0 0 1 20 6.500V8M20 16v1.500a2.500 2.500 0 0 1-2.500 2.500H16M8 20H6.500A2.500 2.500 0 0 1 4 17.500V16"/>';
 const THUMB = `<path d="M8.5 10.500l3.200-6c1.600.1 2.600 1.500 2.300 3.100l-.500 2.400h4.100a2 2 0 0 1 2 2.500l-1.300 5.500a2 2 0 0 1-2 1.500H8.500z"${F}/><rect x="3.500" y="10.500" width="5" height="9" rx="1.500"/>`;
 
+const CHEVRON = '<path d="M9 5.5L14.2 10.5Q15.8 12 14.2 13.5L9 18.5"/>';
+
 const PATHS: Record<IconName, string> = {
-  back: '<path d="M15 5l-7 7 7 7"/>',
-  chev: '<path d="M9 5l7 7-7 7"/>',
+  back: `<g transform="rotate(180 12 12)">${CHEVRON}</g>`,
+  chev: CHEVRON,
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   // wykrzyknik do kółka statusu (kółko rysuje wiersz, więc znak nie ma własnego)

@@ -145,7 +145,7 @@
 .svc-personal .n-r b,.inbox-todo .lt .tx b{font-size:var(--fs-17);line-height:1.2}
 .svc-personal .n-ic,.svc-personal .n-r small{color:var(--h-sub)}
 .svc-personal .n-ic{width:38px;height:38px;font-size:38px}
-.svc-personal .n-chev{width:30px;height:30px;place-items:center;border:1px solid #ffffff60;border-radius:50%;color:var(--h-fg)}
+.svc-personal .n-chev{font-size:30px;color:var(--h-fg)}
 .svc-personal :focus-visible,.inbox-todo :focus-visible{outline-color:var(--h-fg)}
 .empty{padding-top:24px;align-items:flex-start}
 .empty-title{font-size:var(--fs-17);font-weight:650;padding:0 4px}
