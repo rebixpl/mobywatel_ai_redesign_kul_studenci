@@ -144,7 +144,7 @@
 .svc-personal{display:grid;gap:8px;margin:12px 16px 0}
 .svc-personal .n-r{padding:16px 18px;border-radius:var(--r-card);background:var(--h-bg);color:var(--h-fg)}
 .svc-personal .n-r+.n-r::before{content:none}
-.svc-personal .n-r:active{filter:brightness(.9)}
+.svc-personal .n-r:active{--n-press:var(--h-bg);filter:brightness(.9)}
 .app[data-contrast="on"] .svc-personal .n-r{border:2px solid var(--n-line)}
 .svc-personal .n-r b,.inbox-todo .lt .tx b{font-size:var(--fs-17);line-height:1.2}
 .svc-personal .n-ic,.svc-personal .n-r small{color:var(--h-sub)}
