@@ -136,12 +136,14 @@
 .search input::placeholder{color:var(--n-ph)}
 .search input:focus-visible{outline:3px solid var(--n-pri);outline-offset:1px;background:var(--n-field)}
 :is(.services,.inbox) .n-sec{letter-spacing:-.025em}
-.svc-results>.n-grp-wrap:has(>.svc-personal){margin:18px 16px 0;border-radius:var(--r-card);overflow:hidden;background:var(--h-bg);color:var(--h-fg)}
-.svc-results>.n-grp-wrap:has(>.svc-personal)>.n-sec,.inbox .lt-kind{padding:16px 18px 0;color:var(--h-sub);
+.n-sec:has(+.svc-personal){text-transform:uppercase;color:var(--tint-burgundy-fg)}
+.inbox .lt-kind{padding:16px 18px 0;color:var(--h-sub);
   font-size:var(--fs-10);font-weight:650;text-transform:uppercase;letter-spacing:.075em}
-.svc-personal{margin:0;border-radius:0;background:transparent;box-shadow:none}
-.svc-personal .n-r{padding:14px 18px 18px}
-.svc-personal .n-r:active{background:rgba(0,0,0,.12)}
+.svc-personal{display:grid;gap:8px;border-radius:0;background:transparent;box-shadow:none}
+.svc-personal .n-r{padding:16px 18px;border-radius:var(--r-card);background:var(--h-bg);color:var(--h-fg)}
+.svc-personal .n-r+.n-r::before{content:none}
+.svc-personal .n-r:active{filter:brightness(.9)}
+.app[data-contrast="on"] .svc-personal .n-r{border:2px solid var(--n-line)}
 .svc-personal .n-r b,.inbox-todo .lt .tx b{font-size:var(--fs-17);line-height:1.2}
 .svc-personal .n-ic,.svc-personal .n-r small{color:var(--h-sub)}
 .svc-personal .n-ic{width:38px;height:38px;font-size:38px}
