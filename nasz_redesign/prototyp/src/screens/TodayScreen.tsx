@@ -69,7 +69,7 @@ function HeroTile({ caseId }: { caseId: string }) {
   const stage = def.stages[currentStage(def, state)]!;
   const sentDate = state.sentAt ? new Date(state.sentAt) : now;
   const details = action === 'details';
-  const label = statusLine(state, tr) ?? tr(details ? 'Wysłano' : HERO_LABEL[def.kind]);
+  const label = state.status === 'delivered' ? tr(def.deliveredLabel) : statusLine(state, tr) ?? tr(details ? 'Wysłano' : HERO_LABEL[def.kind]);
   // Jedna linijka: z lewej ile zostało (po wysłaniu: etap), z prawej data.
   const dueMain = details ? tr(stageLabel(stage, 'now')) : capitalize(relativeDue(def.deadlineInDays, tr.lang));
   const dueDate = details ? tr('do {date}', { date: formatShort(addDays(sentDate, 30), tr.lang) }) : formatShort(addDays(now, def.deadlineInDays), tr.lang);
@@ -127,7 +127,7 @@ function HeroTile({ caseId }: { caseId: string }) {
       <div className="n-hfoot">
         <p className="n-hdue">
           <b className={toneClass(tone)}>{dueMain}</b>
-          <small>{dueDate}</small>
+          {state.status !== 'delivered' && <small>{dueDate}</small>}
         </p>
         {guided ? (
           <div className="n-hacts">
@@ -246,12 +246,14 @@ export function TodayScreen() {
           {showCaseInBackground ? (() => {
             const at = currentStage(def, caseState);
             const stage = def.stages[at]!;
+            const progress = stageStates(def, caseState)[at]!;
+            const label = t(stageLabel(stage, progress));
             return (
               <SwipeRow id={def.id} label={t('Nie przypominaj')} icon="close" last={quietCount === 1} onDone={() => hide(def.id)}>
                 <Row
                   icon={{ name: 'send', tint: 'blue' }}
                   title={tt(def.title)}
-                  subtitle={status(stage.note ? `${t(stageLabel(stage, 'now'))}, ${t(stage.note)}` : t(stageLabel(stage, 'now')), at === def.stages.length - 1)}
+                  subtitle={status(stage.note && progress === 'now' ? `${label}, ${t(stage.note)}` : label, progress === 'done')}
                   chevron
                   onClick={() => nav.push({ name: 'case', caseId: def.id })}
                 />

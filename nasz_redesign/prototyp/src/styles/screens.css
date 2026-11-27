@@ -605,7 +605,8 @@
 .age-check.warn .age-mark{background:#C98A00}
 .age-check.alert .age-mark{background:var(--n-alert)}
 .age-status{min-height:2lh;max-width:32ch;font-size:var(--fs-15);font-weight:600;line-height:1.35}
-.age-check.ok .age-status{color:var(--n-ok)}
+.age-check.ok .age-mark{color:var(--n-on-ok)}
+.age-check.ok .age-status{color:var(--n-ok-text)}
 .age-check.alert .age-status{color:var(--n-alert)}
 .age-actions{display:grid;gap:8px;width:100%;margin-top:auto}
 @media (prefers-reduced-motion:reduce){.age-check,.age-ring::after,.demo-kiosk.checking .demo-kiosk-msg{animation:none}}
@@ -626,23 +627,23 @@
 
 /* Kopia PDF zaświadczenia: biała strona A4 w skali telefonu, ze znakiem „WZÓR”. */
 .pdf-file{margin:4px 0 0;font-size:var(--fs-15);font-weight:700;word-break:break-all}
-.pdf-page{position:relative;overflow:hidden;margin:14px 0 24px;padding:22px 18px 16px;background:#fff;color:#15172B;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.18);font-family:Georgia,'Times New Roman',serif;font-size:11px;line-height:1.45}
-.pdf-page header{display:flex;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #15172B;font-size:9px;text-transform:uppercase;letter-spacing:.04em}
+.pdf-page{position:relative;overflow:hidden;margin:14px 0 24px;padding:22px 18px 16px;background:#fff;color:#15172B;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.18);font-family:Georgia,'Times New Roman',serif;font-size:var(--fs-12);line-height:1.45;overflow-wrap:anywhere}
+.pdf-page header{display:flex;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #15172B;font-size:var(--fs-10);text-transform:uppercase;letter-spacing:.04em}
 .pdf-page header p{margin:0}
 .pdf-page header p+p{text-align:right}
-.pdf-page h2{margin:16px 0 2px;font-size:14px;line-height:1.25;text-align:center;text-transform:uppercase}
+.pdf-page h2{margin:16px 0 2px;font-size:var(--fs-15);line-height:1.25;text-align:center;text-transform:uppercase}
 .pdf-no{margin:0 0 14px;text-align:center}
-.pdf-page h3{margin:12px 0 4px;font-size:11px}
+.pdf-page h3{margin:12px 0 4px;font-size:inherit}
 .pdf-page p{margin:0}
 .pdf-page dl{margin:0;display:grid;gap:2px}
 .pdf-page dl div{display:grid;grid-template-columns:42% 1fr;gap:8px}
-.pdf-page dt{color:#4A4E66}
+.pdf-page dt{color:var(--paper-muted)}
 .pdf-page dd{margin:0;font-weight:700}
 .pdf-result{padding:8px 10px;border:1px solid #15172B;font-weight:700}
-.pdf-page footer{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:10px;border-top:1px solid #C9CBD8;font-size:9px}
+.pdf-page footer{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:10px;border-top:1px solid #C9CBD8;font-size:var(--fs-10)}
 .pdf-page footer .qr-code{flex:none;width:64px;height:64px}
-.pdf-demo{margin-top:10px!important;font-family:var(--font, inherit);font-size:9px;color:#8A8EA6;text-align:center}
-.pdf-mark{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) rotate(-28deg);font-size:72px;font-weight:700;letter-spacing:.1em;color:rgba(200,16,46,.09);pointer-events:none}
+.pdf-demo{margin-top:10px!important;font-family:var(--font);font-size:var(--fs-10);color:var(--paper-muted);text-align:center}
+.pdf-mark{white-space:nowrap;position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) rotate(-28deg);font-size:72px;font-weight:700;letter-spacing:.1em;color:rgba(200,16,46,.09);pointer-events:none}
 
 /* Numer z wyniku sprawy (np. PKK): do przepisania albo skopiowania. */
 .n-casest-number{display:flex;align-items:center;gap:12px;margin:-4px 0 16px;padding:12px 14px;border-radius:var(--r-card);background:var(--n-field)}

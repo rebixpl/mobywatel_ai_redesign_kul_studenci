@@ -38,6 +38,20 @@ test('fokus trafia na tytuł, zostaje w arkuszu i wraca po zamknięciu', async (
   expect(screen.getByRole('button', { name: 'Otwórz' })).toHaveFocus();
 });
 
+test('Shift+Tab z tytułu przechodzi do ostatniego dostępnego przycisku z ikoną', async () => {
+  const user = userEvent.setup();
+  render(
+    <Sheet title="Twój profil" onClose={vi.fn()}>
+      <button>Wyloguj się<svg aria-hidden="true"><use href="#i-chev" /></svg></button>
+      <div hidden><button>Ukryty w tym widoku</button></div>
+    </Sheet>,
+  );
+  await user.tab({ shift: true });
+  expect(screen.getByRole('button', { name: 'Wyloguj się' })).toHaveFocus();
+  await user.tab();
+  expect(screen.getByRole('button', { name: 'Zamknij' })).toHaveFocus();
+});
+
 test('otwarcie i zamknięcie przenosi fokus bez przewijania (arkusz wjeżdża spoza ekranu)', async () => {
   const user = userEvent.setup();
   const focus = vi.spyOn(HTMLElement.prototype, 'focus');

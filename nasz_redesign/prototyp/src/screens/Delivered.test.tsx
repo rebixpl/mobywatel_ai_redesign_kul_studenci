@@ -32,6 +32,8 @@ test('Marta: po potwierdzeniu odbioru nie czeka już na potwierdzenie', async ()
   await deliver('marta', 'marta-us', 'Urząd potwierdził odbiór');
   const main = screen.getByRole('main');
   expect(status()).toHaveTextContent('Urząd potwierdził odbiór');
+  expect(main.querySelector('[aria-current="step"]')).toHaveTextContent('Decyzja urzędu');
+  expect(main).not.toHaveTextContent('czekamy, zwykle do 2 dni');
   expect(within(main).getByText('Powiadomimy Cię, gdy urząd wyda decyzję.')).toBeInTheDocument();
   expect(within(main).queryByText(/gdy urząd potwierdzi odbiór/)).not.toBeInTheDocument();
 });
@@ -40,6 +42,7 @@ test('Ewa: gdy dowód jest gotowy, nie każe już iść na wizytę', async () =>
   await deliver('ewa', 'ewa-dowod', 'Dowód gotowy do odbioru');
   const main = screen.getByRole('main');
   expect(status()).toHaveTextContent('Dowód gotowy do odbioru');
+  expect(main.querySelector('[aria-current="step"]')).toHaveTextContent('Odbiór');
   expect(within(main).queryByText(/przyjdź do wybranego urzędu w ciągu 30 dni/)).not.toBeInTheDocument();
 });
 

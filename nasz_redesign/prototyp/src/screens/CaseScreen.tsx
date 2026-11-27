@@ -58,7 +58,7 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
     label: tr(stageLabel(s, states[i]!)),
     // Dopisek („czekamy, zwykle do 2 dni”) opisuje etap, który trwa: przy etapie przed nami zostaje sama nazwa.
     // Przy kroku osoby dopiskiem jest termin, bo to jego dotyczy.
-    note: states[i] === 'now' && !isSent ? due : s.note && states[i] !== 'todo' ? tr(s.note) : undefined,
+    note: states[i] === 'now' && !isSent ? due : s.note && states[i] === 'now' ? tr(s.note) : undefined,
     state: states[i]!,
     action: states[i] !== 'now' || !action || action === 'details' ? undefined
       : action === 'check' ? <Button onClick={openFlow}>{tr(STAGE_ACTION.check)}</Button>
@@ -90,7 +90,7 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
           // Po wysłaniu jedna karta: stan, co teraz i ta sama oś etapów co przed wysłaniem.
           <section key={state.status} className={changed ? 'n-casest n-anim' : 'n-casest'} aria-label={tr('Stan sprawy')}>
             <StatusRow tone="ok" title={tr(delivered ? def.deliveredLabel : def.sentTitle)} titleRef={statusRef} />
-            <p className={def.userActsAfterSend && state.status === 'sent' ? 'n-casest-now act' : 'n-casest-now'}>
+            <p className={action === 'details' ? 'n-casest-now act' : 'n-casest-now'}>
               {t(delivered ? deliveredNote(def, state) : def.afterNote)}
             </p>
             {result?.number ? (

@@ -36,11 +36,11 @@ export function PdfScreen({ caseId, extractId }: { caseId?: string; extractId?: 
 
   return (
     <div className="screen pdf-view">
-      <NavBar title={t('Plik PDF')} onBack={nav.pop} />
+      <NavBar title={t('Podgląd dokumentu')} onBack={nav.pop} />
       {doc ? (
         <div className="n-pad">
           <h1 className="pdf-file" ref={heading} tabIndex={-1}>{doc.file}</h1>
-          <p className="n-sub">{t('1 strona · podpisany elektronicznie')}</p>
+          <p className="n-sub">{t('Wzór dokumentu · 1 strona')}</p>
           <article className="pdf-page" lang="pl" aria-label={t('Strona 1')}>
             <span className="pdf-mark" aria-hidden="true">WZÓR</span>
             <header><p>{doc.issuer[0]}</p><p>{doc.issuer[1]}</p></header>

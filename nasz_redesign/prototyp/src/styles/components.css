@@ -304,7 +304,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-tl li:last-child{padding-bottom:0}
 .n-tl li:last-child::before{display:none}
 .n-dot{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;border:2px solid var(--n-dot);background:var(--n-sf);display:grid;place-items:center}
-.n-tl .done .n-dot{background:var(--n-ok);border-color:var(--n-ok);color:#fff}
+.n-tl .done .n-dot{background:var(--n-ok);border-color:var(--n-ok);color:var(--n-on-ok)}
 .n-tl .done .n-dot .ic{font-size:13px;stroke-width:3}
 .n-tl .now .n-dot{border-color:var(--n-pri);background:var(--n-pri);box-shadow:0 0 0 4px var(--n-tint)}
 .n-tl b{display:block;font-size:var(--fs-13);font-weight:600;line-height:1.3}

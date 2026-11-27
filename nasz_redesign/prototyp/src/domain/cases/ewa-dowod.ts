@@ -32,7 +32,7 @@ export const ewaDowod: CaseDef = {
     { id: 'gotowy', label: 'Dowód gotowy', doing: 'Dowód w przygotowaniu', short: 'Gotowy' },
     { id: 'odbior', label: 'Odbiór', short: 'Odbiór' },
   ],
-  stageAt: { before: 0, sent: 2, delivered: 3 },
+  stageAt: { before: 0, sent: 2, delivered: 4 },
   steps: [
     {
       id: 'potwierdzenie',

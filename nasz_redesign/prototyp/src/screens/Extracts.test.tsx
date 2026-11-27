@@ -15,8 +15,9 @@ test('Usługi → Wyciągi: gotowe PDF i zamówienie bezpłatnego wyciągu od ra
   expect(screen.getByRole('button', { name: /Wyciąg z CEIDG.*Wydane/ })).toBeInTheDocument();
   await user.click(screen.getAllByRole('button', { name: /Zaświadczenie o niezaleganiu w ZUS/ }).at(-1)!);
   expect(screen.getByRole('heading', { level: 1, name: 'Zaświadczenie o niezaleganiu w ZUS' })).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Pobierz PDF' }));
+  await user.click(screen.getByRole('button', { name: 'Zamów wyciąg' }));
   const page = screen.getByRole('article', { name: 'Strona 1' });
+  expect(screen.getByText('Wzór dokumentu · 1 strona')).toBeVisible();
   expect(page).toHaveTextContent('Płatnik nie ma zaległości');
   expect(page).toHaveTextContent('Jan Wiśniewski Usługi Transportowe');
   expect(JSON.parse(storage!.getItem(STORAGE_KEY)!).byPersona.jan.extracts.zus).toBe(now.toISOString());

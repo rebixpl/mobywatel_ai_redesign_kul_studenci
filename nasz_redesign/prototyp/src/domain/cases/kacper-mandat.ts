@@ -33,7 +33,7 @@ export const kacperMandat: CaseDef = {
     { id: 'ksiegowanie', label: 'Zaksięgowanie', short: 'Księgowanie', note: 'zwykle do 3 dni roboczych' },
     { id: 'zamkniety', label: 'Sprawa zamknięta', short: 'Zamknięty' },
   ],
-  stageAt: { before: 1, sent: 2, delivered: 3 },
+  stageAt: { before: 1, sent: 2, delivered: 4 },
   steps: [
     {
       id: 'potwierdzenie',
