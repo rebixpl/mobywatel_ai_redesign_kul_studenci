@@ -217,7 +217,7 @@ export function TodayScreen() {
   const nextDue = !decide && upcoming[0]?.dueInDays !== undefined ? upcoming[0] : undefined;
   const later = nextDue ? upcoming.slice(1) : upcoming;
   const upcomingLabel = nextDue ? 'Później' : later.length === 1 ? 'Najbliższy termin' : 'Najbliższe terminy';
-  // Stan w tle: pulsująca kropka, gdy urząd jeszcze działa; ptaszek, gdy już załatwione.
+  // Stan w tle: kropka, gdy urząd jeszcze działa; ptaszek, gdy już załatwione.
   const status = (text: string, done?: boolean) => <><i className={done ? 'n-st done' : 'n-st'} aria-hidden="true" />{text}</>;
   // Sprawę w tle też da się schować (jej id trafia do tej samej listy co pozycje).
   const showCaseInBackground = !decide && caseState && !personaState.hiddenItems.includes(def.id);
