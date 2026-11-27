@@ -45,3 +45,18 @@ test('przycisk kasy działa dopiero, gdy telefon pokazuje kod QR', async () => {
   await user.click(screen.getByRole('button', { name: 'Pokaż kod QR' }));
   expect(screen.getByRole('button', { name: 'Kasa skanuje kod' })).toBeEnabled();
 });
+
+test('kasa skanuje kod z odwróconej karty w Dokumentach', async () => {
+  const { user, container } = renderWithApp(<><Shell /><DemoPanel variant="side" /></>, { persona: 'marta' });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  const scan = screen.getByRole('button', { name: 'Kasa skanuje kod' });
+  const card = within(container.querySelector<HTMLElement>('.n-card.front')!);
+  expect(scan).toBeDisabled();
+  await user.click(card.getByText('Marta Kowalska'));
+  expect(scan).toBeEnabled();
+  await user.click(card.getByRole('button', { name: 'Wróć do dokumentu' }));
+  expect(scan).toBeDisabled();
+  await user.click(card.getByText('Marta Kowalska'));
+  await user.click(scan);
+  expect(screen.getByRole('dialog', { name: 'Sprawdzam, czy to Ty' })).toBeInTheDocument();
+});

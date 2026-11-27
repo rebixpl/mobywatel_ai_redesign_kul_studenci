@@ -44,7 +44,7 @@ function KioskDemo({ side, ids }: { side: boolean; ids: { kiosk: string; face: s
           onClick={() => kiosk.scan()}>
           <span className="tx">
             <b id={`${ids.kiosk}-l`}>Kasa skanuje kod</b>
-            <small id={ids.kiosk}>{ready || phase === 'checking' ? 'Telefon sam włączy aparat i sprawdzi twarz.' : 'Najpierw pokaż kod QR: zakładka Kod QR albo mDowód.'}</small>
+            <small id={ids.kiosk}>{ready || phase === 'checking' ? 'Telefon sam włączy aparat i sprawdzi twarz.' : 'Odwróć kartę w Dokumentach lub pokaż kod w zakładce Kod QR.'}</small>
           </span>
           <span className="demo-go" aria-hidden="true">Skanuj</span>
         </button>

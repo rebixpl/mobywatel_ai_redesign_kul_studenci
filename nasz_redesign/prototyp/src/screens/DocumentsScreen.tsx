@@ -3,6 +3,7 @@ import type { CSSProperties, MouseEvent, PointerEvent } from 'react';
 import { useT } from '../i18n/useT';
 import { fillTemplate } from '../lib/template';
 import { useApp } from '../state/AppProvider';
+import { useQrForKiosk } from '../state/kiosk';
 import { Avatar } from '../ui/Avatar';
 import { DOC_ICON, DocCard } from '../ui/DocCard';
 import { Plate, isPlate } from '../ui/Plate';
@@ -44,7 +45,7 @@ function CardCode({ seed, title, onBack }: { seed: number; title: string; onBack
 }
 
 export function DocumentsScreen() {
-  const { persona, personaState, now, state: { settings } } = useApp();
+  const { persona, personaState, now, state: { settings, nav: { sheet, stack } } } = useApp();
   const nav = useNav();
   const t = useT();
   const groups = docGroups(orderedDocs(persona.documents, personaState.docOrder));
@@ -55,6 +56,8 @@ export function DocumentsScreen() {
   const [flip, setFlip] = useState<{ id: string; on: boolean } | null>(null);
   const front = frontId === END ? undefined : docs.find((d) => d.id === frontId) ?? docs[0];
   const frontSlide = front?.id ?? END;
+  const showingCode = settings.docLayout === 'karuzela' && flip?.on === true && flip.id === frontSlide;
+  useQrForKiosk(showingCode && !sheet && stack.length === 0);
   // Po zmianie kolejności karuzela wraca na pierwszą kartę (inaczej stałaby na innej karcie niż ta „na wierzchu”).
   const orderKey = docs.map((d) => d.id).join();
   const lastOrder = useRef(orderKey);
