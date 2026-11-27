@@ -78,7 +78,7 @@
 
 /* ---------- kafel sprawy ---------- */
 .n-hero{position:relative;overflow:hidden;overflow:clip;margin:0 16px;border-radius:var(--r-hero);background:var(--h-bg);color:var(--h-fg);box-shadow:var(--h-sh);display:flex;flex-direction:column}
-.n-hmotif{position:absolute;right:-8px;top:-9px;width:106px;height:110px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;
+.n-hmotif{position:absolute;right:-8px;top:-9px;width:106px;height:110px;fill:none;stroke:#fff;stroke-width:3.6;stroke-linejoin:round;stroke-linecap:round;
   opacity:.21;transform:rotate(-8deg);pointer-events:none}
 .n-hero>*{position:relative}
 .n-htop{display:flex;flex-direction:column;gap:5px;padding:20px 20px 0}
