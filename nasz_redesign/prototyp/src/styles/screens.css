@@ -605,7 +605,8 @@
 .age-check.warn .age-mark{background:#C98A00}
 .age-check.alert .age-mark{background:var(--n-alert)}
 .age-status{min-height:2lh;max-width:32ch;font-size:var(--fs-15);font-weight:600;line-height:1.35}
-.age-check.ok .age-status{color:var(--n-ok)}
+.age-check.ok .age-mark{color:var(--n-on-ok)}
+.age-check.ok .age-status{color:var(--n-ok-text)}
 .age-check.alert .age-status{color:var(--n-alert)}
 .age-actions{display:grid;gap:8px;width:100%;margin-top:auto}
 @media (prefers-reduced-motion:reduce){.age-check,.age-ring::after,.demo-kiosk.checking .demo-kiosk-msg{animation:none}}
