@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import type { DocKind, DocumentDef, IconName } from '../domain/types';
 import { useT } from '../i18n/useT';
@@ -25,7 +25,7 @@ export function DocCard(p: {
   back?: ReactNode; flipped?: boolean;
   /** Nazwa karty inna niż nazwa dokumentu (np. „Moje pojazdy”). */
   title?: string;
-  doc: DocumentDef; front: boolean; onSelect?: () => void; onOpen?: () => void; children?: ReactNode; statusText?: string;
+  doc: DocumentDef; front: boolean; onSelect?: () => void; onOpen?: () => void; onHold?: () => void; children?: ReactNode; statusText?: string;
   /** Jasna karta na ekranie dokumentu (jak w mObywatelu); status jest tam w wierszu pod kartą. */
   face?: boolean;
 }) {
@@ -44,14 +44,46 @@ export function DocCard(p: {
   }
   const head = <span className="n-cname"><span className="n-ctitle">{title}</span></span>;
 
+  // Czas oceniamy dopiero przy puszczeniu: nawet po długiej pauzie można zacząć przewijać.
+  const press = useRef<{ id: number; x: number; y: number; start: number } | null>(null);
+  const release = useRef<'tap' | 'hold' | 'cancel'>('tap');
+  const cancelPress = () => {
+    press.current = null;
+    release.current = 'cancel';
+  };
+
   function openFromSurface(event: MouseEvent<HTMLDivElement>) {
     if (!(event.target instanceof Element) || event.target.closest('button, a')) return;
     if (event.currentTarget.ownerDocument.getSelection()?.isCollapsed === false) return;
+    if (event.detail && p.onHold) {
+      if (release.current === 'cancel') return;
+      if (release.current === 'hold') { p.onHold(); return; }
+    }
     p.onOpen?.();
   }
 
   return (
     <div className={`n-card ${p.front ? 'front' : 'back'}${p.face ? ' face' : ''}${p.flipped ? ' flipped' : p.flipped === false ? ' unflipped' : ''}`} data-kind={p.doc.kind} data-doc={p.doc.id}
+      onPointerDown={(e) => {
+        if (!p.front || !p.onHold) return;
+        cancelPress();
+        if (!e.isPrimary || e.button !== 0 || (e.target as Element).closest('button, a')) return;
+        press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, start: e.timeStamp };
+      }}
+      onPointerMove={(e) => {
+        const start = press.current;
+        if (start && start.id === e.pointerId && Math.hypot(e.clientX - start.x, e.clientY - start.y) >= 6) cancelPress();
+      }}
+      onPointerLeave={() => { if (press.current) cancelPress(); }} onPointerCancel={cancelPress}
+      onPointerUp={(e) => {
+        const start = press.current;
+        if (!start || start.id !== e.pointerId) return;
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6) {
+          release.current = e.timeStamp - start.start >= 500 ? 'hold' : 'tap';
+        }
+        press.current = null;
+      }}
+      onContextMenu={(e) => { if (press.current) e.preventDefault(); }}
       onClick={p.front ? (p.onOpen ? openFromSurface : undefined) : p.onSelect}>
       {p.face ? null : EDGE_LAYERS}
       {p.front

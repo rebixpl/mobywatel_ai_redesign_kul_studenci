@@ -177,6 +177,7 @@ export function DocumentsScreen() {
                   seed={Number(d.fields.map((f) => f.value).join('').replace(/\D/g, '').slice(-9)) || 1} />
               )}
               onSelect={() => goTo(d.id)}
+              onHold={many ? undefined : () => nav.push({ name: 'document', documentId: d.id })}
               // Dotknięcie karty odwraca ją na kod QR (pojazd nie ma kodu, więc otwiera szczegóły).
               onOpen={many ? undefined : () => (vehicle ? nav.push({ name: 'document', documentId: d.id }) : turn(d.id))}>
               {/* Hologram z orłem w rogu, jak na dokumencie; karta pojazdów go nie ma. */}
