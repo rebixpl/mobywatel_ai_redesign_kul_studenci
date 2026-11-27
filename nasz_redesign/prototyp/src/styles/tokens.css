@@ -91,8 +91,8 @@
   --n-on-pri:#0F1020; --n-press:#25283D; --n-field:#15172A; --n-search:#25283D; --n-ph:#9EA2BA;
   --n-off:#3A3D55; --n-off-fg:#7D8199; --n-off-on:#8C90AA; --n-chev:#6E7290; --n-rest:#2E3148; --n-dot:#4A4D66;
   --n-ring:#1C1E30; --n-toast:#F2F3FA; --n-toast-fg:#15172B;
-  --n-tab-ink:#E4E6F2; --n-tab-glow:rgba(0,0,0,.55); --n-lens-hi:rgba(255,255,255,.18);
-  --n-tab-selected:var(--h-sub); --n-tab-selected-bg:color-mix(in srgb,var(--h-btnfg) 28%,transparent);
+  --n-tab-ink:#E4E6F2; --n-tab-glow:rgba(0,0,0,.55); --n-lens-hi:rgba(255,205,223,.42);
+  --n-tab-selected:var(--h-sub); --n-tab-selected-bg:rgba(180,56,98,.54);
 }
 
 /* Wysoki kontrast (Zadanie 17): tekst co najmniej 7:1, bez szkła i gilosza. */
