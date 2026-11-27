@@ -210,8 +210,11 @@
 .inbox .n-grp-wrap:first-of-type .n-sec{padding-top:8px}
 .inbox .n-swipe-fg>.lt-card{flex:1;min-width:0}
 .inbox>.inbox-todo{margin-top:18px}
-.inbox-todo .n-grp{box-shadow:none}
-/* Tylko przesuwana warstwa zawiera kolor i nagłówek. Archiwizacja odsłania tło na całej wysokości. */
+.inbox-todo .n-grp{background:transparent;box-shadow:none;isolation:isolate}
+.inbox .n-swipe{background:color-mix(in srgb,var(--n-sf) 84%,var(--tint-burgundy-fg))}
+.inbox .n-swipe-bg{background:transparent;color:var(--tint-burgundy-fg)}
+.inbox li:first-child :is(.n-swipe-fg,.lt-card){border-top-left-radius:var(--r-card);border-top-right-radius:var(--r-card)}
+.inbox li:last-child :is(.n-swipe-fg,.lt-card){border-bottom-left-radius:var(--r-card);border-bottom-right-radius:var(--r-card)}
 .inbox-todo .n-swipe-fg{flex-direction:column;align-items:stretch;background:var(--h-bg);color:var(--h-fg)}
 .inbox-todo .n-swipe-fg:not(.drag):has(.lt-card:active){background:var(--h-bg)}
 .inbox-todo .lt{padding:14px 18px}
