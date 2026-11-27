@@ -238,6 +238,9 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .ai-orb{--ai-fill:#fff;background:radial-gradient(120% 120% at 30% 20%,#FF5A6E 0%,#C8102E 38%,#E8364F 72%,#FF6A4D 100%);
   box-shadow:0 12px 26px -10px rgba(200,16,46,.75),inset 0 1px 1px rgba(255,255,255,.45),inset 0 -6px 12px -6px rgba(90,10,20,.5)}
 .app[data-theme="dark"] .ai-orb{box-shadow:0 12px 26px -10px rgba(0,0,0,.8),0 0 22px -6px rgba(232,54,79,.6),inset 0 1px 1px rgba(255,255,255,.35),inset 0 -6px 12px -6px rgba(90,10,20,.5)}
+.n-fab.ai-orb{background:radial-gradient(120% 120% at 30% 20%,#aa4563,#87213f 38%,#65152f 72%,#54132a);
+  box-shadow:0 12px 26px -10px rgba(101,21,47,.55),inset 0 1px 1px rgba(255,255,255,.45)}
+.app[data-theme="dark"] .n-fab{box-shadow:0 10px 24px -10px #54132a,inset 0 1px 1px rgba(255,255,255,.4)}
 .app[data-contrast="on"] .ai-orb{background:#9B0015;box-shadow:0 0 0 2px var(--n-ink)}
 /* Buźka asystenta. Raz w sesji, po wejściu do aplikacji, wita się (mrugnięcie i uśmiech „^ ^”, 2,4 s).
    Bez pętli, która rozpraszałaby przy czytaniu terminów (WCAG 2.2.2): reszta ruchu to reakcja na kursor (niżej). Klasę .greet daje AssistantFace. */

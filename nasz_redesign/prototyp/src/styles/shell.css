@@ -77,6 +77,7 @@
   .sb .island::after{content:"";position:absolute;right:11px;top:50%;width:9px;height:9px;border-radius:50%;
     background:radial-gradient(circle at 35% 35%,#272B40,#101117 63%,#08090B);transform:translateY(-50%)}
   .sb-indicators{display:flex;align-items:center;gap:5px}
+  .sb-indicators>.ic{font-size:16px;stroke-width:2.5}
   .sb-signal{display:flex;align-items:flex-end;gap:2px}
   .sb-signal i{width:3px;border-radius:1px;background:currentColor}
   .sb-signal i:nth-child(1){height:4px}

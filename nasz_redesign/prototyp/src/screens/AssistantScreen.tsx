@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { activeGuideId, guideCaseId, guideIntro, isGuideAnswer, nextGuideMessage } from '../assistant/guide';
 import { DOC_SUGGESTIONS, matchRule, startCase, zusItem } from '../assistant/rules';
@@ -233,9 +233,20 @@ function Message({ m, stream, onGrow, onDone, onAction, onSource }: {
   );
 }
 
+function subscribeNetwork(change: () => void) {
+  window.addEventListener('online', change);
+  window.addEventListener('offline', change);
+  return () => {
+    window.removeEventListener('online', change);
+    window.removeEventListener('offline', change);
+  };
+}
+
 export function AssistantScreen(p: { context?: AssistantContext; ask?: string; start?: string }) {
   const { state, persona, personaState, dispatch, now } = useApp();
   const nav = useNav();
+  const online = useSyncExternalStore(subscribeNetwork, () => navigator.onLine);
+  const offline = state.settings.simulateOffline || !online;
   const openService = useOpenService();
   const [context, setContext] = useState(p.context);
   const [draft, setDraft] = useState('');
@@ -301,7 +312,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   /** `fresh`: rozmowa właśnie odłożona do historii, więc niedokończona odpowiedź w niej nie blokuje pytania. */
   const send = (raw: string, fresh = false) => {
     const text = clip(raw.trim());
-    if (!text || (waiting && !fresh)) return;
+    if (offline || !text || (waiting && !fresh)) return;
     followEnd.current = true;
     setFresh(null);
     dispatch({ type: 'chatAppend', message: { id: makeId(Math.random), role: 'user', text, at: now.toISOString() } });
@@ -323,7 +334,15 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
     }) ?? null;
     setDictating(Boolean(dictation.current));
   };
-  useEffect(() => () => dictation.current?.abort(), []);
+  useEffect(() => {
+    if (offline) {
+      setPanel(null);
+      dictation.current = null;
+      setDictating(false);
+      setFresh(null);
+    }
+    return () => dictation.current?.abort();
+  }, [offline]);
 
   // Arkusz: zjazd w dół, potem zdjęcie ze stosu (bez ruchu od razu).
   // Ref, nie stan: Escape trzyma pierwszą wersję `close`, a drugie naciśnięcie nie może zdjąć ekranu pod spodem.
@@ -379,13 +398,12 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
       if (exitTimer.current) clearTimeout(exitTimer.current);
       if (opener?.isConnected && !opener.closest('[inert]')) opener.focus({ preventScroll: true });
     };
-    // Celowo tylko przy wejściu na ekran.
   }, []);
 
   // Odpowiedź jako efekt ostatniej wiadomości: wyjście z ekranu albo wyczyszczenie rozmowy ją anuluje,
   // a pytanie, które zostało bez odpowiedzi, dostaje ją po powrocie.
   useEffect(() => {
-    if (!last || last.role !== 'user' || isGuideAnswer(last)) return;
+    if (offline || !last || last.role !== 'user' || isGuideAnswer(last)) return;
     const ctrl = new AbortController();
     const input = { persona, caseStates: personaState.cases, paid: personaState.paid, extracts: personaState.extracts, context, history: chat.slice(0, -1), text: last.text, now, lang: t.lang };
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -410,8 +428,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
       clearTimeout(timer);
       ctrl.abort();
     };
-    // Celowo tylko `last?.id`: odpowiadamy raz na każdą wiadomość, nie przy każdej zmianie stanu.
-  }, [last?.id]);
+  }, [last?.id, offline]);
 
   /** Sprawa gotowa do odpowiedzi w rozmowie: nowa się zaczyna, zakończona „nie” wraca. */
   const openCase = (caseId: string) => {
@@ -434,7 +451,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   const started = useRef(false);
   useEffect(() => {
     const def = p.start ? CASES[p.start] : undefined;
-    if (!def || def.personaId !== persona.id || started.current) return;
+    if (offline || !def || def.personaId !== persona.id || started.current) return;
     started.current = true;
     const at = now.toISOString();
     // Ta sama sprawa prowadzona już w bieżącej rozmowie: zostaje w niej.
@@ -447,26 +464,24 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
       text: guideIntro(def, opened, persona, now, t.lang), agent: { kind: 'intro', caseId: def.id },
     } });
     if (archived) setUndo({ id: archived, back: false });
-    // Celowo tylko przy wejściu na ekran.
-  }, []);
+  }, [offline]);
 
   // Kolejny krok albo karta zgody, gdy stan sprawy albo rozmowa tego wymaga.
   useEffect(() => {
-    if (!guidedDef || !guidedState) return;
+    if (offline || !guidedDef || !guidedState) return;
     const next = nextGuideMessage(guidedDef, guidedState, chat, now, t.lang);
     if (next) dispatch({ type: 'chatAppend', message: { id: next.id, role: 'assistant', text: next.text, at: now.toISOString(), agent: next.agent } });
-  }, [chat, guidedState, guidedDef]);
+  }, [chat, guidedState, guidedDef, offline]);
 
   // Pytanie przekazane z innego ekranu (np. z wyszukiwarki Usług) wysyłamy raz.
   useEffect(() => {
-    if (p.ask && !asked.current) {
+    if (!offline && p.ask && !asked.current) {
       asked.current = true;
       const archived = startFresh();
       send(p.ask, archived !== null);
       if (archived) setUndo({ id: archived, back: false });
     }
-    // Celowo tylko przy wejściu na ekran.
-  }, []);
+  }, [offline]);
 
   // Początek ostatniej wymiany: pytanie człowieka (też odpowiedź przyciskiem), a gdy agent zaczął sam, jego pierwsza wiadomość.
   let lastAsk = -1;
@@ -546,7 +561,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
       <NavBar
         title={t('Asystent AI')}
         onClose={close}
-        trailing={<>
+        trailing={offline ? undefined : <>
           {personaState.chats.length ? (
             <button type="button" className="n-circ glass chat-btn" aria-label={t('Historia rozmów')} onClick={() => setPanel('history')}>
               <Icon name="chatHistory" />
@@ -559,6 +574,13 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
           ) : null}
         </>}
       />
+      {offline ? (
+        <div className="empty-state centered-empty" role="status">
+          <Icon name="wifiOff" />
+          <h2>{t('Brak połączenia')}</h2>
+          <p>{t('Połącz się z internetem, aby korzystać z asystenta.')}</p>
+        </div>
+      ) : <>
       <div className="assistant-scroll" ref={scrollRef} onScroll={({ currentTarget }) => {
         const { scrollHeight, scrollTop, clientHeight } = currentTarget;
         // Widok stoi tam, gdzie go postawiliśmy (albo na dnie): dalej idzie za odpowiedzią; przewinięty ręcznie zostaje.
@@ -693,6 +715,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
           </Group>
         </Sheet>
       ) : null}
+      </>}
     </div>
     </div>
   );

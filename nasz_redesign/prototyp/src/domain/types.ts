@@ -3,7 +3,7 @@ export type Tone = 'ok' | 'warn' | 'alert';
 export type IconName = 'back' | 'archive' | 'trash' | 'chev' | 'check' | 'vol' | 'mail' | 'reply' | 'info' | 'cal' | 'cards' | 'grid'
   | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'frame' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send'
   | 'lock' | 'userlock' | 'usercheck' | 'globe' | 'passport' | 'house' | 'gauge' | 'wheel' | 'crash' | 'pill' | 'heart'
-  | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history' | 'chatNew' | 'letterAsk' | 'deadline' | 'steps' | 'points' | 'insurance' | 'inspection' | 'valid' | 'renew' | 'discount' | 'pay' | 'lost' | 'sms' | 'question' | 'chatHistory' | 'tips' | 'mic' | 'voice' | 'micOff' | 'stop'
+  | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history' | 'chatNew' | 'letterAsk' | 'deadline' | 'steps' | 'points' | 'insurance' | 'inspection' | 'valid' | 'renew' | 'discount' | 'pay' | 'lost' | 'sms' | 'question' | 'chatHistory' | 'tips' | 'mic' | 'voice' | 'wifiOff' | 'micOff' | 'stop'
   | 'fingerprint' | 'bell' | 'key' | 'activity' | 'lifebuoy' | 'power' | 'logout'
   | 'db' | 'extract' | 'train' | 'tree' | 'ticket' | 'stroller' | 'spark'
   | 'copy' | 'up' | 'down' | 'phone' | 'bang' | 'reorder' | 'docAdd' | 'plus';

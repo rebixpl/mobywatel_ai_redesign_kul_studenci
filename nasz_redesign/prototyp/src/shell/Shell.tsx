@@ -5,7 +5,7 @@ import { translate } from '../i18n';
 import { PhoneFrame } from './PhoneFrame';
 import { AgeCheck } from './AgeCheck';
 import { useKiosk } from '../state/kiosk';
-import { IconSprite } from '../ui/Icon';
+import { Icon, IconSprite } from '../ui/Icon';
 import { TAB_ORDER, TabBar } from '../ui/TabBar';
 import { AskBar, askTarget } from '../ui/AskBar';
 import { useT } from '../i18n/useT';
@@ -25,7 +25,7 @@ const TOAST_MS = 4000;
 /** Ostatnia zmiana widoku, dla animacji przejść (`.app[data-nav]`). */
 type NavChange = 'push' | 'pop' | 'tab' | 'none';
 
-function StatusBar({ now }: { now: Date }) {
+function StatusBar({ now, offline }: { now: Date; offline: boolean }) {
   const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
   return (
     <div className="sb" aria-hidden="true">
@@ -33,7 +33,7 @@ function StatusBar({ now }: { now: Date }) {
       <span className="island" />
       <span className="sb-indicators">
         <span className="sb-signal"><i /><i /><i /><i /></span>
-        <span className="sb-wifi" />
+        {offline ? <Icon name="wifiOff" /> : <span className="sb-wifi" />}
         <span className="batt" />
       </span>
     </div>
@@ -131,7 +131,7 @@ export function Shell({ children }: { children?: ReactNode }) {
       <PhoneFrame>
         <div className={`app${showTabs ? ' has-tabs' : ''}${ask ? ' has-ask' : ''}`} ref={appRef} data-nav={view.nav} data-dir={view.dir}
           data-contrast={contrast ? 'on' : 'off'} data-large={largeText ? 'on' : 'off'} data-theme={dark ? 'dark' : 'light'}>
-          <StatusBar now={now} />
+          <StatusBar now={now} offline={simulateOffline} />
           {/* Poza paskiem stanu, bo ten widać tylko w ramce na komputerze. */}
           {simulateOffline ? <p className="offline-ind">{translate(lang, 'Brak połączenia')}</p> : null}
           <main className="app-body" tabIndex={-1} ref={mainRef} key={children ? undefined : key} {...inert}>

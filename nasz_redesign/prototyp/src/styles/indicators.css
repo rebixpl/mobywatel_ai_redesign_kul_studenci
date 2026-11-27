@@ -1,6 +1,11 @@
 /* Znacznik symulowanego braku połączenia (Shell): spokojny, w telefonie na każdym ekranie.
    Kontrast tekstu: #5A4200 na #FFF4D1 ok. 8,7:1; w wysokim kontraście #000 na #FFE600. */
-.offline-ind{flex:none;align-self:center;margin:4px 16px 6px;padding:3px 12px;border-radius:var(--r-pill);
+.offline-ind{position:absolute;z-index:32;left:50%;bottom:env(safe-area-inset-bottom,0px);transform:translateX(-50%);
+  pointer-events:none;width:max-content;max-width:95%;margin:0;padding:3px 12px;border-radius:var(--r-pill);
   background:var(--n-warnbg);color:var(--n-warnfg);box-shadow:inset 0 0 0 1px var(--n-warnline);
   font-size:var(--fs-11);font-weight:600;line-height:1.35;text-align:center}
 .app[data-contrast="on"] .offline-ind{box-shadow:inset 0 0 0 2px var(--n-warnline)}
+.app:has(.assistant .centered-empty)>.offline-ind{display:none}
+@media (min-width:900px) and (min-height:620px){
+  .offline-ind{clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden}
+}

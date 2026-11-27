@@ -98,6 +98,7 @@ const PATHS: Record<IconName, string> = {
   question: `<path d="M20.1 11.6c0 4.2-3.6 7.2-8.1 7.2-1.1 0-2.2-.2-3.2-.5L4.6 20l.9-4.1a6.6 6.6 0 0 1-1.6-4.3c0-4.1 3.6-7.2 8.1-7.2s8.1 3.1 8.1 7.2z"${F}/><path d="M9.7 9.1c.5-2.2 4.9-2.3 4.9.4 0 1.9-2.6 1.9-2.6 3.7"/><circle cx="12" cy="15.8" r="1"${DOT}/>`,
   mic: `<rect x="9" y="4" width="6" height="10.5" rx="3"${F}/><path d="M6 10.5v1a6 6 0 0 0 12 0v-1M12 17.5v2.5M9 20h6"/>`,
   voice: `<path d="M4.5 10.5v3M8.25 7.5v9M12 4.5v15M15.75 6.5v11M19.5 10v4"/>`,
+  wifiOff: `<path d="M3 3l18 18M2 8a17 17 0 0 1 3-1.8M10 4.2A17 17 0 0 1 22 8M5.5 12a10 10 0 0 1 4-2M15 10a10 10 0 0 1 3.5 2M9 16a5 5 0 0 1 5-1"/><circle cx="12" cy="19" r="1.3"${DOT}/>`,
   micOff: `<rect x="9" y="4" width="6" height="10.5" rx="3"${F}/><path d="M6 10.5v1a6 6 0 0 0 12 0v-1M12 17.5v2.5M9 20h6M4 4l16 16"/>`,
   stop: `<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"${F}/>`,
   // Odcisk palca, klucz i historia: wg Phosphor „fingerprint” i Lucide „key-round”/„history”, przerysowane w naszym kroju (Codex gpt-6.2-astra).

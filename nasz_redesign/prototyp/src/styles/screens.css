@@ -226,12 +226,12 @@
 .inbox-todo .lt-due .warm{color:var(--h-due)}
 .inbox-todo .lt-due .hot{color:var(--h-fg);text-decoration:underline}
 .inbox li+li .n-swipe::before{content:"";position:absolute;z-index:2;left:16px;right:16px;top:0;height:1px;background:var(--n-line)}
-.inbox-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 32px;text-align:center;color:var(--n-mut);font-size:var(--fs-13);line-height:1.4}
-.inbox-empty .ic{font-size:48px;stroke-width:1.5}
-.archive-empty{flex:1;justify-content:center;gap:8px;padding:32px 24px clamp(48px,12vh,108px)}
-.archive-empty>.ic{font-size:76px;margin-bottom:12px;color:var(--tint-burgundy-fg)}
-.archive-empty h2{color:var(--n-ink);font-size:var(--fs-19);font-weight:650;letter-spacing:-.025em}
-.archive-empty p{max-width:32ch;text-wrap:balance}
+.empty-state{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 32px;text-align:center;color:var(--n-mut);font-size:var(--fs-13);line-height:1.4}
+.empty-state .ic{font-size:48px;stroke-width:1.5}
+.centered-empty{flex:1;justify-content:center;gap:8px;padding:32px 24px clamp(48px,12vh,108px)}
+.centered-empty>.ic{font-size:76px;margin-bottom:12px;color:var(--tint-burgundy-fg)}
+.centered-empty h2{color:var(--n-ink);font-size:var(--fs-19);font-weight:650;letter-spacing:-.025em}
+.centered-empty p{max-width:32ch;text-wrap:balance}
 .letter-archive{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:center;min-height:44px;margin-top:4px}
 .letter-archive .ic{font-size:18px}
 .inbox li+li .n-r::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--n-line)}
@@ -591,7 +591,7 @@
 .chat-plan-h{margin-top:2px;font-size:var(--fs-11);font-weight:650;color:var(--n-mut)}
 .chat-have,.chat-need{display:flex;flex-direction:column;gap:10px}
 .chat-have li{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px}
-.chat-have .ic,.chat-need .ic{grid-row:1 / span 2;width:20px;height:20px;border-radius:50%;padding:3px;background:var(--tint-green-bg);color:var(--tint-green-fg)}
+.chat-have .ic,.chat-need .ic{grid-row:1 / span 2;width:20px;height:20px;border-radius:50%;padding:2px;stroke-width:2.8;background:var(--n-ok);color:var(--n-on-ok)}
 .chat-have small{font-size:var(--fs-11);color:var(--n-mut)}
 .chat-have li>span{grid-column:2;font-size:var(--fs-12)}
 .chat-have i{font-style:normal;color:var(--n-mut)}
@@ -599,7 +599,7 @@
 /* Numer kroku, nie kółko: puste kółko wyglądało jak pole wyboru do kliknięcia. */
 .chat-need{counter-reset:q}
 .chat-need li{counter-increment:q}
-.chat-need li>i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--n-rest);color:var(--n-mut);
+.chat-need li>i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--n-rest) 60%,var(--n-bg));color:var(--n-mut);
   font-style:normal;font-size:var(--fs-10);font-weight:700;font-variant-numeric:tabular-nums}
 .chat-need li>i::before{content:counter(q)}
 .chat-need li.now>i{background:var(--n-pri);color:var(--n-on-pri)}

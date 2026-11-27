@@ -86,7 +86,7 @@ export function InboxScreen({ archive = false }: { archive?: boolean }) {
       ) : null}
       {rest.length > 0 ? <Group label={todo.length > 0 ? t('Pozostałe pisma') : undefined}>{list(rest)}</Group> : null}
       {letters.length === 0 ? (
-        <div className={archive ? 'inbox-empty archive-empty' : 'inbox-empty'}>
+        <div className={archive ? 'empty-state centered-empty' : 'empty-state'}>
           <Icon name="archive" />
           {archive ? <>
             <h2>{t('Archiwum jest puste')}</h2>

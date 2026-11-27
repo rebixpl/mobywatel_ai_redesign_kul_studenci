@@ -64,27 +64,16 @@ test('po przeładowaniu rozmowa wraca do tego samego kroku z aktywnym dymkiem', 
   expect(document.querySelector('.chat-step')!.closest('.chat-msg')).toHaveTextContent(jan.steps[1]!.question.slice(0, 20));
 });
 
-test('bez połączenia karta pokazuje ponowienie; po powrocie sieci wysyła', async () => {
+test('utrata sieci blokuje otwartą sprawę, a po powrocie zachowuje kartę do zatwierdzenia', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
   openGuide(jan.id);
   await answerSteps(user, jan.id, jan.steps.length);
   act(() => setSettingForTest('simulateOffline', true));
-  vi.useFakeTimers();
-  try {
-    await holdConfirm();
-    const card = screen.getByRole('group', { name: /Gotowe do/ });
-    expect(card).toHaveTextContent('Nie wiemy, czy dotarło.');
-    act(() => setSettingForTest('simulateOffline', false));
-    const { fireEvent } = await import('@testing-library/react');
-    fireEvent.click(within(card).getByRole('button', { name: 'Sprawdź status' }));
-    await act(async () => { vi.advanceTimersByTime(1000); });
-    expect(card).toHaveTextContent('Wysyłka nie dotarła do urzędu. Możesz wysłać ponownie.');
-    await holdConfirm();
-    expect(card).toHaveTextContent(/JPK|VAT|wysłan/i);
-    expect(within(card).getByRole('button', { name: 'Otwórz sprawę' })).toBeInTheDocument();
-  } finally {
-    vi.useRealTimers();
-  }
+  expect(screen.getByText('Połącz się z internetem, aby korzystać z asystenta.')).toBeInTheDocument();
+  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.queryByRole('group', { name: /Gotowe do/ })).toBeNull();
+  act(() => setSettingForTest('simulateOffline', false));
+  expect(screen.getByRole('group', { name: /Gotowe do/ })).toBeInTheDocument();
 });
 
 test('po angielsku wstęp jest przetłumaczony, a pytanie sprawy zostaje po polsku', () => {
@@ -214,42 +203,15 @@ test('po angielsku podpowiedź w pustym czacie zaczyna sprawę', async () => {
   expect(await log().findByText(/I will prepare it for you/, undefined, { timeout: 3000 })).toBeInTheDocument();
 });
 
-test('„Sprawdź status” bez sieci mówi, że nadal nie ma połączenia', async () => {
-  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
+test('wejście ze sprawy bez sieci nie rozpoczyna rozmowy do odzyskania połączenia', () => {
+  renderWithApp(<Shell />, { persona: 'jan', now });
+  act(() => setSettingForTest('simulateOffline', true));
   openGuide(jan.id);
-  await answerSteps(user, jan.id, jan.steps.length);
-  act(() => setSettingForTest('simulateOffline', true));
-  vi.useFakeTimers();
-  try {
-    await holdConfirm();
-    const card = screen.getByRole('group', { name: /Gotowe do/ });
-    const { fireEvent } = await import('@testing-library/react');
-    fireEvent.click(within(card).getByRole('button', { name: 'Sprawdź status' }));
-    expect(card).toHaveTextContent('Sprawdzanie…');
-    await act(async () => { vi.advanceTimersByTime(1000); });
-    expect(card).toHaveTextContent('Nadal brak połączenia. Spróbuj za chwilę.');
-  } finally {
-    vi.useRealTimers();
-  }
-});
-
-test('składka ZUS bez sieci: nic nie zapłacone, przytrzymanie wraca, po powrocie sieci płaci', async () => {
-  const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
-  await ask(user, 'Zapłać składkę ZUS');
-  const card = await screen.findByRole('group', { name: 'Gotowe do zapłaty' }, { timeout: 3000 });
-  act(() => setSettingForTest('simulateOffline', true));
-  vi.useFakeTimers();
-  try {
-    await holdConfirm();
-    expect(card).not.toHaveTextContent('Zapłacone');
-    expect(card).toHaveTextContent('Brak połączenia. Przelew nie wyszedł, pieniądze są na Twoim koncie.');
-    expect(card.querySelector('.hold-btn')).not.toBeNull();
-    act(() => setSettingForTest('simulateOffline', false));
-    await holdConfirm();
-    expect(card).toHaveTextContent('Zapłacone');
-  } finally {
-    vi.useRealTimers();
-  }
+  expect(screen.queryByRole('log')).toBeNull();
+  expect(activeSteps()).toHaveLength(0);
+  act(() => setSettingForTest('simulateOffline', false));
+  expect(activeSteps()).toHaveLength(1);
+  expect(log().getAllByText(/Przygotuję to za Ciebie/)).toHaveLength(1);
 });
 
 test('po odpowiedzi w rozmowie fokus przechodzi na nowy dymek, nie na początek strony', async () => {
