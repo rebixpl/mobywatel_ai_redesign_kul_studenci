@@ -437,7 +437,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* Dodaj: niski przerywany wiersz z giloszką, miejsce na kolejną kartę; ikona bez tła jak w wierszach list.
    Ramka 2 px: w skalowanej ramce telefonu 1,5 px na ułamkowej pozycji wychodziło bledsze na jednej krawędzi. */
 .n-tail-add{position:relative;overflow:hidden;flex:none;display:flex;align-items:center;gap:6px;min-height:72px;padding:0 18px;border-radius:var(--r-doc);
-  border:2px dashed color-mix(in srgb,var(--n-pri) 38%,transparent);color:var(--n-ink);text-align:left}
+  border:2px dashed color-mix(in srgb,var(--tint-burgundy-fg) 55%,transparent);color:var(--n-ink);text-align:left}
 .n-tail-add::before{content:"";position:absolute;inset:0;background:var(--n-pri);opacity:.08;-webkit-mask:var(--tx-contour) center/cover no-repeat;mask:var(--tx-contour) center/cover no-repeat;pointer-events:none}
 .n-tail-add>*{position:relative}
 .n-tail-add>.ic{font-size:24px;color:var(--tint-burgundy-fg)}
