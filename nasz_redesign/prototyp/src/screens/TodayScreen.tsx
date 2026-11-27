@@ -111,7 +111,7 @@ function HeroTile({ caseId }: { caseId: string }) {
           </button>
           <div className={open ? 'n-hlist open' : 'n-hlist'} id={listId}>
             <ol lang="pl">
-              {def.steps.map((st) => <li key={st.id} className={state.answers[st.id] ? 'done' : undefined}>{t(st.question)}</li>)}
+              {def.steps.map((st) => <li key={st.id} className={state.answers[st.id] ? 'done' : undefined}>{t(st.previewQuestion ?? st.question)}</li>)}
             </ol>
           </div>
         </>) : !guided ? (

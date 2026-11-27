@@ -120,9 +120,10 @@
 .n-hdots i.on .ic{stroke-width:3}
 .n-hlist{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows 300ms var(--ease-out),visibility 0s 300ms}
 .n-hlist.open{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
-.n-hlist>ol{overflow:hidden;margin:0;padding:8px 6px 0 26px;font-size:var(--fs-12);line-height:1.45;color:var(--h-fg)}
+.n-hlist>ol{overflow:hidden;list-style:decimal;margin:0;padding:8px 6px 16px 1.65em;font-size:var(--fs-12);line-height:1.45;color:var(--h-fg)}
 .n-hlist:not(.open)>ol{padding-block:0}
-.n-hlist li+li{margin-top:5px}
+.n-hlist li::marker{color:var(--h-sub);font-weight:600}
+.n-hlist li+li{margin-top:8px}
 .n-hlist li.done{opacity:.65;text-decoration:line-through;text-decoration-thickness:1px}
 /* Po wysłaniu: etapy sprawy w jednej linii, bieżący pulsuje. */
 .n-hpath{display:flex;list-style:none;margin:14px 0 0;padding:12px 6px 10px;border-radius:14px;background:rgba(0,0,0,.18)}

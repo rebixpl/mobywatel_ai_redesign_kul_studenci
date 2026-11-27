@@ -96,7 +96,7 @@ export type Answer =
   | { kind: 'upload'; fileName: string };
 export type Answers = Record<string, Answer>;
 
-interface StepBase { id: string; question: string; why: string }
+interface StepBase { id: string; question: string; previewQuestion?: string; why: string }
 export interface ConfirmStep extends StepBase {
   kind: 'confirm'; facts: Field[]; yes: string; no: string;
   exit: { title: string; body: string };
