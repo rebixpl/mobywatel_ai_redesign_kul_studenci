@@ -108,9 +108,8 @@ test('bez sprawy do decyzji najbliższy termin jest jedną dużą kartą, reszta
   expect(within(later).queryByText(/OC Toyoty/)).not.toBeInTheDocument();
   expect(within(later).getByText(/Podatek od nieruchomości/)).toBeInTheDocument();
   const quiet = screen.getByRole('group', { name: 'Nie musisz nic robić' });
-  // Drugi plan: ikona w cichym kafelku i stan w podpisie (pulsująca kropka, bo ZUS jeszcze rozpatruje).
   expect(quiet.querySelector('.n-ic')).not.toBeNull();
-  expect(quiet.querySelector('.n-st:not(.done)')).not.toBeNull();
+  expect(within(quiet).getByText('ZUS rozpatruje').childElementCount).toBe(0);
   await user.click(next);
   expect(screen.getByRole('dialog', { name: 'Kończy się OC Toyoty Corolli' })).toBeInTheDocument();
 });
