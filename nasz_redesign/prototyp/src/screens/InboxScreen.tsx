@@ -85,9 +85,12 @@ export function InboxScreen({ archive = false }: { archive?: boolean }) {
       ) : null}
       {rest.length > 0 ? <Group label={todo.length > 0 ? t('Pozostałe pisma') : undefined}>{list(rest)}</Group> : null}
       {letters.length === 0 ? (
-        <div className="inbox-empty">
+        <div className={archive ? 'inbox-empty archive-empty' : 'inbox-empty'}>
           <Icon name="archive" />
-          <p>{t(archive ? 'Archiwum jest puste. Przesuń pismo w lewo, żeby je tu odłożyć.' : 'Wszystkie pisma są w Archiwum.')}</p>
+          {archive ? <>
+            <h2>{t('Archiwum jest puste')}</h2>
+            <p>{t('W Skrzynce przesuń pismo w lewo, aby je tutaj przenieść.')}</p>
+          </> : <p>{t('Wszystkie pisma są w Archiwum.')}</p>}
         </div>
       ) : null}
       {undo.bar}
