@@ -15,11 +15,6 @@
   .app[data-large="on"] .today-deadlines .n-ract::after{inset:0}
 }
 
-/* Wejście zakładki: bloki pod dużym tytułem wchodzą falą, 30 ms na blok, najwyżej 8 kroków.
-   Tylko przy zmianie zakładki; data-nav zmienia się wtedy razem z nowym .app-body, więc nic nie startuje drugi raz. */
-.app[data-nav="tab"] .screen>.n-ltw~*{animation:rise var(--dur-in) var(--ease-out) backwards;animation-delay:calc(var(--i,0)*30ms)}
-.screen>:nth-child(4){--i:1} .screen>:nth-child(5){--i:2} .screen>:nth-child(6){--i:3} .screen>:nth-child(7){--i:4}
-.screen>:nth-child(8){--i:5} .screen>:nth-child(9){--i:6} .screen>:nth-child(n+10){--i:7}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* arkusze */

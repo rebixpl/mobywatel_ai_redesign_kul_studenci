@@ -57,10 +57,10 @@
   --fs-19:calc(23px*var(--ts)); --fs-22:calc(27px*var(--ts)); --fs-28:calc(33px*var(--ts));
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
   /* ruch „Snap”: szybko i rzeczowo. Wejścia ease-out, przesunięcia ease-in-out, wyjścia ease-in (krótsze o ~20%).
-     Nacisk 100 ms, kolor 150 ms, ekran 200 ms w / 160 ms z powrotem, arkusz 250 / 200, zakładka 100. */
+     Nacisk 100 ms, kolor 150 ms, ekran 200 ms w / 160 ms z powrotem, arkusz 250 / 200, zakładka 260. */
   --ease-out:cubic-bezier(.2,.8,.2,1); --ease-in-out:cubic-bezier(.45,0,.25,1); --ease-in:cubic-bezier(.4,0,1,1);
   --ease-std:cubic-bezier(.2,0,0,1);
-  --dur-press:100ms; --dur-fast:150ms; --dur-in:200ms; --dur-out:160ms; --dur-tab:200ms; --dur-sheet-in:250ms; --dur-sheet-out:200ms;
+  --dur-press:100ms; --dur-fast:150ms; --dur-in:200ms; --dur-out:160ms; --dur-tab:260ms; --dur-sheet-in:250ms; --dur-sheet-out:200ms;
   /* Stos kart: sprężyna bez odbicia (jak w iOS); bez linear() zwykła krzywa. */
   --dur-stack:560ms; --ease-stack:cubic-bezier(.2,.8,.2,1);
 }

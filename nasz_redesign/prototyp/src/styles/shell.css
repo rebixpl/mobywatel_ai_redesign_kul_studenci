@@ -34,14 +34,14 @@
 .app.has-tabs::after,.app.has-ask::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(110px + var(--bar-bottom));
   z-index:19;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--n-bg) 80%,transparent) 55%)}
 
-/* Zmiana ekranu (data-nav ustawia Shell, .app-body montuje się od nowa przy każdym widoku):
-   nowy ekran wjeżdża z prawej, powrót z lewej (krócej), zakładka wsuwa się o 16 px z kierunku, w którym leży na pasku. */
 .app[data-nav="push"]>.app-body{animation:screen-push var(--dur-in) var(--ease-std)}
 .app[data-nav="pop"]>.app-body{animation:screen-pop var(--dur-out) var(--ease-std)}
-.app[data-nav="tab"]>.app-body{animation:tab-next var(--dur-tab) var(--ease-out)}
-.app[data-nav="tab"][data-dir="prev"]>.app-body{animation-name:tab-prev}
-@keyframes tab-next{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
-@keyframes tab-prev{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+.app[data-nav="tab"]>.app-body{--tab-offset:24px;transform-origin:50% 30%;animation:tab-enter var(--dur-tab) var(--ease-out)}
+.app[data-nav="tab"][data-dir="prev"]>.app-body{--tab-offset:-24px}
+@keyframes tab-enter{
+  from{opacity:.45;transform:translateX(var(--tab-offset)) scale(.985)}
+  to{opacity:1;transform:none}
+}
 @keyframes screen-push{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 @keyframes screen-pop{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
 
