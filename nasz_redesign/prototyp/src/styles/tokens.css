@@ -45,7 +45,7 @@
   --n-off:#C9CBDB; --n-off-fg:#9A9DB4; --n-off-on:#FFFFFF; --n-chev:#A3A6BC; --n-rest:#D9DBE8; --n-dot:#C5C8DA;
   --n-ring:#FFFFFF; --n-toast:#15172B; --n-toast-fg:#FFFFFF;
   --n-tab-ink:#2A2D4A; --n-tab-glow:rgba(255,255,255,.85); --n-lens-hi:rgba(255,255,255,.95);
-  --n-tab-selected:var(--h-btnfg); --n-tab-selected-bg:color-mix(in srgb,var(--h-btnfg) 10%,transparent);
+  --tint-burgundy-fg:var(--h-btnfg); --n-tab-selected-bg:color-mix(in srgb,var(--h-btnfg) 10%,transparent);
   --r-card:20px; --r-hero:24px; --r-doc:20px; --r-pill:99px; --r-btn:var(--r-pill);
   /* przyciski: jedna rodzina, pigułka 52 (pełna szerokość) i 44 (w wierszu, na kaflu, na karcie) */
   --btn-h:52px; --btn-h-s:44px;
@@ -92,7 +92,7 @@
   --n-off:#3A3D55; --n-off-fg:#7D8199; --n-off-on:#8C90AA; --n-chev:#6E7290; --n-rest:#2E3148; --n-dot:#4A4D66;
   --n-ring:#1C1E30; --n-toast:#F2F3FA; --n-toast-fg:#15172B;
   --n-tab-ink:#E4E6F2; --n-tab-glow:rgba(0,0,0,.55); --n-lens-hi:rgba(255,205,223,.42);
-  --n-tab-selected:var(--h-sub); --n-tab-selected-bg:rgba(180,56,98,.54);
+  --tint-burgundy-fg:var(--h-sub); --n-tab-selected-bg:rgba(180,56,98,.54);
 }
 
 /* Wysoki kontrast (Zadanie 17): tekst co najmniej 7:1, bez szkła i gilosza. */
@@ -102,7 +102,7 @@
   --n-pri:#9B0015; --n-tint:#FFFFFF; --n-tint-btn:#FFFFFF; --n-ok:#005A2B; --n-alert:#A30018;
   --n-warnbg:#FFE600; --n-warnline:#000000; --n-warnfg:#000000; --n-infobg:#FFFFFF; --n-infoline:#000000;
   --h-bg:#9B0015; --h-sub:#FFFFFF; --h-note:#FFE600; --h-due:#FFE600; --h-step:#FFFFFF; --h-rest:rgba(255,255,255,.45); --h-sh:none;
-  --h-btnfg:#9B0015;
+  --h-btnfg:#9B0015; --tint-burgundy-fg:var(--h-btnfg);
   --doc-mdowod:#9B0015; --doc-prawo-jazdy:#5B1FA8; --doc-kdr:#3A1E9E; --doc-pojazd:#7A3A00; --doc-legitymacja:#00574B;
   --tint-violet-bg:#FFFFFF; --tint-violet-fg:#4A0FB0; --tint-blue-bg:#FFFFFF; --tint-blue-fg:#0A1AB8;
   --tint-green-bg:#FFFFFF; --tint-green-fg:#005A2B; --tint-red-bg:#FFFFFF; --tint-red-fg:#A30018;

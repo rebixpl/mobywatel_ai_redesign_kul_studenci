@@ -202,6 +202,7 @@
 .n-ic.violet{color:var(--tint-violet-fg)}
 .n-ic.blue{color:var(--tint-blue-fg)}
 .n-ic.green{color:var(--tint-green-fg)}
+.n-ic.burgundy{color:var(--tint-burgundy-fg)}
 .n-ic.red{color:var(--tint-red-fg)}
 .n-ic.amber{color:var(--tint-amber-fg)}
 .n-ic.teal{color:var(--tint-teal-fg)}
@@ -221,7 +222,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-cap button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n-cap .ic{font-size:23px}
 /* zaznaczona zakładka: szklana kropla w szkle paska */
-.n-cap .on{color:var(--n-tab-selected)}
+.n-cap .on{color:var(--tint-burgundy-fg)}
 /* Kropla zaznaczenia (TabBar mierzy przycisk): jedna, przesuwa się między zakładkami ease-in-out 200 ms,
    w drodze lekko się rozciąga. Kolumna daje napisowi luz, kropla jest 4 px od krawędzi paska (1 px poza przyciskiem). */
 .n-cap-lens{position:absolute;top:4px;bottom:4px;left:0;width:var(--lw);transform:translateX(var(--lx));pointer-events:none}

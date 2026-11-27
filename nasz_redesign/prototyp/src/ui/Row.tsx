@@ -6,7 +6,7 @@ import { Icon } from './Icon';
 export const toneClass = (tone?: Tone) => (tone === 'alert' ? 'hot' : tone === 'warn' ? 'warm' : undefined);
 
 export function Row(p: {
-  icon?: { name: IconName; tint: Tint };
+  icon?: { name: IconName; tint: Tint | 'burgundy' };
   /** Własny element na początku wiersza (np. flaga) zamiast ikony. */
   lead?: ReactNode;
   title: string;
