@@ -36,6 +36,7 @@ test('pojedyncze przypomnienie ma nagłówek „Najbliższy termin”', () => {
 
 test('pozycja z Dziś otwiera szczegóły: termin, opis, a źródła cicho na dole; ukrycie usuwa pozycję', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  expect(screen.queryByRole('button', { name: 'Pokaż auto' })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: /Kończy się OC Toyoty Corolli/ }));
   const dialog = screen.getByRole('dialog', { name: 'Kończy się OC Toyoty Corolli' });
   expect(within(dialog).getByText('Termin')).toBeInTheDocument();
@@ -162,17 +163,13 @@ test('w „Nie musisz nic robić” czas mówi, od kiedy trwa stan („ZUS rozpa
   expect(row).not.toHaveTextContent('dni temu');
 });
 
-test('przycisk w wierszu robi rzecz od razu: Jan płaci ZUS w asystencie, Marta otwiera auto', async () => {
+test('przycisk w wierszu robi rzecz od razu: Jan płaci ZUS w asystencie', async () => {
   const { user } = renderWithApp(<Shell />, { persona: 'jan', now });
   await user.click(within(screen.getByRole('group', { name: 'Najbliższe terminy' })).getByRole('button', { name: 'Zapłać' }));
   expect(await screen.findByText('Gotowe do zapłaty')).toBeInTheDocument();
 });
 
-test('„Pokaż auto” otwiera pojazd, „Sprawdź” przy punktach otwiera usługę', async () => {
-  const marta = renderWithApp(<Shell />, { persona: 'marta', now });
-  await marta.user.click(screen.getByRole('button', { name: 'Pokaż auto' }));
-  expect(await screen.findByRole('heading', { level: 1, name: /Toyota Corolla|Pojazd/ })).toBeInTheDocument();
-  marta.unmount();
+test('„Sprawdź” przy punktach otwiera usługę', async () => {
   const kacper = renderWithApp(<Shell />, { persona: 'kacper', now });
   await kacper.user.click(screen.getByRole('button', { name: 'Sprawdź' }));
   expect(await screen.findByRole('heading', { level: 1, name: 'Punkty karne' })).toBeInTheDocument();
