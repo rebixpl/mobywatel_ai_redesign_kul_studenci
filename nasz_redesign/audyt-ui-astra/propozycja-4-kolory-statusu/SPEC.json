@@ -1,0 +1,30 @@
+{
+  "title": "Czy znak potwierdzenia jest czytelny?",
+  "question": "Przełącz motyw. Sprawdź znak w dwóch rozmiarach i odczytaj pełny wynik.",
+  "width": 375,
+  "height": 620,
+  "css": "\n:root{--bg:#F1F3FA;--surface:#fff;--fg:#15172B;--muted:#6A6E86;--line:#E5E6EF;--accent:#C8102E;--ok:#1F8A4C;--on:#fff;--tint:#FCE8EB}\n[data-theme=dark]{--bg:#0F1020;--surface:#1C1E30;--fg:#F2F3FA;--muted:#A4A8BF;--line:#2E3148;--accent:#FF8595;--ok:#4FCB86;--on:#0F1020;--tint:#4A1F2A}\nbody{font:16.5px/1.38 system-ui,sans-serif;padding:16px}h2{font-size:27px;font-weight:650;letter-spacing:-.02em;line-height:1.18;margin:16px 0}h3{line-height:1.2;font-size:20px;margin:0 0 8px}\n.nav{font-weight:650;text-align:center;margin:0 0 24px}.panel{background:var(--surface);border-radius:20px;padding:16px}.muted,small{color:var(--muted)}.muted{margin:4px 0 14px}.line{padding:12px 0;border-bottom:1px solid var(--line)}\nbutton{font:inherit;color:inherit;cursor:pointer}.cta{background:var(--accent);color:var(--on);border:0;border-radius:99px;min-height:52px;width:100%;font-weight:650}\nbutton:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}\n\n.state{text-align:center;background:var(--bg)}.state i,.stage i{display:inline-grid;place-items:center;background:var(--ok);color:var(--check,#fff);border-radius:50%;font-style:normal;font-weight:700}.state i{width:40px;height:40px;font-size:22px}.stage i{width:22px;height:22px;font-size:13px}.result{font-size:17.5px;font-weight:600;color:var(--status-text,var(--ok))}.stage{display:flex;align-items:center;gap:12px;font-weight:600}.example{margin-top:32px}\n",
+  "options": [
+    {
+      "label": "A · Teraz",
+      "note": "Jasny tekst wyniku 3,95:1. Biały znak na ciemnozielonej lub jasnozielonej plakietce, w ciemnym motywie 2,05:1.",
+      "html": "<p class=\"nav\">Kasa samoobsługowa zeskanowała Twój kod</p><section class=\"panel state\"><h2>To Ty</h2><i aria-hidden=\"true\">✓</i><p class=\"result\">Kasa dostała odpowiedź: pełnoletnia. Możesz zapłacić.</p></section><h3 class=\"example\">Stan sprawy</h3><section class=\"panel\"><div class=\"stage\"><i aria-hidden=\"true\">✓</i> Doręczenie</div></section>",
+      "css": "",
+      "recommended": false
+    },
+    {
+      "label": "B · Quiet Tool · para dla motywu",
+      "note": "Jasny tekst wyniku 4,82:1. W ciemnym motywie znak #0F1020 na #4FCB86 daje 9,16:1.",
+      "html": "<p class=\"nav\">Kasa samoobsługowa zeskanowała Twój kod</p><section class=\"panel state\"><h2>To Ty</h2><i aria-hidden=\"true\">✓</i><p class=\"result\">Kasa dostała odpowiedź: pełnoletnia. Możesz zapłacić.</p></section><h3 class=\"example\">Stan sprawy</h3><section class=\"panel\"><div class=\"stage\"><i aria-hidden=\"true\">✓</i> Doręczenie</div></section>",
+      "css": ":root{--status-text:#1F7A45}[data-theme=dark]{--status-text:var(--ok);--check:#0F1020}",
+      "recommended": true
+    },
+    {
+      "label": "C · Ledger · stała plakietka",
+      "note": "Biały znak na #136B3C w obu motywach daje 6,57:1. Kolor tekstu taki jak w B.",
+      "html": "<p class=\"nav\">Kasa samoobsługowa zeskanowała Twój kod</p><section class=\"panel state\"><h2>To Ty</h2><i aria-hidden=\"true\">✓</i><p class=\"result\">Kasa dostała odpowiedź: pełnoletnia. Możesz zapłacić.</p></section><h3 class=\"example\">Stan sprawy</h3><section class=\"panel\"><div class=\"stage\"><i aria-hidden=\"true\">✓</i> Doręczenie</div></section>",
+      "css": ":root{--status-text:#1F7A45}[data-theme=dark]{--status-text:#4FCB86}.stage i,.state i{background:#136B3C}",
+      "recommended": false
+    }
+  ]
+}
