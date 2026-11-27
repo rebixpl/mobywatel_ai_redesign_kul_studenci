@@ -136,7 +136,7 @@
 .search input::placeholder{color:var(--n-ph)}
 .search input:focus-visible{outline:3px solid var(--n-pri);outline-offset:1px;background:var(--n-field)}
 :is(.services,.inbox) .n-sec{letter-spacing:-.025em}
-.n-sec:has(+.svc-personal){text-transform:uppercase;color:var(--tint-burgundy-fg)}
+.n-sec:has(+.svc-personal){color:var(--tint-burgundy-fg)}
 .inbox .lt-kind{padding:16px 18px 0;color:var(--h-sub);
   font-size:var(--fs-10);font-weight:650;text-transform:uppercase;letter-spacing:.075em}
 .svc-personal{display:grid;gap:8px;border-radius:0;background:transparent;box-shadow:none}
