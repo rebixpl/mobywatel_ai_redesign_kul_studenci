@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import { useT } from '../i18n/useT';
 import { addDays, formatNumeric, formatShort, relativeAgo, relativeDue } from '../lib/dates';
 import { CASES } from '../domain/cases';
@@ -21,7 +20,6 @@ export function InboxScreen({ archive = false }: { archive?: boolean }) {
   const nav = useNav();
   const t = useT();
   const undo = useUndo();
-  const todoHeading = useId();
   const inArchive = (l: Letter) => personaState.archivedLetters.includes(l.id);
   const letters = persona.inbox.filter((l) => inArchive(l) === archive).sort((a, b) => a.receivedDaysAgo - b.receivedDaysAgo);
   const move = (l: Letter) => {
@@ -42,12 +40,11 @@ export function InboxScreen({ archive = false }: { archive?: boolean }) {
   // Nadawca i data w jednej linii, temat na całą szerokość; pod pismem do odpowiedzi termin jak na karcie sprawy na Dziś.
   const list = (items: Letter[]) => (
     <ul>
-      {items.map((l, index) => {
+      {items.map((l) => {
         const days = archive ? undefined : dueIn(l);
         return (
           <li key={l.id}>
             <SwipeRow id={l.id} label={t(archive ? 'Przywróć' : 'Archiwizuj')} icon="archive" last={items.length === 1} onDone={() => move(l)}>
-            {days !== undefined && index === 0 && <h2 className="lt-kind" id={todoHeading}>{t('Do odpowiedzi')}</h2>}
             <button type="button" className="n-r-btn lt-card" onClick={() => nav.sheet({ name: 'letter', letterId: l.id })}>
               <span className={`n-r lt${isUnread(l) ? ' unread' : ''}`}>
                 <span className="tx">
@@ -82,7 +79,7 @@ export function InboxScreen({ archive = false }: { archive?: boolean }) {
           </button>
         )} />
       {todo.length > 0 ? (
-        <section className="n-grp-wrap inbox-todo" role="group" aria-labelledby={todoHeading}>
+        <section className="n-grp-wrap inbox-todo" role="group" aria-label={t('Do odpowiedzi')}>
           <Group>{list(todo)}</Group>
         </section>
       ) : null}

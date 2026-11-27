@@ -133,8 +133,6 @@
 .search input::placeholder{color:var(--n-ph)}
 .search input:focus-visible{outline:3px solid var(--n-pri);outline-offset:1px;background:var(--n-field)}
 :is(.services,.inbox) .n-sec{letter-spacing:-.025em}
-.inbox .lt-kind{padding:16px 18px 0;color:var(--h-sub);
-  font-size:var(--fs-10);font-weight:650;text-transform:uppercase;letter-spacing:.075em}
 .svc-personal{display:grid;gap:8px;margin:12px 16px 0}
 .svc-personal .n-r{padding:16px 18px;border-radius:var(--r-card);background:var(--h-bg);color:var(--h-fg)}
 .svc-personal .n-r+.n-r::before{content:none}
