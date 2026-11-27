@@ -229,7 +229,7 @@ export function DocsLayouts({ layout, groups }: { layout: Exclude<DocLayout, 'ka
         </button>
       </div>
       <button type="button" className="n-tail-add" onClick={() => nav.sheet({ name: 'addDoc' })}>
-        <span className="n-ic blue"><Icon name="docAdd" /></span><b>{t('Dodaj dokument')}</b>
+        <Icon name="plus" /><b>{t('Dodaj dokument')}</b>
       </button>
     </div>
   );

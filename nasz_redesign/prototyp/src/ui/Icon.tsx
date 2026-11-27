@@ -16,6 +16,7 @@ const CHEVRON = '<path d="M9 5.5L14.2 10.5Q15.8 12 14.2 13.5L9 18.5"/>';
 const PATHS: Record<IconName, string> = {
   back: `<g transform="rotate(180 12 12)">${CHEVRON}</g>`,
   chev: CHEVRON,
+  plus: '<path d="M12 5v14M5 12h14" stroke-width="3"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   // wykrzyknik do kółka statusu (kółko rysuje wiersz, więc znak nie ma własnego)

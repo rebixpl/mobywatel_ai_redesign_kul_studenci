@@ -429,7 +429,7 @@ test('w stosie Dokumentów pod kartą nie ma kółek, które kończą się na �
   // Ewa ma sprawę nowego dowodu, więc jej kółko „Nowy dowód” zostaje (osobny test wyżej je klika).
 });
 
-test('koniec karuzeli: wachlarz twoich kart w obecnej kolejności otwiera kolejność, a pod nim „Dodaj dokument” z ikoną jak w wierszach', async () => {
+test('koniec karuzeli: wachlarz twoich kart w obecnej kolejności otwiera kolejność, a pod nim „Dodaj dokument” z plusem', async () => {
   const { user, container } = renderWithApp(<Shell />, { persona: 'kacper', now });
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
   const end = container.querySelector<HTMLElement>('.n-stack > .n-tail')!;
@@ -443,7 +443,7 @@ test('koniec karuzeli: wachlarz twoich kart w obecnej kolejności otwiera kolejn
   expect(reorder).toHaveAccessibleName('Twoje karty: 4 Ułóż je w swojej kolejności');
   expect(addDoc).toHaveAccessibleName('Dodaj dokument');
   // Ikona bez tła, jak w wierszach list (.n-ic).
-  expect(addDoc.querySelector('.n-ic use')).toHaveAttribute('href', '#i-docAdd');
+  expect(addDoc.querySelector('svg use')).toHaveAttribute('href', '#i-plus');
   const fan = () => [...end.querySelectorAll('.n-tail-fan i')].map((i) => i.getAttribute('data-kind'));
   expect(fan()).toEqual(['legitymacja', 'mdowod', 'prawo-jazdy', 'pojazd']);
   await user.click(addDoc);

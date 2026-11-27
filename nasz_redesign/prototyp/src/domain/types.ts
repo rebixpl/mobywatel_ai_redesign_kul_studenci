@@ -6,7 +6,7 @@ export type IconName = 'back' | 'archive' | 'trash' | 'chev' | 'check' | 'vol' |
   | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history' | 'chatNew' | 'letterAsk' | 'deadline' | 'steps' | 'points' | 'insurance' | 'inspection' | 'valid' | 'renew' | 'discount' | 'pay' | 'lost' | 'sms' | 'question' | 'chatHistory' | 'tips' | 'mic' | 'voice' | 'micOff' | 'stop'
   | 'fingerprint' | 'bell' | 'key' | 'activity' | 'lifebuoy' | 'power' | 'logout'
   | 'db' | 'extract' | 'train' | 'tree' | 'ticket' | 'stroller' | 'spark'
-  | 'copy' | 'up' | 'down' | 'phone' | 'bang' | 'reorder' | 'docAdd';
+  | 'copy' | 'up' | 'down' | 'phone' | 'bang' | 'reorder' | 'docAdd' | 'plus';
 export type Tint = 'violet' | 'blue' | 'green' | 'red' | 'amber' | 'teal';
 
 /** Teksty mogą zawierać znaczniki szablonu ({D+6}, {M-3}, {rok}). */
