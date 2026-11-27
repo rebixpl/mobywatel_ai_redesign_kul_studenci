@@ -55,8 +55,8 @@
 /* Drugi plan („Nie musisz nic robić”): sama ikona jak w Usługach, a w podpisie stan: pulsująca kropka (urząd działa) albo ptaszek. */
 .n-grp.quiet .n-r .tx b{font-weight:600}
 .n-grp.quiet .n-r small{display:flex;align-items:flex-start;gap:6px}
-.n-st{flex:none;width:6px;height:6px;margin-top:calc((1lh - 6px)/2);border-radius:50%;background:var(--tint-blue-fg)}
-.n-st:not(.done){box-shadow:0 0 0 2px color-mix(in srgb,var(--tint-blue-fg) 15%,transparent)}
+.n-st{flex:none}
+.n-st:not(.done){width:8px;height:8px;margin-top:calc((1lh - 8px)/2);border:2px solid var(--tint-blue-fg);border-radius:50%}
 .n-st.done{width:12px;height:12px;margin-top:1px;background:var(--n-ok);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.3 2.2 4.7-5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.3 2.2 4.7-5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .n-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:6px 16px 10px;min-height:56px}
