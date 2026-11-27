@@ -10,13 +10,13 @@
 @media (prefers-reduced-transparency: reduce){ .glass{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none} }
 
 /* ---------- nagłówki ---------- */
-.n-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:52px}
-.n-top .n-lt{flex:1;min-width:0;padding-top:7px}
+.n-top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px}
+.n-top .n-lt{flex:1;min-width:0}
+/* Optyczne wyrównanie liter do środka ikon przy systemowym kroju pisma. */
+.screen:not(.today) .n-top .n-lt,.n-nav>.n-lt,.n-nav-title,.sheet-head h2{position:relative;top:-.065em}
 /* Na wąskim telefonie (≤ 370 px) najdłuższy tytuł zakładki („Dokumenty”, „Документи”) wchodził pod Skrzynkę: tytuł maleje razem z szerokością paska. */
 .n-ltw-bar{container-type:inline-size}
 .n-ltw-bar .n-lt{font-size:clamp(20px,17.5cqi - 29px,var(--fs-28))}
-.today .n-top{align-items:center}
-.today .n-top .n-lt{padding-top:0}
 .n-home{flex:none;height:46px;width:44px;margin:0 -6px;display:grid;place-items:center;border-radius:10px}
 /* wciśnięcie: godło zapada się i lekko przechyla w 100ms, po puszczeniu odbija sprężyną z małym przestrzeleniem */
 .n-home img{width:32px;height:32px;display:block;border-radius:9px;box-shadow:0 0 0 0 rgba(220,20,60,0);
