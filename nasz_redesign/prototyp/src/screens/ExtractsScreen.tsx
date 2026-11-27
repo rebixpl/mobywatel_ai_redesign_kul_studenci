@@ -73,7 +73,7 @@ export function ExtractScreen({ extractId }: { extractId: string }) {
     nav.pop();
     nav.push({ name: 'pdf', extractId: def.id });
   };
-  const label = def.fee ? t('Zapłać {kwota} i pobierz', { kwota: formatPLN(def.fee) }) : t('Pobierz PDF');
+  const label = def.fee ? t('Zapłać {kwota} i zamów', { kwota: formatPLN(def.fee) }) : t('Zamów wyciąg');
   return (
     <div className="screen">
       <NavBar title={t('Wyciągi')} onBack={nav.pop} />
@@ -85,7 +85,7 @@ export function ExtractScreen({ extractId }: { extractId: string }) {
         <Group>
           <InfoRow label={t('Wydaje')} value={t(def.authority)} />
           <InfoRow label={t('Opłata')} value={t(feeText(def.fee))} />
-          <InfoRow label={t('Kiedy')} value={t('Od razu, jako PDF w aplikacji')} />
+          <InfoRow label={t('Kiedy')} value={t('Od razu, w podglądzie')} />
         </Group>
         {had ? <p className="svc-note">{t('Masz już ten wyciąg z {date}. Nowy zastąpi go na liście.', { date: formatNumeric(had.at) })}</p> : null}
       </div>

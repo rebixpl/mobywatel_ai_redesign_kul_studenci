@@ -38,6 +38,7 @@
   --scrim:rgba(21,23,43,.22);
   /* obwódki kontrolek (pola wyboru, opcje, przełącznik): co najmniej 3:1 do tła */
   --n-ctl:#80849B;
+  --paper-muted:#4A4E66; /* tekst na białej stronie wzoru w obu motywach */
   /* kolory pomocnicze (ten sam wygląd co dawne stałe), żeby ciemny motyw mógł je podmienić */
   --n-on-pri:#FFFFFF; --n-press:#F6F7FB; --n-field:#FFFFFF; --n-search:#E4E6F0; --n-ph:#5F6379;
   --n-off:#C9CBDB; --n-off-fg:#9A9DB4; --n-off-on:#FFFFFF; --n-chev:#A3A6BC; --n-rest:#D9DBE8; --n-dot:#C5C8DA;
