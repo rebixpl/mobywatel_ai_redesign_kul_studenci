@@ -13,7 +13,7 @@
 .n-top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px}
 .n-top .n-lt{flex:1;min-width:0}
 /* Optyczne wyrównanie liter do środka ikon przy systemowym kroju pisma. */
-.screen:not(.today) .n-top .n-lt,.n-nav>.n-lt,.n-nav-title,.sheet-head h2{position:relative;top:-.065em}
+.screen:not(.today) .n-top .n-lt,.n-nav>.n-lt,.n-nav-title,.sheet-head h2{position:relative;top:-.03em}
 /* Na wąskim telefonie (≤ 370 px) najdłuższy tytuł zakładki („Dokumenty”, „Документи”) wchodził pod Skrzynkę: tytuł maleje razem z szerokością paska. */
 .n-ltw-bar{container-type:inline-size}
 .n-ltw-bar .n-lt{font-size:clamp(20px,17.5cqi - 29px,var(--fs-28))}
