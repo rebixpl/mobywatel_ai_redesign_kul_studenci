@@ -84,11 +84,10 @@ export function DeleteLetterSheet({ letterId }: { letterId: string }) {
   const t = useT();
   const letter = persona.inbox.find((l) => l.id === letterId);
   return (
-    <Sheet title={t('Usunąć pismo z Archiwum?')} onClose={nav.closeSheet}>
+    <Sheet title={t('Usunąć pismo?')} onClose={nav.closeSheet}>
       <p className="sheet-lead" lang="pl">{letter?.subject}</p>
-      <p className="sheet-text">{t('Tej czynności nie można cofnąć.')}</p>
       <Button variant="secondary" onClick={nav.closeSheet}>{t('Anuluj')}</Button>
-      <Button onClick={() => { dispatch({ type: 'deleteLetter', letterId }); nav.closeSheet(); }}>{t('Usuń')}</Button>
+      <Button onClick={() => { dispatch({ type: 'deleteLetter', letterId }); nav.closeSheet(); }}>{t('Usuń na stałe')}</Button>
     </Sheet>
   );
 }
