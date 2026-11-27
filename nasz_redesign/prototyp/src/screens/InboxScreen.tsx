@@ -21,7 +21,7 @@ export function InboxScreen({ archive = false }: { archive?: boolean }) {
   const t = useT();
   const undo = useUndo();
   const inArchive = (l: Letter) => personaState.archivedLetters.includes(l.id);
-  const letters = persona.inbox.filter((l) => inArchive(l) === archive).sort((a, b) => a.receivedDaysAgo - b.receivedDaysAgo);
+  const letters = persona.inbox.filter((l) => !personaState.deletedLetters.includes(l.id) && inArchive(l) === archive).sort((a, b) => a.receivedDaysAgo - b.receivedDaysAgo);
   const move = (l: Letter) => {
     dispatch({ type: 'archiveLetter', letterId: l.id, archived: !archive });
     undo.show(t(archive ? 'Pismo wróciło do Skrzynki.' : 'Pismo jest w Archiwum.'), () => dispatch({ type: 'archiveLetter', letterId: l.id, archived: archive }), l.id);
@@ -44,7 +44,8 @@ export function InboxScreen({ archive = false }: { archive?: boolean }) {
         const days = archive ? undefined : dueIn(l);
         return (
           <li key={l.id}>
-            <SwipeRow id={l.id} label={t(archive ? 'Przywróć' : 'Archiwizuj')} icon="archive" last={items.length === 1} onDone={() => move(l)}>
+            <SwipeRow id={l.id} label={t(archive ? 'Przywróć' : 'Archiwizuj')} icon="archive" last={items.length === 1} onDone={() => move(l)}
+              rightAction={archive ? { label: t('Usuń'), onRelease: () => nav.sheet({ name: 'deleteLetter', letterId: l.id }) } : undefined}>
             <button type="button" className="n-r-btn lt-card" onClick={() => nav.sheet({ name: 'letter', letterId: l.id })}>
               <span className={`n-r lt${isUnread(l) ? ' unread' : ''}`}>
                 <span className="tx">

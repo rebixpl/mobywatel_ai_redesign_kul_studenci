@@ -14,6 +14,7 @@ export type Screen =
 /** `via`: arkusz otwarty jako kolejna strona tego samego arkusza (push) albo powrót do poprzedniej (pop). */
 export type SheetState = ((
   | { name: 'sources'; itemId: string } | { name: 'caseSources'; caseId: string }
+  | { name: 'deleteLetter'; letterId: string }
   | { name: 'letter'; letterId: string; back?: Exclude<SheetState, null> }
   | { name: 'sent'; sentId: string; back?: Exclude<SheetState, null> } | { name: 'profile' } | { name: 'devices' }
   | { name: 'contact' } | { name: 'residence' } | { name: 'addressHistory' } | { name: 'passports' } | { name: 'passport'; number: string }
@@ -34,6 +35,7 @@ export interface PersonaState {
   cases: Record<string, CaseState>; readLetters: string[]; hiddenItems: string[]; chat: ChatMessage[];
   /** Pisma przeniesione do Archiwum Skrzynki (id). */
   archivedLetters: string[];
+  deletedLetters: string[];
   /** Pozycje z Dziś zapłacone przez asystenta (np. składka ZUS). */
   paid: string[];
   /** Kolejność dokumentów ustawiona przez osobę (id); puste: kolejność z danych. */
@@ -63,7 +65,7 @@ export type AppAction =
   | { type: 'case'; caseId: string; action: CaseAction }
   | { type: 'setSetting'; key: SettingToggle; value: boolean } | { type: 'setLang'; lang: Lang } | { type: 'setTheme'; theme: Theme } | { type: 'setDocLayout'; layout: DocLayout }
   | { type: 'setWalletFront'; front: NonNullable<NavState['front']> }
-  | { type: 'setDocOrder'; order: string[] } | { type: 'markLetterRead'; letterId: string } | { type: 'archiveLetter'; letterId: string; archived: boolean } | { type: 'hideItem'; itemId: string } | { type: 'unhideItem'; itemId: string } | { type: 'payItem'; itemId: string } | { type: 'issueExtract'; extractId: string; at: string }
+  | { type: 'setDocOrder'; order: string[] } | { type: 'markLetterRead'; letterId: string } | { type: 'deleteLetter'; letterId: string } | { type: 'archiveLetter'; letterId: string; archived: boolean } | { type: 'hideItem'; itemId: string } | { type: 'unhideItem'; itemId: string } | { type: 'payItem'; itemId: string } | { type: 'issueExtract'; extractId: string; at: string }
   | { type: 'chatAppend'; message: ChatMessage } | { type: 'chatClear' }
   | { type: 'chatNew'; id: string; at: string } | { type: 'chatOpen'; id: string; newId: string; at: string }
   | { type: 'resetPersona' }

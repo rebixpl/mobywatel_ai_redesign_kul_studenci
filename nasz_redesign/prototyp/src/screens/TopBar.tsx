@@ -19,7 +19,7 @@ export function TopBar(p: { title: ReactNode; subtitle?: string }) {
   const { persona, personaState } = useApp();
   const nav = useNav();
   const t = useT();
-  const unread = persona.inbox.filter((l) => !personaState.readLetters.includes(l.id) && !personaState.archivedLetters.includes(l.id)).length;
+  const unread = persona.inbox.filter((l) => !personaState.deletedLetters.includes(l.id) && !personaState.readLetters.includes(l.id) && !personaState.archivedLetters.includes(l.id)).length;
   const inboxLabel = unread === 0
     ? t('Skrzynka, brak nieprzeczytanych')
     : t('Skrzynka, {n} {word}', { n: unread, word: plural(t.lang, unread, UNREAD[t.lang]) });

@@ -153,3 +153,16 @@ test('wiadomości agenta każdego rodzaju przeżywają zapis; uszkodzone odpadaj
   expect(back.byPersona.jan.chat.map((m) => m.agent)).toEqual(agents);
   expect(back.byPersona.jan.paid).toEqual([]);
 });
+
+test('tylko zarchiwizowane pismo można usunąć, a usunięcie przeżywa odświeżenie', () => {
+  const st = mem();
+  const action = { type: 'deleteLetter', letterId: 'pismo-1' } as const;
+  let s = appReducer(initialAppState('marta'), action);
+  expect(s.byPersona.marta.deletedLetters).toEqual([]);
+  s = appReducer(s, { type: 'archiveLetter', letterId: action.letterId, archived: true });
+  s = appReducer(s, action);
+  saveState(st, s);
+  const saved = loadState(st)!.byPersona.marta;
+  expect(saved.archivedLetters).toEqual([]);
+  expect(saved.deletedLetters).toEqual([action.letterId]);
+});

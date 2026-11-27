@@ -12,7 +12,7 @@ import { DocOrderSheet } from '../screens/sheets/DocOrderSheet';
 import { SheetVia } from '../ui/Sheet';
 import { SourcesSheet } from '../screens/sheets/SourcesSheet';
 import { CaseScreen } from '../screens/CaseScreen';
-import { LetterSheet } from '../screens/sheets/LetterSheet';
+import { DeleteLetterSheet, LetterSheet } from '../screens/sheets/LetterSheet';
 import { HistorySheet } from '../screens/sheets/HistorySheet';
 import { CaseSentSheet } from '../screens/sheets/CaseSentSheet';
 import { DocActionSheet } from '../screens/sheets/DocActionSheet';
@@ -87,6 +87,8 @@ function sheetBody(sheet: Exclude<SheetState, null>): ReactNode {
       return <SourcesSheet itemId={sheet.itemId} />;
     case 'caseSources':
       return <SourcesSheet caseId={sheet.caseId} />;
+    case 'deleteLetter':
+      return <DeleteLetterSheet letterId={sheet.letterId} />;
     case 'letter':
       return <LetterSheet letterId={sheet.letterId} back={sheet.back} />;
     case 'sent':
