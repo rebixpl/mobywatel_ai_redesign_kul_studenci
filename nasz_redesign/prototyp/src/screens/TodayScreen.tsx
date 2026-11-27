@@ -25,7 +25,7 @@ const HERO_ICON: Record<CaseDef['kind'], IconName> = { reply: 'reply', applicati
 function HeroMotif({ kind }: { kind: CaseDef['kind'] }) {
   return (
     <svg className="n-hmotif" viewBox="0 0 150 110" aria-hidden="true">
-      {kind === 'reply' ? <><rect x="5" y="5" width="140" height="100" rx="14" /><path d="M12 14l63 48 63-48" /></>
+      {kind === 'reply' ? <g strokeWidth="5.5"><rect x="5" y="5" width="140" height="100" rx="14" /><path d="M9.1 9.1 75 62 140.9 9.1" /></g>
         : kind === 'application' ? <><path d="M30 5h66l34 34v66H30z" /><path d="M96 5v34h34M48 58h62M48 76h62M48 94h40" /></>
           : <><rect x="5" y="14" width="120" height="80" rx="12" /><path d="M5 38h120M22 70h34" /><circle cx="118" cy="82" r="26" /><path d="M118 70v24M110 76h12a5 5 0 010 10h-8" /></>}
     </svg>
