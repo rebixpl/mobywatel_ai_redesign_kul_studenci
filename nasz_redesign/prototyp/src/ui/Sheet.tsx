@@ -3,7 +3,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { useT } from '../i18n/useT';
 import { Icon } from './Icon';
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select, [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'button, a[href], input, textarea, select, [tabindex]';
 /** Tyle trwa zjazd arkusza (.sheet-layer.closing w components.css). */
 export const EXIT_MS = 200;
 // Bez matchMedia (testy) albo przy ograniczonym ruchu arkusz znika od razu.
@@ -64,17 +64,19 @@ export function Sheet(p: { title: string; onClose: () => void; onBack?: () => vo
 
   const trap = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Tab' || !dialogRef.current) return;
-    const items = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+    const items = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) =>
+      el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert], [hidden]') &&
+      (el.checkVisibility?.({ visibilityProperty: true }) ?? true));
     if (items.length === 0) return;
     const first = items[0]!;
     const last = items[items.length - 1]!;
     const active = document.activeElement;
     if (e.shiftKey && (active === first || active === headingRef.current)) {
       e.preventDefault();
-      last.focus({ preventScroll: true });
+      last.focus();
     } else if (!e.shiftKey && active === last) {
       e.preventDefault();
-      first.focus({ preventScroll: true });
+      first.focus();
     }
   };
 
