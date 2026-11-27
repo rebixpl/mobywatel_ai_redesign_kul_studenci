@@ -91,11 +91,11 @@
 .n-hfoot .n-hdue small{color:var(--h-sub)}
 .n-hfoot .n-hdue .warm{color:var(--h-due)}
 .n-hfoot .n-hdue .hot{color:var(--h-fg);text-decoration:underline;text-underline-offset:.15em}
-.n-hlabel{align-self:flex-start;margin-bottom:8px;color:var(--h-sub);text-transform:uppercase;
+.n-hlabel{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-bottom:8px;color:var(--h-sub);text-transform:uppercase;
   font-size:var(--fs-10);font-weight:700;letter-spacing:.075em}
 .n-ht{display:block;width:100%;min-height:44px;padding-block:6px;margin-block:-6px;font-size:calc(30px * var(--ts));font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.09;text-align:left;color:inherit;text-wrap:balance}
 /* Co ma asystent: pasek z odcinkami (dane, pytania, wysłanie) i linijka pod nim. */
-.n-hlabel .ic{font-size:13px;margin:-1px 4px 0 -2px;vertical-align:-2px}
+.n-hlabel .ic{font-size:1.4em;stroke-width:2.2}
 /* Co asystent już ma: kafelki z ptaszkiem, dotknięcie otwiera źródło. Wjeżdżają po kolei (400 ms, co 80 ms). */
 .n-hhave{display:flex;flex-wrap:wrap;gap:0 6px;margin-top:4px}
 .n-hchip{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:5px 6px;

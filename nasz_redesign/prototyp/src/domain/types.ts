@@ -1,6 +1,6 @@
 export type PersonaId = 'marta' | 'jan' | 'ewa' | 'kacper' | 'zuzanna' | 'bartek';
 export type Tone = 'ok' | 'warn' | 'alert';
-export type IconName = 'back' | 'archive' | 'chev' | 'check' | 'vol' | 'mail' | 'info' | 'cal' | 'cards' | 'grid'
+export type IconName = 'back' | 'archive' | 'chev' | 'check' | 'vol' | 'mail' | 'reply' | 'info' | 'cal' | 'cards' | 'grid'
   | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'frame' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send'
   | 'lock' | 'userlock' | 'usercheck' | 'globe' | 'passport' | 'house' | 'gauge' | 'wheel' | 'crash' | 'pill' | 'heart'
   | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history' | 'chatNew' | 'letterAsk' | 'deadline' | 'steps' | 'points' | 'insurance' | 'inspection' | 'valid' | 'renew' | 'discount' | 'pay' | 'lost' | 'sms' | 'question' | 'chatHistory' | 'tips' | 'mic' | 'voice' | 'micOff' | 'stop'

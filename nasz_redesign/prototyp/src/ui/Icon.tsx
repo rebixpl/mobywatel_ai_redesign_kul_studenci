@@ -31,6 +31,7 @@ const PATHS: Record<IconName, string> = {
   down: `<g transform="rotate(180 12 12)">${THUMB}</g>`,
   phone: `<rect x="6.500" y="3" width="11" height="18" rx="3"${F}/><path d="M10.500 17.500h3"/>`,
   vol: `<path d="M4 9.500v5h3.500L12 18V6L7.500 9.500z"${F}/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>`,
+  reply: '<path d="M10 5.5 4 11l6 5.5M4.5 11h7c4.8 0 7.8 2.3 8.5 7.5"/>',
   mail: `<rect x="3.500" y="5.500" width="17" height="13" rx="3"${F}/><path d="M4.500 8.500l6.300 4.400a2.100 2.100 0 0 0 2.400 0l6.300-4.400"/>`,
   info: `<circle cx="12" cy="12" r="8.500"${F}/><path d="M12 11.200v5M12 7.800v.100"/>`,
   cal: `<rect x="3.500" y="5" width="17" height="15.500" rx="3.500"${F}/><path d="M8 3v4M16 3v4M3.500 10.500h17"/><circle cx="8.300" cy="15.300" r="1.300"${DOT}/>`,

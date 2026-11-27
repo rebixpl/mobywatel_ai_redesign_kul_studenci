@@ -19,7 +19,7 @@ import { TopBar } from './TopBar';
 import { useNav } from './useNav';
 
 const HERO_LABEL = { reply: 'Do odpowiedzi', application: 'Do złożenia', payment: 'Do zapłaty' } as const;
-const HERO_ICON: Record<CaseDef['kind'], IconName> = { reply: 'mail', application: 'doc', payment: 'pay' };
+const HERO_ICON: Record<CaseDef['kind'], IconName> = { reply: 'reply', application: 'doc', payment: 'pay' };
 
 /** Blady rysunek w rogu karty: kształt mówi, jaka to sprawa (pismo, wniosek, płatność); kolor zostaje ten sam. */
 function HeroMotif({ kind }: { kind: CaseDef['kind'] }) {
