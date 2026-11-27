@@ -6,9 +6,8 @@
 .today-deadlines>.n-swipe+.n-swipe::before{content:none}
 .today-deadlines>.n-swipe:not(:last-child) .n-r{padding-bottom:5px}
 .today-deadlines>.n-swipe+.n-swipe .n-r{padding-top:5px}
-.today .n-grp-wrap:has(>.today-deadlines)>.n-sec{display:flex;align-items:center;gap:12px;margin-inline:18px;padding:20px 0 8px;
+.today .n-grp-wrap:has(>.today-deadlines)>.n-sec{margin-inline:18px;padding:20px 0 8px;
   color:var(--n-mut);font-size:var(--fs-10);letter-spacing:.075em;text-transform:uppercase}
-.today .n-grp-wrap:has(>.today-deadlines)>.n-sec::after{content:"";flex:1;border-top:1px solid var(--n-line)}
 @media(max-width:359px){
   .app[data-large="on"] .today-deadlines .n-swipe-fg:has(.n-ract){flex-wrap:wrap}
   .app[data-large="on"] .today-deadlines .n-swipe-fg:has(.n-ract) .n-r{flex-basis:100%}
