@@ -93,7 +93,6 @@
 .n-hfoot .n-hdue .hot{color:var(--h-fg);text-decoration:underline;text-underline-offset:.15em}
 .n-hlabel{align-self:flex-start;margin-bottom:8px;color:var(--h-sub);text-transform:uppercase;
   font-size:var(--fs-10);font-weight:700;letter-spacing:.075em}
-.n-hfrom{font-size:var(--fs-12);color:var(--h-sub)}
 .n-ht{display:block;width:100%;min-height:44px;padding-block:6px;margin-block:-6px;font-size:calc(30px * var(--ts));font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.09;text-align:left;color:inherit;text-wrap:balance}
 /* Co ma asystent: pasek z odcinkami (dane, pytania, wysłanie) i linijka pod nim. */
 .n-hlabel .ic{font-size:13px;margin:-1px 4px 0 -2px;vertical-align:-2px}

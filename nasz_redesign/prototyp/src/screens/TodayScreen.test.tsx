@@ -10,7 +10,7 @@ test('Marta widzi tytuł Dziś, sprawę do odpowiedzi i termin', () => {
   const hero = screen.getByRole('region', { name: 'Sprawa do załatwienia' });
   expect(within(hero).getByText('Do odpowiedzi')).toBeInTheDocument();
   expect(within(hero).getByRole('button', { name: 'Urząd prosi o 3 faktury do ulgi w PIT-37' })).toBeInTheDocument();
-  expect(within(hero).getByText('Urząd Skarbowy Warszawa-Mokotów')).toBeInTheDocument();
+  expect(within(hero).queryByText('Urząd Skarbowy Warszawa-Mokotów')).not.toBeInTheDocument();
   expect(within(hero).queryByText(/Krok \d z/)).not.toBeInTheDocument();
   expect(within(hero).getByText('pon. 23.11')).toBeInTheDocument();
   // Bez rozwijania: co asystent ma, ile zostało pytań, termin i obie drogi od razu.

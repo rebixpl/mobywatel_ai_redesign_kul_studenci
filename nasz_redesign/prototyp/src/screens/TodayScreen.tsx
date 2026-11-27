@@ -92,7 +92,6 @@ function HeroTile({ caseId }: { caseId: string }) {
         <HeroMotif kind={def.kind} />
         <p className="n-hlabel"><Icon name={HERO_ICON[def.kind]} />{label}</p>
         <button type="button" className="n-ht" onClick={() => nav.push({ name: 'case', caseId })}>{t(def.title)}</button>
-        <p className="n-hfrom">{def.authority}</p>
         {questions ? (<>
           <div className="n-hhave" role="group" aria-label={tr('Asystent ma już')}>
             {def.sources.map((src) => (
