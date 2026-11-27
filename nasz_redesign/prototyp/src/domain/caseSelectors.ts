@@ -28,7 +28,7 @@ export function canSubmit(def: CaseDef, s: CaseState): boolean {
 }
 
 export function currentStage(def: CaseDef, s: CaseState): number {
-  if (s.status === 'delivered') return def.stageAt.delivered;
+  if (s.status === 'delivered') return Math.min(def.stageAt.delivered, def.stages.length - 1);
   if (s.status === 'sent') return def.stageAt.sent;
   return def.stageAt.before;
 }
@@ -36,7 +36,7 @@ export function currentStage(def: CaseDef, s: CaseState): number {
 export function stageStates(def: CaseDef, s: CaseState): ('done' | 'now' | 'todo')[] {
   const now = currentStage(def, s);
   // Zakończona sprawa na ostatnim etapie: wszystko odhaczone, nic już nie trwa.
-  const finished = s.status === 'delivered' && now === def.stages.length - 1;
+  const finished = s.status === 'delivered' && def.stageAt.delivered === def.stages.length;
   return def.stages.map((_, i) => (i < now || (finished && i === now) ? 'done' : i === now ? 'now' : 'todo'));
 }
 
@@ -61,6 +61,7 @@ export function heroAction(def: CaseDef, s: CaseState): 'start' | 'resume' | 'ch
     case 'unknown':
       return 'check';
     case 'sent':
+    case 'delivered':
       return def.userActsAfterSend ? 'details' : null;
     default:
       return null;

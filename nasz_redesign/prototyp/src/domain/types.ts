@@ -129,7 +129,7 @@ export interface CaseDef {
   authority: string; title: string; summary: string; sourceLinkLabel: string; letterId?: string;
   deadlineInDays: number; reference?: string; sources: Source[];
   stages: StageDef[];
-  /** indeks etapu „w toku" dla stanów */
+  /** Indeks bieżącego etapu. Wartość stages.length oznacza, że wszystkie etapy się zakończyły. */
   stageAt: { before: number; sent: number; delivered: number };
   steps: StepDef[]; review: ReviewRowDef[];
   effect: string; confirmLabel: string; holdLabel: string;

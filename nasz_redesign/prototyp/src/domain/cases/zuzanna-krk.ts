@@ -79,7 +79,7 @@ export const zuzannaKrk: CaseDef = {
     { id: 'sprawdzanie', label: 'Sprawdzanie w rejestrze', short: 'Rejestr', note: 'zwykle tego samego dnia' },
     { id: 'gotowe', label: 'Zaświadczenie gotowe', short: 'Gotowe' },
   ],
-  stageAt: { before: 0, sent: 2, delivered: 3 },
+  stageAt: { before: 0, sent: 2, delivered: 4 },
   steps: [
     {
       id: 'potwierdzenie',

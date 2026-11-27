@@ -38,7 +38,7 @@ export const bartekPkk: CaseDef = {
     { id: 'profil', label: 'Nadanie numeru profilu', short: 'Profil', note: 'zwykle do 2 dni roboczych' },
     { id: 'gotowy', label: 'Profil gotowy', short: 'Gotowy' },
   ],
-  stageAt: { before: 0, sent: 2, delivered: 3 },
+  stageAt: { before: 0, sent: 2, delivered: 4 },
   steps: [
     {
       id: 'potwierdzenie',
