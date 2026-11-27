@@ -3,6 +3,7 @@
 .screen .n-grp-wrap{margin-top:6px}
 .today .n-hero{margin-top:2px}
 .today-deadlines{border-radius:12px}
+.today-deadlines>.n-swipe+.n-swipe::before{content:none}
 .today .n-grp-wrap:has(>.today-deadlines)>.n-sec{display:flex;align-items:center;gap:12px;margin-inline:18px;padding:20px 0 8px;
   color:var(--n-mut);font-size:var(--fs-10);letter-spacing:.075em;text-transform:uppercase}
 .today .n-grp-wrap:has(>.today-deadlines)>.n-sec::after{content:"";flex:1;border-top:1px solid var(--n-line)}
