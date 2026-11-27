@@ -87,7 +87,7 @@ export function ServicesScreen() {
       <p className="sr-only" role="status">{q === '' ? '' : `${found} ${plural(t.lang, found, RESULTS[t.lang])}`}</p>
       <div className="svc-results">
         {forYou.length > 0 ? (
-          <Group label={t(FOR_YOU)} leaving={!forYou.some(match)}
+          <Group label={t(FOR_YOU)} className="svc-personal" leaving={!forYou.some(match)}
             entering={forYou.every((s) => entering.has(`${FOR_YOU}/${s.id}`))}>{forYou.map(row(FOR_YOU))}</Group>
         ) : null}
         {groups.map((g) => (

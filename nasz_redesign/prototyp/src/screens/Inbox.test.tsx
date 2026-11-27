@@ -23,6 +23,7 @@ test('pismo, na które trzeba odpowiedzieć, stoi na górze z terminem, reszta n
   expect(todo[0]).toHaveTextContent('Wezwanie do przedłożenia dokumentów');
   expect(todo[0]).toHaveTextContent('Zostało 6 dni');
   expect(todo[0]).toHaveTextContent('pon. 23.11');
+  expect(todo[0]!.closest('.n-swipe-fg')).toContainElement(screen.getByRole('heading', { name: 'Do odpowiedzi' }));
   const rest = within(screen.getByRole('group', { name: 'Pozostałe pisma' })).getAllByRole('button');
   expect(rest).toHaveLength(1);
   expect(rest[0]).toHaveTextContent('Decyzja podatkowa 2026');

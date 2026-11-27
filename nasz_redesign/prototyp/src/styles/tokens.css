@@ -15,9 +15,9 @@
   --n-warnbg:#FFF4D1; --n-warnline:#EBC04A; --n-warnfg:#5A4200;
   /* informacja neutralna (szara), czerwień zostaje dla marki i alarmu */
   --n-infobg:#F4F5F9; --n-infoline:#D9DBE6;
-  --h-bg:linear-gradient(135deg,#B50E29 0%,#C8102E 55%,#D42A44 100%); --h-fg:#FFFFFF; --h-sub:rgba(255,255,255,.9);
-  --h-note:#FFE08A; --h-step:#9BF0C0; --h-rest:rgba(255,255,255,.3); --h-btn:#FFFFFF; --h-btnfg:#C8102E;
-  --h-sh:0 0 0 1px rgba(21,23,60,.06),0 12px 28px -14px rgba(200,16,46,.45);
+  --h-bg:linear-gradient(120deg,#87213f,#65152f 68%,#54132a); --h-fg:#FFFFFF; --h-sub:#ffe3eb;
+  --h-note:#FFE08A; --h-due:#ffe4a8; --h-step:#9BF0C0; --h-rest:rgba(255,255,255,.3); --h-btn:#FFFFFF; --h-btnfg:#711734;
+  --h-sh:0 7px 18px -11px #55132780;
   /* karty: cienka obwódka zamiast cienia (kierunek „Urzędowe szkło”) */
   --sh-card:0 0 0 1px rgba(21,23,60,.07);
   --doc-mdowod:linear-gradient(135deg,#B50E29,#C8102E 60%,#D42A44);
@@ -99,7 +99,7 @@
   --n-bg:#FFFFFF; --n-sf:#FFFFFF; --n-ink:#000000; --n-mut:#2B2B2B; --n-line:#000000;
   --n-pri:#9B0015; --n-tint:#FFFFFF; --n-tint-btn:#FFFFFF; --n-ok:#005A2B; --n-alert:#A30018;
   --n-warnbg:#FFE600; --n-warnline:#000000; --n-warnfg:#000000; --n-infobg:#FFFFFF; --n-infoline:#000000;
-  --h-bg:#9B0015; --h-sub:#FFFFFF; --h-note:#FFE600; --h-step:#FFFFFF; --h-rest:rgba(255,255,255,.45); --h-sh:none;
+  --h-bg:#9B0015; --h-sub:#FFFFFF; --h-note:#FFE600; --h-due:#FFE600; --h-step:#FFFFFF; --h-rest:rgba(255,255,255,.45); --h-sh:none;
   --h-btnfg:#9B0015;
   --doc-mdowod:#9B0015; --doc-prawo-jazdy:#5B1FA8; --doc-kdr:#3A1E9E; --doc-pojazd:#7A3A00; --doc-legitymacja:#00574B;
   --tint-violet-bg:#FFFFFF; --tint-violet-fg:#4A0FB0; --tint-blue-bg:#FFFFFF; --tint-blue-fg:#0A1AB8;

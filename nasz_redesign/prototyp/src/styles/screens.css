@@ -2,6 +2,16 @@
 .screen{display:flex;flex-direction:column;min-height:100%}
 .screen .n-grp-wrap{margin-top:6px}
 .today .n-hero{margin-top:2px}
+.today-deadlines{border-radius:12px}
+.today .n-grp-wrap:has(>.today-deadlines)>.n-sec{display:flex;align-items:center;gap:12px;margin-inline:18px;padding:20px 0 8px;
+  color:var(--n-mut);font-size:var(--fs-10);letter-spacing:.075em;text-transform:uppercase}
+.today .n-grp-wrap:has(>.today-deadlines)>.n-sec::after{content:"";flex:1;border-top:1px solid var(--n-line)}
+@media(max-width:359px){
+  .app[data-large="on"] .today-deadlines .n-swipe-fg:has(.n-ract){flex-wrap:wrap}
+  .app[data-large="on"] .today-deadlines .n-swipe-fg:has(.n-ract) .n-r{flex-basis:100%}
+  .app[data-large="on"] .today-deadlines .n-ract{margin:0 14px 10px auto;min-height:44px}
+  .app[data-large="on"] .today-deadlines .n-ract::after{inset:0}
+}
 
 /* Wejście zakładki: bloki pod dużym tytułem wchodzą falą, 30 ms na blok, najwyżej 8 kroków.
    Tylko przy zmianie zakładki; data-nav zmienia się wtedy razem z nowym .app-body, więc nic nie startuje drugi raz. */
@@ -122,9 +132,20 @@
 /* usługi */
 .search{position:relative;margin:0 16px 4px;display:flex;align-items:center}
 .search .ic{position:absolute;left:14px;font-size:19px;color:var(--n-mut);pointer-events:none}
-.search input{width:100%;min-height:48px;border-radius:14px;border:0;background:var(--n-search);padding:0 14px 0 42px;font-size:var(--fs-13)}
+.search input{width:100%;min-height:48px;border-radius:var(--r-pill);border:1px solid var(--n-line);background:var(--n-sf);padding:0 14px 0 42px;font-size:var(--fs-13)}
 .search input::placeholder{color:var(--n-ph)}
 .search input:focus-visible{outline:3px solid var(--n-pri);outline-offset:1px;background:var(--n-field)}
+:is(.services,.inbox) .n-sec{letter-spacing:-.025em}
+.svc-results>.n-grp-wrap:has(>.svc-personal){margin:18px 16px 0;border-radius:var(--r-card);overflow:hidden;background:var(--h-bg);color:var(--h-fg)}
+.svc-results>.n-grp-wrap:has(>.svc-personal)>.n-sec,.inbox .lt-kind{padding:16px 18px 0;color:var(--h-sub);
+  font-size:var(--fs-10);font-weight:650;text-transform:uppercase;letter-spacing:.075em}
+.svc-personal{margin:0;border-radius:0;background:transparent;box-shadow:none}
+.svc-personal .n-r{padding:14px 18px 18px}
+.svc-personal .n-r:active{background:rgba(0,0,0,.12)}
+.svc-personal .n-r b,.inbox-todo .lt .tx b{font-size:var(--fs-17);line-height:1.2}
+.svc-personal .n-ic,.svc-personal .n-r small{color:var(--h-sub)}
+.svc-personal .n-chev{width:30px;height:30px;place-items:center;border:1px solid #ffffff60;border-radius:50%;color:var(--h-fg)}
+.svc-personal :focus-visible,.inbox-todo :focus-visible{outline-color:var(--h-fg)}
 .empty{padding-top:24px;align-items:flex-start}
 .empty-title{font-size:var(--fs-17);font-weight:650;padding:0 4px}
 .empty .chat-sugg{margin-bottom:4px}
@@ -190,6 +211,18 @@
 .lt-due small{font-size:var(--fs-11)}
 .inbox .n-grp-wrap:first-of-type .n-sec{padding-top:8px}
 .inbox .n-swipe-fg>.lt-card{flex:1;min-width:0}
+.inbox>.inbox-todo{margin-top:18px}
+.inbox-todo .n-grp{box-shadow:none}
+/* Tylko przesuwana warstwa zawiera kolor i nagłówek. Archiwizacja odsłania tło na całej wysokości. */
+.inbox-todo .n-swipe-fg{flex-direction:column;align-items:stretch;background:var(--h-bg);color:var(--h-fg)}
+.inbox-todo .n-swipe-fg:not(.drag):has(.lt-card:active){background:var(--h-bg)}
+.inbox-todo .lt{padding:14px 18px}
+.inbox-todo .lt .tx{gap:6px}
+.inbox-todo .lt-top small::before{background:var(--h-fg)}
+.inbox-todo .lt-card :is(small,em){color:var(--h-sub)}
+.inbox-todo .lt-due{margin-inline:18px;border-color:#ffffff45}
+.inbox-todo .lt-due .warm{color:var(--h-due)}
+.inbox-todo .lt-due .hot{color:var(--h-fg);text-decoration:underline}
 .inbox li+li .n-swipe::before{content:"";position:absolute;z-index:2;left:16px;right:16px;top:0;height:1px;background:var(--n-line)}
 .inbox-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 32px;text-align:center;color:var(--n-mut);font-size:var(--fs-13);line-height:1.4}
 .inbox-empty .ic{font-size:48px;stroke-width:1.5}

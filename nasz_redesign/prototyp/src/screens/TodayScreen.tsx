@@ -236,7 +236,7 @@ export function TodayScreen() {
       {nextDue ? <NextDue item={nextDue} onOpen={() => nav.sheet({ name: 'sources', itemId: nextDue.id })} /> : null}
 
       {later.length > 0 ? (
-        <Group label={t(upcomingLabel)}>
+        <Group label={t(upcomingLabel)} className="today-deadlines">
           {later.map((item) => <TodayRow key={item.id} item={item} last={later.length === 1} onHide={() => hide(item.id)} />)}
         </Group>
       ) : null}

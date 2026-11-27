@@ -78,40 +78,38 @@
 
 /* ---------- kafel sprawy ---------- */
 .n-hero{position:relative;overflow:hidden;overflow:clip;margin:0 16px;border-radius:var(--r-hero);background:var(--h-bg);color:var(--h-fg);box-shadow:var(--h-sh);display:flex;flex-direction:column}
-/* Tło karty sprawy celowo bez wzoru linii z kart dokumentów (to nie dokument): gładki gradient z poświatą w rogu
-   i blady rysunek rodzaju sprawy (koperta, wniosek, płatność). */
-.n-hero::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(120% 90% at 100% 0%,rgba(255,110,130,.5) 0%,transparent 55%),linear-gradient(160deg,rgba(80,0,16,.28),transparent 60%)}
-.n-hmotif{position:absolute;right:-14px;top:-6px;width:150px;height:110px;fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;
-  opacity:.15;transform:rotate(-8deg);pointer-events:none}
+.n-hmotif{position:absolute;right:-8px;top:-9px;width:106px;height:110px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;
+  opacity:.21;transform:rotate(-8deg);pointer-events:none}
 .n-hero>*{position:relative}
-.n-htop{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px}
-.n-hfoot{display:flex;flex-direction:column;gap:12px;padding:14px 16px 12px;background:var(--n-sf);color:var(--n-ink)}
+.n-htop{display:flex;flex-direction:column;gap:5px;padding:20px 20px 0}
+.n-hfoot{display:flex;flex-direction:column;gap:12px;margin:4px 20px 0;padding:12px 0 4px;border-top:1px solid #ffffff45}
 .n-hdue{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 2px}
 .n-hdue small{flex:none;font-size:var(--fs-12);color:var(--n-mut);font-variant-numeric:tabular-nums}
 .n-hdue b{min-width:0;font-size:var(--fs-17);font-weight:700;letter-spacing:-.01em;line-height:1.25}
 .n-hdue b.hot{color:var(--n-alert)}
 .n-hdue b.warm{color:var(--n-warnfg)}
-.n-hero .n-hfoot :focus-visible{outline-color:var(--n-pri)}
-/* Etykieta jako plakietka: od razu widać rodzaj sprawy. */
-.n-hlabel{align-self:flex-start;margin-bottom:4px;padding:3px 10px;border-radius:var(--r-pill);background:rgba(255,255,255,.18);
-  color:var(--h-fg);font-size:var(--fs-11);font-weight:700;letter-spacing:.01em}
+.n-hfoot .n-hdue small{color:var(--h-sub)}
+.n-hfoot .n-hdue .warm{color:var(--h-due)}
+.n-hfoot .n-hdue .hot{color:var(--h-fg);text-decoration:underline;text-underline-offset:.15em}
+.n-hlabel{align-self:flex-start;margin-bottom:8px;color:var(--h-sub);text-transform:uppercase;
+  font-size:var(--fs-10);font-weight:700;letter-spacing:.075em}
 .n-hfrom{font-size:var(--fs-12);color:var(--h-sub)}
-.n-ht{display:block;width:100%;padding-block:6px;margin-block:-6px;font-size:var(--fs-22);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.15;text-align:left;color:inherit;text-wrap:balance}
+.n-ht{display:block;width:100%;min-height:44px;padding-block:6px;margin-block:-6px;font-size:calc(30px * var(--ts));font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.09;text-align:left;color:inherit;text-wrap:balance}
 /* Co ma asystent: pasek z odcinkami (dane, pytania, wysłanie) i linijka pod nim. */
 .n-hlabel .ic{font-size:13px;margin:-1px 4px 0 -2px;vertical-align:-2px}
 /* Co asystent już ma: kafelki z ptaszkiem, dotknięcie otwiera źródło. Wjeżdżają po kolei (400 ms, co 80 ms). */
-.n-hhave{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.n-hchip{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 10px 4px 6px;border-radius:var(--r-pill);background:rgba(255,255,255,.16);
-  color:var(--h-fg);font-size:var(--fs-12);font-weight:600;position:relative;animation:hchip-in 400ms var(--ease-out) backwards}
-.n-hchip::after{content:"";position:absolute;inset:-7px -2px}
+.n-hhave{display:flex;flex-wrap:wrap;gap:0 6px;margin-top:4px}
+.n-hchip{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:5px 6px;
+  color:var(--h-fg);font-size:var(--fs-11);font-weight:600;position:relative;animation:hchip-in 400ms var(--ease-out) backwards}
+.n-hchip::after{content:"";position:absolute;inset:5px 0;border-radius:8px;background:currentColor;opacity:.11;pointer-events:none}
+.app[data-contrast="on"] .n-hchip::after{opacity:1;background:none;border:1px solid currentColor}
 .n-hchip:nth-child(2){animation-delay:80ms}.n-hchip:nth-child(3){animation-delay:160ms}
-.n-hchip:active{background:rgba(255,255,255,.26)}
-.n-hchip .k{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#C8102E;font-size:11px}
+.n-hchip:active::after{opacity:.26}
+.n-hchip .k{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#fff;color:#C8102E;font-size:11px}
 .n-hchip .k .ic{stroke-width:3}
 @keyframes hchip-in{from{opacity:0;transform:translateY(6px) scale(.96)}}
 /* Ile zostało pytań: kropka na pytanie (odpowiedziane z ptaszkiem), czas, a dotknięcie rozwija listę pytań (300 ms). */
-.n-hq{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:10px;padding:9px 12px;border-radius:14px;background:rgba(0,0,0,.2);
+.n-hq{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:2px;padding:9px 0;border-radius:4px;
   color:var(--h-fg);font-size:var(--fs-12);font-weight:600;text-align:left}
 .n-hq-t{flex:1;min-width:0;text-wrap:balance}
 .n-hq>.ic{flex:none;font-size:16px;transform:rotate(90deg);transition:transform 300ms var(--ease-out)}
@@ -123,6 +121,7 @@
 .n-hlist{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows 300ms var(--ease-out),visibility 0s 300ms}
 .n-hlist.open{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
 .n-hlist>ol{overflow:hidden;margin:0;padding:8px 6px 0 26px;font-size:var(--fs-12);line-height:1.45;color:var(--h-fg)}
+.n-hlist:not(.open)>ol{padding-block:0}
 .n-hlist li+li{margin-top:5px}
 .n-hlist li.done{opacity:.65;text-decoration:line-through;text-decoration-thickness:1px}
 /* Po wysłaniu: etapy sprawy w jednej linii, bieżący pulsuje. */
@@ -141,10 +140,10 @@
 @keyframes hstage{50%{box-shadow:inset 0 0 0 2px #fff,0 0 0 7px rgba(255,255,255,.08)}}
 @media (prefers-reduced-motion: reduce){ .n-hchip,.n-hpath .now i{animation:none} .n-hlist,.n-hq>.ic{transition:none} }
 .n-hacts{display:flex;flex-direction:column}
-/* Przycisk asystenta w karcie: pełny gradient karty z poświatą zamiast przyciemnionego odcienia. */
-.n-btn.n-hai{background:var(--h-bg);color:#fff;box-shadow:var(--ai-glow),inset 0 1px 0 rgba(255,255,255,.18)}
+.n-hero .n-hfoot .n-btn{background:var(--h-btn);color:var(--h-btnfg);box-shadow:none}
+.n-hfoot>.n-btn{margin-bottom:12px}
 .n-btn.n-hai .ic{font-size:18px}
-.n-hself{align-self:center;min-height:44px;padding:0 12px;color:var(--n-pri);font-weight:600;font-size:var(--fs-13)}
+.n-hself{align-self:center;min-height:44px;padding:0 12px;color:var(--h-sub);font-weight:600;font-size:var(--fs-13)}
 
 /* ---------- listy ---------- */
 .n-grp{margin:0 16px;background:var(--n-sf);border-radius:var(--r-card);box-shadow:var(--sh-card);overflow:hidden}
@@ -188,13 +187,9 @@
 .n-r em.hot{color:var(--n-alert);font-weight:700}
 .n-r em.warm{color:var(--n-warnfg);font-weight:600}
 .n-cal{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:calc(38px * var(--ts,1));height:calc(42px * var(--ts,1));margin-top:3px;
-  border:1.8px solid currentColor;border-radius:10px;padding-top:3px;color:var(--tint-blue-fg);background:color-mix(in srgb,currentColor 14%,transparent)}
-/* Zaczepy kartki jak w ikonie kalendarza; pod nimi kreska główki. */
-.n-cal::before,.n-cal::after{content:"";position:absolute;top:-5px;width:1.8px;height:7px;border-radius:1px;background:currentColor}
-.n-cal::before{left:30%}
-.n-cal::after{right:30%}
+  border-right:1px solid var(--n-line);padding-right:8px;color:var(--n-ink)}
 /* Kafel rośnie z większym tekstem, inaczej „gru” wchodzi na ramkę wysokiego kontrastu. */
-.n-cal b{font-size:var(--fs-15);font-weight:700;line-height:1.05}
+.n-cal b{font-size:var(--fs-19);font-weight:700;line-height:1}
 .n-cal span{font-size:var(--fs-10);font-weight:600;line-height:1.2}
 /* Pilny termin pełnym kolorem alarmu, żeby nie mylił się z czerwonym akcentem marki. */
 .n-cal.hot{color:var(--n-alert)}
