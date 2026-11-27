@@ -228,7 +228,7 @@
 .inbox-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 32px;text-align:center;color:var(--n-mut);font-size:var(--fs-13);line-height:1.4}
 .inbox-empty .ic{font-size:48px;stroke-width:1.5}
 .archive-empty{flex:1;justify-content:center;gap:8px;padding:32px 24px clamp(48px,12vh,108px)}
-.archive-empty>.ic{width:72px;height:72px;padding:16px;margin-bottom:12px;border-radius:22px;background:var(--h-bg);color:var(--h-fg);stroke-width:1.8}
+.archive-empty>.ic{font-size:76px;margin-bottom:12px;color:var(--tint-burgundy-fg)}
 .archive-empty h2{color:var(--n-ink);font-size:var(--fs-19);font-weight:650;letter-spacing:-.025em}
 .archive-empty p{max-width:32ch;text-wrap:balance}
 .letter-archive{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:center;min-height:44px;margin-top:4px}
