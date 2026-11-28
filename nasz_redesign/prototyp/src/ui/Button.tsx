@@ -5,6 +5,7 @@ import { Icon } from './Icon';
 
 const CLASS = {
   primary: 'n-btn',
+  danger: 'n-btn danger',
   secondary: 'n-btn sec',
   tint: 'n-btn tint',
   /** przycisk prowadzący do asystenta: obwódka znaku AI */

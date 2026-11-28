@@ -21,7 +21,7 @@ const restoring = new Set<string>();
  * a gdy był ostatni w sekcji (`last`), zwija się cała sekcja, więc to, co niżej, podjeżdża płynnie.
  * Gest ma zawsze odpowiednik bez gestu w szczegółach (przycisk), bo nie każdy przesunie.
  */
-export function SwipeRow(p: { id: string; label: string; icon: IconName; last?: boolean; onDone: () => void; children: ReactNode }) {
+export function SwipeRow(p: { id: string; label: string; icon: IconName; last?: boolean; onDone: () => void; rightAction?: { label: string; onRelease: () => void }; children: ReactNode }) {
   const [dx, setDx] = useState(0);
   const [gone, setGone] = useState(false);
   // Po puszczeniu wiersz wraca jeszcze chwilę; do tego czasu zostaje zaokrąglony.
@@ -51,19 +51,20 @@ export function SwipeRow(p: { id: string; label: string; icon: IconName; last?: 
     row.querySelector<HTMLElement>('.n-swipe-fg')?.animate([{ transform: 'translateX(-100%)' }, { transform: 'none' }],
       { duration: 280, delay: 120, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
   }, []);
-  const end = () => {
+  const end = (cancelled: boolean) => {
     const d = drag.current;
     drag.current = null;
     if (!d?.on) return;
-    if (dx <= -SWIPE_DONE) { setGone(true); setTimeout(collapse, EXIT_MS); return; }
+    if (!cancelled && dx >= SWIPE_DONE) p.rightAction?.onRelease();
+    if (!cancelled && dx <= -SWIPE_DONE) { setGone(true); setTimeout(collapse, EXIT_MS); return; }
     setDx(0);
     setSettling(true);
     setTimeout(() => setSettling(false), EXIT_MS + 40);
   };
   return (
     <div ref={ref} className={gone ? 'n-swipe out' : 'n-swipe'}>
-      <span className="n-swipe-bg" aria-hidden="true" style={{ opacity: Math.min(1, -dx / SWIPE_DONE) }}>
-        <Icon name={p.icon} />{p.label}
+      <span className={dx > 0 ? 'n-swipe-bg delete' : 'n-swipe-bg'} aria-hidden="true" style={{ opacity: Math.min(1, Math.abs(dx) / SWIPE_DONE) }}>
+        <Icon name={dx > 0 ? 'trash' : p.icon} />{dx > 0 ? p.rightAction?.label : p.label}
       </span>
       <div className={['n-swipe-fg', drag.current?.on && 'drag', (dx < 0 || settling) && 'moved'].filter(Boolean).join(' ')}
         style={dx ? { transform: `translateX(${dx}px)` } : undefined}
@@ -77,9 +78,9 @@ export function SwipeRow(p: { id: string; label: string; icon: IconName; last?: 
             d.on = moved.current = true;
             e.currentTarget.setPointerCapture(e.pointerId);
           }
-          setDx(Math.min(0, x * localScale(e.currentTarget)));
+          setDx((p.rightAction ? x : Math.min(0, x)) * localScale(e.currentTarget));
         }}
-        onPointerUp={end} onPointerCancel={end}
+        onPointerUp={() => end(false)} onPointerCancel={() => end(true)}
         // Po przesunięciu puszczenie palca nie jest kliknięciem.
         onClickCapture={(e) => { if (moved.current) { e.stopPropagation(); e.preventDefault(); moved.current = false; } }}>
         {p.children}

@@ -41,10 +41,13 @@ export function ReviewStep(p: { caseId: string; onSubmit: () => void; onSaveLate
               ) : null} />
           ))}
         </Group>
-        <Callout kind="warn"><p><b>{t('Co się stanie:')}</b> {keepHyphen(fillTemplate(t(def.effect, kwota), now, t.lang))}</p></Callout>
+        <section className="review-effect">
+          <h2>{t('Co się stanie:')}</h2>
+          <p>{keepHyphen(fillTemplate(t(def.effect, kwota), now, t.lang))}</p>
+        </section>
       </div>
       <div className="grow" />
-      <div className="n-end">
+      <div className="n-end review-actions">
         <HoldButton label={t(retry ? 'Wyślij ponownie' : def.confirmLabel, kwota)} holdLabel={t(def.holdLabel)} onConfirm={p.onSubmit} />
         <Button variant="secondary" onClick={p.onSaveLater}>{t('Zapisz i wróć później')}</Button>
       </div>

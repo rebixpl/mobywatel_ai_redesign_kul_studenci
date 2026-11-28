@@ -4,6 +4,7 @@ import { answerOf, fullName, optionTitle } from './helpers';
 const urzad: ChoiceStep = {
   id: 'urzad',
   kind: 'choice',
+  short: 'Urząd',
   question: 'W którym urzędzie złożysz odciski palców i odbierzesz dowód?',
   why: 'W wybranym urzędzie złożysz odciski palców i odbierzesz gotowy dowód.',
   options: [
@@ -37,6 +38,7 @@ export const ewaDowod: CaseDef = {
     {
       id: 'potwierdzenie',
       kind: 'confirm',
+      short: 'Dane',
       question: 'Czy Twoje dane są aktualne?',
       why: 'Nowy dowód powstaje z tych danych. Jeśli coś się zmieniło, trzeba to zgłosić wcześniej.',
       facts: [
@@ -54,6 +56,7 @@ export const ewaDowod: CaseDef = {
     {
       id: 'zdjecie',
       kind: 'upload',
+      short: 'Zdjęcie',
       question: 'Dodaj zdjęcie do dowodu',
       why: 'Zdjęcie trafia na nowy dowód.',
       description: 'Zdjęcie musi być aktualne, zrobione w ciągu ostatnich 6 miesięcy.',

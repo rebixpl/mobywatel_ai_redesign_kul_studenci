@@ -100,7 +100,10 @@ export function QrScreen() {
   const [mode, setMode] = useState<'scan' | 'show'>('scan');
   return (
     <div className="screen qr">
-      <TopBar title={t('Kod QR')} subtitle={t(mode === 'scan' ? 'Sprawdzisz dane z kodu innej osoby' : 'Druga osoba zeskanuje go swoim telefonem')} />
+      <TopBar title={t('Kod QR')} subtitle={<>
+        <span style={{ visibility: mode === 'scan' ? 'visible' : 'hidden' }}>{t('Sprawdzisz dane z kodu innej osoby')}</span>
+        <span style={{ visibility: mode === 'show' ? 'visible' : 'hidden' }}>{t('Druga osoba zeskanuje go swoim telefonem')}</span>
+      </>} />
       <div className="n-pad qr-body">
         {mode === 'scan' ? (
           <Scanner />

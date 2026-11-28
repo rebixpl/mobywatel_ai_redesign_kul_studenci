@@ -134,7 +134,6 @@ export function SupportSheet() {
         <Row icon={{ name: 'phone', tint: 'blue' }} title={t('Infolinia')} subtitle={t('Pon.–pt. 7:00–18:00')} />
         <Row icon={{ name: 'mail', tint: 'teal' }} title={t('Formularz kontaktowy')} subtitle={t('Odpowiadamy w ciągu 2 dni roboczych')} />
       </Group>
-      <p className="lang-note">{t('W prototypie infolinia i formularz nie działają.')}</p>
     </Sheet>
   );
 }
@@ -164,7 +163,7 @@ export function LeaveSheet({ kind }: { kind: 'logout' | 'deactivate' }) {
         <p>{t(c.body)}</p>
       </div>
       <div className="leave-acts">
-        <Button onClick={() => nav.sheet({ name: 'signedOut', kind })}>{t(c.confirm)}</Button>
+        <Button variant="danger" onClick={() => nav.sheet({ name: 'signedOut', kind })}>{t(c.confirm)}</Button>
         <Button variant="secondary" onClick={() => nav.sheetBack(toProfile)}>{t('Anuluj')}</Button>
       </div>
     </Sheet>

@@ -1,7 +1,7 @@
 import { CASES } from '../domain/cases';
 import { SERVICES } from '../domain/services';
 import type { CaseDef, DocKind, DocumentDef, Persona, Source, Tone } from '../domain/types';
-import { caseDone, deliveredNote, dueTone } from '../domain/caseSelectors';
+import { caseDone, deliveredNote, dueTone, sentNote } from '../domain/caseSelectors';
 import { EXTRACTS, feeText, issuedExtracts } from '../domain/extracts';
 import { DICT, plural, translate, type Lang, type Vars } from '../i18n';
 import { addDays, daysUntil, formatNumeric, formatShort, relativeDue } from '../lib/dates';
@@ -59,9 +59,9 @@ function caseFor(input: AssistantInput): CaseDef {
 
 /** Po wysłaniu termin przestaje być ważny: mówimy, co dalej. */
 function afterSend(def: CaseDef, input: AssistantInput, tr: Tr): string | null {
-  const status = input.caseStates[def.id]?.status;
-  if (status === 'delivered') return `${tr(def.deliveredLabel)}. ${tr(deliveredNote(def, input.caseStates[def.id]!))}`;
-  return status === 'sent' ? `${tr(def.sentTitle)}. ${tr(def.afterNote)}` : null;
+  const state = input.caseStates[def.id];
+  if (state?.status === 'delivered') return `${tr(def.deliveredLabel)}. ${tr(deliveredNote(def, state))}`;
+  return state?.status === 'sent' ? `${tr(def.sentTitle)}. ${tr(sentNote(def, state))}` : null;
 }
 
 /** „pon. 23.11" bez łamania wiersza po skrócie dnia. */

@@ -19,18 +19,30 @@ import { TopBar } from './TopBar';
 import { useNav } from './useNav';
 
 const HERO_LABEL = { reply: 'Do odpowiedzi', application: 'Do złożenia', payment: 'Do zapłaty' } as const;
-const HERO_ICON: Record<CaseDef['kind'], IconName> = { reply: 'mail', application: 'doc', payment: 'pay' };
+const HERO_ICON: Record<CaseDef['kind'], IconName> = { reply: 'reply', application: 'doc', payment: 'coin' };
 
-/** Blady rysunek w rogu karty: kształt mówi, jaka to sprawa (pismo, wniosek, płatność); kolor zostaje ten sam. */
 function HeroMotif({ kind }: { kind: CaseDef['kind'] }) {
   return (
-    <svg className="n-hmotif" viewBox="0 0 150 110" aria-hidden="true">
-      {kind === 'reply' ? <><rect x="5" y="5" width="140" height="100" rx="14" /><path d="M12 14l63 48 63-48" /></>
-        : kind === 'application' ? <><path d="M30 5h66l34 34v66H30z" /><path d="M96 5v34h34M48 58h62M48 76h62M48 94h40" /></>
-          : <><rect x="5" y="14" width="120" height="80" rx="12" /><path d="M5 38h120M22 70h34" /><circle cx="118" cy="82" r="26" /><path d="M118 70v24M110 76h12a5 5 0 010 10h-8" /></>}
+    <svg className="n-hmotif" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      {kind === 'payment' && <>
+        <circle className="motif-face" cx="50" cy="50" r="39" />
+        <circle className="motif-detail" cx="50" cy="50" r="34" />
+        <path className="motif-denomination" d="M33 44h18L34 62h18M63 34v28M57 53l12-8" />
+      </>}
+      {kind === 'reply' && <>
+        <rect className="motif-face" x="6" y="20" width="88" height="60" rx="7" />
+        <path d="m9 24 36 29q5 4 10 0l36-29" />
+        <path className="motif-detail" d="m10 75 23-21m57 21L67 54" />
+      </>}
+      {kind === 'application' && <>
+        <path className="motif-face" d="M25 8h34l19 19v59a5 5 0 0 1-5 5H25a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5Z" />
+        <path d="M59 9v14a4 4 0 0 0 4 4h14M32 42h32M32 52h24" />
+        <path className="motif-detail" d="M32 72h12m3 0c5-1 7-13 4-12s-5 14 1 12l4-3q1 4 7 2" />
+      </>}
     </svg>
   );
 }
+
 /** Po wysłaniu; przed nim karta ma przyciski z `caseEntry`. */
 const ACTION_LABEL = { check: 'Sprawdź status', details: 'Zobacz szczegóły' } as const;
 
@@ -47,7 +59,7 @@ function HeroTile({ caseId }: { caseId: string }) {
   const { def, state, send } = useCase(caseId);
   const nav = useNav();
   const tr = useT();
-  const action = heroAction(def, state);
+  const action = state.status === 'sent' || state.status === 'delivered' ? 'details' : heroAction(def, state);
   const [open, setOpen] = useState(false);
   const listId = useId();
   const path = useRef<HTMLOListElement>(null);
@@ -66,12 +78,16 @@ function HeroTile({ caseId }: { caseId: string }) {
   if (!action) return null;
 
   const t = (s: string) => fillTemplate(tr(s), now, tr.lang);
-  const stage = def.stages[currentStage(def, state)]!;
+  const stages = stageStates(def, state);
+  const at = currentStage(def, state);
+  const stage = def.stages[at]!;
+  const title = t(def.title);
+  const cardTitle = caseId === 'bartek-pkk' && tr.lang === 'pl' ? title.replace(' na kierowcę', '\nna kierowcę') : title;
   const sentDate = state.sentAt ? new Date(state.sentAt) : now;
   const details = action === 'details';
   const label = state.status === 'delivered' ? tr(def.deliveredLabel) : statusLine(state, tr) ?? tr(details ? 'Wysłano' : HERO_LABEL[def.kind]);
   // Jedna linijka: z lewej ile zostało (po wysłaniu: etap), z prawej data.
-  const dueMain = details ? tr(stageLabel(stage, 'now')) : capitalize(relativeDue(def.deadlineInDays, tr.lang));
+  const dueMain = details ? tr(stageLabel(stage, stages[at]!)) : capitalize(relativeDue(def.deadlineInDays, tr.lang));
   const dueDate = details ? tr('do {date}', { date: formatShort(addDays(sentDate, 30), tr.lang) }) : formatShort(addDays(now, def.deadlineInDays), tr.lang);
   const tone = details ? undefined : dueTone(def.deadlineInDays);
 
@@ -82,18 +98,26 @@ function HeroTile({ caseId }: { caseId: string }) {
     if (action === 'start' && !def.intro) send({ type: 'start', at: now.toISOString() });
     nav.push(action === 'details' ? { name: 'case', caseId } : { name: 'flow', caseId });
   };
-  const stages = stageStates(def, state);
+  const nextQuestion = def.steps.find(step => !state.answers[step.id]);
+  const progress = guided ? [
+    ...def.steps.map(step => ({
+      id: step.id, label: step.short,
+      state: state.answers[step.id] ? 'done' : step === nextQuestion ? 'now' : 'todo',
+    })),
+    { id: 'review', label: 'Wysyłka', state: nextQuestion ? 'todo' : 'now' },
+  ] : def.stages.map((stage, i) => ({ id: stage.id, label: stage.short, state: stages[i] }));
 
   // Kolorowa góra: czego chce urząd, co asystent już ma (kafelki otwierają źródło) i ile zostało pytań (rozwijana lista).
   // Po wysłaniu zamiast pytań etapy sprawy. Dół: termin i przyciski.
   return (
     <section className={`n-hero kind-${def.kind}`} aria-label={tr('Sprawa do załatwienia')}>
       <div className="n-htop">
-        <HeroMotif kind={def.kind} />
-        <p className="n-hlabel"><Icon name={HERO_ICON[def.kind]} />{label}</p>
-        <button type="button" className="n-ht" onClick={() => nav.push({ name: 'case', caseId })}>{t(def.title)}</button>
-        <p className="n-hfrom">{def.authority}</p>
-        {questions ? (<>
+        <div className="n-hhead">
+          <p className="n-hlabel"><Icon name={HERO_ICON[def.kind]} />{label}</p>
+          <HeroMotif kind={def.kind} />
+        </div>
+        <button type="button" className="n-ht" aria-label={title} onClick={() => nav.push({ name: 'case', caseId })}>{cardTitle}</button>
+        {questions && (
           <div className="n-hhave" role="group" aria-label={tr('Asystent ma już')}>
             {def.sources.map((src) => (
               <button key={src.label} type="button" className="n-hchip" aria-label={t(src.label)}
@@ -102,32 +126,31 @@ function HeroTile({ caseId }: { caseId: string }) {
               </button>
             ))}
           </div>
+        )}
+        <ol ref={path} className="n-hpath" aria-label={tr('Etapy sprawy')}>
+          {progress.map(step => (
+            <li key={step.id} className={step.state} aria-current={step.state === 'now' ? 'step' : undefined}>
+              <i>{step.state === 'done' && <Icon name="check" />}</i><span>{tr(step.label)}</span>
+            </li>
+          ))}
+        </ol>
+        {questions && (<>
           <button type="button" className="n-hq" aria-expanded={open} aria-controls={listId} onClick={() => setOpen((o) => !o)}>
-            <span className="n-hdots" aria-hidden="true">
-              {def.steps.map((st, i) => (state.answers[st.id] ? <i key={st.id} className="on"><Icon name="check" /></i> : <i key={st.id}>{i + 1}</i>))}
-            </span>
             <span className="n-hq-t">{questions}</span>
             <Icon name="chev" />
           </button>
           <div className={open ? 'n-hlist open' : 'n-hlist'} id={listId}>
             <ol lang="pl">
-              {def.steps.map((st) => <li key={st.id} className={state.answers[st.id] ? 'done' : undefined}>{t(st.question)}</li>)}
+              {def.steps.map((st) => <li key={st.id} className={state.answers[st.id] ? 'done' : undefined}>{t(st.previewQuestion ?? st.question)}</li>)}
             </ol>
           </div>
-        </>) : !guided ? (
-          <ol ref={path} className="n-hpath" aria-label={tr('Etapy sprawy')}>
-            {def.stages.map((st, i) => (
-              <li key={st.id} className={stages[i]} aria-current={stages[i] === 'now' ? 'step' : undefined}>
-                <i>{stages[i] === 'done' ? <Icon name="check" /> : null}</i><span>{tr(st.short)}</span>
-              </li>
-            ))}
-          </ol>
-        ) : null}
+        </>)}
       </div>
       <div className="n-hfoot">
         <p className="n-hdue">
           <b className={toneClass(tone)}>{dueMain}</b>
-          {state.status !== 'delivered' && <small>{dueDate}</small>}
+          {!details && <small>{dueDate}</small>}
+          {details && state.status === 'sent' && def.userActsAfterSend && <small>{dueDate}</small>}
         </p>
         {guided ? (
           <div className="n-hacts">
@@ -218,12 +241,8 @@ export function TodayScreen() {
   const nextDue = !decide && upcoming[0]?.dueInDays !== undefined ? upcoming[0] : undefined;
   const later = nextDue ? upcoming.slice(1) : upcoming;
   const upcomingLabel = nextDue ? 'Później' : later.length === 1 ? 'Najbliższy termin' : 'Najbliższe terminy';
-  // Stan w tle: pulsująca kropka, gdy urząd jeszcze działa; ptaszek, gdy już załatwione.
-  const status = (text: string, done?: boolean) => <><i className={done ? 'n-st done' : 'n-st'} aria-hidden="true" />{text}</>;
-  // Sprawę w tle też da się schować (jej id trafia do tej samej listy co pozycje).
-  const showCaseInBackground = !decide && caseState && !personaState.hiddenItems.includes(def.id);
+  const tracking = !decide && (caseState?.status === 'sent' || caseState?.status === 'delivered') && !personaState.hiddenItems.includes(def.id);
   const undo = useUndo();
-  const quietCount = (showCaseInBackground ? 1 : 0) + background.length;
   const hide = (id: string) => {
     dispatch({ type: 'hideItem', itemId: id });
     undo.show(t('Nie przypomnimy o tym.'), () => dispatch({ type: 'unhideItem', itemId: id }), id);
@@ -233,39 +252,29 @@ export function TodayScreen() {
     <div className="screen today">
       <TopBar title={t('Dziś')} />
       {decide ? <HeroTile caseId={def.id} /> : null}
+      {tracking && (
+        <div className="today-tracking">
+          <SwipeRow id={def.id} label={t('Nie przypominaj')} icon="close" onDone={() => hide(def.id)}>
+            <HeroTile caseId={def.id} />
+          </SwipeRow>
+        </div>
+      )}
       {nextDue ? <NextDue item={nextDue} onOpen={() => nav.sheet({ name: 'sources', itemId: nextDue.id })} /> : null}
 
       {later.length > 0 ? (
-        <Group label={t(upcomingLabel)}>
+        <Group label={t(upcomingLabel)} className="today-deadlines">
           {later.map((item) => <TodayRow key={item.id} item={item} last={later.length === 1} onHide={() => hide(item.id)} />)}
         </Group>
       ) : null}
 
-      {showCaseInBackground || background.length > 0 ? (
+      {background.length > 0 ? (
         <Group label={t('Nie musisz nic robić')} quiet>
-          {showCaseInBackground ? (() => {
-            const at = currentStage(def, caseState);
-            const stage = def.stages[at]!;
-            const progress = stageStates(def, caseState)[at]!;
-            const label = t(stageLabel(stage, progress));
-            return (
-              <SwipeRow id={def.id} label={t('Nie przypominaj')} icon="close" last={quietCount === 1} onDone={() => hide(def.id)}>
-                <Row
-                  icon={{ name: 'send', tint: 'blue' }}
-                  title={tt(def.title)}
-                  subtitle={status(stage.note && progress === 'now' ? `${label}, ${t(stage.note)}` : label, progress === 'done')}
-                  chevron
-                  onClick={() => nav.push({ name: 'case', caseId: def.id })}
-                />
-              </SwipeRow>
-            );
-          })() : null}
           {background.map((item) => (
-            <SwipeRow key={item.id} id={item.id} label={t('Nie przypominaj')} icon="close" last={quietCount === 1} onDone={() => hide(item.id)}>
+            <SwipeRow key={item.id} id={item.id} label={t('Nie przypominaj')} icon="close" last={background.length === 1} onDone={() => hide(item.id)}>
               <Row
                 icon={{ name: item.icon, tint: item.tint }}
                 title={tt(item.title)}
-                subtitle={status(tt(item.subtitle), item.done)}
+                subtitle={tt(item.subtitle)}
                 trailing={item.agoDays !== undefined ? relativeSince(item.agoDays, t.lang) : undefined}
                 onClick={() => nav.sheet({ name: 'sources', itemId: item.id })}
               />
@@ -274,6 +283,20 @@ export function TodayScreen() {
         </Group>
       ) : null}
 
+      {!decide && !tracking && visible.length === 0 && (
+        <section className="today-empty">
+          <div className="today-empty-date" aria-hidden="true">
+            <span>{monthShort(now, t.lang)}</span>
+            <strong>{now.getDate()}</strong>
+            <i><Icon name="check" /></i>
+          </div>
+          <h2>{t('Na dziś masz spokój')}</h2>
+          <p>{t('Gdy pojawi się nowa sprawa lub termin, zobaczysz je tutaj.')}</p>
+          <Button variant="tint" onClick={() => nav.push({ name: 'case', caseId: def.id })}>
+            {t('Zobacz ostatnią sprawę')}
+          </Button>
+        </section>
+      )}
       {undo.bar}
     </div>
   );

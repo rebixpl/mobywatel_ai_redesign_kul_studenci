@@ -23,7 +23,7 @@ test('Kacper: po zaksięgowaniu status mówi o zaksięgowaniu, nie o obietnicy',
   await deliver('kacper', 'kacper-mandat', 'Płatność zaksięgowana');
   const main = screen.getByRole('main');
   expect(status()).toHaveTextContent('Płatność zaksięgowana');
-  expect(within(main).getByText('Numer płatności MP-2026-4471')).toBeInTheDocument();
+  expect(within(main).getByText('MP-2026-4471', { selector: 'dd' })).toBeInTheDocument();
   expect(within(main).getByText('Sprawa jest zamknięta. Nie musisz nic robić.')).toBeInTheDocument();
   expect(within(main).queryByText(/Powiadomimy Cię, gdy płatność zostanie zaksięgowana/)).not.toBeInTheDocument();
 });
@@ -33,6 +33,7 @@ test('Marta: po potwierdzeniu odbioru nie czeka już na potwierdzenie', async ()
   const main = screen.getByRole('main');
   expect(status()).toHaveTextContent('Urząd potwierdził odbiór');
   expect(main.querySelector('[aria-current="step"]')).toHaveTextContent('Decyzja urzędu');
+  expect(main.querySelector('[aria-current="step"] .delivery-clock')).toBeInTheDocument();
   expect(main).not.toHaveTextContent('czekamy, zwykle do 2 dni');
   expect(within(main).getByText('Powiadomimy Cię, gdy urząd wyda decyzję.')).toBeInTheDocument();
   expect(within(main).queryByText(/gdy urząd potwierdzi odbiór/)).not.toBeInTheDocument();
@@ -68,8 +69,26 @@ test('Zuzanna: gotowe zaświadczenie prowadzi do PDF, a wszystkie etapy są odha
   expect(page).toHaveTextContent('Wzór w prototypie');
 });
 
-test('Bartosz: gotowy profil pokazuje numer PKK do skopiowania, bez pliku', async () => {
-  await deliver('bartek', 'bartek-pkk', 'Profil gotowy');
+test('Bartosz: najpierw zgoda rodzica, potem gotowy profil z numerem PKK', async () => {
+  const caseId = 'bartek-pkk';
+  const storage = storageWithSentCase('bartek', caseId);
+  const view = <><Shell /><DemoPanel variant="side" /></>;
+  const { user, unmount } = renderWithApp(view, { persona: 'bartek', now, storage });
+  const consent = screen.getByRole('button', { name: 'Rodzic potwierdził zgodę' });
+  const ready = screen.getByRole('button', { name: 'Profil gotowy' });
+  expect(ready).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: /Profil kandydata na kierowcę/ }));
+  expect(document.querySelector('[aria-current="step"]')).toHaveTextContent('Oczekiwanie na zgodę rodzica');
+  expect(screen.queryByRole('button', { name: 'Numer PKK' })).not.toBeInTheDocument();
+  await user.click(consent);
+  expect(consent).toBeDisabled();
+  expect(ready).toBeEnabled();
+  expect(document.querySelector('[aria-current="step"]')).toHaveTextContent('Nadanie numeru profilu');
+
+  unmount();
+  const resumed = renderWithApp(view, { persona: 'bartek', now, storage });
+  await resumed.user.click(screen.getByRole('button', { name: 'Profil gotowy' }));
+  await resumed.user.click(screen.getByRole('button', { name: /Profil kandydata na kierowcę/ }));
   expect(status()).toHaveTextContent('Profil gotowy');
   expect(screen.getByText('2026 0264 1512 7834 0519')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Numer PKK' })).toBeInTheDocument();

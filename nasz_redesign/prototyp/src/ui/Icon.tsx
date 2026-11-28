@@ -11,9 +11,12 @@ const PERSON = `<circle cx="9.5" cy="8" r="3.5"${F}/>`;
 const FRAME = '<path d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H8M16 4h1.5A2.5 2.5 0 0 1 20 6.500V8M20 16v1.500a2.500 2.500 0 0 1-2.500 2.500H16M8 20H6.500A2.500 2.500 0 0 1 4 17.500V16"/>';
 const THUMB = `<path d="M8.5 10.500l3.200-6c1.600.1 2.600 1.500 2.300 3.100l-.500 2.400h4.100a2 2 0 0 1 2 2.500l-1.300 5.500a2 2 0 0 1-2 1.500H8.500z"${F}/><rect x="3.500" y="10.500" width="5" height="9" rx="1.500"/>`;
 
+const CHEVRON = '<path d="M9 5.5L14.2 10.5Q15.8 12 14.2 13.5L9 18.5"/>';
+
 const PATHS: Record<IconName, string> = {
-  back: '<path d="M15 5l-7 7 7 7"/>',
-  chev: '<path d="M9 5l7 7-7 7"/>',
+  back: `<g transform="rotate(180 12 12)">${CHEVRON}</g>`,
+  chev: CHEVRON,
+  plus: '<path d="M12 5v14M5 12h14" stroke-width="3"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   // wykrzyknik do kółka statusu (kółko rysuje wiersz, więc znak nie ma własnego)
@@ -29,6 +32,7 @@ const PATHS: Record<IconName, string> = {
   down: `<g transform="rotate(180 12 12)">${THUMB}</g>`,
   phone: `<rect x="6.500" y="3" width="11" height="18" rx="3"${F}/><path d="M10.500 17.500h3"/>`,
   vol: `<path d="M4 9.500v5h3.500L12 18V6L7.500 9.500z"${F}/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>`,
+  reply: '<path d="M10 5.5 4 11l6 5.5M4.5 11h7c4.8 0 7.8 2.3 8.5 7.5"/>',
   mail: `<rect x="3.500" y="5.500" width="17" height="13" rx="3"${F}/><path d="M4.500 8.500l6.300 4.400a2.100 2.100 0 0 0 2.400 0l6.300-4.400"/>`,
   info: `<circle cx="12" cy="12" r="8.500"${F}/><path d="M12 11.200v5M12 7.800v.100"/>`,
   cal: `<rect x="3.500" y="5" width="17" height="15.500" rx="3.500"${F}/><path d="M8 3v4M16 3v4M3.500 10.500h17"/><circle cx="8.300" cy="15.300" r="1.300"${DOT}/>`,
@@ -45,6 +49,7 @@ const PATHS: Record<IconName, string> = {
   shield: `<path d="M12 3l7.500 2.700v5.600c0 4.400-3 7.600-7.500 9.400-4.500-1.800-7.500-5-7.500-9.400V5.700z"${F}/><path d="M9 12l2.100 2.100 3.900-4.200"/>`,
   // iskra AI: znak wszystkiego, co przygotował asystent; wypełnienie z tokenu (gradient, w wysokim kontraście kolor tekstu)
   spark: '<g style="fill:var(--ai-fill);stroke:none"><path d="M12 2c.6 4.8 3.2 7.4 8 8-4.8.6-7.4 3.2-8 8-.6-4.8-3.2-7.4-8-8 4.8-.6 7.4-3.2 8-8Z"/><path d="M19 15c.25 2 1.3 3 3 3.2-1.7.3-2.75 1.3-3 3.3-.25-2-1.3-3-3-3.3 1.7-.2 2.75-1.2 3-3.2Z"/></g>',
+  photo: `<rect x="3" y="4" width="18" height="16" rx="3"${F}/><circle cx="8" cy="9" r="1.5"${DOT}/><path d="m4 17 4.5-4 3 2.5 4.5-5 5 5"/>`,
   doc: `<path d="M7.500 3h6l5 5v10.500a2.500 2.500 0 0 1-2.500 2.500h-8.500A2.500 2.500 0 0 1 5 18.500v-13A2.500 2.500 0 0 1 7.500 3z"${F}/><path d="M13.500 3v3.500A1.500 1.500 0 0 0 15 8h3.500M9 13h6M9 16.500h4"/>`,
   // moneta ze „zł” zamiast znaku dolara
   coin: `<circle cx="12" cy="12" r="8.500"${F}/><path d="M7.800 10h3.300l-3.300 4.500h3.300M14.600 8.300v6.200M13.300 12.300l2.700-1.700"/>`,
@@ -62,6 +67,7 @@ const PATHS: Record<IconName, string> = {
   crash: `<path d="M4.5 12.5l1.100-3.200A2 2 0 0 1 7.500 8h4a2 2 0 0 1 1.900 1.300l1.100 3.200"/><rect x="3" y="12.500" width="13" height="5" rx="2"${F}/><path d="M6 17.500v1.700M13 17.500v1.700M19.500 3l-1.800 3.400h3.400l-1.800 3.400"/>`,
   pill: `<path d="M9.620 18.620A3 3 0 0 1 5.380 14.380L14.380 5.380A3 3 0 0 1 18.620 9.620Z"/><path d="M9.880 9.880l4.240 4.240-4.500 4.500A3 3 0 0 1 5.380 14.380z"${F}/>`,
   heart: `<path d="M12 19.500s-7-4.200-7-9.600A4 4 0 0 1 12 7.600a4 4 0 0 1 7 2.300c0 5.400-7 9.600-7 9.600z"${F}/><path d="M7.500 12.500H10l1.200-2.200 2 4 1.100-1.800h2.200"/>`,
+  trash: '<path d="M4 6.5h16M9 6.5V4h6v2.5M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M10 10v7m4-7v7"/>',
   archive: `<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v8.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"${F}/><path d="M10 13h4"/>`,
   alert: `<path d="M10.300 5.200a2 2 0 0 1 3.400 0l6.600 11.300a2 2 0 0 1-1.700 3H5.400a2 2 0 0 1-1.700-3z"${F}/><path d="M12 10v4M12 16.800v.100"/>`,
   train: `<rect x="5" y="3" width="14" height="14" rx="3.500"${F}/><path d="M5 10.500h14M8.500 21l2-4M15.500 21l-2-4"/><circle cx="8.800" cy="13.800" r="1.100"${DOT}/><circle cx="15.200" cy="13.800" r="1.100"${DOT}/>`,
@@ -92,7 +98,8 @@ const PATHS: Record<IconName, string> = {
   sms: `<rect x="6" y="3.9" width="12" height="16.2" rx="3"${F}/><path d="M10.3 4.2h3.4M12 8.2v4.5"/><circle cx="12" cy="15.7" r="1.1"${DOT}/>`,
   question: `<path d="M20.1 11.6c0 4.2-3.6 7.2-8.1 7.2-1.1 0-2.2-.2-3.2-.5L4.6 20l.9-4.1a6.6 6.6 0 0 1-1.6-4.3c0-4.1 3.6-7.2 8.1-7.2s8.1 3.1 8.1 7.2z"${F}/><path d="M9.7 9.1c.5-2.2 4.9-2.3 4.9.4 0 1.9-2.6 1.9-2.6 3.7"/><circle cx="12" cy="15.8" r="1"${DOT}/>`,
   mic: `<rect x="9" y="4" width="6" height="10.5" rx="3"${F}/><path d="M6 10.5v1a6 6 0 0 0 12 0v-1M12 17.5v2.5M9 20h6"/>`,
-  voice: `<path d="M4.5 10.5v3M8.25 7.5v9M12 4.5v15M15.75 6.5v11M19.5 10v4"/>`,
+  voice: `<path class="w" d="M4.5 10.5v3"/><path class="w" d="M8.25 7.5v9"/><path class="w" d="M12 4.5v15"/><path class="w" d="M15.75 6.5v11"/><path class="w" d="M19.5 10v4"/>`,
+  wifiOff: `<path d="M3 3l18 18M2 8a17 17 0 0 1 3-1.8M10 4.2A17 17 0 0 1 22 8M5.5 12a10 10 0 0 1 4-2M15 10a10 10 0 0 1 3.5 2M9 16a5 5 0 0 1 5-1"/><circle cx="12" cy="19" r="1.3"${DOT}/>`,
   micOff: `<rect x="9" y="4" width="6" height="10.5" rx="3"${F}/><path d="M6 10.5v1a6 6 0 0 0 12 0v-1M12 17.5v2.5M9 20h6M4 4l16 16"/>`,
   stop: `<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"${F}/>`,
   // Odcisk palca, klucz i historia: wg Phosphor „fingerprint” i Lucide „key-round”/„history”, przerysowane w naszym kroju (Codex gpt-6.2-astra).
@@ -120,8 +127,8 @@ const GLASS_MAP = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 
 /** Gradient znaku AI dla iskry (`--ai-fill`). */
-const AI_GRAD = '<linearGradient id="ai-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C8102E"/>'
-  + '<stop offset=".5" stop-color="#E8364F"/><stop offset="1" stop-color="#FF6A4D"/></linearGradient>';
+const AI_GRAD = '<linearGradient id="ai-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#711734"/>'
+  + '<stop offset=".5" stop-color="#aa4563"/><stop offset="1" stop-color="#87213f"/></linearGradient>';
 
 const GLASS_FILTER = `<filter id="lg" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">`
   + `<feImage href="${GLASS_MAP}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/>`
@@ -147,9 +154,9 @@ export function Icon({ name, size, title }: { name: IconName; size?: number; tit
       role={title ? 'img' : undefined}
       aria-label={title}
       focusable="false"
-      {...(name === 'assistant'
+      {...(name === 'assistant' || name === 'voice'
         // Wstawiona w miejscu (nie przez <use>), żeby CSS mógł poruszać kreskami fali (.ic .w w components.css).
-        ? { viewBox: '0 0 24 24', dangerouslySetInnerHTML: { __html: PATHS.assistant } }
+        ? { viewBox: '0 0 24 24', dangerouslySetInnerHTML: { __html: PATHS[name] } }
         : { children: <use href={`#i-${name}`} /> })}
     />
   );

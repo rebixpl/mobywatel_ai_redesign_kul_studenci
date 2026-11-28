@@ -21,7 +21,7 @@ export function InboxScreen({ archive = false }: { archive?: boolean }) {
   const t = useT();
   const undo = useUndo();
   const inArchive = (l: Letter) => personaState.archivedLetters.includes(l.id);
-  const letters = persona.inbox.filter((l) => inArchive(l) === archive).sort((a, b) => a.receivedDaysAgo - b.receivedDaysAgo);
+  const letters = persona.inbox.filter((l) => !personaState.deletedLetters.includes(l.id) && inArchive(l) === archive).sort((a, b) => a.receivedDaysAgo - b.receivedDaysAgo);
   const move = (l: Letter) => {
     dispatch({ type: 'archiveLetter', letterId: l.id, archived: !archive });
     undo.show(t(archive ? 'Pismo wróciło do Skrzynki.' : 'Pismo jest w Archiwum.'), () => dispatch({ type: 'archiveLetter', letterId: l.id, archived: archive }), l.id);
@@ -44,7 +44,8 @@ export function InboxScreen({ archive = false }: { archive?: boolean }) {
         const days = archive ? undefined : dueIn(l);
         return (
           <li key={l.id}>
-            <SwipeRow id={l.id} label={t(archive ? 'Przywróć' : 'Archiwizuj')} icon="archive" last={items.length === 1} onDone={() => move(l)}>
+            <SwipeRow id={l.id} label={t(archive ? 'Przywróć' : 'Archiwizuj')} icon="archive" last={items.length === 1} onDone={() => move(l)}
+              rightAction={{ label: t('Usuń'), onRelease: () => nav.sheet({ name: 'deleteLetter', letterId: l.id }) }}>
             <button type="button" className="n-r-btn lt-card" onClick={() => nav.sheet({ name: 'letter', letterId: l.id })}>
               <span className={`n-r lt${isUnread(l) ? ' unread' : ''}`}>
                 <span className="tx">
@@ -78,12 +79,19 @@ export function InboxScreen({ archive = false }: { archive?: boolean }) {
             <Icon name="archive" />
           </button>
         )} />
-      {todo.length > 0 ? <Group label={t('Do odpowiedzi')}>{list(todo)}</Group> : null}
+      {todo.length > 0 ? (
+        <section className="n-grp-wrap inbox-todo" role="group" aria-label={t('Do odpowiedzi')}>
+          <Group>{list(todo)}</Group>
+        </section>
+      ) : null}
       {rest.length > 0 ? <Group label={todo.length > 0 ? t('Pozostałe pisma') : undefined}>{list(rest)}</Group> : null}
       {letters.length === 0 ? (
-        <div className="inbox-empty">
+        <div className={archive ? 'empty-state centered-empty' : 'empty-state'}>
           <Icon name="archive" />
-          <p>{t(archive ? 'Archiwum jest puste. Przesuń pismo w lewo, żeby je tu odłożyć.' : 'Wszystkie pisma są w Archiwum.')}</p>
+          {archive ? <>
+            <h2>{t('Archiwum jest puste')}</h2>
+            <p>{t('W Skrzynce przesuń pismo w lewo, aby je tutaj przenieść.')}</p>
+          </> : <p>{t('Skrzynka jest pusta.')}</p>}
         </div>
       ) : null}
       {undo.bar}

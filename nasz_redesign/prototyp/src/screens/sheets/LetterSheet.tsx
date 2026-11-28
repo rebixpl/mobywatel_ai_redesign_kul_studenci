@@ -65,12 +65,29 @@ export function LetterSheet({ letterId, back }: { letterId: string; back?: Exclu
         <Button variant={action ? 'secondary' : 'primary'} onClick={() => { nav.closeSheet(); nav.push({ name: 'case', caseId: letter.caseId! }); }}>{t('Przejdź do sprawy')}</Button>
       ) : null}
       {/* Odłożenie pisma bez gestu: to samo co przesunięcie w lewo w Skrzynce. */}
-      <button type="button" className="n-link letter-archive" onClick={() => {
+      {!personaState.deletedLetters.includes(letter.id) && <button type="button" className="n-link letter-archive" onClick={() => {
         dispatch({ type: 'archiveLetter', letterId: letter.id, archived: !archived });
         nav.closeSheet();
       }}>
         <Icon name="archive" />{t(archived ? 'Przywróć do Skrzynki' : 'Przenieś do Archiwum')}
-      </button>
+      </button>}
+      {!personaState.deletedLetters.includes(letter.id) && <button type="button" className="n-link danger" onClick={() => nav.sheet({ name: 'deleteLetter', letterId })}>
+        <Icon name="trash" />{t('Usuń')}
+      </button>}
+    </Sheet>
+  );
+}
+
+export function DeleteLetterSheet({ letterId }: { letterId: string }) {
+  const { persona, dispatch } = useApp();
+  const nav = useNav();
+  const t = useT();
+  const letter = persona.inbox.find((l) => l.id === letterId);
+  return (
+    <Sheet title={t('Usunąć pismo?')} onClose={nav.closeSheet}>
+      <p className="sheet-lead" lang="pl">{letter?.subject}</p>
+      <Button variant="secondary" onClick={nav.closeSheet}>{t('Anuluj')}</Button>
+      <Button variant="danger" onClick={() => { dispatch({ type: 'deleteLetter', letterId }); nav.closeSheet(); }}>{t('Usuń na stałe')}</Button>
     </Sheet>
   );
 }

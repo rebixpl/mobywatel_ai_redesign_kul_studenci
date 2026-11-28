@@ -16,6 +16,7 @@ const TEXT: Record<LogEntry['type'], string> = {
   checkedOffline: 'Sprawdzenie statusu bez połączenia',
   checkedNotSent: 'Sprawdzono: wysyłka nie dotarła',
   sent: 'Wysłano',
+  parentConsent: 'Rodzic potwierdził zgodę',
   delivered: 'Urząd potwierdził odbiór',
 };
 

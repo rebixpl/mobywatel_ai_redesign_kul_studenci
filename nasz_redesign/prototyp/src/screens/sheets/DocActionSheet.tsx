@@ -48,7 +48,7 @@ export function PeselLock() {
   };
   return (
     <Group>
-      <Switch label={t('PESEL zastrzeżony')} hint={t('Cofniesz w każdej chwili, także na chwilę')} checked={locked} onChange={change}
+      <Switch label={t('PESEL zastrzeżony')} hint={t('Cofniesz w każdej chwili')} checked={locked} onChange={change}
         icon={{ name: 'userlock', tint: 'violet' }} />
     </Group>
   );

@@ -4,7 +4,9 @@ import { answerOf, fullName, invoicesSummary, textSource, textValue } from './he
 const zalaczniki: AttachmentsStep = {
   id: 'zalaczniki',
   kind: 'attachments',
+  short: 'Faktury',
   question: 'Jedna faktura jest na Jana Kowalskiego. Dołączyć ją?',
+  previewQuestion: 'Czy dołączyć fakturę wystawioną na Jana Kowalskiego?',
   why: 'Faktura jest wystawiona na inną osobę niż Ty. Urząd może ją potraktować inaczej, więc nie decyduję za Ciebie.',
   items: [
     { id: 'sciany', title: 'Docieplenie ścian', meta: 'marzec 2025', amount: 18400 },
@@ -47,7 +49,9 @@ export const martaUs: CaseDef = {
     {
       id: 'potwierdzenie',
       kind: 'confirm',
+      short: 'Pismo',
       question: 'Czy to pismo dotyczy Ciebie i tej ulgi?',
+      previewQuestion: 'Czy pismo dotyczy Twojej ulgi w PIT-37?',
       why: 'Zanim cokolwiek przygotuję, chcę mieć pewność, że to Twoja sprawa.',
       facts: [
         { label: 'Adresat', value: 'Marta Kowalska' },
@@ -66,7 +70,9 @@ export const martaUs: CaseDef = {
     {
       id: 'tresc',
       kind: 'text',
+      short: 'Treść',
       question: 'Czy treść odpowiedzi jest w porządku?',
+      previewQuestion: 'Czy chcesz poprawić treść odpowiedzi?',
       why: 'To Ty podpisujesz odpowiedź, więc treść musi być Twoja.',
       draft: () =>
         'W odpowiedzi na wezwanie z dnia {D-5:num} przekazuję faktury dokumentujące wydatki na termomodernizację domu przy ul. Kwiatowej 12 w Warszawie, ujęte w zeznaniu PIT-37 za 2025\u00a0r.',

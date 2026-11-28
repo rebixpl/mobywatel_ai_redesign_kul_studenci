@@ -34,14 +34,14 @@
 .app.has-tabs::after,.app.has-ask::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(110px + var(--bar-bottom));
   z-index:19;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--n-bg) 80%,transparent) 55%)}
 
-/* Zmiana ekranu (data-nav ustawia Shell, .app-body montuje się od nowa przy każdym widoku):
-   nowy ekran wjeżdża z prawej, powrót z lewej (krócej), zakładka wsuwa się o 16 px z kierunku, w którym leży na pasku. */
 .app[data-nav="push"]>.app-body{animation:screen-push var(--dur-in) var(--ease-std)}
 .app[data-nav="pop"]>.app-body{animation:screen-pop var(--dur-out) var(--ease-std)}
-.app[data-nav="tab"]>.app-body{animation:tab-next var(--dur-tab) var(--ease-out)}
-.app[data-nav="tab"][data-dir="prev"]>.app-body{animation-name:tab-prev}
-@keyframes tab-next{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
-@keyframes tab-prev{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+.app[data-nav="tab"]>.app-body{--tab-offset:24px;transform-origin:50% 30%;animation:tab-enter var(--dur-tab) var(--ease-out)}
+.app[data-nav="tab"][data-dir="prev"]>.app-body{--tab-offset:-24px}
+@keyframes tab-enter{
+  from{opacity:.45;transform:translateX(var(--tab-offset)) scale(.985)}
+  to{opacity:1;transform:none}
+}
 @keyframes screen-push{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 @keyframes screen-pop{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
 
@@ -77,6 +77,7 @@
   .sb .island::after{content:"";position:absolute;right:11px;top:50%;width:9px;height:9px;border-radius:50%;
     background:radial-gradient(circle at 35% 35%,#272B40,#101117 63%,#08090B);transform:translateY(-50%)}
   .sb-indicators{display:flex;align-items:center;gap:5px}
+  .sb-indicators>.ic{font-size:16px;stroke-width:2.5}
   .sb-signal{display:flex;align-items:flex-end;gap:2px}
   .sb-signal i{width:3px;border-radius:1px;background:currentColor}
   .sb-signal i:nth-child(1){height:4px}
@@ -125,4 +126,4 @@
 /* Komunikat o błędzie (poza tokenami aplikacji, bo może się pojawić zamiast niej). */
 .crash{max-width:420px;margin:15vh auto 0;padding:24px;display:flex;flex-direction:column;gap:12px;color:#15172B;font-size:17px;line-height:1.45}
 .crash h1{font-size:28px;font-weight:700}
-.crash button{align-self:flex-start;min-height:48px;padding:0 22px;border-radius:16px;background:#C8102E;color:#fff;font-weight:650}
+.crash button{align-self:flex-start;min-height:48px;padding:0 22px;border-radius:16px;background:var(--h-btnfg,#711734);color:#fff;font-weight:650}

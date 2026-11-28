@@ -29,8 +29,16 @@ export function canSubmit(def: CaseDef, s: CaseState): boolean {
 
 export function currentStage(def: CaseDef, s: CaseState): number {
   if (s.status === 'delivered') return Math.min(def.stageAt.delivered, def.stages.length - 1);
-  if (s.status === 'sent') return def.stageAt.sent;
+  if (s.status === 'sent') return def.stageAt.sent + (def.afterParentConsent && parentConsentReceived(s) ? 1 : 0);
   return def.stageAt.before;
+}
+
+export function parentConsentReceived(s: CaseState): boolean {
+  return s.log.some((entry) => entry.type === 'parentConsent');
+}
+
+export function sentNote(def: CaseDef, s: CaseState): string {
+  return parentConsentReceived(s) ? def.afterParentConsent ?? def.afterNote : def.afterNote;
 }
 
 export function stageStates(def: CaseDef, s: CaseState): ('done' | 'now' | 'todo')[] {

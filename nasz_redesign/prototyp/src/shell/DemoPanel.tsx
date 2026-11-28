@@ -1,4 +1,5 @@
 import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
+import { parentConsentReceived } from '../domain/caseSelectors';
 import { fillTemplate } from '../lib/template';
 import type { CaseStatus, PersonaId } from '../domain/types';
 import { plural } from '../i18n';
@@ -44,7 +45,7 @@ function KioskDemo({ side, ids }: { side: boolean; ids: { kiosk: string; face: s
           onClick={() => kiosk.scan()}>
           <span className="tx">
             <b id={`${ids.kiosk}-l`}>Kasa skanuje kod</b>
-            <small id={ids.kiosk}>{ready || phase === 'checking' ? 'Telefon sam włączy aparat i sprawdzi twarz.' : 'Najpierw pokaż kod QR: zakładka Kod QR albo mDowód.'}</small>
+            <small id={ids.kiosk}>{ready || phase === 'checking' ? 'Telefon sam włączy aparat i sprawdzi twarz.' : 'Odwróć kartę w Dokumentach lub pokaż kod w zakładce Kod QR.'}</small>
           </span>
           <span className="demo-go" aria-hidden="true">Skanuj</span>
         </button>
@@ -74,6 +75,10 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
     if (id !== state.personaId) { kiosk.reset(); dispatch({ type: 'selectPersona', personaId: id }); }
   };
   const status = hero.state.status;
+  const needsConsent = Boolean(hero.def.afterParentConsent);
+  const hasConsent = parentConsentReceived(hero.state);
+  const awaitingConsent = needsConsent && status === 'sent' && !hasConsent;
+  const consentHint = `demo-consent-${variant}`;
   const ids = { who: `demo-who-${variant}`, scenario: `demo-scenario-${variant}`, hints: `demo-hints-${variant}`, ctl: `demo-ctl-${variant}`, kiosk: `demo-kiosk-${variant}`, face: `demo-face-${variant}`, shop: `demo-shop-${variant}`, adv: `demo-adv-${variant}`, look: `demo-look-${variant}` };
   const side = variant === 'side';
   const SectionHeading = side ? 'h3' : 'h2';
@@ -124,12 +129,23 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
             <SectionHeading className="demo-label" id={ids.ctl}>Sprawa</SectionHeading>
             <Group className="demo-switches">
               <Switch label="Symuluj brak połączenia" hint="Wysyłka urwie się w trakcie" checked={settings.simulateOffline} onChange={set('simulateOffline')} />
-              <button type="button" className="n-r demo-act" disabled={status !== 'sent'}
+              {needsConsent ? (
+                <button type="button" className="n-r demo-act" disabled={!awaitingConsent}
+                  aria-labelledby={`${consentHint}-l`} aria-describedby={consentHint}
+                  onClick={() => hero.send({ type: 'confirmParentConsent', at: now.toISOString() })}>
+                  <span className="tx">
+                    <b id={`${consentHint}-l`}>Rodzic potwierdził zgodę</b>
+                    <small id={consentHint}>{hasConsent || status === 'delivered' ? 'Zgoda jest już uwzględniona.' : 'Symuluje odpowiedź wybranego rodzica po wysłaniu wniosku.'}</small>
+                  </span>
+                  <span className="demo-go" aria-hidden="true">Potwierdź</span>
+                </button>
+              ) : null}
+              <button type="button" className="n-r demo-act" disabled={status !== 'sent' || awaitingConsent}
                 aria-labelledby={`${ids.adv}-l`} aria-describedby={ids.adv}
                 onClick={() => hero.send({ type: 'advance', at: now.toISOString() })}>
                 <span className="tx">
                   <b id={`${ids.adv}-l`}>{hero.def.deliveredLabel}</b>
-                  <small id={ids.adv}>{ADVANCE_HINT[status] ?? 'Działa po wysłaniu sprawy.'}</small>
+                  <small id={ids.adv}>{awaitingConsent ? 'Najpierw potwierdź zgodę rodzica.' : ADVANCE_HINT[status] ?? 'Działa po wysłaniu sprawy.'}</small>
                 </span>
                 <span className="demo-go" aria-hidden="true">Pokaż</span>
               </button>

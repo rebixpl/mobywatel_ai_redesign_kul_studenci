@@ -238,7 +238,10 @@ const uk: Record<string, string> = {
   'Orzeczenie lekarskie': 'Медичний висновок',
   'Zgoda rodzica': 'Згода батьків',
   'Urząd dostanie Twój wniosek, a rodzic prośbę o zgodę w mObywatelu.': 'Установа отримає вашу заяву, а батьки запит на згоду в mObywatel.',
-  'Teraz nie musisz nic robić. Gdy urząd nada numer profilu, dostaniesz go tutaj. Podasz go w szkole jazdy.': 'Тепер нічого не потрібно робити. Коли установа присвоїть номер профілю, ви отримаєте його тут. Назвете його в автошколі.',
+  'Prośba o zgodę': 'Запит на згоду',
+  'Rodzic potwierdził zgodę': 'Один із батьків підтвердив згоду',
+  'Wybrany rodzic dostał prośbę w mObywatelu. Urząd zajmie się wnioskiem, gdy rodzic potwierdzi zgodę.': 'Один із батьків, якого ви вибрали, отримав запит у mObywatel. Установа розгляне заяву після підтвердження згоди.',
+  'Rodzic potwierdził zgodę. Teraz urząd nada numer profilu. Podasz go w szkole jazdy.': 'Один із батьків підтвердив згоду. Тепер установа присвоїть номер профілю. Назвете його в автошколі.',
   // Zaświadczenie z KRK, profil kandydata na kierowcę, kasa samoobsługowa
   'Forma': 'Форма',
   'Zapłać {kwota} i wyślij': 'Сплатити {kwota} і надіслати',
@@ -501,7 +504,10 @@ const en: Record<string, string> = {
   'Orzeczenie lekarskie': 'Medical certificate',
   'Zgoda rodzica': 'Parental consent',
   'Urząd dostanie Twój wniosek, a rodzic prośbę o zgodę w mObywatelu.': 'The office gets your request and your parent gets a consent request in mObywatel.',
-  'Teraz nie musisz nic robić. Gdy urząd nada numer profilu, dostaniesz go tutaj. Podasz go w szkole jazdy.': 'You do not need to do anything now. When the office assigns your profile number, you get it here. Give it to the driving school.',
+  'Prośba o zgodę': 'Consent request',
+  'Rodzic potwierdził zgodę': 'Parent gave consent',
+  'Wybrany rodzic dostał prośbę w mObywatelu. Urząd zajmie się wnioskiem, gdy rodzic potwierdzi zgodę.': 'The parent you selected received a request in mObywatel. The office will process your application once your parent gives consent.',
+  'Rodzic potwierdził zgodę. Teraz urząd nada numer profilu. Podasz go w szkole jazdy.': 'Your parent gave consent. The office will now assign a profile number. Give it to your driving school.',
   // Zaświadczenie z KRK, profil kandydata na kierowcę, kasa samoobsługowa
   'Forma': 'Form',
   'Zapłać {kwota} i wyślij': 'Pay {kwota} and send',

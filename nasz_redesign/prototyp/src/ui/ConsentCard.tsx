@@ -48,8 +48,8 @@ export function ConsentCard(p: {
       {p.status ? <div className="consent-status" role="status" ref={statusRef}>{p.status}</div> : null}
       {p.canConfirm ? (
         <>
-          <HoldButton key={p.attempt ?? 0} label={p.confirmLabel} holdLabel={p.holdLabel} onConfirm={p.onConfirm} />
           {p.note ? <p className="consent-note">{p.note}</p> : null}
+          <HoldButton key={p.attempt ?? 0} label={p.confirmLabel} holdLabel={p.holdLabel} onConfirm={p.onConfirm} />
         </>
       ) : null}
     </section>

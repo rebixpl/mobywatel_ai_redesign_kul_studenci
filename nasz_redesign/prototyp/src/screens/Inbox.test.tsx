@@ -23,6 +23,7 @@ test('pismo, na które trzeba odpowiedzieć, stoi na górze z terminem, reszta n
   expect(todo[0]).toHaveTextContent('Wezwanie do przedłożenia dokumentów');
   expect(todo[0]).toHaveTextContent('Zostało 6 dni');
   expect(todo[0]).toHaveTextContent('pon. 23.11');
+  expect(screen.queryByRole('heading', { name: 'Do odpowiedzi' })).not.toBeInTheDocument();
   const rest = within(screen.getByRole('group', { name: 'Pozostałe pisma' })).getAllByRole('button');
   expect(rest).toHaveLength(1);
   expect(rest[0]).toHaveTextContent('Decyzja podatkowa 2026');
@@ -137,4 +138,22 @@ test('zarchiwizowane nieprzeczytane pismo nie liczy się na ikonie Skrzynki', as
   await waitFor(() => expect(screen.queryByRole('button', { name: /Decyzja o stypendium rektora/ })).toBeNull());
   await user.click(screen.getByRole('button', { name: 'Wstecz' }));
   expect(screen.getByRole('button', { name: 'Skrzynka, brak nieprzeczytanych' })).toBeInTheDocument();
+});
+
+test('przesunięcie w prawo w Skrzynce wymaga potwierdzenia usunięcia', async () => {
+  Element.prototype.setPointerCapture ??= () => {};
+  (window as { PointerEvent?: unknown }).PointerEvent ??= class extends MouseEvent {};
+  const { user } = renderWithApp(<Shell />, { persona: 'kacper', now });
+  await user.click(screen.getByRole('button', { name: /Skrzynka/ }));
+  const swipeRight = () => {
+    const row = screen.getByRole('button', { name: /Decyzja o stypendium/ }).closest<HTMLElement>('.n-swipe-fg')!;
+    fireEvent.pointerDown(row, { clientX: 30, clientY: 10, button: 0 });
+    fireEvent.pointerMove(row, { clientX: 165, clientY: 10 });
+    fireEvent.pointerUp(row, { clientX: 165, clientY: 10 });
+  };
+  swipeRight();
+  await user.click(screen.getByRole('button', { name: 'Anuluj' }));
+  swipeRight();
+  await user.click(screen.getByRole('button', { name: 'Usuń na stałe' }));
+  expect(screen.getByText('Skrzynka jest pusta.')).toBeInTheDocument();
 });

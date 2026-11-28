@@ -5,6 +5,7 @@ import { fullName, optionTitle } from './helpers';
 const platnosc: ChoiceStep = {
   id: 'platnosc',
   kind: 'choice',
+  short: 'Zapłata',
   question: 'Jak chcesz zapłacić?',
   why: 'Od sposobu płatności zależy, co zobaczysz po potwierdzeniu.',
   options: [
@@ -38,6 +39,7 @@ export const kacperMandat: CaseDef = {
     {
       id: 'potwierdzenie',
       kind: 'confirm',
+      short: 'Mandat',
       question: 'Czy to Twój mandat?',
       why: 'Zanim przygotuję płatność, chcę mieć pewność, że mandat dotyczy Ciebie.',
       facts: [

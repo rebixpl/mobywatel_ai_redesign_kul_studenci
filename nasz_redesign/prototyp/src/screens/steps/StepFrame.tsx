@@ -2,12 +2,12 @@ import { createContext, useContext, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import type { Answer } from '../../domain/types';
 
-/** Wspólne części ramy kroku: nagłówek i linki nad treścią, „Zapisz i wyjdź" pod przyciskami. */
+/** Wspólne części ramy kroku: nagłówek i linki kroku. */
 export const StepFrameContext = createContext<{
-  head: ReactNode; links: ReactNode; foot: ReactNode;
+  head: ReactNode; links: ReactNode;
   /** Krok zgłasza odpowiedź widoczną na ekranie, ale jeszcze niezatwierdzoną (dla „Zapisz i wyjdź"). */
   setPending?: (answer: Answer | null) => void;
-}>({ head: null, links: null, foot: null });
+}>({ head: null, links: null });
 
 /** Zgłasza bieżącą niezatwierdzoną odpowiedź kroku po każdym renderze. */
 export function usePendingAnswer(answer: Answer | null): void {
@@ -27,13 +27,11 @@ export function StepBody({ children }: { children: ReactNode }) {
 }
 
 export function StepFooter({ children }: { children: ReactNode }) {
-  const { foot } = useContext(StepFrameContext);
   return (
     <>
       <div className="grow" />
       <div className="n-end">
         {children}
-        {foot}
       </div>
     </>
   );

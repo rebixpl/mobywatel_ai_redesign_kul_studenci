@@ -153,3 +153,15 @@ test('wiadomości agenta każdego rodzaju przeżywają zapis; uszkodzone odpadaj
   expect(back.byPersona.jan.chat.map((m) => m.agent)).toEqual(agents);
   expect(back.byPersona.jan.paid).toEqual([]);
 });
+
+test.each([false, true])('usunięcie pisma przeżywa odświeżenie (w archiwum: %s)', archived => {
+  const st = mem();
+  const action = { type: 'deleteLetter', letterId: 'pismo-1' } as const;
+  let s = appReducer(initialAppState('marta'), { type: 'archiveLetter', letterId: action.letterId, archived });
+  s = appReducer(s, action);
+  s = appReducer(s, action);
+  saveState(st, s);
+  const saved = loadState(st)!.byPersona.marta;
+  expect(saved.archivedLetters).toEqual([]);
+  expect(saved.deletedLetters).toEqual([action.letterId]);
+});

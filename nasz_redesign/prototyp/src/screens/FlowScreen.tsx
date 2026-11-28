@@ -161,12 +161,6 @@ export function FlowScreen({ caseId }: { caseId: string }) {
   const index = Math.min(state.stepIndex, def.steps.length);
   const step = def.steps[index];
   const onBack = () => (index === 0 && !state.returnToReview ? leaveToCase() : send({ type: 'back' }));
-  const saveLink = (
-    <button type="button" className="n-link save-exit" onClick={() => saveAndExit('Szkic zapisany. Wrócisz do tego samego pytania.')}>
-      {t('Zapisz i wyjdź')}
-    </button>
-  );
-
   if (!step) {
     return (
       <div className="screen flow">
@@ -184,7 +178,16 @@ export function FlowScreen({ caseId }: { caseId: string }) {
       {t.lang !== 'pl' ? <p className="n-note">{t('Pytania w tej sprawie są po polsku, tak jak w urzędzie.')}</p> : null}
       <div>
         {/* Licznik nad pytaniem zamiast w pasku: tam jest teraz „Przeczytaj”. */}
-        <p className="n-qn">{t('Krok {n} z {total}', { n: index + 1, total })}</p>
+        <div className="flow-step-meta">
+          <p className="n-qn">
+            {t('Krok {n} z {total}', { n: index + 1, total }).split(/(\d+)/).map((part, i) =>
+              i % 2 === 1 ? <b key={i}>{part}</b> : part
+            )}
+          </p>
+          <button type="button" className="n-quiet" onClick={() => saveAndExit('Szkic zapisany. Wrócisz do tego samego pytania.')}>
+            {t('Zapisz i wyjdź')}
+          </button>
+        </div>
         <h1 className="n-h2" ref={headingRef} tabIndex={-1} lang="pl">{question}</h1>
       </div>
     </>
@@ -206,7 +209,7 @@ export function FlowScreen({ caseId }: { caseId: string }) {
     <div className="screen flow">
       <NavBar title={kindTitle} onBack={onBack} trailing={<span className="flow-trail">{readAloud}{menu}</span>} />
       <ProgressBar current={index + 1} total={total} />
-      <StepFrameContext.Provider value={{ head, links, foot: saveLink, setPending: (answer) => {
+      <StepFrameContext.Provider value={{ head, links, setPending: (answer) => {
         pendingRef.current = answer ? { stepId: step.id, answer } : null;
       } }}>
         <StepView

@@ -10,13 +10,13 @@
 @media (prefers-reduced-transparency: reduce){ .glass{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none} }
 
 /* ---------- nagłówki ---------- */
-.n-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:52px}
-.n-top .n-lt{flex:1;min-width:0;padding-top:7px}
+.n-top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px}
+.n-top .n-lt{flex:1;min-width:0}
+/* Optyczne wyrównanie liter do środka ikon przy systemowym kroju pisma. */
+.screen:not(.today) .n-top .n-lt,.n-nav>.n-lt,.n-nav-title,.sheet-head h2{position:relative;top:-.03em}
 /* Na wąskim telefonie (≤ 370 px) najdłuższy tytuł zakładki („Dokumenty”, „Документи”) wchodził pod Skrzynkę: tytuł maleje razem z szerokością paska. */
 .n-ltw-bar{container-type:inline-size}
 .n-ltw-bar .n-lt{font-size:clamp(20px,17.5cqi - 29px,var(--fs-28))}
-.today .n-top{align-items:center}
-.today .n-top .n-lt{padding-top:0}
 .n-home{flex:none;height:46px;width:44px;margin:0 -6px;display:grid;place-items:center;border-radius:10px}
 /* wciśnięcie: godło zapada się i lekko przechyla w 100ms, po puszczeniu odbija sprężyną z małym przestrzeleniem */
 .n-home img{width:32px;height:32px;display:block;border-radius:9px;box-shadow:0 0 0 0 rgba(220,20,60,0);
@@ -55,13 +55,9 @@
 /* Drugi plan („Nie musisz nic robić”): sama ikona jak w Usługach, a w podpisie stan: pulsująca kropka (urząd działa) albo ptaszek. */
 .n-grp.quiet .n-r .tx b{font-weight:600}
 .n-grp.quiet .n-r small{display:flex;align-items:flex-start;gap:6px}
-.n-st{flex:none;position:relative;width:7px;height:7px;margin-top:4px;border-radius:50%;background:var(--tint-blue-fg)}
-.n-st::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:st-pulse 1.8s var(--ease-out) infinite}
+.n-st{flex:none}
 .n-st.done{width:12px;height:12px;margin-top:1px;background:var(--n-ok);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.3 2.2 4.7-5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.3 2.2 4.7-5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
-.n-st.done::after{display:none}
-@keyframes st-pulse{from{transform:scale(1);opacity:.6}to{transform:scale(2.8);opacity:0}}
-@media (prefers-reduced-motion:reduce){.n-st::after{animation:none}}
 .n-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:6px 16px 10px;min-height:56px}
 /* Kółka w pasku nawigacji: 36 px jak w arkuszach i asystencie, obszar dotyku 44 px. */
 .n-nav>.n-circ{width:36px;height:36px;font-size:19px}
@@ -78,73 +74,73 @@
 
 /* ---------- kafel sprawy ---------- */
 .n-hero{position:relative;overflow:hidden;overflow:clip;margin:0 16px;border-radius:var(--r-hero);background:var(--h-bg);color:var(--h-fg);box-shadow:var(--h-sh);display:flex;flex-direction:column}
-/* Tło karty sprawy celowo bez wzoru linii z kart dokumentów (to nie dokument): gładki gradient z poświatą w rogu
-   i blady rysunek rodzaju sprawy (koperta, wniosek, płatność). */
-.n-hero::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(120% 90% at 100% 0%,rgba(255,110,130,.5) 0%,transparent 55%),linear-gradient(160deg,rgba(80,0,16,.28),transparent 60%)}
-.n-hmotif{position:absolute;right:-14px;top:-6px;width:150px;height:110px;fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;
-  opacity:.15;transform:rotate(-8deg);pointer-events:none}
+.n-hhead{margin-bottom:8px}
+.n-hmotif{position:absolute;top:0;right:0;width:50%;max-width:200px;height:auto;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+  opacity:.18;transform:translate(18%,-20%) rotate(-9deg);pointer-events:none;z-index:-1}
+.n-hmotif .motif-face{fill:rgb(255 255 255 / .12)}
+.n-hmotif .motif-detail{stroke-width:1.5;stroke-opacity:.75}
+.n-hmotif .motif-denomination{stroke-width:4}
+.n-htop{isolation:isolate}
 .n-hero>*{position:relative}
-.n-htop{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px}
-.n-hfoot{display:flex;flex-direction:column;gap:12px;padding:14px 16px 12px;background:var(--n-sf);color:var(--n-ink)}
+.n-htop{display:flex;flex-direction:column;gap:5px;padding:20px 20px 0}
+.n-hfoot{display:flex;flex-direction:column;gap:12px;margin:4px 20px 0;padding:12px 0 4px;border-top:1px solid #ffffff45}
 .n-hdue{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 2px}
 .n-hdue small{flex:none;font-size:var(--fs-12);color:var(--n-mut);font-variant-numeric:tabular-nums}
-.n-hdue b{min-width:0;font-size:var(--fs-17);font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.n-hdue b{min-width:0;font-size:var(--fs-15);font-weight:700;letter-spacing:-.01em;line-height:1.25}
 .n-hdue b.hot{color:var(--n-alert)}
 .n-hdue b.warm{color:var(--n-warnfg)}
-.n-hero .n-hfoot :focus-visible{outline-color:var(--n-pri)}
-/* Etykieta jako plakietka: od razu widać rodzaj sprawy. */
-.n-hlabel{align-self:flex-start;margin-bottom:4px;padding:3px 10px;border-radius:var(--r-pill);background:rgba(255,255,255,.18);
-  color:var(--h-fg);font-size:var(--fs-11);font-weight:700;letter-spacing:.01em}
-.n-hfrom{font-size:var(--fs-12);color:var(--h-sub)}
-.n-ht{display:block;width:100%;padding-block:6px;margin-block:-6px;font-size:var(--fs-22);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.15;text-align:left;color:inherit;text-wrap:balance}
+.n-hfoot .n-hdue small{color:var(--h-sub)}
+.n-hfoot .n-hdue .warm{color:var(--h-due)}
+.n-hfoot .n-hdue .hot{color:var(--h-fg);text-decoration:underline;text-underline-offset:.15em}
+.n-hlabel{display:inline-flex;align-items:center;gap:6px;color:var(--h-sub);text-transform:uppercase;
+  font-size:var(--fs-10);font-weight:700;letter-spacing:.075em}
+.n-ht{white-space:pre-line;display:block;width:100%;min-height:44px;padding-block:6px;margin-block:-6px;font-size:var(--fs-22);font-weight:var(--fw-title);letter-spacing:var(--ls-title);line-height:1.09;text-align:left;color:inherit;text-wrap:balance}
 /* Co ma asystent: pasek z odcinkami (dane, pytania, wysłanie) i linijka pod nim. */
-.n-hlabel .ic{font-size:13px;margin:-1px 4px 0 -2px;vertical-align:-2px}
+.n-hlabel .ic{font-size:1.4em;stroke-width:2.2}
 /* Co asystent już ma: kafelki z ptaszkiem, dotknięcie otwiera źródło. Wjeżdżają po kolei (400 ms, co 80 ms). */
-.n-hhave{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.n-hchip{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 10px 4px 6px;border-radius:var(--r-pill);background:rgba(255,255,255,.16);
-  color:var(--h-fg);font-size:var(--fs-12);font-weight:600;position:relative;animation:hchip-in 400ms var(--ease-out) backwards}
-.n-hchip::after{content:"";position:absolute;inset:-7px -2px}
+.n-hhave{display:flex;flex-wrap:wrap;gap:0 6px;margin-top:4px}
+.n-hchip{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:5px 6px;
+  color:var(--h-fg);font-size:var(--fs-11);font-weight:600;position:relative;animation:hchip-in 400ms var(--ease-out) backwards}
+.n-hchip::after{content:"";position:absolute;inset:5px 0;border-radius:8px;background:currentColor;opacity:.11;pointer-events:none}
+.app[data-contrast="on"] .n-hchip::after{opacity:1;background:none;border:1px solid currentColor}
 .n-hchip:nth-child(2){animation-delay:80ms}.n-hchip:nth-child(3){animation-delay:160ms}
-.n-hchip:active{background:rgba(255,255,255,.26)}
-.n-hchip .k{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#C8102E;font-size:11px}
+.n-hchip:active::after{opacity:.26}
+.n-hchip .k{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#fff;color:var(--h-btnfg);font-size:11px}
 .n-hchip .k .ic{stroke-width:3}
 @keyframes hchip-in{from{opacity:0;transform:translateY(6px) scale(.96)}}
 /* Ile zostało pytań: kropka na pytanie (odpowiedziane z ptaszkiem), czas, a dotknięcie rozwija listę pytań (300 ms). */
-.n-hq{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:10px;padding:9px 12px;border-radius:14px;background:rgba(0,0,0,.2);
+.n-hq{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:2px;padding:9px 0;border-radius:4px;
   color:var(--h-fg);font-size:var(--fs-12);font-weight:600;text-align:left}
 .n-hq-t{flex:1;min-width:0;text-wrap:balance}
 .n-hq>.ic{flex:none;font-size:16px;transform:rotate(90deg);transition:transform 300ms var(--ease-out)}
 .n-hq[aria-expanded="true"]>.ic{transform:rotate(-90deg)}
-.n-hdots{flex:none;display:flex;gap:4px}
-.n-hdots i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6);font-style:normal;font-size:10px;font-weight:700}
-.n-hdots i.on{background:#fff;color:#C8102E;box-shadow:none;font-size:11px}
-.n-hdots i.on .ic{stroke-width:3}
 .n-hlist{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows 300ms var(--ease-out),visibility 0s 300ms}
 .n-hlist.open{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
-.n-hlist>ol{overflow:hidden;margin:0;padding:8px 6px 0 26px;font-size:var(--fs-12);line-height:1.45;color:var(--h-fg)}
-.n-hlist li+li{margin-top:5px}
+.n-hlist>ol{overflow:hidden;list-style:decimal;margin:0;padding:8px 6px 16px 1.65em;font-size:var(--fs-12);line-height:1.45;color:var(--h-fg)}
+.n-hlist:not(.open)>ol{padding-block:0}
+.n-hlist li::marker{color:var(--h-sub);font-weight:600}
+.n-hlist li+li{margin-top:8px}
 .n-hlist li.done{opacity:.65;text-decoration:line-through;text-decoration-thickness:1px}
 /* Po wysłaniu: etapy sprawy w jednej linii, bieżący pulsuje. */
-.n-hpath{display:flex;list-style:none;margin:14px 0 0;padding:12px 6px 10px;border-radius:14px;background:rgba(0,0,0,.18)}
+.n-hpath{--marker-radius:9px;display:flex;list-style:none;margin:14px 0 12px;padding:12px 6px 10px;border-radius:14px;background:rgba(0,0,0,.18)}
 .n-hpath li{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:var(--fs-10);font-weight:600;text-align:center;opacity:.72}
-.n-hpath li::before{content:"";position:absolute;top:8px;right:50%;left:-50%;height:2px;background:rgba(255,255,255,.35)}
+.n-hpath li::before{content:"";position:absolute;top:calc(var(--marker-radius) - 1px);right:calc(50% + var(--marker-radius));left:calc(-50% + var(--marker-radius));height:2px;background:rgba(255,255,255,.35)}
 .n-hpath li:first-child::before{display:none}
-.n-hpath i{position:relative;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);background:#A30C25;font-size:11px}
+.n-hpath i{position:relative;display:grid;place-items:center;width:calc(2 * var(--marker-radius));height:calc(2 * var(--marker-radius));border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);background:#A30C25;font-size:11px}
 .n-hpath span{max-width:100%;overflow:hidden;white-space:nowrap;line-height:1.25}
 .n-hpath.tight li:not(.now) span{opacity:0}
 .n-hpath.tight .now span{overflow:visible;max-width:none}
 .n-hpath .done,.n-hpath .now{opacity:1}
 .n-hpath .done::before,.n-hpath .now::before{background:#fff}
-.n-hpath .done i{background:#fff;color:#C8102E;box-shadow:none}
+.n-hpath .done i{background:#fff;color:var(--h-btnfg);box-shadow:none}
 .n-hpath .now i{box-shadow:inset 0 0 0 2px #fff,0 0 0 4px rgba(255,255,255,.22);animation:hstage 1.8s ease-in-out infinite}
 @keyframes hstage{50%{box-shadow:inset 0 0 0 2px #fff,0 0 0 7px rgba(255,255,255,.08)}}
 @media (prefers-reduced-motion: reduce){ .n-hchip,.n-hpath .now i{animation:none} .n-hlist,.n-hq>.ic{transition:none} }
 .n-hacts{display:flex;flex-direction:column}
-/* Przycisk asystenta w karcie: pełny gradient karty z poświatą zamiast przyciemnionego odcienia. */
-.n-btn.n-hai{background:var(--h-bg);color:#fff;box-shadow:var(--ai-glow),inset 0 1px 0 rgba(255,255,255,.18)}
+.n-hero .n-hfoot .n-btn{background:var(--h-btn);color:var(--h-btnfg);box-shadow:none}
+.n-hfoot>.n-btn{margin-bottom:12px}
 .n-btn.n-hai .ic{font-size:18px}
-.n-hself{align-self:center;min-height:44px;padding:0 12px;color:var(--n-pri);font-weight:600;font-size:var(--fs-13)}
+.n-hself{align-self:center;min-height:44px;padding:0 12px;color:var(--h-sub);font-weight:600;font-size:var(--fs-13)}
 
 /* ---------- listy ---------- */
 .n-grp{margin:0 16px;background:var(--n-sf);border-radius:var(--r-card);box-shadow:var(--sh-card);overflow:hidden}
@@ -188,13 +184,9 @@
 .n-r em.hot{color:var(--n-alert);font-weight:700}
 .n-r em.warm{color:var(--n-warnfg);font-weight:600}
 .n-cal{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:calc(38px * var(--ts,1));height:calc(42px * var(--ts,1));margin-top:3px;
-  border:1.8px solid currentColor;border-radius:10px;padding-top:3px;color:var(--tint-blue-fg);background:color-mix(in srgb,currentColor 14%,transparent)}
-/* Zaczepy kartki jak w ikonie kalendarza; pod nimi kreska główki. */
-.n-cal::before,.n-cal::after{content:"";position:absolute;top:-5px;width:1.8px;height:7px;border-radius:1px;background:currentColor}
-.n-cal::before{left:30%}
-.n-cal::after{right:30%}
+  border-right:1px solid var(--n-line);padding-right:8px;color:var(--n-ink)}
 /* Kafel rośnie z większym tekstem, inaczej „gru” wchodzi na ramkę wysokiego kontrastu. */
-.n-cal b{font-size:var(--fs-15);font-weight:700;line-height:1.05}
+.n-cal b{font-size:var(--fs-19);font-weight:700;line-height:1}
 .n-cal span{font-size:var(--fs-10);font-weight:600;line-height:1.2}
 /* Pilny termin pełnym kolorem alarmu, żeby nie mylił się z czerwonym akcentem marki. */
 .n-cal.hot{color:var(--n-alert)}
@@ -206,6 +198,7 @@
 .n-ic.violet{color:var(--tint-violet-fg)}
 .n-ic.blue{color:var(--tint-blue-fg)}
 .n-ic.green{color:var(--tint-green-fg)}
+.n-ic.burgundy{color:var(--tint-burgundy-fg)}
 .n-ic.red{color:var(--tint-red-fg)}
 .n-ic.amber{color:var(--tint-amber-fg)}
 .n-ic.teal{color:var(--tint-teal-fg)}
@@ -225,12 +218,12 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-cap button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n-cap .ic{font-size:23px}
 /* zaznaczona zakładka: szklana kropla w szkle paska */
-.n-cap .on{color:var(--n-pri)}
+.n-cap .on{color:var(--tint-burgundy-fg)}
 /* Kropla zaznaczenia (TabBar mierzy przycisk): jedna, przesuwa się między zakładkami ease-in-out 200 ms,
    w drodze lekko się rozciąga. Kolumna daje napisowi luz, kropla jest 4 px od krawędzi paska (1 px poza przyciskiem). */
 .n-cap-lens{position:absolute;top:4px;bottom:4px;left:0;width:var(--lw);transform:translateX(var(--lx));pointer-events:none}
 .n-cap-lens i{position:absolute;inset:0;border-radius:var(--r-pill);
-  background:color-mix(in srgb,var(--n-tint) 85%,transparent);box-shadow:inset 0 1px 1px var(--n-lens-hi)}
+  background:var(--n-tab-selected-bg);box-shadow:inset 0 1px 1px var(--n-lens-hi)}
 .n-cap.moved .n-cap-lens{transition:transform var(--dur-in) var(--ease-in-out),width var(--dur-in) var(--ease-in-out)}
 .n-cap.moved .n-cap-lens i{animation:lens-stretch var(--dur-in) var(--ease-in-out)}
 @keyframes lens-stretch{50%{transform:scale(1.08,.9)}}
@@ -242,11 +235,10 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-cap-lens i{transition:transform var(--dur-fast) var(--ease-out)}
 .n-cap.dragging .n-cap-lens i{transform:scale(1.08)}
 .n-fab{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#fff}
-/* Kula asystenta: wypełniona kolorami znaku AI, biała iskra; najmocniejszy punkt obok szklanego paska. */
-.ai-orb{--ai-fill:#fff;background:radial-gradient(120% 120% at 30% 20%,#FF5A6E 0%,#C8102E 38%,#E8364F 72%,#FF6A4D 100%);
-  box-shadow:0 12px 26px -10px rgba(200,16,46,.75),inset 0 1px 1px rgba(255,255,255,.45),inset 0 -6px 12px -6px rgba(90,10,20,.5)}
-.app[data-theme="dark"] .ai-orb{box-shadow:0 12px 26px -10px rgba(0,0,0,.8),0 0 22px -6px rgba(232,54,79,.6),inset 0 1px 1px rgba(255,255,255,.35),inset 0 -6px 12px -6px rgba(90,10,20,.5)}
-.app[data-contrast="on"] .ai-orb{background:#9B0015;box-shadow:0 0 0 2px var(--n-ink)}
+.ai-orb{--ai-fill:#fff;background:radial-gradient(120% 120% at 30% 20%,#aa4563,#87213f 38%,#65152f 72%,#54132a);
+  box-shadow:0 12px 26px -10px rgba(101,21,47,.55),inset 0 1px 1px rgba(255,255,255,.45)}
+.app[data-theme="dark"] .ai-orb{box-shadow:0 10px 24px -10px #54132a,inset 0 1px 1px rgba(255,255,255,.4)}
+.app[data-contrast="on"] .ai-orb{background:#65152f;box-shadow:0 0 0 2px var(--n-ink)}
 /* Buźka asystenta. Raz w sesji, po wejściu do aplikacji, wita się (mrugnięcie i uśmiech „^ ^”, 2,4 s).
    Bez pętli, która rozpraszałaby przy czytaniu terminów (WCAG 2.2.2): reszta ruchu to reakcja na kursor (niżej). Klasę .greet daje AssistantFace. */
 .ai-face{width:1.2em;height:1.2em;overflow:visible;fill:none}
@@ -330,12 +322,12 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-tl-act .n-btn{width:100%;padding:0 16px;min-height:var(--btn-h-s);border-radius:var(--r-pill);font-size:var(--fs-13)}
 
 /* ---------- przyciski ---------- */
-.n-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;font-weight:650;font-size:var(--fs-15);min-height:var(--btn-h);padding:10px 20px;border-radius:var(--r-btn);background:var(--n-pri);color:var(--n-on-pri);line-height:1.25}
-.n-btn.sec{background:transparent;color:var(--n-pri);box-shadow:inset 0 0 0 1.5px var(--n-pri)}
+.n-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;font-weight:650;font-size:var(--fs-15);min-height:var(--btn-h);padding:10px 20px;border-radius:var(--r-btn);background:var(--h-btnfg);color:var(--n-on-pri);line-height:1.25}
+.n-btn.danger{background:var(--tint-red-fg);color:var(--n-sf)}
+.n-link.danger{color:var(--tint-red-fg)}
 /* Drugi przycisk: mocniejszy odcień niż --n-tint, bo #E8EAFE na tle #F1F3FA prawie znikał. */
-.n-btn.tint{background:var(--n-tint-btn);color:var(--n-pri)}
+.n-btn.sec,.n-btn.tint{background:var(--n-tint-btn);color:var(--n-pri)}
 .n-btn:disabled{background:var(--n-off);color:var(--n-off-on);box-shadow:none}
-.n-btn.sec:disabled{background:transparent;color:var(--n-off-fg);box-shadow:inset 0 0 0 1.5px var(--n-off)}
 .n-btn .ic{font-size:1.2em}
 /* Iskra AI na pełnym przycisku: gradient znaku znika na niebieskim tle, więc bierze kolor napisu. */
 .n-btn:not(.sec,.tint){--ai-fill:currentColor}
@@ -348,9 +340,10 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 
 /* ---------- przytrzymanie ---------- */
 .hold{display:flex;flex-direction:column;gap:6px}
+.review-actions .hold-hint{order:-1}
 .hold-btn{position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-/* Wypełnienie przyciemnia przycisk: biały napis ma nad nim kontrast powyżej 7:1 (jasne dawało 3,94:1). */
 .hold-fill{position:absolute;inset:0;background:rgba(8,12,64,.34);transform:scaleX(0);transform-origin:left center}
+.app[data-contrast="off"] .hold-fill{background:#9b3052}
 .hold-btn.holding .hold-fill{animation:hold-fill var(--hold-ms,1200ms) linear forwards}
 .hold-btn.done .hold-fill{transform:scaleX(1)}
 .hold-btn.done{animation:pulse-once .4s var(--ease-in-out)}
@@ -381,8 +374,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .sheet-scrim{position:absolute;inset:0;background:var(--scrim);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fade-in var(--dur-sheet-in) var(--ease-out)}
 .sheet{position:relative;max-height:88%;display:flex;flex-direction:column;background:var(--n-bg);border-radius:28px 28px 0 0;
   box-shadow:0 -12px 40px -12px rgba(8,16,36,.4);animation:sheet-up var(--dur-sheet-in) var(--ease-std);padding-bottom:env(safe-area-inset-bottom,0px)}
-.sheet-grip{display:block;width:40px;height:5px;border-radius:3px;background:var(--n-off);margin:8px auto 0}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px 10px 22px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 10px 22px}
 /* Przycisk zamknięcia nie wyznacza wysokości nagłówka: tytuł w jednej i w dwóch liniach ma ten sam odstęp do treści (~16 px). */
 /* Kółka w nagłówku arkusza: 36 px jak w asystencie, obszar dotyku dalej 44 px. */
 .sheet-head .n-circ{width:36px;height:36px;font-size:19px}
@@ -432,6 +424,9 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-tail-fan i{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:92px;height:122px;margin:-66px 0 0 -46px;border-radius:12px;overflow:hidden;
   color:#fff;font-size:34px;transform-origin:50% 140%;transform:translateX(calc(var(--o) * 33px)) rotate(calc(var(--o) * 14deg));
   box-shadow:0 8px 18px -8px rgba(21,23,60,.45);--tx:var(--tx-contour)}
+.n-tail-fan i{background:var(--fan-fill)}
+.app[data-contrast="off"] .n-tail-fan i{background:var(--fan-fill),#402b3c}
+.n-tail-fan i:not(:last-child)>.ic{translate:-6px 0}
 .n-tail-fan i::before{content:"";position:absolute;inset:0;background:var(--tx) center/cover no-repeat}
 .n-tail-fan i>*{position:relative}
 .n-tail-fan [data-kind="prawo-jazdy"]{--tx:var(--tx-hatch)}
@@ -444,10 +439,11 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-tail .n-chev{font-size:20px}
 /* Dodaj: niski przerywany wiersz z giloszką, miejsce na kolejną kartę; ikona bez tła jak w wierszach list.
    Ramka 2 px: w skalowanej ramce telefonu 1,5 px na ułamkowej pozycji wychodziło bledsze na jednej krawędzi. */
-.n-tail-add{position:relative;overflow:hidden;flex:none;display:flex;align-items:center;gap:12px;min-height:72px;padding:0 18px;border-radius:var(--r-doc);
-  border:2px dashed color-mix(in srgb,var(--n-pri) 38%,transparent);color:var(--n-ink);text-align:left}
+.n-tail-add{position:relative;overflow:hidden;flex:none;display:flex;align-items:center;gap:6px;min-height:72px;padding:0 18px;border-radius:var(--r-doc);
+  border:2px dashed color-mix(in srgb,var(--tint-burgundy-fg) 55%,transparent);color:var(--n-ink);text-align:left}
 .n-tail-add::before{content:"";position:absolute;inset:0;background:var(--n-pri);opacity:.08;-webkit-mask:var(--tx-contour) center/cover no-repeat;mask:var(--tx-contour) center/cover no-repeat;pointer-events:none}
 .n-tail-add>*{position:relative}
+.n-tail-add>.ic{font-size:24px;color:var(--tint-burgundy-fg)}
 .n-tail-add b{font-size:var(--fs-15)}
 .n-tail-add:active{background:var(--n-press)}
 .app[data-contrast="on"] .n-tail-order{box-shadow:0 0 0 2px var(--n-ink)}
@@ -485,7 +481,14 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 /* zdjęcie auta jest poziome (4:3) i w kolorze */
 /* auto to wycięta ilustracja: stoi wprost na karcie, bez ramki i w kolorze */
 .n-card .n-av.car{width:96px;height:72px;background:none;border-radius:0}
-.n-card .n-av.car img{object-fit:contain;object-position:center;filter:none}
+.n-card .n-av.car img{object-fit:contain;object-position:center}
+.app[data-contrast="off"] .n-card .n-av.car.photo{
+  background:radial-gradient(ellipse 45% 6% at 50% 90%,rgba(55,22,19,.32),transparent);
+  overflow:visible;
+}
+.app[data-contrast="off"] .n-card .n-av.car img{
+  filter:sepia(.18) saturate(.92) contrast(.96) drop-shadow(0 3px 3px rgba(53,22,23,.25));
+}
 .n-card.face>.n-ctop{display:none}
 .n-card.face[data-kind="pojazd"] .n-face{flex-wrap:wrap;align-items:center;gap:10px}
 .n-card.face[data-kind="pojazd"] .n-face-id{flex:1 1 41%;min-width:80px;align-items:center}
@@ -588,9 +591,6 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .app[data-contrast="on"] .n-cvalid.warn{color:#FFE600}
 .n-cid{display:flex;gap:14px;align-items:center}
 .n-stack .n-card[data-kind="pojazd"] .n-cbody{flex:1;gap:10px}
-/* Karta bez wiersza ważności (np. KDR) ma tę samą wysokość: przycisk zostaje przy dole, wolne miejsce dzieli się nad i pod osobą. */
-.n-stack .n-card.front .n-cbody{flex:1}
-.n-stack .n-card.front .n-cbody>.n-cid:first-child{margin-block:auto}
 .n-card[data-kind="pojazd"] .n-cid{flex:1;flex-wrap:wrap;gap:10px}
 .n-card[data-kind="pojazd"] .n-cid>.n-av.car.photo{display:block;flex:1 1 40%;min-width:80px;max-width:152px;height:auto}
 .n-card[data-kind="pojazd"] .n-cid>.n-av+span{flex:1 1 8.5em;min-width:min(100%,8.5em);overflow-wrap:anywhere}
@@ -645,7 +645,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .app[data-contrast="on"] :is(.n-hero,.n-grp,.profile-card,.letter,.draft,.chat-msg.bot,.chat-field,.demo-person,.sheet){border:2px solid var(--n-line)}
 .app[data-contrast="on"] :is(.n-pill,.n-short i,.n-av){box-shadow:inset 0 0 0 2px var(--n-line)}
 .app[data-contrast="on"] :is(.n-info,.n-warn){border-width:2px}
-.app[data-contrast="on"] :is(.n-btn.tint,.chat-sugg button,.n-cap .on,.chat-ctx){box-shadow:inset 0 0 0 2px var(--n-pri)}
+.app[data-contrast="on"] :is(.n-btn.sec,.n-btn.tint,.chat-sugg button,.n-cap .on,.chat-ctx){box-shadow:inset 0 0 0 2px var(--n-pri)}
 .app[data-contrast="on"] .n-cap button{color:#000}
 .app[data-contrast="on"] .n-cap .on{color:var(--n-pri)}
 .app[data-contrast="on"] :is(.n-btn:disabled,.chat-send:disabled){background:#fff;color:#4D4D4D;box-shadow:inset 0 0 0 2px #4D4D4D}
@@ -717,7 +717,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-stack .n-cvalid{font-size:var(--fs-12)}
 .n-stack .n-fresh{font-size:var(--fs-11)}
 .n-stack .n-card .n-cbody{flex:1}
-.n-stack .n-card .n-cbody>.n-cid,.n-stack .n-card.front .n-cbody>.n-cid:first-child{margin-block:6px auto}
+.n-stack .n-card .n-cbody>.n-cid{margin-block:6px auto}
 /* Osoba: zdjęcie z lewej, obok data urodzenia i numer; nazwisko stoi na dole przy menu. */
 .n-stack .n-card:not([data-kind="pojazd"]) .n-cid{align-items:flex-start;gap:14px}
 .n-stack .n-card:not([data-kind="pojazd"]) .n-av{width:132px;height:165px;border-radius:18px;font-size:var(--fs-28)}
@@ -738,6 +738,7 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .order-row .n-copy.down .ic{transform:rotate(90deg)}
 .order-row .n-copy:disabled{opacity:.35}
 /* Odwrócenie: karta obraca się wokół pionowej osi, a treść zmienia się w połowie obrotu, gdy widać ją z boku. */
+.n-card>.n-pick-back{position:absolute;inset:0;z-index:1;border-radius:inherit;background:transparent}
 .n-card>.n-cqr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 20px 18px;animation:fade-in 0s .25s backwards}
 .n-card.flipped>:is(.n-ctop,.n-cbody){visibility:hidden;transition:visibility 0s .25s}
 .n-card.unflipped>:is(.n-ctop,.n-cbody){animation:fade-in 0s .25s backwards}
@@ -754,19 +755,19 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .app[data-contrast="on"] .n-cqr-back{background:transparent;border:2px solid #fff}
 
 /* „Moje pojazdy” z kilkoma autami: wiersze dzielą między siebie miejsce na karcie (dwa są wysokie, trzy ciaśniejsze). */
-.n-cars{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;margin-block:4px 2px}
+.n-cars{flex:1;min-height:0;display:flex;flex-direction:column;margin-block:4px 2px}
+.app[data-contrast="off"] .n-cars{border-radius:16px;background:rgba(48,15,19,.15);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .n-cars li{flex:1 1 0;min-height:0;display:flex}
-/* Wiersz ma jasne tło jak lico pojazdu na jego ekranie: zdjęcia aut są wycięte i na pomarańczowym wzorze wyglądały na doklejone. */
-.n-cars button{display:flex;align-items:center;gap:14px;width:100%;padding:8px 12px;border-radius:16px;background:linear-gradient(160deg,#FFF7F0 0%,#FDE6D3 55%,#F9D2B4 100%);color:#3A1A05;text-align:left;
-  box-shadow:0 0 0 1px rgba(200,90,20,.18),0 8px 18px -10px rgba(90,30,0,.55)}
+.n-cars li+li{border-top:1px solid rgba(255,255,255,.28)}
+.n-cars button{display:flex;align-items:center;gap:14px;width:100%;padding:8px 12px;border-radius:12px;background:transparent;color:inherit;text-align:left}
 .n-cars .n-av.car{flex:none;width:46%;height:auto}
 .n-cars .n-av.car img{height:auto;aspect-ratio:208/116;object-fit:cover}
 .n-cars button>span{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
 .n-cars-meta{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .n-cars .n-plate{margin-top:0}
 .n-cars button>span>b{font-size:var(--fs-15);font-weight:700;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.n-cars small{font-size:var(--fs-11);color:#7A4A2A}
-.n-cars.tight{gap:8px}
+.n-cars small{font-size:var(--fs-11);color:inherit}
+.app[data-contrast="on"] .n-cars{gap:8px}
 .n-cars.tight button{padding:6px 10px;gap:12px}
 .n-cars.tight .n-av.car{width:28%}
 .n-cars.tight button>span>b{font-size:var(--fs-13);-webkit-line-clamp:1}
@@ -775,23 +776,29 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .app[data-contrast="on"] .n-cars small{color:#000}
 .app[data-contrast="on"] .n-cars-due{background:#FFE600;color:#000;box-shadow:inset 0 0 0 1.5px #000}
 .n-cars-all{min-height:36px;padding:0 14px;border-radius:var(--r-pill);background:rgba(255,255,255,.18);color:#fff;font-size:var(--fs-11);font-weight:600}
-/* Grubość karty: osiem warstw za licem co 1 px, z tymi samymi zaokrąglonymi rogami, więc z boku widać pełną krawędź
-   (dwie ścianki boczne kończyły się przed rogami i nad nimi sterczało samo lico). Nad warstwami leży kopia lica (tło i wzór),
-   bo własne tło karty Chromium rysuje pod nimi. Wszystko to widać tylko w trakcie obrotu: poza nim karta bywa spłaszczona
-   (przezroczystość w karuzeli) i warstwy przykryłyby jej treść. */
-.n-card>:is(.n-cedge,.n-cface){display:none}
-.n-stack .n-card>.n-cface{display:block;position:absolute;inset:0;border-radius:inherit;background:inherit;visibility:hidden;pointer-events:none}
-.n-stack .n-card>.n-cface::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--tx,var(--tx-contour)) center/cover no-repeat}
-.app[data-contrast="on"] .n-stack .n-card>.n-cface::before{display:none}
+.n-card>.n-cedge{display:none}
+@media not (prefers-reduced-transparency: reduce){
+  .app[data-contrast="off"] .n-wallet :is(.n-wcard,.n-wsliver){
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  }
+  .app[data-contrast="off"] .documents .n-card:not(.face)::before{
+    border-radius:inherit;
+    background:radial-gradient(ellipse 116% 71% at 0% -38%,rgba(255,255,255,.30) 52%,rgba(255,255,255,.11) 98%,transparent 100%),
+      linear-gradient(128deg,transparent 48%,rgba(37,9,28,.12) 74%,rgba(255,255,255,.09) 100%),
+      var(--tx,var(--tx-contour)) center/cover no-repeat;
+    box-shadow:inset 1px 2px 1px rgba(255,255,255,.56),inset -1px -1px 1px rgba(255,255,255,.30),
+      inset 0 -10px 16px -10px rgba(21,23,60,.42);
+  }
+}
 .n-stack .n-card{overflow:visible;transform-style:preserve-3d}
 .n-stack .n-card::before{border-radius:inherit}
-.n-stack .n-card>.n-cedge{display:block;position:absolute;inset:0;border-radius:inherit;background:inherit;filter:brightness(.6);
+.n-stack .n-card>.n-cedge{display:block;position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(28,15,26,.55);
   transform:translateZ(calc(var(--z) * -1px));visibility:hidden;pointer-events:none}
 /* Dwie nazwy, żeby animacja ruszyła od nowa także przy powrocie (zmiana klasy z tą samą animacją jej nie restartuje). */
-.n-stack .n-card.flipped>:is(.n-cedge,.n-cface){animation:edge-show-a .5s}
-.n-stack .n-card.unflipped>:is(.n-cedge,.n-cface){animation:edge-show-b .5s}
-@keyframes edge-show-a{from,to{visibility:visible}}
-@keyframes edge-show-b{from,to{visibility:visible}}
+.n-stack .n-card.flipped>.n-cedge{animation:edge-show-a .5s}
+.n-stack .n-card.unflipped>.n-cedge{animation:edge-show-b .5s}
+@keyframes edge-show-a{from,to{opacity:0;visibility:visible}50%{opacity:1}}
+@keyframes edge-show-b{from,to{opacity:0;visibility:visible}50%{opacity:1}}
 /* Powrót na przód: kod znika dopiero w połowie obrotu, gdy karta stoi bokiem (jak treść przy odwracaniu na tył). */
 .n-card.unflipped>.n-cqr{visibility:hidden;transition:visibility 0s .25s}
 
@@ -821,6 +828,13 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .n-tile b{display:block;font-size:var(--fs-17);font-weight:700;line-height:1.2}
 .n-tile small{display:block;font-size:var(--fs-11);color:rgba(255,255,255,.88)}
 .n-tile.minor>i{background:#FFE08A;color:#15172B}
+@media not (prefers-reduced-transparency: reduce){
+  .app[data-contrast="off"] :is(.n-tile>i,.n-cats .on){
+    color:#fff;border-color:transparent;
+    background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 56%),rgba(35,10,31,.36);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),inset 0 1px 1px rgba(255,255,255,.32);
+  }
+}
 /* Pojazd: dwa terminy obok siebie (OC, badanie); blisko terminu dni w żółtej plakietce (żółty tekst ginie na pomarańczowej karcie). */
 .n-terms{flex-direction:row;gap:8px;padding-top:10px}
 /* Z terminami zdjęcie auta jest mniejsze (70% szerokości), żeby karta została przy 3:4. */
@@ -954,9 +968,11 @@ button.n-pill::after{content:"";position:absolute;inset:-5px -2px}
 .lay-tx{padding-inline:4px}
 .lay-tx b{display:block;font-size:var(--fs-13);font-weight:650;line-height:1.25}
 .lay-tx small{display:block;margin-top:2px;font-size:var(--fs-11);color:var(--n-mut);line-height:1.3}
-.lay-check{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--n-pri);color:var(--n-on-pri);font-size:15px;box-shadow:0 0 0 2px var(--n-sf)}
+.lay-check{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--h-btnfg);color:var(--n-on-pri);font-size:15px;box-shadow:0 0 0 2px var(--n-sf)}
 .lay-pic{display:grid;height:88px;padding:10px;border-radius:12px;background:var(--n-bg);overflow:hidden}
-.lay-pic i{display:block;min-width:0;border-radius:5px}
+.lay-pic i{position:relative;display:block;min-width:0;border-radius:5px}
+.lay-pic i>span{position:absolute;inset:0;border-radius:inherit}
+@media (prefers-reduced-motion:no-preference){.lay-pic i>span{transition:opacity 260ms var(--ease-out)}}
 .lay-pic.karuzela{grid-template-columns:8px 1fr 8px;gap:5px;align-items:center}
 .lay-pic.karuzela i{height:100%}
 .lay-pic.karuzela i:nth-child(1){order:2}

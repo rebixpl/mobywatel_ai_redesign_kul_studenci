@@ -8,8 +8,8 @@ import { Row } from '../ui/Row';
 import { useNav } from './useNav';
 
 /** Czym jest aplikacja i co w niej jest. Jedno zdanie o fikcyjnych danych zostaje: strona jest publiczna i wygląda jak aplikacja urzędowa. */
-const PARTS: { icon: IconName; tint: Tint; title: string; text: string }[] = [
-  { icon: 'cal', tint: 'red', title: 'Dziś', text: 'Decyzje do podjęcia i terminy' },
+const PARTS: { icon: IconName; tint: Tint | 'burgundy'; title: string; text: string }[] = [
+  { icon: 'cal', tint: 'burgundy', title: 'Dziś', text: 'Decyzje do podjęcia i terminy' },
   { icon: 'cards', tint: 'blue', title: 'Dokumenty', text: 'mDowód, prawo jazdy, pojazdy, karty' },
   { icon: 'assistant', tint: 'violet', title: 'Asystent AI', text: 'Pytania i sprawy krok po kroku' },
   { icon: 'mail', tint: 'teal', title: 'Skrzynka', text: 'Pisma z urzędów z wyjaśnieniem' },

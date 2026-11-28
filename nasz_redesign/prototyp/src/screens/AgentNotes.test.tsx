@@ -10,7 +10,8 @@ test('Dziś Jana: kafelki tego, co asystent już ma, i pytania z czasem; dotkni�
   expect(within(have).getAllByRole('button').map((b) => b.textContent)).toEqual(['Pismo', 'JPK za sierpień', 'Faktura FV 114']);
   const q = screen.getByRole('button', { name: 'Zostały 4 pytania · ok. 2 min' });
   expect(q).toHaveAttribute('aria-expanded', 'false');
-  expect(q.querySelectorAll('.n-hdots i')).toHaveLength(4);
+  expect(within(screen.getByRole('list', { name: 'Etapy sprawy' })).getAllByRole('listitem').map(li => li.textContent))
+    .toEqual(['Firma', 'Kwota', 'Pliki', 'Treść', 'Wysyłka']);
   await user.click(q);
   expect(q).toHaveAttribute('aria-expanded', 'true');
   expect(document.getElementById(q.getAttribute('aria-controls')!)).toHaveClass('open');

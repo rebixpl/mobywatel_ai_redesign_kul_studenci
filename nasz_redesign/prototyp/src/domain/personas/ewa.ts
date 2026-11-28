@@ -64,7 +64,6 @@ export const ewa: Persona = {
   today: [
     {
       id: 'ewa-badanie',
-      action: { label: 'Pokaż auto', document: 'pojazd' },
       section: 'upcoming',
       icon: 'car',
       tint: 'amber',

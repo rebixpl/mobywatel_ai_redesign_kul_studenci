@@ -85,7 +85,6 @@ export const marta: Persona = {
   today: [
     {
       id: 'marta-oc',
-      action: { label: 'Pokaż auto', document: 'pojazd' },
       section: 'upcoming',
       icon: 'shield',
       tint: 'amber',

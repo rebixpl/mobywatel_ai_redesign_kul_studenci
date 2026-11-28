@@ -115,7 +115,6 @@ export const jan: Persona = {
     },
     {
       id: 'jan-oc',
-      action: { label: 'Pokaż auto', document: 'pojazd-transporter' },
       section: 'upcoming',
       icon: 'shield',
       tint: 'amber',

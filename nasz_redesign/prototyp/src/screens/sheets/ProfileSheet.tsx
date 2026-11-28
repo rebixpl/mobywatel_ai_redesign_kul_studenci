@@ -35,11 +35,11 @@ export function ProfileSheet() {
         </div>
       </div>
       <Group label={t('Twoje dane')}>
-        <Row icon={{ name: 'mail', tint: 'blue' }} title={t('Dane kontaktowe')} subtitle={persona.contact.email} chevron
+        <Row icon={{ name: 'mail', tint: 'burgundy' }} title={t('Dane kontaktowe')} subtitle={persona.contact.email} chevron
           onClick={() => nav.sheet({ name: 'contact', via: 'push' })} />
-        <Row icon={{ name: 'house', tint: 'green' }} title={t('Dane zameldowania')} subtitle={persona.address} chevron
+        <Row icon={{ name: 'house', tint: 'burgundy' }} title={t('Dane zameldowania')} subtitle={persona.address} chevron
           onClick={() => nav.sheet({ name: 'residence', via: 'push' })} />
-        <Row icon={{ name: 'passport', tint: 'violet' }} title={t('Dane paszportu')} chevron
+        <Row icon={{ name: 'passport', tint: 'burgundy' }} title={t('Dane paszportu')} chevron
           subtitle={passport ? t('Ważny do {date}', { date: passport.validUntil }) : t('Nie masz ważnego paszportu')}
           onClick={() => nav.sheet({ name: 'passports', via: 'push' })} />
       </Group>
@@ -51,24 +51,24 @@ export function ProfileSheet() {
           trailing={LANGS.find((l) => l.id === t.lang)!.native} chevron onClick={() => nav.sheet({ name: 'language', fromProfile: true, via: 'push' })} />
       </Group>
       <Group label={t('Bezpieczeństwo')}>
-        <Switch icon={{ name: 'fingerprint', tint: 'green' }} label={t('Logowanie biometryczne')} hint={t('Odcisk palca albo twarz')}
+        <Switch icon={{ name: 'fingerprint', tint: 'teal' }} label={t('Logowanie biometryczne')} hint={t('Odcisk palca albo twarz')}
           checked={biometrics} onChange={(on) => { prefs.biometrics = on; setBiometrics(on); }} />
-        <Row icon={{ name: 'key', tint: 'amber' }} title={t('Zmień hasło')} subtitle={t('Ostatnia zmiana 41 dni temu')} chevron
+        <Row icon={{ name: 'key', tint: 'teal' }} title={t('Zmień hasło')} subtitle={t('Ostatnia zmiana 41 dni temu')} chevron
           onClick={() => push({ name: 'password' })} />
-        <Row icon={{ name: 'phone', tint: 'blue' }} title={t('Urządzenia')} subtitle={t('Gdzie Twoje konto jest zalogowane')} chevron
+        <Row icon={{ name: 'phone', tint: 'teal' }} title={t('Urządzenia')} subtitle={t('Gdzie Twoje konto jest zalogowane')} chevron
           onClick={() => push({ name: 'devices' })} />
         <Row icon={{ name: 'activity', tint: 'teal' }} title={t('Historia aktywności')} subtitle={t('Logowania i okazane dokumenty')} chevron
           onClick={() => push({ name: 'activity' })} />
       </Group>
       <Group label={t('Aplikacja')}>
-        <Row icon={{ name: 'bell', tint: 'violet' }} title={t('Powiadomienia')} chevron
+        <Row icon={{ name: 'bell', tint: 'blue' }} title={t('Powiadomienia')} chevron
           subtitle={noticesOn === NOTICES.length ? t('Wszystkie włączone') : noticesOn ? t('Włączone: {n} z {all}', { n: noticesOn, all: NOTICES.length }) : t('Wyłączone')}
           onClick={() => push({ name: 'notifications' })} />
         <Row icon={{ name: 'lifebuoy', tint: 'blue' }} title={t('Pomoc techniczna')} subtitle={t('Asystent, infolinia i formularz')} chevron
           onClick={() => push({ name: 'support' })} />
         <Row icon={{ name: 'info', tint: 'blue' }} title={t('O aplikacji')} subtitle={t('Wersja 1.0 · prototyp')} chevron onClick={() => go({ name: 'about' })} />
         <div className="only-phone">
-          <Row icon={{ name: 'tune', tint: 'violet' }} title={t('Panel demonstracji')} subtitle={t('Zmiana osoby i sterowanie pokazem')} chevron
+          <Row icon={{ name: 'tune', tint: 'blue' }} title={t('Panel demonstracji')} subtitle={t('Zmiana osoby i sterowanie pokazem')} chevron
             onClick={() => go({ name: 'demo' })} />
         </div>
       </Group>
