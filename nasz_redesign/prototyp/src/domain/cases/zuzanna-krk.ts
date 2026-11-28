@@ -10,6 +10,7 @@ import { answerOf, fullName, optionTitle } from './helpers';
 const cel: ChoiceStep = {
   id: 'cel',
   kind: 'choice',
+  short: 'Cel',
   question: 'Do czego potrzebujesz zaświadczenia?',
   why: 'Cel jest wpisany na zaświadczeniu. Pracodawca albo urząd sprawdzi, czy pasuje.',
   options: [
@@ -31,6 +32,7 @@ const cel: ChoiceStep = {
 const forma: ChoiceStep = {
   id: 'forma',
   kind: 'choice',
+  short: 'Forma',
   question: 'W jakiej formie chcesz zaświadczenie?',
   why: 'Elektroniczne ma podpis elektroniczny i taką samą moc jak papierowe. Papierowe odbierzesz w sądzie albo przyjdzie pocztą.',
   options: [
@@ -44,6 +46,7 @@ const forma: ChoiceStep = {
 const platnosc: ChoiceStep = {
   id: 'platnosc',
   kind: 'choice',
+  short: 'Zapłata',
   question: 'Jak chcesz zapłacić?',
   why: 'Bez opłaty wniosek nie zostanie rozpatrzony. Płacisz dopiero po sprawdzeniu wszystkiego.',
   options: [
@@ -84,6 +87,7 @@ export const zuzannaKrk: CaseDef = {
     {
       id: 'potwierdzenie',
       kind: 'confirm',
+      short: 'Dane',
       question: 'Czy Twoje dane się zgadzają?',
       why: 'Rejestr szuka po tych danych. Nazwisko rodowe i imiona rodziców są potrzebne, żeby nie pomylić Cię z inną osobą.',
       facts: [

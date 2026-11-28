@@ -9,6 +9,7 @@ import { answerOf, fullName, optionTitle } from './helpers';
 const zgoda: ChoiceStep = {
   id: 'zgoda',
   kind: 'choice',
+  short: 'Zgoda',
   question: 'Kto z rodziców zgodzi się na kurs?',
   why: 'Masz 17 lat, więc do wniosku potrzebna jest zgoda rodzica. Potwierdzi ją w swoim mObywatelu.',
   options: [
@@ -35,14 +36,16 @@ export const bartekPkk: CaseDef = {
   stages: [
     { id: 'wniosek', label: 'Wniosek przygotowany', doing: 'Przygotuj wniosek', short: 'Wniosek' },
     { id: 'wyslany', label: 'Podpisany i wysłany', doing: 'Podpisz i wyślij', short: 'Wysyłka' },
+    { id: 'zgoda', label: 'Zgoda rodzica', doing: 'Oczekiwanie na zgodę rodzica', short: 'Zgoda' },
     { id: 'profil', label: 'Nadanie numeru profilu', short: 'Profil', note: 'zwykle do 2 dni roboczych' },
     { id: 'gotowy', label: 'Profil gotowy', short: 'Gotowy' },
   ],
-  stageAt: { before: 0, sent: 2, delivered: 4 },
+  stageAt: { before: 0, sent: 2, delivered: 5 },
   steps: [
     {
       id: 'potwierdzenie',
       kind: 'confirm',
+      short: 'Dane',
       question: 'Czy Twoje dane się zgadzają?',
       why: 'Profil powstaje z tych danych. Kategoria AM jest już w Twoim prawie jazdy, więc nie trzeba jej zdawać drugi raz.',
       facts: [
@@ -61,6 +64,7 @@ export const bartekPkk: CaseDef = {
     {
       id: 'orzeczenie',
       kind: 'upload',
+      short: 'Badanie',
       question: 'Dodaj orzeczenie lekarskie',
       why: 'Lekarz uprawniony do badania kierowców potwierdza, że możesz prowadzić auto.',
       description: 'Orzeczenie dostaniesz po badaniu u lekarza, który bada kierowców.',
@@ -69,6 +73,7 @@ export const bartekPkk: CaseDef = {
     {
       id: 'zdjecie',
       kind: 'upload',
+      short: 'Zdjęcie',
       question: 'Dodaj zdjęcie do prawa jazdy',
       why: 'Zdjęcie trafi na prawo jazdy kat. B.',
       description: 'Takie samo jak do dowodu: aktualne, z ostatnich 6 miesięcy.',
@@ -80,7 +85,7 @@ export const bartekPkk: CaseDef = {
     { label: 'Kto składa', source: () => 'z mDowodu', value: (_a, p) => fullName(p) },
     { label: 'Orzeczenie lekarskie', source: () => 'z Twoich plików', value: (a) => answerOf(a, 'orzeczenie', 'upload')?.fileName ?? '–', editStepId: 'orzeczenie' },
     { label: 'Zdjęcie', source: () => 'z Twoich plików', value: (a) => answerOf(a, 'zdjecie', 'upload')?.fileName ?? '–', editStepId: 'zdjecie' },
-    { label: 'Zgoda rodzica', source: () => 'Twój wybór', value: (a) => optionTitle(zgoda, a), editStepId: 'zgoda' },
+    { label: 'Prośba o zgodę', source: () => 'Twój wybór', value: (a) => optionTitle(zgoda, a), editStepId: 'zgoda' },
   ],
   effect: 'Urząd dostanie Twój wniosek, a rodzic prośbę o zgodę w mObywatelu.',
   confirmLabel: 'Podpisz i wyślij wniosek',
@@ -88,7 +93,8 @@ export const bartekPkk: CaseDef = {
   sentTitle: 'Wniosek wysłany',
   refLabel: 'Numer wniosku',
   refPrefix: 'PKK',
-  afterNote: 'Teraz nie musisz nic robić. Gdy urząd nada numer profilu, dostaniesz go tutaj. Podasz go w szkole jazdy.',
+  afterNote: 'Wybrany rodzic dostał prośbę w mObywatelu. Urząd zajmie się wnioskiem, gdy rodzic potwierdzi zgodę.',
+  afterParentConsent: 'Rodzic potwierdził zgodę. Teraz urząd nada numer profilu. Podasz go w szkole jazdy.',
   deliveredLabel: 'Profil gotowy',
   deliveredNote: 'Profil jest w systemie kierowców. Podaj ten numer w szkole jazdy przy zapisie, szkoła sama sprawdzi profil.',
   result: { number: { label: 'Numer PKK', value: '2026 0264 1512 7834 0519' } },

@@ -57,7 +57,7 @@ export const bartek: Persona = {
   hints: [
     'Pokaż kod QR z mDowodu i w panelu wybierz „Kasa skanuje kod”. Telefon sam sprawdzi twarz.',
     'Bartosz ma 17 lat, więc kasa nie sprzeda napoju 18+. Ten sam pokaz u Kacpra kończy się zakupem.',
-    'Złóż wniosek o profil kandydata na kierowcę ze zgodą mamy.',
+    'Złóż wniosek o profil kandydata na kierowcę. W panelu potwierdź zgodę rodzica, a potem pokaż gotowy profil.',
   ],
   assistantSuggestions: [
     'Chcę zrobić prawo jazdy',

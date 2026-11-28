@@ -52,11 +52,10 @@ export function DocumentsScreen() {
   const docs = groups.map((g) => g[0]!);
   const slides = [...docs.map((d) => d.id), END];
   const [frontId, setFrontId] = useState(docs[0]?.id);
-  // Odwrócona karta: przód z danymi albo tył z kodem QR; zmiana karty zawsze wraca na przód.
-  const [flip, setFlip] = useState<{ id: string; on: boolean } | null>(null);
+  const [flippedById, setFlippedById] = useState<Record<string, boolean | undefined>>({});
   const front = frontId === END ? undefined : docs.find((d) => d.id === frontId) ?? docs[0];
   const frontSlide = front?.id ?? END;
-  const showingCode = settings.docLayout === 'karuzela' && flip?.on === true && flip.id === frontSlide;
+  const showingCode = settings.docLayout === 'karuzela' && flippedById[frontSlide] === true;
   useQrForKiosk(showingCode && !sheet && stack.length === 0);
   // Po zmianie kolejności karuzela wraca na pierwszą kartę (inaczej stałaby na innej karcie niż ta „na wierzchu”).
   const orderKey = docs.map((d) => d.id).join();
@@ -65,7 +64,7 @@ export function DocumentsScreen() {
     if (lastOrder.current === orderKey) return;
     lastOrder.current = orderKey;
     setFrontId(docs[0]?.id);
-    setFlip(null);
+    setFlippedById({});
     if (rail.current) rail.current.scrollLeft = 0;
   });
   const fresh = t('Aktualne dziś, {time} · sprawdzone w rejestrze', { time: `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}` });
@@ -80,8 +79,7 @@ export function DocumentsScreen() {
     return Array.from(box.querySelectorAll<HTMLElement>(':scope > [data-doc]'))
       .reduce((a, c) => (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) ? c : a)).dataset.doc!;
   };
-  const show = (id: string) => { if (id !== frontId) { setFrontId(id); setFlip(null); } };
-  const turn = (id: string) => setFlip((f) => ({ id, on: !(f?.id === id && f.on) }));
+  const turn = (id: string) => setFlippedById((cards) => ({ ...cards, [id]: !cards[id] }));
   // Głębia: karta gaśnie i maleje płynnie z odległością od środka (--d: 0 pośrodku, 1 o całą kartę dalej), więc idzie za palcem.
   const paint = () => {
     const box = rail.current!;
@@ -94,7 +92,7 @@ export function DocumentsScreen() {
     const box = rail.current;
     const el = box?.querySelector<HTMLElement>(`[data-doc="${id}"]`);
     target.current = id;
-    show(id);
+    setFrontId(id);
     if (!box || !el) return;
     const from = box.scrollLeft;
     const to = Math.max(0, Math.min(box.scrollWidth - box.clientWidth, el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2));
@@ -114,7 +112,7 @@ export function DocumentsScreen() {
   function onScroll() {
     paint();
     if (drag.current?.moved || target.current) return;
-    show(nearest());
+    setFrontId(nearest());
   }
 
   // Mysz nie przewija jak palec, więc przeciągnięcie robimy sami; po nim puszczenie nie jest kliknięciem w kartę.
@@ -174,7 +172,7 @@ export function DocumentsScreen() {
           );
           return (
             <DocCard key={d.id} doc={d} title={title} front={d.id === front?.id} statusText={status}
-              flipped={flip?.id === d.id ? flip.on : undefined}
+              flipped={flippedById[d.id]}
               back={vehicle ? undefined : (
                 <CardCode title={title} onBack={() => turn(d.id)}
                   seed={Number(d.fields.map((f) => f.value).join('').replace(/\D/g, '').slice(-9)) || 1} />
@@ -241,7 +239,7 @@ export function DocumentsScreen() {
             <button type="button" className="n-tail-order" onClick={() => nav.sheet({ name: 'docOrder' })}>
               <span className="n-tail-fan" aria-hidden="true">
                 {docs.map((x, i) => (
-                  <i key={x.id} data-kind={x.kind} style={{ background: `var(--doc-${x.kind})`, '--o': i - (docs.length - 1) / 2 } as CSSProperties}>
+                  <i key={x.id} data-kind={x.kind} style={{ '--fan-fill': `var(--doc-${x.kind})`, '--o': i - (docs.length - 1) / 2 } as CSSProperties}>
                     <Icon name={DOC_ICON[x.kind]} />
                   </i>
                 ))}

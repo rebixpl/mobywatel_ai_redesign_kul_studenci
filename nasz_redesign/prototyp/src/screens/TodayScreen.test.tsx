@@ -1,6 +1,8 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { PERSONAS } from '../domain/personas';
+import { CASES } from '../domain/cases';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Shell } from '../shell/Shell';
-import { renderWithApp, storageWithDraft, storageWithSentCase } from '../test/render';
+import { dispatchForTest, renderWithApp, storageWithDraft, storageWithSentCase } from '../test/render';
 
 const now = new Date(2026, 10, 17, 9, 41);
 
@@ -49,10 +51,12 @@ test('pozycja z Dziś otwiera szczegóły: termin, opis, a źródła cicho na do
   expect(screen.queryByText(/Kończy się OC Toyoty Corolli/)).not.toBeInTheDocument();
 });
 
-test('po wysłaniu kafel znika, a sprawa toczy się bez udziału', () => {
-  renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
-  expect(screen.queryByRole('region', { name: 'Sprawa do załatwienia' })).not.toBeInTheDocument();
-  expect(within(screen.getByRole('group', { name: 'Nie musisz nic robić' })).getByText(/czekamy/i)).toBeInTheDocument();
+test.each(Object.values(CASES))('$id: po wysłaniu karta pokazuje bieżący etap i otwiera szczegóły', async def => {
+  const { user } = renderWithApp(<Shell />, { persona: def.personaId, now, storage: storageWithSentCase(def.personaId, def.id) });
+  const hero = screen.getByRole('region', { name: 'Sprawa do załatwienia' });
+  expect(hero.querySelector('[aria-current="step"]')).toHaveTextContent(def.stages[def.stageAt.sent]!.short);
+  await user.click(within(hero).getByRole('button', { name: 'Zobacz szczegóły' }));
+  expect(screen.getByRole('region', { name: 'Stan sprawy' })).toBeInTheDocument();
 });
 
 test('szkic pokazuje numer pytania i przycisk „Dokończ sprawę”', () => {
@@ -201,15 +205,27 @@ test('„Nie musisz nic robić”: pozycję i wysłaną sprawę da się schować
   const { user } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
   const quiet = () => screen.queryByRole('group', { name: 'Nie musisz nic robić' });
   const swipe = (name: RegExp) => {
-    const el = within(quiet()!).getByRole('button', { name }).closest<HTMLElement>('.n-swipe-fg')!;
+    const el = screen.getByRole('button', { name }).closest<HTMLElement>('.n-swipe-fg')!;
     fireEvent.pointerDown(el, { clientX: 300, clientY: 10, button: 0 });
     fireEvent.pointerMove(el, { clientX: 290, clientY: 10 });
     fireEvent.pointerMove(el, { clientX: 160, clientY: 10 });
     fireEvent.pointerUp(el, { clientX: 160, clientY: 10 });
   };
   swipe(/Urząd prosi o 3 faktury/);
-  await waitFor(() => expect(within(quiet()!).queryByRole('button', { name: /Urząd prosi o 3 faktury/ })).toBeNull());
+  await waitFor(() => expect(screen.queryByRole('button', { name: /Urząd prosi o 3 faktury/ })).toBeNull());
   await user.click(within(quiet()!).getByRole('button', { name: /800\+ dla Heleny/ }));
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Nie przypominaj o tym' }));
   await waitFor(() => expect(quiet()).toBeNull());
+});
+
+test('pusty ekran Dziś pokazuje ostatnią sprawę, a przywrócone przypomnienie zastępuje ten widok', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
+  const ids = ['marta-us', ...PERSONAS.marta.today.map(item => item.id)];
+  act(() => ids.forEach(itemId => dispatchForTest({ type: 'hideItem', itemId })));
+  expect(screen.getByRole('heading', { name: 'Na dziś masz spokój' })).toBeInTheDocument();
+  act(() => dispatchForTest({ type: 'unhideItem', itemId: 'marta-us' }));
+  expect(screen.queryByText('Na dziś masz spokój')).toBeNull();
+  act(() => dispatchForTest({ type: 'hideItem', itemId: 'marta-us' }));
+  await user.click(screen.getByRole('button', { name: 'Zobacz ostatnią sprawę' }));
+  expect(screen.getByRole('region', { name: 'Stan sprawy' })).toBeInTheDocument();
 });

@@ -1,5 +1,13 @@
 /** Tłumaczenia: klucz to polski tekst, wartość to tłumaczenie. Znaczniki {nazwa} muszą się zgadzać. */
 const uk: Record<string, string> = {
+  'Na dziś masz spokój': "На сьогодні все",
+  'Gdy pojawi się nowa sprawa lub termin, zobaczysz je tutaj.': "Нові справи та терміни з’являться тут.",
+  'Zobacz ostatnią sprawę': "Переглянути останню справу",
+  'Dane': 'Дані',
+  'Badanie': 'Огляд',
+  'Pliki': 'Файли',
+  'Firma': 'Фірма',
+  'Faktury': 'Рахунки',
   // Karta sprawy na Dziś: co asystent już ma (kafelki), ile zostało pytań, etapy po wysłaniu.
   'Asystent ma już': 'Асистент уже має',
   'ok. {n} min': 'бл. {n} хв',
@@ -20,7 +28,7 @@ const uk: Record<string, string> = {
   'Usuń na stałe': 'Видалити назавжди',
   'Archiwum jest puste': 'Архів порожній',
   'W Skrzynce przesuń pismo w lewo, aby je tutaj przenieść.': 'У скриньці проведіть по листу ліворуч, щоб перемістити його сюди.',
-  'Wszystkie pisma są w Archiwum.': 'Усі листи в Архіві.',
+  'Skrzynka jest pusta.': 'Скринька порожня.',
   'Przywróć do Skrzynki': 'Повернути до Скриньки',
   'Przenieś do Archiwum': 'Перенести до Архіву',
   'Nie przypominaj': 'Не нагадувати',
@@ -119,6 +127,8 @@ const uk: Record<string, string> = {
   'zwykle tego samego dnia': 'зазвичай того ж дня',
   'Zaświadczenie gotowe': 'Довідка готова',
   'Nadanie numeru profilu': 'Присвоєння номера профілю',
+  'Oczekiwanie na zgodę rodzica': 'Очікування згоди одного з батьків',
+  'Zgoda': 'Згода',
   'Profil gotowy': 'Профіль готовий',
   'zwykle do 2 dni roboczych': 'зазвичай до 2 робочих днів',
   'Ulga dla młodych w PIT': 'Пільга для молоді в PIT',
@@ -139,6 +149,14 @@ const uk: Record<string, string> = {
 };
 
 const en: Record<string, string> = {
+  'Na dziś masz spokój': "You're all set for today",
+  'Gdy pojawi się nowa sprawa lub termin, zobaczysz je tutaj.': "New cases and deadlines will appear here.",
+  'Zobacz ostatnią sprawę': "View last case",
+  'Dane': 'Details',
+  'Badanie': 'Medical',
+  'Pliki': 'Files',
+  'Firma': 'Company',
+  'Faktury': 'Invoices',
   // Karta sprawy na Dziś: co asystent już ma (kafelki), ile zostało pytań, etapy po wysłaniu.
   'Asystent ma już': 'The assistant already has',
   'ok. {n} min': 'about {n} min',
@@ -159,7 +177,7 @@ const en: Record<string, string> = {
   'Usuń na stałe': 'Delete permanently',
   'Archiwum jest puste': 'Your archive is empty',
   'W Skrzynce przesuń pismo w lewo, aby je tutaj przenieść.': 'In your inbox, swipe left on a letter to move it here.',
-  'Wszystkie pisma są w Archiwum.': 'All letters are in the Archive.',
+  'Skrzynka jest pusta.': 'Your inbox is empty.',
   'Przywróć do Skrzynki': 'Back to Inbox',
   'Przenieś do Archiwum': 'Move to Archive',
   'Nie przypominaj': 'Don\'t remind',
@@ -258,6 +276,8 @@ const en: Record<string, string> = {
   'zwykle tego samego dnia': 'usually the same day',
   'Zaświadczenie gotowe': 'Certificate ready',
   'Nadanie numeru profilu': 'Profile number assigned',
+  'Oczekiwanie na zgodę rodzica': 'Waiting for parental consent',
+  'Zgoda': 'Consent',
   'Profil gotowy': 'Profile ready',
   'zwykle do 2 dni roboczych': 'usually within 2 working days',
   'Ulga dla młodych w PIT': 'PIT relief for young people',

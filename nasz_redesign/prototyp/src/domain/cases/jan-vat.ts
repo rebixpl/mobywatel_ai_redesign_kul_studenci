@@ -4,6 +4,7 @@ import { answerOf, attachmentTitles, fullName, optionTitle, textSource, textValu
 const kwota: ChoiceStep = {
   id: 'kwota',
   kind: 'choice',
+  short: 'Kwota',
   question: 'Która kwota jest prawidłowa?',
   why: 'Od tej odpowiedzi zależy treść wyjaśnienia. Nie zgaduję kwot.',
   options: [
@@ -17,6 +18,7 @@ const kwota: ChoiceStep = {
 const zalaczniki: AttachmentsStep = {
   id: 'zalaczniki',
   kind: 'attachments',
+  short: 'Pliki',
   question: 'Co dołączyć do wyjaśnienia?',
   why: 'Załączniki pomagają urzędowi sprawdzić wyjaśnienie bez dodatkowych pism.',
   items: [
@@ -52,6 +54,7 @@ export const janVat: CaseDef = {
     {
       id: 'potwierdzenie',
       kind: 'confirm',
+      short: 'Firma',
       question: 'Czy to pismo dotyczy Twojej firmy?',
       why: 'Zanim cokolwiek przygotuję, chcę mieć pewność, że to Twoja sprawa.',
       facts: [
@@ -72,6 +75,7 @@ export const janVat: CaseDef = {
     {
       id: 'tresc',
       kind: 'text',
+      short: 'Treść',
       question: 'Czy treść wyjaśnienia jest w porządku?',
       why: 'To Ty podpisujesz wyjaśnienie, więc treść musi być Twoja.',
       dependsOn: 'kwota',

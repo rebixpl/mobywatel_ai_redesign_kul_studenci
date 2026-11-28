@@ -49,6 +49,7 @@ const PATHS: Record<IconName, string> = {
   shield: `<path d="M12 3l7.500 2.700v5.600c0 4.400-3 7.600-7.500 9.400-4.500-1.800-7.500-5-7.500-9.400V5.700z"${F}/><path d="M9 12l2.100 2.100 3.900-4.200"/>`,
   // iskra AI: znak wszystkiego, co przygotował asystent; wypełnienie z tokenu (gradient, w wysokim kontraście kolor tekstu)
   spark: '<g style="fill:var(--ai-fill);stroke:none"><path d="M12 2c.6 4.8 3.2 7.4 8 8-4.8.6-7.4 3.2-8 8-.6-4.8-3.2-7.4-8-8 4.8-.6 7.4-3.2 8-8Z"/><path d="M19 15c.25 2 1.3 3 3 3.2-1.7.3-2.75 1.3-3 3.3-.25-2-1.3-3-3-3.3 1.7-.2 2.75-1.2 3-3.2Z"/></g>',
+  photo: `<rect x="3" y="4" width="18" height="16" rx="3"${F}/><circle cx="8" cy="9" r="1.5"${DOT}/><path d="m4 17 4.5-4 3 2.5 4.5-5 5 5"/>`,
   doc: `<path d="M7.500 3h6l5 5v10.500a2.500 2.500 0 0 1-2.500 2.500h-8.500A2.500 2.500 0 0 1 5 18.500v-13A2.500 2.500 0 0 1 7.500 3z"${F}/><path d="M13.500 3v3.500A1.500 1.500 0 0 0 15 8h3.500M9 13h6M9 16.500h4"/>`,
   // moneta ze „zł” zamiast znaku dolara
   coin: `<circle cx="12" cy="12" r="8.500"${F}/><path d="M7.800 10h3.300l-3.300 4.500h3.300M14.600 8.300v6.200M13.300 12.300l2.700-1.700"/>`,
@@ -97,7 +98,7 @@ const PATHS: Record<IconName, string> = {
   sms: `<rect x="6" y="3.9" width="12" height="16.2" rx="3"${F}/><path d="M10.3 4.2h3.4M12 8.2v4.5"/><circle cx="12" cy="15.7" r="1.1"${DOT}/>`,
   question: `<path d="M20.1 11.6c0 4.2-3.6 7.2-8.1 7.2-1.1 0-2.2-.2-3.2-.5L4.6 20l.9-4.1a6.6 6.6 0 0 1-1.6-4.3c0-4.1 3.6-7.2 8.1-7.2s8.1 3.1 8.1 7.2z"${F}/><path d="M9.7 9.1c.5-2.2 4.9-2.3 4.9.4 0 1.9-2.6 1.9-2.6 3.7"/><circle cx="12" cy="15.8" r="1"${DOT}/>`,
   mic: `<rect x="9" y="4" width="6" height="10.5" rx="3"${F}/><path d="M6 10.5v1a6 6 0 0 0 12 0v-1M12 17.5v2.5M9 20h6"/>`,
-  voice: `<path d="M4.5 10.5v3M8.25 7.5v9M12 4.5v15M15.75 6.5v11M19.5 10v4"/>`,
+  voice: `<path class="w" d="M4.5 10.5v3"/><path class="w" d="M8.25 7.5v9"/><path class="w" d="M12 4.5v15"/><path class="w" d="M15.75 6.5v11"/><path class="w" d="M19.5 10v4"/>`,
   wifiOff: `<path d="M3 3l18 18M2 8a17 17 0 0 1 3-1.8M10 4.2A17 17 0 0 1 22 8M5.5 12a10 10 0 0 1 4-2M15 10a10 10 0 0 1 3.5 2M9 16a5 5 0 0 1 5-1"/><circle cx="12" cy="19" r="1.3"${DOT}/>`,
   micOff: `<rect x="9" y="4" width="6" height="10.5" rx="3"${F}/><path d="M6 10.5v1a6 6 0 0 0 12 0v-1M12 17.5v2.5M9 20h6M4 4l16 16"/>`,
   stop: `<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"${F}/>`,
@@ -126,8 +127,8 @@ const GLASS_MAP = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 
 /** Gradient znaku AI dla iskry (`--ai-fill`). */
-const AI_GRAD = '<linearGradient id="ai-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C8102E"/>'
-  + '<stop offset=".5" stop-color="#E8364F"/><stop offset="1" stop-color="#FF6A4D"/></linearGradient>';
+const AI_GRAD = '<linearGradient id="ai-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#711734"/>'
+  + '<stop offset=".5" stop-color="#aa4563"/><stop offset="1" stop-color="#87213f"/></linearGradient>';
 
 const GLASS_FILTER = `<filter id="lg" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">`
   + `<feImage href="${GLASS_MAP}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/>`
@@ -153,9 +154,9 @@ export function Icon({ name, size, title }: { name: IconName; size?: number; tit
       role={title ? 'img' : undefined}
       aria-label={title}
       focusable="false"
-      {...(name === 'assistant'
+      {...(name === 'assistant' || name === 'voice'
         // Wstawiona w miejscu (nie przez <use>), żeby CSS mógł poruszać kreskami fali (.ic .w w components.css).
-        ? { viewBox: '0 0 24 24', dangerouslySetInnerHTML: { __html: PATHS.assistant } }
+        ? { viewBox: '0 0 24 24', dangerouslySetInnerHTML: { __html: PATHS[name] } }
         : { children: <use href={`#i-${name}`} /> })}
     />
   );

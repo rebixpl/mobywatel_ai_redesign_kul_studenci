@@ -80,22 +80,23 @@ export function PlanMessage({ m }: { m: ChatMessage }) {
             </ul>
           </>
         ) : null}
-        {/* Nagłówek pasuje też po odpowiedziach, gdy wszystkie pytania są odhaczone. */}
-        <p className="chat-plan-h">{t('Pytania do Ciebie')}</p>
-        <ol className="chat-need">
-          {def.steps.map((s) => (
-            <li key={s.id} lang="pl" className={state.answers[s.id] ? 'done' : s.id === current ? 'now' : ''}>
-              {state.answers[s.id] ? <Icon name="check" /> : <i aria-hidden="true" />}{fillTemplate(s.question, now)}
-            </li>
-          ))}
-        </ol>
+        <details className="chat-questions">
+          <summary className="chat-plan-h">{t('Pytania do Ciebie')}<Icon name="chev" /></summary>
+          <ol className="chat-need">
+            {def.steps.map((s) => (
+              <li key={s.id} lang="pl" className={state.answers[s.id] ? 'done' : s.id === current ? 'now' : ''}>
+                {state.answers[s.id] ? <Icon name="check" /> : <i aria-hidden="true" />}{fillTemplate(s.question, now)}
+              </li>
+            ))}
+          </ol>
+        </details>
       </div>
     </div>
   );
 }
 
 /** Ramka kroku w czacie: bez nagłówka, linków i „Zapisz i wyjdź” (rozmowa sama jest zapisem). */
-const CHAT_FRAME = { head: null, links: null, foot: null };
+const CHAT_FRAME = { head: null, links: null };
 
 /**
  * Dymek prowadzący sprawę: pytanie kroku albo karta zgody. Wszystko liczy się ze stanu sprawy,
@@ -193,16 +194,20 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
 
   // Karta zgody: stan wysyłki wprost ze sprawy.
   const sent = state.status === 'sent' || state.status === 'delivered';
+  if (!latest) {
+    return <p className="chat-msg bot chat-guide">{m.text}</p>;
+  }
   const status = sender.sending ? t('Wysyłam…')
     : sent ? (
       <>
-        {/* „Zapłacone”/„Wysłane” widać w nagłówku karty; tu znak i numer, a czytnik słyszy wynik w ogłoszeniu statusu. */}
-        <p className="consent-ok"><Icon name="check" />{' '}
-          {state.reference
-            ? <><span className="sr-only">{fillTemplate(t(def.sentTitle), now, t.lang)}. </span>{t(def.refLabel)}: <b lang="pl">{state.reference}</b></>
-            : <b>{fillTemplate(t(def.sentTitle), now, t.lang)}</b>}
-        </p>
-        <Button variant="tint" onClick={() => onOpenCase(caseId)}>{t('Otwórz sprawę')}</Button>
+        <span className={state.reference ? 'sr-only' : undefined}>{fillTemplate(t(def.sentTitle), now, t.lang)}</span>
+        {state.reference && (
+          <dl className="consent-reference">
+            <dt>{t(def.refLabel)}</dt>
+            <dd lang="pl">{state.reference}</dd>
+          </dl>
+        )}
+        <Button onClick={() => onOpenCase(caseId)}>{t('Otwórz sprawę')}</Button>
       </>
     )
     : state.status === 'notSent' ? t('Wysyłka nie dotarła do urzędu. Możesz wysłać ponownie.')

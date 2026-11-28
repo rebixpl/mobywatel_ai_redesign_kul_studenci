@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { caseDone, deliveredNote, dueTone, heroAction, stageLabel, stageStates } from '../domain/caseSelectors';
+import { caseDone, currentStage, deliveredNote, dueTone, heroAction, sentNote, stageLabel, stageStates } from '../domain/caseSelectors';
 import { addDays, formatShort, relativeDue } from '../lib/dates';
 import { byGender } from '../lib/text';
 import { fillTemplate } from '../lib/template';
@@ -35,8 +35,9 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
   const isSent = state.status === 'sent' || state.status === 'delivered';
   const delivered = state.status === 'delivered';
   // Etap zmieniony, gdy ekran jest otwarty (np. „Pokaż” w panelu): karta stanu wchodzi płynnie zamiast podmienić się w miejscu.
-  const openedAs = useRef(state.status);
-  const changed = state.status !== openedAs.current;
+  const statusKey = `${state.status}:${currentStage(def, state)}`;
+  const openedAs = useRef(statusKey);
+  const changed = statusKey !== openedAs.current;
   // Wynik sprawy (plik albo numer); papierowe zaświadczenie nie ma pliku w aplikacji.
   const result = def.result && caseDone(state, def.result.when) ? def.result : undefined;
   const action = heroAction(def, state);
@@ -88,10 +89,10 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
 
         {isSent ? (
           // Po wysłaniu jedna karta: stan, co teraz i ta sama oś etapów co przed wysłaniem.
-          <section key={state.status} className={changed ? 'n-casest n-anim' : 'n-casest'} aria-label={tr('Stan sprawy')}>
+          <section key={statusKey} className={changed ? 'n-casest n-anim' : 'n-casest'} aria-label={tr('Stan sprawy')}>
             <StatusRow tone="ok" title={tr(delivered ? def.deliveredLabel : def.sentTitle)} titleRef={statusRef} />
             <p className={action === 'details' ? 'n-casest-now act' : 'n-casest-now'}>
-              {t(delivered ? deliveredNote(def, state) : def.afterNote)}
+              {t(delivered ? deliveredNote(def, state) : sentNote(def, state))}
             </p>
             {result?.number ? (
               <p className="n-casest-number">
@@ -105,9 +106,12 @@ export function CaseScreen({ caseId, focusStatus }: { caseId: string; focusStatu
               </div>
             ) : null}
             <Timeline stages={stages} />
-            <div className="n-casest-meta">
-              <p>{`${tr(def.refLabel)} ${state.reference ?? ''}`}</p>
-            </div>
+            {state.reference && (
+              <dl className="sent-meta case-reference">
+                <dt>{tr(def.refLabel)}</dt>
+                <dd lang="pl">{state.reference}</dd>
+              </dl>
+            )}
           </section>
         ) : (
           <Group>

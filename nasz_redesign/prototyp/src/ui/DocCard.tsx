@@ -7,14 +7,10 @@ import { Icon } from './Icon';
 /** Ikona rodzaju dokumentu: znaczek w rogu karty (zamiast godła i logo urzędów) i wiersze list. */
 export const DOC_ICON: Record<DocKind, IconName> = { mdowod: 'id', 'prawo-jazdy': 'wheel', kdr: 'fam', pojazd: 'car', legitymacja: 'cap' };
 
-// Grubość karty: warstwy za licem i kopia lica nad nimi. Stoją na początku karty, bo Chromium przy obrocie
-// w jedną stronę rysuje je w kolejności z drzewa, a własne tło karty zawsze pod spodem.
-const EDGE_LAYERS = [
-  ...Array.from({ length: 8 }, (_, k) => (
-    <i key={`edge-${k}`} className="n-cedge" style={{ '--z': k + 1 } as CSSProperties} aria-hidden="true" />
-  )),
-  <i key="face" className="n-cface" aria-hidden="true" />,
-];
+// Przekrój karty tworzą same obrysy, żeby jej półprzezroczyste tło było malowane raz.
+const EDGE_LAYERS = Array.from({ length: 8 }, (_, k) => (
+  <i key={k} className="n-cedge" style={{ '--z': k + 1 } as CSSProperties} aria-hidden="true" />
+));
 
 /**
  * Karta dokumentu z gradientem rodzaju. Ma zawsze pełną treść; w karuzeli karty obok środkowej (`front: false`)
@@ -86,15 +82,14 @@ export function DocCard(p: {
       onContextMenu={(e) => { if (press.current) e.preventDefault(); }}
       onClick={p.front ? (p.onOpen ? openFromSurface : undefined) : p.onSelect}>
       {p.face ? null : EDGE_LAYERS}
-      {p.front
-        ? <span className="n-ctop" {...(p.flipped ? { inert: '' } : {})}>{head}</span>
-        : <button type="button" className="n-ctop" aria-label={`${title}, ${status}`} onClick={p.onSelect}>{head}</button>}
+      <span className="n-ctop" aria-hidden={!p.front || p.flipped || undefined}>{head}</span>
+      {!p.front && <button type="button" className="n-pick-back" aria-label={`${title}, ${status}`} />}
       <div className="n-cbody" {...(p.front && !p.flipped ? {} : { inert: '', 'aria-hidden': true })}>
         {p.face || p.doc.kind === 'pojazd' || p.doc.kind === 'kdr' ? null : <p className={ok ? 'n-cvalid' : 'n-cvalid warn'}>{ok ? null : <Icon name="alert" />}{status}</p>}
         {p.children}
       </div>
       {p.back && p.flipped !== undefined
-        ? <div key={turns} className="n-cqr" {...(p.flipped ? {} : { inert: '', 'aria-hidden': true })}>{p.back}</div>
+        ? <div key={turns} className="n-cqr" {...(p.front && p.flipped ? {} : { inert: '', 'aria-hidden': true })}>{p.back}</div>
         : null}
     </div>
   );

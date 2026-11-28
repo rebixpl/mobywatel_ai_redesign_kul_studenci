@@ -512,7 +512,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   const finishStream = useCallback((id: string) => {
     setFresh((current) => current === id ? null : current);
   }, []);
-  useLayoutEffect(scrollToEnd, [last?.id, fresh, scrollToEnd]);
+  useLayoutEffect(scrollToEnd, [last?.id, fresh, offline, scrollToEnd]);
 
   const focusField = () => fieldRef.current?.focus({ preventScroll: true });
 
@@ -707,7 +707,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
             {personaState.chats.map((c) => {
               const at = new Date(c.at);
               return (
-                <Row key={c.id} icon={{ name: 'history', tint: 'blue' }} title={fillTemplate(t(c.title), now, t.lang)} chevron
+                <Row key={c.id} icon={{ name: 'history', tint: 'burgundy' }} title={fillTemplate(t(c.title), now, t.lang)} chevron
                   subtitle={`${formatShort(at, t.lang)}, ${at.toLocaleTimeString(t.lang, { hour: '2-digit', minute: '2-digit' })}`}
                   onClick={() => { setPanel(null); openChat(c.id); }} />
               );

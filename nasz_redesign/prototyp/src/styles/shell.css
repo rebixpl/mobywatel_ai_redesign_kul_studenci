@@ -126,4 +126,4 @@
 /* Komunikat o błędzie (poza tokenami aplikacji, bo może się pojawić zamiast niej). */
 .crash{max-width:420px;margin:15vh auto 0;padding:24px;display:flex;flex-direction:column;gap:12px;color:#15172B;font-size:17px;line-height:1.45}
 .crash h1{font-size:28px;font-weight:700}
-.crash button{align-self:flex-start;min-height:48px;padding:0 22px;border-radius:16px;background:#C8102E;color:#fff;font-weight:650}
+.crash button{align-self:flex-start;min-height:48px;padding:0 22px;border-radius:16px;background:var(--h-btnfg,#711734);color:#fff;font-weight:650}

@@ -13,7 +13,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const isPersonaId = (v: unknown): v is PersonaId => typeof v === 'string' && (PERSONA_ORDER as string[]).includes(v);
 
 const STATUSES: CaseStatus[] = ['new', 'draft', 'exited', 'unknown', 'notSent', 'sent', 'delivered'];
-const LOG_TYPES: LogEntry['type'][] = ['started', 'saved', 'exited', 'sendFailed', 'checkedOffline', 'checkedNotSent', 'sent', 'delivered'];
+const LOG_TYPES: LogEntry['type'][] = ['started', 'saved', 'exited', 'sendFailed', 'checkedOffline', 'checkedNotSent', 'sent', 'parentConsent', 'delivered'];
 const str = (v: unknown): v is string => typeof v === 'string';
 
 function validAnswer(step: StepDef, a: unknown): boolean {

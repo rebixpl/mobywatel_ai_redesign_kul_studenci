@@ -1,7 +1,7 @@
 export type PersonaId = 'marta' | 'jan' | 'ewa' | 'kacper' | 'zuzanna' | 'bartek';
 export type Tone = 'ok' | 'warn' | 'alert';
 export type IconName = 'back' | 'archive' | 'trash' | 'chev' | 'check' | 'vol' | 'mail' | 'reply' | 'info' | 'cal' | 'cards' | 'grid'
-  | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'frame' | 'dots' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send'
+  | 'qr' | 'assistant' | 'car' | 'fam' | 'shield' | 'scan' | 'frame' | 'dots' | 'photo' | 'doc' | 'coin' | 'id' | 'close' | 'search' | 'send'
   | 'lock' | 'userlock' | 'usercheck' | 'globe' | 'passport' | 'house' | 'gauge' | 'wheel' | 'crash' | 'pill' | 'heart'
   | 'alert' | 'book' | 'flag' | 'cap' | 'tune' | 'history' | 'chatNew' | 'letterAsk' | 'deadline' | 'steps' | 'points' | 'insurance' | 'inspection' | 'valid' | 'renew' | 'discount' | 'pay' | 'lost' | 'sms' | 'question' | 'chatHistory' | 'tips' | 'mic' | 'voice' | 'wifiOff' | 'micOff' | 'stop'
   | 'fingerprint' | 'bell' | 'key' | 'activity' | 'lifebuoy' | 'power' | 'logout'
@@ -96,7 +96,7 @@ export type Answer =
   | { kind: 'upload'; fileName: string };
 export type Answers = Record<string, Answer>;
 
-interface StepBase { id: string; question: string; previewQuestion?: string; why: string }
+interface StepBase { id: string; short: string; question: string; previewQuestion?: string; why: string }
 export interface ConfirmStep extends StepBase {
   kind: 'confirm'; facts: Field[]; yes: string; no: string;
   exit: { title: string; body: string };
@@ -134,6 +134,8 @@ export interface CaseDef {
   steps: StepDef[]; review: ReviewRowDef[];
   effect: string; confirmLabel: string; holdLabel: string;
   sentTitle: string; refLabel: string; refPrefix: string; afterNote: string;
+  /** Gdy wniosek wymaga zgody rodzica, podsumowanie po jej otrzymaniu. */
+  afterParentConsent?: string;
   /** Następny etap po wysyłce (przycisk w panelu, status, historia) i co wtedy mówi aplikacja. */
   deliveredLabel: string; deliveredNote: string | ((a: Answers) => string);
   /** true tylko dla ewa-dowod */
@@ -156,7 +158,7 @@ export interface CaseDef {
 }
 export interface LogEntry {
   at: string;
-  type: 'started' | 'saved' | 'exited' | 'sendFailed' | 'checkedOffline' | 'checkedNotSent' | 'sent' | 'delivered';
+  type: 'started' | 'saved' | 'exited' | 'sendFailed' | 'checkedOffline' | 'checkedNotSent' | 'sent' | 'parentConsent' | 'delivered';
 }
 export interface CaseState {
   caseId: string; status: CaseStatus; stepIndex: number; answers: Answers; returnToReview: boolean;
@@ -172,5 +174,6 @@ export type CaseAction =
   | { type: 'reopen' }
   | { type: 'submit'; at: string; online: boolean; submissionId: string; reference: string }
   | { type: 'checkStatus'; at: string; online: boolean }
+  | { type: 'confirmParentConsent'; at: string }
   | { type: 'advance'; at: string }
   | { type: 'reset' };

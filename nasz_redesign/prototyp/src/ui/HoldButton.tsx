@@ -17,6 +17,8 @@ export function HoldButton(p: { label: string; holdLabel: string; onConfirm: () 
   const [done, setDone] = useState(false);
   const [scanning, setScanning] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const fill = useRef<HTMLSpanElement>(null);
+  const rewind = useRef<Animation | undefined>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const faceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const doneRef = useRef(false);
@@ -26,7 +28,15 @@ export function HoldButton(p: { label: string; holdLabel: string; onConfirm: () 
   confirmRef.current = p.onConfirm;
 
   const cancel = () => {
-    if (timer.current) clearTimeout(timer.current);
+    if (!timer.current) return;
+    clearTimeout(timer.current);
+    if (fill.current && window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
+      const scale = new DOMMatrixReadOnly(getComputedStyle(fill.current).transform).a;
+      rewind.current = fill.current.animate(
+        [{ transform: `scaleX(${scale})` }, { transform: 'scaleX(0)' }],
+        { duration: 360, easing: 'cubic-bezier(.2,.85,.25,1)' },
+      );
+    }
     timer.current = null;
     setHolding(false);
   };
@@ -51,6 +61,7 @@ export function HoldButton(p: { label: string; holdLabel: string; onConfirm: () 
   const start = () => {
     pressed.current = true;
     if (p.disabled || doneRef.current || timer.current) return;
+    rewind.current?.cancel();
     setHolding(true);
     timer.current = setTimeout(scan, holdMs);
   };
@@ -63,6 +74,7 @@ export function HoldButton(p: { label: string; holdLabel: string; onConfirm: () 
   };
 
   useEffect(() => () => {
+    rewind.current?.cancel();
     if (timer.current) clearTimeout(timer.current);
     if (faceTimer.current) clearTimeout(faceTimer.current);
   }, []);
@@ -100,7 +112,7 @@ export function HoldButton(p: { label: string; holdLabel: string; onConfirm: () 
         onClick={onClick}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <span className="hold-fill" aria-hidden="true" />
+        <span ref={fill} className="hold-fill" aria-hidden="true" />
         <span className="hold-label">{p.label}</span>
       </button>
       <p className="hold-hint" id={hintId}>{p.holdLabel}</p>

@@ -15,7 +15,7 @@ const UNREAD = {
 /**
  * Nagłówek zakładek: godło (wraca do „Dziś”), duży tytuł ekranu w jednym rzędzie ze Skrzynką i profilem. Język zmienia się w profilu.
  */
-export function TopBar(p: { title: ReactNode; subtitle?: string }) {
+export function TopBar(p: { title: ReactNode; subtitle?: ReactNode }) {
   const { persona, personaState } = useApp();
   const nav = useNav();
   const t = useT();

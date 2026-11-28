@@ -17,7 +17,7 @@ export const SheetVia = createContext<'push' | 'pop' | undefined>(undefined);
  * `onBack`: strona otwarta z innego arkusza; po lewej ‹ wraca, × zamyka wszystko.
  * `closeGoesBack`: ×, Escape i tło wracają (bez zjazdu) i nie ma osobnego ‹, gdy ta strona jest tylko na chwilę, jak kod QR ze zniżek.
  */
-export function Sheet(p: { title: string; onClose: () => void; onBack?: () => void; closeGoesBack?: boolean; children: ReactNode; titleLang?: string }) {
+export function Sheet(p: { title: string; onClose: () => void; onBack?: () => void; closeGoesBack?: boolean; children: ReactNode | ((close: () => void) => ReactNode); titleLang?: string }) {
   const t = useT();
   const via = useContext(SheetVia);
   const titleId = useId();
@@ -91,7 +91,6 @@ export function Sheet(p: { title: string; onClose: () => void; onBack?: () => vo
         aria-labelledby={titleId}
         onKeyDown={trap}
       >
-        <span className="sheet-grip" aria-hidden="true" />
         <div className={p.onBack && !instant ? 'sheet-head paged' : 'sheet-head'}>
           {p.onBack && !instant ? (
             <button type="button" className="n-circ glass" aria-label={t('Wstecz')} onClick={p.onBack}>
@@ -103,7 +102,7 @@ export function Sheet(p: { title: string; onClose: () => void; onBack?: () => vo
             <Icon name="close" />
           </button>
         </div>
-        <div className="sheet-body">{p.children}</div>
+        <div className="sheet-body">{typeof p.children === 'function' ? p.children(close) : p.children}</div>
       </div>
     </div>
   );

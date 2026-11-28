@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { DocumentsScreen } from './DocumentsScreen';
 import { DocumentScreen } from './DocumentScreen';
 import { Shell } from '../shell/Shell';
@@ -18,7 +18,7 @@ test('Kacper ma legitymację na przodzie, Marta mDowód', () => {
 test('pasek pojazdu wysuwa kartę, a dotknięcie zdjęcia otwiera szczegóły', async () => {
   const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
   await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
-  await user.click(container.querySelector<HTMLElement>('.n-card.back[data-kind="pojazd"] .n-ctop')!);
+  await user.click(container.querySelector<HTMLElement>('.n-card.back[data-kind="pojazd"] .n-pick-back')!);
   expect(screen.getByRole('heading', { level: 1, name: 'Dokumenty' })).toBeInTheDocument();
   await user.click(container.querySelector('.n-card.front[data-kind="pojazd"] .n-cid img')!);
   expect(screen.getByRole('heading', { level: 1, name: 'Pojazd' })).toBeInTheDocument();
@@ -58,11 +58,19 @@ test('dotknięcie karty odwraca ją na kod QR z licznikiem, a „Wróć do dokum
   await user.click(within(card).getByRole('button', { name: 'Wróć do dokumentu' }));
   expect(card).toHaveClass('unflipped');
   expect(within(card).queryByRole('img', { name: 'Kod QR do weryfikacji' })).toBeNull();
-  // Zmiana karty wraca na przód.
+  // Każdy dokument zachowuje własną stronę przy przewijaniu.
   await user.click(within(card).getByText('Marta Kowalska'));
   expect(card).toHaveClass('flipped');
   await user.click(screen.getByRole('button', { name: /mPrawo jazdy/ }));
-  expect(card).not.toHaveClass('flipped');
+  expect(card).toHaveClass('back', 'flipped');
+  expect(card.querySelector('.n-cqr')).toHaveAttribute('inert');
+  const licence = container.querySelector<HTMLElement>('.n-card.front')!;
+  expect(licence).not.toHaveClass('flipped');
+  await user.click(within(licence).getByText('Marta Kowalska'));
+  await user.click(screen.getByRole('button', { name: /^mDowód,/ }));
+  expect(card).toHaveClass('front', 'flipped');
+  await user.click(within(card).getByRole('button', { name: 'Wróć do dokumentu' }));
+  expect(licence).toHaveClass('back', 'flipped');
 });
 
 test('powrót z kodu: kod zostaje na karcie do połowy obrotu (bez czytnika i fokusu), a kolejny obrót daje świeży kod z fokusem', async () => {
@@ -132,7 +140,7 @@ test('u góry karty jest sama nazwa, bez znaczka i bez pigułki statusu (karta o
   expect(kdr).toHaveAccessibleName(/Ważna bezterminowo/);
   expect(container.querySelector('.n-stack .n-badge')).toBeNull();
   expect(container.querySelector('.n-chip')).toBeNull();
-  expect(container.querySelector('.n-card.back[data-kind="pojazd"] .n-ctop')).toHaveAccessibleName(/OC do/);
+  expect(container.querySelector('.n-card.back[data-kind="pojazd"] .n-pick-back')).toHaveAccessibleName(/OC do/);
   // Ważny dokument na wierzchu: data ważności w treści karty, nie obok nazwy (ucinała ją).
   const front = container.querySelector('.n-card.front')!;
   expect(front.querySelector('.n-cvalid')).toHaveTextContent(/Ważny do/);
@@ -466,8 +474,7 @@ test('Dostosuj widok: karuzela domyślna, stos wysuwa kartę, lista i siatka otw
   expect(pick('Karuzela')).toBeChecked();
 
   await user.click(pick('Stos'));
-  expect(pick('Stos')).toBeChecked();
-  await user.click(screen.getByRole('button', { name: 'Zamknij' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(container.querySelector('.n-stack')).toBeNull();
   expect(container.querySelector('.n-wfront')).toHaveTextContent('mDowód');
   // Paski nad kartą rozkładają stos; dotknięcie karty kładzie ją na wierzch, składa stos i otwiera szczegóły, ✕ składa bez zmiany.
@@ -489,7 +496,7 @@ test('Dostosuj widok: karuzela domyślna, stos wysuwa kartę, lista i siatka otw
 
   await user.click(screen.getByRole('button', { name: /Dostosuj widok/ }));
   await user.click(pick('Lista ze statusem'));
-  await user.click(screen.getByRole('button', { name: 'Zamknij' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Dostosuj widok/ })).toHaveTextContent('Układ: Lista ze statusem');
   // Najpierw to, co wymaga uwagi (OC Marty), potem ważne dokumenty.
   const attn = screen.getByRole('group', { name: 'Wymaga uwagi' });
@@ -498,10 +505,26 @@ test('Dostosuj widok: karuzela domyślna, stos wysuwa kartę, lista i siatka otw
 
   await user.click(screen.getByRole('button', { name: /Dostosuj widok/ }));
   await user.click(pick('Siatka 2×2'));
-  await user.click(screen.getByRole('button', { name: 'Zamknij' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   // Kafel siatki ma nazwę i stan w środku.
   await user.click(screen.getByRole('button', { name: /^mDowód Ważny do/ }));
   expect(screen.getByRole('heading', { level: 1, name: 'mDowód' })).toBeInTheDocument();
+});
+
+test('wybór układu uruchamia zjazd arkusza przed jego zamknięciem', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Dokumenty' }));
+  await user.click(screen.getByRole('button', { name: 'Więcej: mDowód' }));
+  await user.click(screen.getByRole('button', { name: /Zmień kolejność/ }));
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('no-preference'), media: q }));
+  try {
+    const dialog = screen.getByRole('dialog');
+    await user.click(within(dialog).getByRole('radio', { name: /Stos/ }));
+    expect(dialog.closest('.sheet-layer')).toHaveClass('closing');
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 test('stos: po zmianie kolejności na wierzchu staje pierwszy dokument, nie ostatnio wybrany', async () => {

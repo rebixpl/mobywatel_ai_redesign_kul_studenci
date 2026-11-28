@@ -40,7 +40,7 @@ export function UploadStep({ def, answer, onAnswer }: StepProps<Def>) {
             <Button variant="secondary" onClick={() => setFile(null)}>{t('Usuń')}</Button>
           </>
         ) : (
-          <Button ref={addRef} icon="doc" onClick={() => setFile(def.sampleFileName)}>{t(photo ? 'Dodaj zdjęcie' : 'Dodaj plik')}</Button>
+          <Button ref={addRef} icon={photo ? 'photo' : 'doc'} onClick={() => setFile(def.sampleFileName)}>{t(photo ? 'Dodaj zdjęcie' : 'Dodaj plik')}</Button>
         )}
       </StepFooter>
     </>

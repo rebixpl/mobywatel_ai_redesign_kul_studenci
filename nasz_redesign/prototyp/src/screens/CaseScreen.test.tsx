@@ -1,9 +1,18 @@
 import { screen, within } from '@testing-library/react';
+import { CASES } from '../domain/cases';
 import { CaseScreen } from './CaseScreen';
 import { Shell } from '../shell/Shell';
 import { renderWithApp, storageWithSentCase } from '../test/render';
 
 const now = new Date(2026, 10, 17, 9, 41);
+
+test.each(Object.values(CASES))('$id: po wysłaniu tylko bieżący etap ma zegar', ({ id, personaId }) => {
+  const { container } = renderWithApp(<CaseScreen caseId={id} />, {
+    persona: personaId, now, storage: storageWithSentCase(personaId, id),
+  });
+  expect(container.querySelectorAll('.delivery-clock')).toHaveLength(1);
+  expect(container.querySelector('[aria-current="step"] .delivery-clock')).toBeInTheDocument();
+});
 
 test('sprawa pokazuje urząd, skrót, oś i termin przy kroku osoby', () => {
   renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now });
@@ -22,7 +31,8 @@ test('sprawa pokazuje urząd, skrót, oś i termin przy kroku osoby', () => {
 test('po wysłaniu jest status z numerem i ta sama oś z doręczeniem w toku, bez terminu', () => {
   renderWithApp(<CaseScreen caseId="marta-us" />, { persona: 'marta', now, storage: storageWithSentCase('marta', 'marta-us') });
   expect(screen.getByText('Wysłane')).toBeInTheDocument();
-  expect(screen.getByText(/Numer nadania ED-2026-\d{4}/)).toBeInTheDocument();
+  expect(screen.getByText('Numer nadania', { selector: 'dt' })).toBeInTheDocument();
+  expect(screen.getByText(/^ED-2026-\d{4}$/, { selector: 'dd' })).toBeInTheDocument();
   const delivery = screen.getByText('Doręczenie').closest('li')!;
   expect(delivery).toHaveTextContent('w toku');
   expect(delivery).toHaveTextContent('czekamy, zwykle do 2 dni');

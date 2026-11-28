@@ -71,7 +71,7 @@ export function LetterSheet({ letterId, back }: { letterId: string; back?: Exclu
       }}>
         <Icon name="archive" />{t(archived ? 'Przywróć do Skrzynki' : 'Przenieś do Archiwum')}
       </button>}
-      {archived && <button type="button" className="n-link" onClick={() => nav.sheet({ name: 'deleteLetter', letterId })}>
+      {!personaState.deletedLetters.includes(letter.id) && <button type="button" className="n-link danger" onClick={() => nav.sheet({ name: 'deleteLetter', letterId })}>
         <Icon name="trash" />{t('Usuń')}
       </button>}
     </Sheet>
@@ -87,7 +87,7 @@ export function DeleteLetterSheet({ letterId }: { letterId: string }) {
     <Sheet title={t('Usunąć pismo?')} onClose={nav.closeSheet}>
       <p className="sheet-lead" lang="pl">{letter?.subject}</p>
       <Button variant="secondary" onClick={nav.closeSheet}>{t('Anuluj')}</Button>
-      <Button onClick={() => { dispatch({ type: 'deleteLetter', letterId }); nav.closeSheet(); }}>{t('Usuń na stałe')}</Button>
+      <Button variant="danger" onClick={() => { dispatch({ type: 'deleteLetter', letterId }); nav.closeSheet(); }}>{t('Usuń na stałe')}</Button>
     </Sheet>
   );
 }

@@ -106,7 +106,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         p.readLetters.includes(action.letterId) ? p : { ...p, readLetters: [...p.readLetters, action.letterId] });
 
     case 'deleteLetter':
-      return updatePersona(state, (p) => !p.archivedLetters.includes(action.letterId) ? p : {
+      return updatePersona(state, (p) => p.deletedLetters.includes(action.letterId) ? p : {
         ...p, archivedLetters: p.archivedLetters.filter((id) => id !== action.letterId),
         deletedLetters: [...p.deletedLetters, action.letterId],
       });

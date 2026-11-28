@@ -1,6 +1,6 @@
 {
-  "name": "Sprawy na dziś",
-  "short_name": "Sprawy",
+  "name": "mObywatel AI – prototyp studentów KUL",
+  "short_name": "mObywatel AI",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",

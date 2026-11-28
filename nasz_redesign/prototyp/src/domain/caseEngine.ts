@@ -1,5 +1,5 @@
 import type { Answer, Answers, CaseAction, CaseDef, CaseState, LogEntry, StepDef } from './types';
-import { canSubmit } from './caseSelectors';
+import { canSubmit, parentConsentReceived } from './caseSelectors';
 
 export function initialCaseState(def: CaseDef): CaseState {
   return { caseId: def.id, status: 'new', stepIndex: 0, answers: {}, returnToReview: false, attempts: 0, log: [] };
@@ -125,8 +125,12 @@ export function caseReducer(def: CaseDef, state: CaseState, action: CaseAction):
       if (!action.online) return { ...state, log: log(state, 'checkedOffline', action.at) };
       return { ...state, status: 'notSent', log: log(state, 'checkedNotSent', action.at) };
 
+    case 'confirmParentConsent':
+      if (!def.afterParentConsent || state.status !== 'sent' || parentConsentReceived(state)) return state;
+      return { ...state, log: log(state, 'parentConsent', action.at) };
+
     case 'advance':
-      if (state.status !== 'sent') return state;
+      if (state.status !== 'sent' || (def.afterParentConsent && !parentConsentReceived(state))) return state;
       return { ...state, status: 'delivered', log: log(state, 'delivered', action.at) };
 
     case 'reset':

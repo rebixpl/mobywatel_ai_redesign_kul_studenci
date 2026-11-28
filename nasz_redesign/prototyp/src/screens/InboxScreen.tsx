@@ -45,7 +45,7 @@ export function InboxScreen({ archive = false }: { archive?: boolean }) {
         return (
           <li key={l.id}>
             <SwipeRow id={l.id} label={t(archive ? 'Przywróć' : 'Archiwizuj')} icon="archive" last={items.length === 1} onDone={() => move(l)}
-              rightAction={archive ? { label: t('Usuń'), onRelease: () => nav.sheet({ name: 'deleteLetter', letterId: l.id }) } : undefined}>
+              rightAction={{ label: t('Usuń'), onRelease: () => nav.sheet({ name: 'deleteLetter', letterId: l.id }) }}>
             <button type="button" className="n-r-btn lt-card" onClick={() => nav.sheet({ name: 'letter', letterId: l.id })}>
               <span className={`n-r lt${isUnread(l) ? ' unread' : ''}`}>
                 <span className="tx">
@@ -91,7 +91,7 @@ export function InboxScreen({ archive = false }: { archive?: boolean }) {
           {archive ? <>
             <h2>{t('Archiwum jest puste')}</h2>
             <p>{t('W Skrzynce przesuń pismo w lewo, aby je tutaj przenieść.')}</p>
-          </> : <p>{t('Wszystkie pisma są w Archiwum.')}</p>}
+          </> : <p>{t('Skrzynka jest pusta.')}</p>}
         </div>
       ) : null}
       {undo.bar}
