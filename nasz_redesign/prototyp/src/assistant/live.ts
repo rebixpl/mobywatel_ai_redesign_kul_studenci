@@ -194,9 +194,17 @@ export async function liveReply(conn: ModelConnection, input: AssistantInput, si
   const ask = (instruction: string) => completion(conn, [
     { role: 'system', content: [system, instruction].filter(Boolean).join('\n') }, ...history, { role: 'user', content: input.text },
   ], signal);
+  // Modele dopisują czasem tekst przed obiektem lub po nim, więc liczy się to, co między klamrami.
   const parse = (raw: string) => {
-    const json = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-    return json.startsWith('{') ? JSON.parse(json) : { action: 'answer', text: raw };
+    const from = raw.indexOf('{'), to = raw.lastIndexOf('}');
+    if (from >= 0 && to > from) {
+      try {
+        const result = JSON.parse(raw.slice(from, to + 1));
+        if (typeof result?.action === 'string') return result;
+      } catch { /* niżej: zwykły tekst albo błąd */ }
+    }
+    if (/^\s*(?:```|\{)/.test(raw)) throw new Error('Niepoprawna odpowiedź modelu.');
+    return { action: 'answer', text: raw };
   };
   let result = parse(await ask(decisionPrompt));
   const generic = (value: unknown) => typeof value === 'string' && /^(?:czesc[!, ]*)?(?:w czym (?:moge (?:ci )?)?pomoc|how can i help(?: you)?|чим (?:можу )?допомогти)[?.! ]*$/u.test(normalize(value));

@@ -398,3 +398,17 @@ test('ukraińska prośba przy polskim interfejsie otwiera ukraińską kartę tak
   expect(await dialog.findByRole('button', { name: 'Так, це моя справа' })).toBeVisible();
   expect(dialog.getByText('Відправник')).toBeVisible();
 });
+
+test('odrzucony klucz modelu: komunikat o błędzie podaje kod HTTP', async () => {
+  sessionStorage.setItem('mobywatel.model.session', JSON.stringify({ model: 'bielik-test', url: 'https://model.example/v1', key: 'zly' }));
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 401 })));
+  try {
+    const app = renderWithApp(<Connections><Shell /></Connections>, { persona: 'marta', now });
+    await app.user.click(screen.getByRole('button', { name: 'Asystent' }));
+    await app.user.type(screen.getByRole('textbox', { name: /pytanie/i }), 'Kiedy mija termin odpowiedzi?{Enter}');
+    expect(await screen.findByText(/Model nie odpowiedział.*\(HTTP 401\)/)).toBeInTheDocument();
+  } finally {
+    vi.unstubAllGlobals();
+    sessionStorage.removeItem('mobywatel.model.session');
+  }
+});
