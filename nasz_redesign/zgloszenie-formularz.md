@@ -22,7 +22,7 @@ Uczniowie lub studenci
 
 ## Tytuł koncepcji *
 
-mObywatel, który odzywa się pierwszy – sprawy na dziś z asystentem AI
+Nowy mObywatel z asystentem AI
 
 ## Opis * (limit 4000 znaków)
 
@@ -78,7 +78,7 @@ Repozytorium jest prywatne, więc nie nadaje się na dodatkowy link, chyba że z
 
 ## Polskie modele i technologie
 
-Asystenta testowaliśmy z polskim modelem Bielik (bielik-11b-v3.2): 100 pytań dla sześciu osób, zapis prób jest w repozytorium. Model podłącza się w panelu demonstracji przez API zgodne z OpenAI, więc tak samo zadziała PLLuM. Rozmowa głosowa korzysta z ElevenLabs (rozpoznawanie mowy Scribe i głos Eleven Multilingual v2) – firmy założonej przez Polaków. Publiczny link działa bez modelu: asystent odpowiada wtedy z przygotowanych scenariuszy.
+Asystenta testowaliśmy z polskim modelem Bielik (bielik-11b-v3.2). Model podłącza się w panelu demonstracji przez API zgodne z OpenAI, więc tak samo zadziała PLLuM. Rozmowa głosowa korzysta z ElevenLabs (rozpoznawanie mowy Scribe i głos Eleven Multilingual v2) – firmy założonej przez Polaków. Publiczny link działa bez modelu: asystent odpowiada wtedy z przygotowanych scenariuszy.
 
 ## Strona www
 

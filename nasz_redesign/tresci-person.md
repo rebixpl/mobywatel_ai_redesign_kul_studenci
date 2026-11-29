@@ -8,7 +8,7 @@
 - **Miesiące względne.** `M-3` to nazwa miesiąca sprzed trzech miesięcy (np. „sierpień").
 - **Formy gramatyczne.** Zapis `wysłałam|wysłałem` oznacza wariant żeński i męski.
 - **Źródło przy danych.** Każda wartość na ekranie sprawdzenia ma źródło z listy: „z mDowodu", „z pisma", „z mandatu", „z Twoich plików", „szkic asystenta", „Twój wybór", „z rejestru pojazdów".
-- **Do weryfikacji.** Zdania oznaczone `[W]` opisują prawdziwe procedury i trzeba je sprawdzić w gov.pl przed zgłoszeniem (patrz [../dokumentacja/09-weryfikacja-tresci-uslug.md](../dokumentacja/09-weryfikacja-tresci-uslug.md)). Do czasu weryfikacji nie zaostrzać sformułowań.
+- **Do weryfikacji.** Znacznik `[W]` wskazuje opis procedury, który wymaga potwierdzenia w oficjalnym źródle.
 - **Zdjęcia.** Osoby i ich bliscy z KDR mają wygenerowane portrety fikcyjnych osób (`prototyp/src/assets/osoby/`); kto nie ma zdjęcia, ma inicjały.
 - **Numery.** PESEL i numery dokumentów mają fikcyjne wartości i są maskowane (`••••••• 7765`).
 
@@ -167,7 +167,7 @@ Wspólne dla wszystkich: po potwierdzeniu status „wysłane", numer w formacie 
 - Skutek: „Urząd dostanie Twój wniosek. Dotychczasowy dowód pozostaje ważny do {D+18}."
 - Potwierdzenie: „Podpisz i wyślij wniosek".
 - Po wysłaniu: „Wniosek wysłany", „Numer wniosku DO-{rok}-{4 cyfry}". Aktualny etap: „Wizyta w urzędzie". Notatka: „Teraz Twoja kolej: przyjdź do wybranego urzędu w ciągu 30 dni. Weź dotychczasowy dowód." `[W]` Przyciski: „Wróć do Dziś", „Pokaż, co wysłałam".
-- Uwaga dla budujących: to jedyna sprawa, w której po wysłaniu następny krok należy do osoby. Na „Dziś" sprawa zostaje w kaflu głównym ze stanem „Wizyta w urzędzie do {D+30}" i przyciskiem „Zobacz szczegóły".
+- Po wysłaniu wniosku następny krok należy do Ewy. Na „Dziś" sprawa zostaje w kaflu głównym ze stanem „Wizyta w urzędzie do {D+30}" i przyciskiem „Zobacz szczegóły".
 
 ### `kacper-mandat` – zapłata mandatu
 

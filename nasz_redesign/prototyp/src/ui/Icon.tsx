@@ -102,7 +102,7 @@ const PATHS: Record<IconName, string> = {
   wifiOff: `<path d="M3 3l18 18M2 8a17 17 0 0 1 3-1.8M10 4.2A17 17 0 0 1 22 8M5.5 12a10 10 0 0 1 4-2M15 10a10 10 0 0 1 3.5 2M9 16a5 5 0 0 1 5-1"/><circle cx="12" cy="19" r="1.3"${DOT}/>`,
   micOff: `<rect x="9" y="4" width="6" height="10.5" rx="3"${F}/><path d="M6 10.5v1a6 6 0 0 0 12 0v-1M12 17.5v2.5M9 20h6M4 4l16 16"/>`,
   stop: `<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"${F}/>`,
-  // Odcisk palca, klucz i historia: wg Phosphor „fingerprint” i Lucide „key-round”/„history”, przerysowane w naszym kroju (Codex gpt-6.2-astra).
+  // Odcisk palca, klucz i historia: wg Phosphor „fingerprint” i Lucide „key-round”/„history”, przerysowane w naszym kroju.
   fingerprint: `<path d="M3.45 15.25C4.42 12.73 3.83 10.25 5.28 7.76C6.95 4.89 9.53 3.45 12.67 3.45C17.4 3.45 20.6 7.02 20.6 11.57C20.6 13.53 20.37 15.74 19.97 17.7M5.35 18.28C7.08 15.61 6.72 13.05 7.4 10.52C7.7 9.41 8.25 8.53 9.08 7.82M12.5 6.69C15.61 6.69 17.62 8.78 17.49 12.26C17.4 15.02 16.98 17.63 16 19.94M9.92 11.48C10.31 10.3 11.23 9.73 12.4 9.78C13.84 9.83 14.64 10.95 14.52 12.71C14.34 15.33 13.69 18.31 12.51 20.58M11.43 13.99C11.19 16.24 10.19 18.39 8.91 20.03"/>`,
   bell: `<path d="M12 4v1.5"/><path d="M5.1 15.5c1.3-1.6 1.4-3.2 1.4-4.5a5.5 5.5 0 0 1 11 0c0 1.3.1 2.9 1.4 4.5.7.9.2 1.7-.9 1.7H6c-1.1 0-1.6-.8-.9-1.7z"${F}/><path d="M10.3 19.2a1.9 1.9 0 0 0 3.4 0"/>`,
   key: `<path fill-rule="evenodd" d="M13.7 15.45a5.15 5.15 0 1 1-10.3 0 5.15 5.15 0 1 1 10.3 0ZM10.35 15.45a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 1 1 3.6 0Z"${F}/><path d="m12.19 11.81 8.26-8.26M18.32 5.68l2.05 2.05M15.68 8.32l2.05 2.05"/>`,
