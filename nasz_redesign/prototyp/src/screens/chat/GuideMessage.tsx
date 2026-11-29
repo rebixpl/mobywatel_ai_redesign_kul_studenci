@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import type { Answer, StepDef } from '../../domain/types';
 import { canSubmit, reviewRows } from '../../domain/caseSelectors';
@@ -65,7 +66,7 @@ export function PlanMessage({ m }: { m: ChatMessage }) {
   const current = state.status === 'draft' ? def.steps[state.stepIndex]?.id : undefined;
   const label = (key: string) => t(key).replace(/:$/u, '');
   return (
-    <div className="chat-msg bot">
+    <div data-panel-id={m.id} className="chat-msg bot">
       <p className="chat-who" aria-hidden="true"><span className="ai-orb chat-av"><AssistantFace /></span>{t('Asystent AI')}</p>
       <div className="chat-plan">
         <span className="sr-only">{t('Asystent:')} </span>
@@ -84,8 +85,8 @@ export function PlanMessage({ m }: { m: ChatMessage }) {
           <summary className="chat-plan-h">{t('Pytania do Ciebie')}<Icon name="chev" /></summary>
           <ol className="chat-need">
             {def.steps.map((s) => (
-              <li key={s.id} lang="pl" className={state.answers[s.id] ? 'done' : s.id === current ? 'now' : ''}>
-                {state.answers[s.id] ? <Icon name="check" /> : <i aria-hidden="true" />}{fillTemplate(s.question, now)}
+              <li key={s.id} lang={t.lang} className={state.answers[s.id] ? 'done' : s.id === current ? 'now' : ''}>
+                {state.answers[s.id] ? <Icon name="check" /> : <i aria-hidden="true" />}{fillTemplate(t(s.question), now, t.lang)}
               </li>
             ))}
           </ol>
@@ -102,13 +103,25 @@ const CHAT_FRAME = { head: null, links: null };
  * Dymek prowadzący sprawę: pytanie kroku albo karta zgody. Wszystko liczy się ze stanu sprawy,
  * a odpowiedzi idą tym samym reduktorem co na ekranie kroków. Odpowiadać można tylko w najnowszym dymku.
  */
-export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest: boolean; onOpenCase: (caseId: string) => void }) {
+interface GuideProps {
+  onChoose: (answer: Answer, text: string) => void;
+  m: ChatMessage; latest: boolean; onOpenCase: (caseId: string) => void; setPending?: (answer: Answer | null) => void;
+}
+
+export function GuideMessage(props: GuideProps & { outlet?: HTMLElement | null }) {
+  const agent = props.m.agent!;
+  const sender = useSubmitCase('caseId' in agent ? agent.caseId : '');
+  const card = <GuideCard {...props} sender={sender} />;
+  // Wysyłka trwa także wtedy, gdy użytkownik zamknie głos i wróci do czatu.
+  return props.outlet ? createPortal(card, props.outlet) : card;
+}
+
+function GuideCard({ m, latest, onOpenCase, onChoose, sender, setPending }: GuideProps & { sender: ReturnType<typeof useSubmitCase> }) {
   const agent = m.agent!;
   const caseId = 'caseId' in agent ? agent.caseId : '';
   const { persona, now, dispatch } = useApp();
   const { def, state, send } = useCase(caseId);
   const nav = useNav();
-  const sender = useSubmitCase(caseId);
   const t = useT();
   const at = () => now.toISOString();
   const focusRef = useCatchFocus(latest);
@@ -122,7 +135,7 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
       agent: { kind: 'answer', caseId, stepId: step!.id },
     } });
     return (
-      <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
+      <div data-panel-id={m.id} className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
         <span className="sr-only">{t('Asystent:')} </span>
         <p>{m.text}</p>
         {resumed ? null : <div className="chat-exit-act"><Button variant="tint" onClick={resume}>{t('Wracam do pytania')}</Button></div>}
@@ -143,12 +156,12 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
     };
     const openSource = () => def.letterId ? nav.sheet({ name: 'letter', letterId: def.letterId }) : nav.sheet({ name: 'caseSources', caseId });
     return (
-      <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
+      <div data-panel-id={m.id} className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
         <span className="sr-only">{t('Asystent:')} </span>
-        <div className="chat-exit" lang="pl">
+        <div className="chat-exit">
           <span className="chat-exit-ic" aria-hidden="true"><Icon name="info" /></span>
-          <b>{step.exit.title}</b>
-          <p>{fillTemplate(step.exit.body, now)}</p>
+          <b>{t(step.exit.title)}</b>
+          <p>{fillTemplate(t(step.exit.body), now, t.lang)}</p>
         </div>
         {active ? (
           <div className="chat-exit-act">
@@ -163,13 +176,7 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
   if (agent.kind === 'step') {
     const step = def.steps.find((s) => s.id === agent.stepId);
     const active = latest && state.status === 'draft' && def.steps[state.stepIndex]?.id === agent.stepId;
-    const onAnswer = (answer: Answer) => {
-      send({ type: 'answer', stepId: agent.stepId, answer, at: at() });
-      dispatch({ type: 'chatAppend', message: {
-        id: makeId(Math.random), role: 'user', text: step ? answerText(step, answer, now, t) : '', at: at(),
-        agent: { kind: 'answer', caseId, stepId: agent.stepId },
-      } });
-    };
+    const onAnswer = (answer: Answer) => { if (active && step) onChoose(answer, answerText(step, answer, now, t)); };
     const onDefer = () => {
       send({ type: 'saveAndExit', at: at() });
       dispatch({ type: 'chatAppend', message: {
@@ -178,11 +185,11 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
       } });
     };
     return (
-      <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
+      <div data-panel-id={m.id} className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
         <span className="sr-only">{t('Asystent:')} </span>
-        <p className="chat-q" lang="pl">{m.text}</p>
+        <p className="chat-q" lang={step && t(step.question) !== step.question ? t.lang : 'pl'}>{step ? fillTemplate(t(step.question), now, t.lang) : m.text}</p>
         {active && step ? (
-          <StepFrameContext.Provider value={CHAT_FRAME}>
+          <StepFrameContext.Provider value={{ ...CHAT_FRAME, setPending }}>
             <div className="chat-step">
               <StepView step={step} answer={state.answers[step.id]} answers={state.answers} onAnswer={onAnswer} onDefer={onDefer} />
             </div>
@@ -222,7 +229,7 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
     : null;
   const rows = reviewRows(def, state, persona, now, t.lang);
   return (
-    <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
+    <div data-panel-id={m.id} className="chat-msg bot chat-guide" ref={focusRef} tabIndex={latest ? -1 : undefined}>
       <ConsentCard
         // Po wysłaniu nagłówek mówi, co się stało („Wysłane”, „Zapłacone”), a nie że karta czeka.
         heading={sent ? fillTemplate(t(def.sentTitle), now, t.lang) : t(def.kind === 'payment' ? 'Gotowe do zapłaty' : 'Gotowe do wysłania')}
@@ -249,7 +256,7 @@ export function GuideMessage({ m, latest, onOpenCase }: { m: ChatMessage; latest
  * Karta zapłaty pozycji z Dziś (składki ZUS). Zapłacona pozycja trafia do `paid`: karta pokazuje „Zapłacone”,
  * a pozycja znika z Dziś. Wyjście z czatu w trakcie płacenia nic nie płaci, karta wraca do przytrzymania.
  */
-export function PaymentMessage({ m, latest }: { m: ChatMessage; latest: boolean }) {
+export function PaymentMessage({ m, latest, outlet }: { m: ChatMessage; latest: boolean; outlet?: HTMLElement | null }) {
   const { persona, personaState, now, dispatch, state } = useApp();
   const t = useT();
   const [paying, setPaying] = useState(false);
@@ -272,8 +279,8 @@ export function PaymentMessage({ m, latest }: { m: ChatMessage; latest: boolean 
       else dispatch({ type: 'payItem', itemId: item.id });
     }, SEND_DELAY_MS);
   };
-  return (
-    <div className="chat-msg bot chat-guide" ref={focusRef} tabIndex={-1}>
+  const card = (
+    <div data-panel-id={m.id} className="chat-msg bot chat-guide" ref={focusRef} tabIndex={-1}>
       <ConsentCard
         heading={t(paid ? 'Zapłacone' : 'Gotowe do zapłaty')}
         done={paid}
@@ -296,4 +303,5 @@ export function PaymentMessage({ m, latest }: { m: ChatMessage; latest: boolean 
       />
     </div>
   );
+  return outlet ? createPortal(card, outlet) : card;
 }

@@ -303,3 +303,16 @@ test('potwierdzenie wieku przy kasie: kod QR z mDowodu, kasa dostaje tylko odpow
   expect(r.text).toMatch(/kod QR z mDowodu.*czy masz 18 lat/);
   expect(r.actions).toContainEqual({ kind: 'openQr', documentId: 'mdowod', label: 'Pokaż kod QR' });
 });
+
+test.each(['co mozesz zrboic?', 'Co potrafisz?', 'what can you do?', 'чим можеш допомогти?'])('pytanie o możliwości: %s', async text => {
+  const reply = await scriptedProvider.reply(base('marta', text));
+  expect(reply.text).toContain(text.startsWith('what') ? 'I can explain' : text.startsWith('чим') ? 'Я можу' : 'wyjaśnić pismo');
+  expect(reply.actions).toEqual([]);
+  expect(reply.agent).toBeUndefined();
+});
+
+test('sam skrót PKK przy ukraińskim interfejsie daje wyjaśnienie po ukraińsku', async () => {
+  const reply = await scriptedProvider.reply({ ...base('bartek', 'PKK?'), lang: 'uk' });
+  expect(reply.text).toContain('профіль кандидата');
+  expect(reply.agent).toBeUndefined();
+});

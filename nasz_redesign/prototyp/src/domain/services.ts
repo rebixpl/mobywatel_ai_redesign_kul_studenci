@@ -31,7 +31,7 @@ export const SERVICES: ServiceDef[] = [
   { id: 'wyciagi', group: 'Sprawy urzędowe', title: 'Wyciągi', icon: 'extract', tint: 'blue', caseIds: [],
     description: 'Zaświadczenia i odpisy z rejestrów jako PDF: od ręki, bez wizyty w urzędzie. Tu są też gotowe.' },
   { id: 'zaswiadczenie-krk', group: 'Sprawy urzędowe', title: 'Zaświadczenie o niekaralności', icon: 'doc', tint: 'blue', caseIds: ['zuzanna-krk'],
-    description: 'Zaświadczenie z Krajowego Rejestru Karnego bez wizyty w sądzie: jako PDF w aplikacji i na e-mail.' },
+    description: 'Zaświadczenie z Krajowego Rejestru Karnego bez wizyty w sądzie: jako PDF w aplikacji.' },
   { id: 'ksiegi-wieczyste', group: 'Sprawy urzędowe', title: 'Księgi wieczyste', icon: 'house', tint: 'blue', caseIds: [],
     description: 'Podgląd księgi wieczystej nieruchomości.' },
 

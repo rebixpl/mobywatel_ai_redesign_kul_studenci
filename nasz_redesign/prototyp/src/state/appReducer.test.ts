@@ -102,3 +102,13 @@ test('historia rozmów: „Nowa” odkłada bieżącą z tytułem pierwszego pyt
   expect(s.byPersona.marta.chats).toHaveLength(20);
   expect(s.byPersona.marta.chats[0]!.id).toBe('n24');
 });
+
+test('ponowienie dotyczy tylko ostatniego błędu i zachowuje oryginalne pytanie', () => {
+  const ask = { id: 'q', role: 'user' as const, at, text: 'Kiedy?' };
+  const question = appReducer(initialAppState('marta'), { type: 'chatAppend', message: ask });
+  const failed = appReducer(question, { type: 'chatAppend', message: { id: 'err', role: 'assistant', text: 'Błąd', at, error: true } });
+  expect(appReducer(failed, { type: 'chatRetry', errorId: 'older' }).byPersona.marta.chat).toHaveLength(2);
+  const retried = appReducer(failed, { type: 'chatRetry', errorId: 'err' });
+  expect(retried.byPersona.marta.chat).toEqual([ask]);
+  expect(appReducer(retried, { type: 'chatRetry', errorId: 'err' }).byPersona.marta.chat).toEqual([ask]);
+});

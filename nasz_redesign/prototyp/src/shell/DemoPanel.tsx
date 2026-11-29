@@ -1,3 +1,4 @@
+import { ConnectionPanel } from './ConnectionPanel';
 import { PERSONAS, PERSONA_ORDER } from '../domain/personas';
 import { parentConsentReceived } from '../domain/caseSelectors';
 import { fillTemplate } from '../lib/template';
@@ -169,6 +170,7 @@ export function DemoPanel({ variant }: { variant: 'side' | 'screen' }) {
       </div>
 
       <footer className="demo-foot">
+        <ConnectionPanel />
         <div className="demo-links">
           <button type="button" className="n-link" onClick={() => dispatch({ type: 'resetPersona' })}>Zacznij tę osobę od nowa</button>
           <button type="button" className="n-link" onClick={() => nav.push({ name: 'about' })}>O aplikacji</button>

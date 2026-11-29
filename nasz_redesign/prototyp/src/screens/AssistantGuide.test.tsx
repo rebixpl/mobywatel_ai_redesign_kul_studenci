@@ -92,12 +92,12 @@ test('po wznowieniu i wysłaniu szkicu w czacie jest jedno potwierdzenie', async
   expect(log().getAllByRole('button', { name: 'Otwórz sprawę' })).toHaveLength(1);
 });
 
-test('po angielsku wstęp jest przetłumaczony, a pytanie sprawy zostaje po polsku', () => {
+test('po angielsku wstęp jest przetłumaczony, razem z pytaniem sprawy', () => {
   renderWithApp(<Shell />, { persona: 'jan', now });
   act(() => setLangForTest('en'));
   openGuide(jan.id);
   expect(log().getByText(/I will prepare it for you/)).toBeInTheDocument();
-  expect(document.querySelector('.chat-step')!.closest('.chat-msg')!.querySelector('[lang="pl"]')).not.toBeNull();
+  expect(log().getByText('Does this letter concern your business?', { selector: '.chat-q' })).toBeVisible();
 });
 
 test('zamknięcie asystenta w trakcie wysyłki: sprawa zostaje w sprawdzeniu, karta znów aktywna', async () => {
@@ -293,4 +293,16 @@ test('wstęp agenta to plan: co już ma, ze źródłem, i pytania, które odhacz
   expect(document.querySelector('.chat-plan')!.textContent).not.toMatch(/[✓○]/);
   await answerSteps(user, mandat.id, 1);
   expect(need()).toEqual([['Czy to Twój mandat?', 'done'], ['Jak chcesz zapłacić?', 'now']]);
+});
+
+test('ukraiński panel sprawy tłumaczy pytanie, pola i opisy faktur', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  act(() => setLangForTest('uk'));
+  openGuide('marta-us');
+  expect(log().getByText('Чи стосується цей лист вас і цієї податкової пільги?', { selector: '.chat-q' })).toBeVisible();
+  expect(log().getByText('Відправник')).toBeVisible();
+  expect(log().getByText('рахунки за утеплення будинку')).toBeVisible();
+  await user.click(log().getByRole('button', { name: 'Так, це моя справа' }));
+  expect(log().getByText('Утеплення даху')).toBeVisible();
+  expect(log().getByText(/травень 2025.*8\s700 zł/)).toBeVisible();
 });

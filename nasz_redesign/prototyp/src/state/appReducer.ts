@@ -130,9 +130,36 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'payItem':
       return updatePersona(state, (p) => (p.paid.includes(action.itemId) ? p : { ...p, paid: [...p.paid, action.itemId] }));
 
+    case 'chatGuideAnswers': {
+      const def = CASES[action.caseId];
+      if (!def || def.personaId !== state.personaId) return state;
+      return updatePersona(state, p => {
+        const message = p.chat.at(-1);
+        let current = p.cases[def.id];
+        if (!current || message?.role !== 'user' || message.id !== action.messageId || message.agent) return p;
+        let lastStep: string | undefined;
+        for (const { stepId, answer } of action.choices) {
+          if (current.status !== 'draft' || def.steps[current.stepIndex]?.id !== stepId) break;
+          const next = caseReducer(def, current, { type: 'answer', stepId, answer, at: message.at });
+          if (next === current) break;
+          current = next;
+          lastStep = stepId;
+        }
+        if (!lastStep) return p;
+        return { ...p, cases: { ...p.cases, [def.id]: current }, chat: [...p.chat.slice(0, -1),
+          { ...message, agent: { kind: 'answer', caseId: def.id, stepId: lastStep } }] };
+      });
+    }
     case 'chatAppend':
       // To samo id drugi raz (np. podwójny efekt w StrictMode) nie dubluje wiadomości.
       return updatePersona(state, (p) => (p.chat.some((m) => m.id === action.message.id) ? p : { ...p, chat: [...p.chat, action.message] }));
+
+    case 'chatRetry':
+      return updatePersona(state, p => {
+        const last = p.chat.at(-1);
+        return last?.id === action.errorId && last.error && p.chat.at(-2)?.role === 'user'
+          ? { ...p, chat: p.chat.slice(0, -1) } : p;
+      });
 
     case 'chatClear':
       return updatePersona(state, (p) => (p.chat.length === 0 ? p : { ...p, chat: [] }));

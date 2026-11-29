@@ -1,3 +1,7 @@
+import { profileReply } from './personaFacts';
+import { draftPreview, requestsDraft } from './draftPreview';
+import { emergencyReply } from './emergency';
+import { languageBarrier, replyLanguage } from './language';
 import { CASES } from '../domain/cases';
 import { SERVICES } from '../domain/services';
 import type { CaseDef, DocKind, DocumentDef, Persona, Source, Tone } from '../domain/types';
@@ -7,7 +11,7 @@ import { DICT, plural, translate, type Lang, type Vars } from '../i18n';
 import { addDays, daysUntil, formatNumeric, formatShort, relativeDue } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
 import { formatPLN } from '../lib/text';
-import { docKindOf, hasKeyword, matchRule, startCase, zusItem } from './rules';
+import { wantsBulletList, asksIdentity, docKindOf, hasKeyword, isGreeting, matchRule, startCase, zusItem } from './rules';
 import { docHelp, STUDENT_DISCOUNTS, type DocAction } from '../domain/docHelp';
 import type { AnswerStat, StatRow } from './types';
 import { guideCaseId, guideIntro } from './guide';
@@ -21,7 +25,9 @@ type Draft = Omit<AssistantReply, 'mode' | 'simulatedThinkingMs'>;
 /** Tłumaczy szablon odpowiedzi na język rozmowy. */
 type Tr = (key: string, vars?: Vars) => string;
 
-const NO_ANSWER = 'Na to pytanie nie umiem odpowiedzieć. Zapytaj o swoją sprawę, dokumenty lub terminy albo poszukaj w Usługach.';
+export const CAPABILITIES = 'Mogę wyjaśnić pismo z urzędu, sprawdzić termin ważności dokumentu albo pomóc Ci przygotować odpowiedź lub wniosek krok po kroku. Przed wysłaniem sprawdzisz treść i zdecydujesz, czy ją zatwierdzić.';
+
+export const NO_ANSWER = 'Na to pytanie nie umiem odpowiedzieć. Zapytaj o swoją sprawę, dokumenty lub terminy albo poszukaj w Usługach.';
 
 const POINT_FORMS: Record<Lang, readonly [string, string, string]> = {
   pl: ['punkt karny', 'punkty karne', 'punktów karnych'],
@@ -287,7 +293,7 @@ function krkReply(input: AssistantInput, tr: Tr, lang: Lang): Draft {
       sources, actions: [{ kind: 'openCase', caseId: def.id, label: tr('Otwórz sprawę') }],
     };
   }
-  const how = tr('Dane wezmę z mDowodu i z rejestru PESEL. Elektroniczne kosztuje 20 zł i trafi do aplikacji jako PDF i na e-mail, zwykle tego samego dnia. Papierowe kosztuje 30 zł.');
+  const how = tr('Dane wezmę z mDowodu i z rejestru PESEL. Elektroniczne kosztuje 20 zł i trafi do aplikacji jako PDF, zwykle tego samego dnia. Papierowe kosztuje 30 zł.');
   const lead = text.includes('now') ? tr('Złóż nowy wniosek w mObywatelu, bez wizyty w sądzie.') : tr('Nie musisz iść do sądu. Wniosek złożysz w mObywatelu.');
   return { text: `${lead} ${how}`, sources, actions: def ? [{ kind: 'openCase', caseId: def.id, label: tr('Otwórz sprawę') }] : [] };
 }
@@ -427,7 +433,7 @@ function build(rule: RuleId, input: AssistantInput, lang: Lang): Draft {
       return { text: tr('Nie klikaj linków z wiadomości. Podejrzany SMS przekaż bezpłatnie na numer 8080, do zespołu CERT Polska.'), sources: [], actions: [] };
     case 'hello':
       return {
-        text: [tr('Mogę pomóc na przykład w takich sprawach:'), ...input.persona.assistantSuggestions.map((s) => `• ${tr(s)}`)].join('\n'),
+        text: tr(CAPABILITIES),
         sources: [],
         actions: [],
       };
@@ -460,12 +466,44 @@ const THINKING_MS: Partial<Record<RuleId, number>> = {
   'case-ignore': 950,
 };
 
+export function scriptedReply(input: AssistantInput, lang: Lang): Promise<AssistantReply> {
+  if (requestsDraft(input.text)) return Promise.resolve(draftPreview(input, lang));
+  const alternative = languageBarrier(input.text, lang);
+  if (alternative) return Promise.resolve({
+    text: alternative === 'uk' ? 'Можемо продовжити українською. Чим вам допомогти?' : 'We can continue in English. How can I help?',
+    mode: 'scripted', sources: [], actions: [],
+  });
+  if (/^pkk[?.!]*$/i.test(input.text.trim())) return Promise.resolve({
+    text: {
+      pl: 'PKK to profil kandydata na kierowcę. Szkoła jazdy użyje jego numeru, żeby zapisać Cię na kurs.',
+      uk: 'PKK — це профіль кандидата у водії. Автошкола використає його номер, щоб записати вас на курс.',
+      en: 'PKK is your driver candidate profile. The driving school uses its number to enrol you on a course.',
+    }[lang], mode: 'scripted', sources: [], actions: [],
+  });
+  if (wantsBulletList(input.text)) {
+    const previous = [...input.history].reverse().find(m => m.role === 'assistant');
+    if (previous?.text) return Promise.resolve({
+      text: previous.text.split(/\n+|(?<=[.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])/u).filter(Boolean).map(line => '• ' + line.replace(/^[•-]\s*/, '')).join('\n'),
+      mode: 'scripted', actions: [], sources: [],
+    });
+  }
+  if (/^(spoko|ok|okej|dzięki)[!. ]*$/i.test(input.text.trim()) )
+    return Promise.resolve({ text: { pl: 'Jasne.', uk: 'Гаразд.', en: 'Okay.' }[lang], mode: 'scripted', actions: [], sources: [] });
+  if (asksIdentity(input.text)) return Promise.resolve({
+    text: translate(lang, 'Jestem asystentem AI w aplikacji mObywatel. W tej rozmowie korzystam z przygotowanych odpowiedzi.'), mode: 'scripted', sources: [], actions: [],
+  });
+  if (isGreeting(input.text)) return Promise.resolve({
+    text: translate(lang, 'Cześć! W czym mogę pomóc?'), mode: 'scripted', sources: [], actions: [],
+  });
+  const rule = matchRule({ ...input, text: polishText(lang, input.text) });
+  return Promise.resolve({ ...build(rule, input, lang), mode: 'scripted', simulatedThinkingMs: THINKING_MS[rule] ?? 500 });
+}
+
 export const scriptedProvider: AssistantProvider = {
   id: 'scripted',
   label: 'Przygotowane odpowiedzi',
-  reply(input) {
-    const lang = input.lang ?? 'pl';
-    const rule = matchRule({ ...input, text: polishText(lang, input.text) });
-    return Promise.resolve({ ...build(rule, input, lang), mode: 'scripted', simulatedThinkingMs: THINKING_MS[rule] ?? 500 });
+  reply: async input => {
+    const lang = replyLanguage(input);
+    return emergencyReply(input) ?? profileReply(input.persona, input.text, lang) ?? scriptedReply(input, lang);
   },
 };
