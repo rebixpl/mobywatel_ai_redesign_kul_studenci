@@ -8,13 +8,32 @@ Klikalny prototyp przeprojektowanej aplikacji mObywatel, zgłoszenie zespołu st
 
 ## Zrzuty ekranu
 
-| Dziś | Sprawa krok po kroku | Asystent AI | Dokumenty |
-|:---:|:---:|:---:|:---:|
-| <img src="nasz_redesign/zrzuty/dzis.jpg" width="200" alt="Ekran Dziś ze sprawą i terminami"> | <img src="nasz_redesign/zrzuty/sprawa.jpg" width="200" alt="Sprawdzenie danych przed zapłatą mandatu"> | <img src="nasz_redesign/zrzuty/asystent.jpg" width="200" alt="Rozmowa z asystentem o nowym dowodzie"> | <img src="nasz_redesign/zrzuty/dokumenty.jpg" width="200" alt="Karta mDowodu w Dokumentach"> |
-
-| Kod QR | Usługi | Ciemny motyw | Większy tekst |
-|:---:|:---:|:---:|:---:|
-| <img src="nasz_redesign/zrzuty/kod-qr.jpg" width="200" alt="Kod QR do okazania"> | <img src="nasz_redesign/zrzuty/uslugi.jpg" width="200" alt="Usługi z kartą dla danej osoby"> | <img src="nasz_redesign/zrzuty/ciemny-motyw.jpg" width="200" alt="Ekran Dziś w ciemnym motywie"> | <img src="nasz_redesign/zrzuty/wiekszy-tekst.jpg" width="200" alt="Ekran Dziś z większym tekstem"> |
+<table>
+  <tr>
+    <th width="25%">Dziś</th>
+    <th width="25%">Sprawa krok po kroku</th>
+    <th width="25%">Asystent AI</th>
+    <th width="25%">Dokumenty</th>
+  </tr>
+  <tr>
+    <td width="25%"><img src="nasz_redesign/zrzuty/dzis.jpg" width="100%" alt="Ekran Dziś ze sprawą i terminami"></td>
+    <td width="25%"><img src="nasz_redesign/zrzuty/sprawa.jpg" width="100%" alt="Sprawdzenie danych przed zapłatą mandatu"></td>
+    <td width="25%"><img src="nasz_redesign/zrzuty/asystent.jpg" width="100%" alt="Rozmowa z asystentem o nowym dowodzie"></td>
+    <td width="25%"><img src="nasz_redesign/zrzuty/dokumenty.jpg" width="100%" alt="Karta mDowodu w Dokumentach"></td>
+  </tr>
+  <tr>
+    <th width="25%">Kod QR</th>
+    <th width="25%">Usługi</th>
+    <th width="25%">Ciemny motyw</th>
+    <th width="25%">Większy tekst</th>
+  </tr>
+  <tr>
+    <td width="25%"><img src="nasz_redesign/zrzuty/kod-qr.jpg" width="100%" alt="Kod QR do okazania"></td>
+    <td width="25%"><img src="nasz_redesign/zrzuty/uslugi.jpg" width="100%" alt="Usługi z kartą dla danej osoby"></td>
+    <td width="25%"><img src="nasz_redesign/zrzuty/ciemny-motyw.jpg" width="100%" alt="Ekran Dziś w ciemnym motywie"></td>
+    <td width="25%"><img src="nasz_redesign/zrzuty/wiekszy-tekst.jpg" width="100%" alt="Ekran Dziś z większym tekstem"></td>
+  </tr>
+</table>
 
 ## Pomysł
 
