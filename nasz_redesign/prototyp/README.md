@@ -35,7 +35,7 @@ Na komputerze obok telefonu stoi panel demonstracji. Można w nim zmienić osob�
 
 ## Co jest symulacją
 
-- Wysyłka pism, podpis i płatność. Nic nie wychodzi poza przeglądarkę, a numery potwierdzeń są wymyślone. Każdy taki ekran ma dopisek „Symulacja".
+- Wysyłka pism, podpis i płatność. Nic nie wychodzi poza przeglądarkę, a numery potwierdzeń są wymyślone.
 - Dane osób, dokumentów, pism i terminów. Daty liczą się od dzisiejszego dnia, więc terminy zawsze wyglądają aktualnie.
 - Asystent. Domyślnie korzysta z przygotowanych odpowiedzi. W panelu demonstracji można połączyć własny model.
 - Poza sześcioma głównymi sprawami można m.in. zamówić przykładowy wyciąg i zobaczyć jego podgląd. Część usług ma jedynie opis.

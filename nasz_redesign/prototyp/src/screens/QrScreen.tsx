@@ -54,7 +54,7 @@ const CAMERA_TEXT: Record<Exclude<Camera, 'live'>, string> = {
 
 /**
  * Podgląd z aparatu (tylny w telefonie, kamerka w komputerze, wtedy jak lustro). Aparat gaśnie po wyjściu ze skanera.
- * shortcut: tylko podgląd, kod nie jest odczytywany; do odczytu BarcodeDetector (Chrome na Androidzie) albo biblioteka.
+ * Uproszczenie: tylko podgląd, kod nie jest odczytywany; do odczytu BarcodeDetector (Chrome na Androidzie) albo biblioteka.
  */
 function Scanner() {
   const t = useT();

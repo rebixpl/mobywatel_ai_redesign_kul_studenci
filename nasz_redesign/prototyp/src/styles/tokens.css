@@ -1,6 +1,6 @@
 /* Tokeny z makiety koncepcje/mobywatel.html, ton „z kolorem".
-   Kolory i promienie przepisane 1:1. Jasne końce gradientów kafla i kart przyciemnione
-   (Zadanie 17), żeby biały tekst miał kontrast co najmniej 4,5:1 w każdym miejscu. Rozmiary tekstu są przeskalowane ×1,25
+   Kolory i promienie przepisane 1:1. Jasne końce gradientów kafla i kart przyciemnione,
+   żeby biały tekst miał kontrast co najmniej 4,5:1 w każdym miejscu. Rozmiary tekstu są przeskalowane ×1,25
    względem makiety (makieta miała ekran 296 px, prototyp ma 390 px), nazwy zostały. */
 .app,.side-panel{
   /* znak AI: tylko rzeczy od asystenta (pole, przycisk, treści przygotowane przez AI) */
@@ -95,7 +95,7 @@
   --tint-burgundy-fg:var(--h-sub); --n-tab-selected-bg:rgba(180,56,98,.54);
 }
 
-/* Wysoki kontrast (Zadanie 17): tekst co najmniej 7:1, bez szkła i gilosza. */
+/* Wysoki kontrast: tekst co najmniej 7:1, bez szkła i gilosza. */
 .app[data-contrast="on"]{
   --ai-ink:var(--n-ink); --ai-fill:currentColor; --ai-glow:none;
   --n-bg:#FFFFFF; --n-sf:#FFFFFF; --n-ink:#000000; --n-mut:#2B2B2B; --n-line:#000000;

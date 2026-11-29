@@ -220,7 +220,7 @@ function Message({ m, stream, onGrow, onDone, onAction, onSource, onRetry }: {
   const t = useT();
   // Raz ustalone: dymek, który się pisał, zostaje w tej samej budowie (czytnik nie słyszy go drugi raz).
   const [streamed] = useState(stream);
-  // shortcut: ocena żyje tylko do zamknięcia rozmowy, nigdzie nie jest wysyłana; z prawdziwym modelem trafi do zgłoszeń.
+  // Uproszczenie: ocena żyje tylko do zamknięcia rozmowy, nigdzie nie jest wysyłana; z prawdziwym modelem trafi do zgłoszeń.
   const [rate, setRate] = useState<'up' | 'down' | null>(null);
   if (m.role === 'user') {
     return (
@@ -595,11 +595,13 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
       };
       if (r.simulatedThinkingMs) timer = setTimeout(publish, r.simulatedThinkingMs);
       else publish();
-    }).catch(() => {
+    }).catch((error: unknown) => {
       if (disposed) return;
       const lang = replyLanguage(input);
       const urgent = isEmergencyMessage(input.history.at(-1));
-      const text = translate(lang, ctrl.signal.aborted ? 'Upłynął czas oczekiwania na model.' : 'Model nie odpowiedział. Sprawdź połączenie w panelu demonstracji i ponów pytanie.');
+      const text = translate(lang, ctrl.signal.aborted ? 'Upłynął czas oczekiwania na model.' : 'Model nie odpowiedział. Sprawdź połączenie w panelu demonstracji i ponów pytanie.')
+        // Kod HTTP odróżnia zły klucz (401) lub limit (429) od braku połączenia.
+        + (!ctrl.signal.aborted && error instanceof Error && /HTTP \d+$/.test(error.message) ? ' (' + error.message.match(/HTTP \d+$/)![0] + ')' : '');
       dispatch({ type: 'chatAppend', message: { id: makeId(Math.random), role: 'assistant', at: now.toISOString(), error: true,
         emergency: urgent || undefined, text: urgent ? translate(lang, 'Jeśli nadal grozi Ci niebezpieczeństwo i możesz bezpiecznie napisać, wyślij lokalizację zaufanej osobie i poproś o wezwanie pomocy.') + ' ' + text : text } });
     }).finally(() => clearTimeout(deadline));

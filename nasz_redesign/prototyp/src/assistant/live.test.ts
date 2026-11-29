@@ -351,3 +351,17 @@ test('ukraińskie podsumowanie podatku zachowuje walutę z danych osoby', async 
   const reply = await liveReply(conn, { ...input, text: 'Які справи в мене сьогодні?', lang: 'uk' }, signal);
   expect(reply.text).toBe('Податок на нерухомість становить 210 PLN. Утеплення даху коштує 8 700 PLN.');
 });
+
+test.each([
+  ['dopisek po obiekcie', '{"action":"answer","text":"Sprawdź dokument."}\nMam nadzieję, że to pomoże.'],
+  ['wstęp przed obiektem', 'Oto odpowiedź: {"action":"answer","text":"Sprawdź dokument."}'],
+  ['blok kodu z dopiskiem', '```json\n{"action":"answer","text":"Sprawdź dokument."}\n```\nGotowe.'],
+])('odpowiedź modelu z tekstem wokół JSON-u (%s) daje samą treść', async (_name, content) => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ choices: [{ message: { content } }] })));
+  expect(await liveReply(conn, input, signal)).toMatchObject({ text: 'Sprawdź dokument.', mode: 'model' });
+});
+
+test('urwany JSON od modelu to błąd, a nie surowy tekst w dymku', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ choices: [{ message: { content: '{"action":"answer","text":"Sprawdź' } }] })));
+  await expect(liveReply(conn, input, signal)).rejects.toThrow('Niepoprawna odpowiedź modelu.');
+});

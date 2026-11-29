@@ -16,7 +16,7 @@ type Camera = 'starting' | 'live' | 'off';
 /**
  * Ekran w telefonie po zeskanowaniu kodu QR przez kasę samoobsługową: przedni aparat, porównanie twarzy ze zdjęciem
  * z mDowodu, wynik. Kasa dostaje tylko odpowiedź, czy osoba ma 18 lat (bez daty urodzenia i zdjęcia).
- * shortcut: twarz nie jest naprawdę porównywana (wynik z przełącznika w panelu); prawdziwe porównanie robiłby system telefonu.
+ * Uproszczenie: twarz nie jest naprawdę porównywana (wynik z przełącznika w panelu); prawdziwe porównanie robiłby system telefonu.
  * Bez aparatu (brak zgody, brak kamery) pokaz idzie na zdjęciu z mDowodu.
  */
 export function AgeCheck() {

@@ -14,7 +14,7 @@ import { useNav } from '../useNav';
 
 /**
  * Ustawienia z profilu, które w pokazie nic poza wyglądem nie zmieniają.
- * shortcut: trzymane w pamięci do przeładowania strony; do `Settings` w stanie aplikacji, gdy mają przetrwać przeładowanie.
+ * Uproszczenie: trzymane w pamięci do przeładowania strony; do `Settings` w stanie aplikacji, gdy mają przetrwać przeładowanie.
  */
 export const prefs = { biometrics: true, mutedNotices: new Set<string>() };
 

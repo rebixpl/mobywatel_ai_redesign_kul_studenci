@@ -6,7 +6,7 @@ import type { CaseDef, CaseState, Persona } from './types';
  * Wyciągi i zaświadczenia z rejestrów (wzór: „Витяги” w Diia), zamawiane krótko: dane z rejestrów, opłata, PDF od razu.
  * Opłaty skarbowe i z cenników (sprawdzone 26.11.2026): zaświadczenie z urzędu gminy i skarbowe 17 zł, niezaleganie
  * w podatkach 21 zł, odpis skrócony aktu stanu cywilnego 22 zł, odpis zwykły KW przez internet 20 zł; ZUS i CEIDG bez opłat.
- * shortcut: wydanie od ręki i treść PDF to wzór; prawdziwe zaświadczenia wydają systemy urzędów (US do 7 dni).
+ * Uproszczenie: wydanie od ręki i treść PDF to wzór; prawdziwe zaświadczenia wydają systemy urzędów (US do 7 dni).
  */
 export interface PdfSection { title: string; rows?: [string, string][]; text?: string; boxed?: boolean }
 /** Strona PDF: nagłówek urzędu (dwie kolumny), tytuł, numer, sekcje i stopka z datą wydania. */
@@ -176,7 +176,7 @@ export function issuedExtracts(p: Persona, ordered: Record<string, string>, now:
 export function krkPdf(p: Persona, def: CaseDef, s: CaseState, fileName: string): PdfDoc {
   const cel = def.steps.find((x) => x.id === 'cel');
   const number = fileName.replace(/^zaswiadczenie-|\.pdf$/gu, '').replace(/-/gu, '/');
-  // shortcut: nazwisko rodowe = obecne nazwisko (tak jest u Zuzanny); inna osoba potrzebowałaby go w danych.
+  // Uproszczenie: nazwisko rodowe = obecne nazwisko (tak jest u Zuzanny); inna osoba potrzebowałaby go w danych.
   return {
     file: fileName, issuer: ['Rzeczpospolita Polska · Ministerstwo Sprawiedliwości', 'Biuro Informacyjne Krajowego Rejestru Karnego'],
     title: 'Informacja o osobie z Krajowego Rejestru Karnego', number, place: 'w Warszawie',
