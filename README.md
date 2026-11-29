@@ -6,6 +6,16 @@ Klikalny prototyp przeprojektowanej aplikacji mObywatel, zgłoszenie zespołu st
 
 > To niezależna koncepcja studencka. Nie jest to aplikacja mObywatel ani usługa administracji publicznej. Osoby, pisma i numery są fikcyjne, a do urzędów nic nie jest wysyłane.
 
+## Zrzuty ekranu
+
+| Dziś | Sprawa krok po kroku | Asystent AI | Dokumenty |
+|:---:|:---:|:---:|:---:|
+| <img src="nasz_redesign/zrzuty/dzis.jpg" width="200" alt="Ekran Dziś ze sprawą i terminami"> | <img src="nasz_redesign/zrzuty/sprawa.jpg" width="200" alt="Sprawdzenie danych przed zapłatą mandatu"> | <img src="nasz_redesign/zrzuty/asystent.jpg" width="200" alt="Rozmowa z asystentem o nowym dowodzie"> | <img src="nasz_redesign/zrzuty/dokumenty.jpg" width="200" alt="Karta mDowodu w Dokumentach"> |
+
+| Kod QR | Usługi | Ciemny motyw | Większy tekst |
+|:---:|:---:|:---:|:---:|
+| <img src="nasz_redesign/zrzuty/kod-qr.jpg" width="200" alt="Kod QR do okazania"> | <img src="nasz_redesign/zrzuty/uslugi.jpg" width="200" alt="Usługi z kartą dla danej osoby"> | <img src="nasz_redesign/zrzuty/ciemny-motyw.jpg" width="200" alt="Ekran Dziś w ciemnym motywie"> | <img src="nasz_redesign/zrzuty/wiekszy-tekst.jpg" width="200" alt="Ekran Dziś z większym tekstem"> |
+
 ## Pomysł
 
 Aplikacja odzywa się pierwsza. Na ekranie „Dziś” widać jedną sprawę: co przyszło i od kogo, ile zostało dni i co zrobić dalej. Każdą sprawę można załatwić na trzy sposoby, zawsze z tym samym wynikiem:
