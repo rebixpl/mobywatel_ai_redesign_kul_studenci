@@ -125,3 +125,7 @@ Po scaleniu zmian do gałęzi `main` strona na GitHub Pages aktualizuje się sam
 ## Zespół
 
 Studenci Katolickiego Uniwersytetu Lubelskiego Jana Pawła II.
+Kierunek Sztuczna Inteligencja III rok.
+- Krystian Gułaś: https://github.com/rebixpl
+- Jerzy Czernych: https://github.com/Snolfed
+
