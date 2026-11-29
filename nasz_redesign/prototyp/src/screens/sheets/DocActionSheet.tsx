@@ -34,7 +34,7 @@ export function AskAssistant({ documentId, kind, action }: { documentId: string;
   );
 }
 
-// shortcut: pamięć do przeładowania strony; przenieść do stanu aplikacji, gdy zastrzeżenie ma zmieniać inne ekrany.
+// Uproszczenie: pamięć do przeładowania strony; przenieść do stanu aplikacji, gdy zastrzeżenie ma zmieniać inne ekrany.
 const peselLocked: Record<string, boolean> = {};
 
 /** Zastrzeżenie PESEL: przełącznik jak w aplikacji. Ten sam stan w arkuszu pod mDowodem i na ekranie usługi. */

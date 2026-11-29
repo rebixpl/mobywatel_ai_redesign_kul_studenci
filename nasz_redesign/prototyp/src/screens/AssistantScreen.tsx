@@ -220,7 +220,7 @@ function Message({ m, stream, onGrow, onDone, onAction, onSource, onRetry }: {
   const t = useT();
   // Raz ustalone: dymek, który się pisał, zostaje w tej samej budowie (czytnik nie słyszy go drugi raz).
   const [streamed] = useState(stream);
-  // shortcut: ocena żyje tylko do zamknięcia rozmowy, nigdzie nie jest wysyłana; z prawdziwym modelem trafi do zgłoszeń.
+  // Uproszczenie: ocena żyje tylko do zamknięcia rozmowy, nigdzie nie jest wysyłana; z prawdziwym modelem trafi do zgłoszeń.
   const [rate, setRate] = useState<'up' | 'down' | null>(null);
   if (m.role === 'user') {
     return (

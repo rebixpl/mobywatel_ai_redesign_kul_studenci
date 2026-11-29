@@ -58,7 +58,7 @@ export interface Letter {
 export interface Persona {
   id: PersonaId; firstName: string; lastName: string; vocative: string; gender: 'f' | 'm';
   city: string; age: number; blurb: string; initials: string; address: string;
-  /** Wygenerowany portret fikcyjnej osoby (nie zdjęcie z pierwowzoru). */
+  /** Wygenerowany portret fikcyjnej osoby. */
   photo: string;
   documents: DocumentDef[]; today: TodayItem[]; inbox: Letter[]; sent?: SentDoc[];
   heroCaseId: string; hints: [string, string, string]; assistantSuggestions: string[];

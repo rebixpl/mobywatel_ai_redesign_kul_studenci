@@ -12,7 +12,7 @@ export function DevicesSheet() {
   const { now } = useApp();
   const nav = useNav();
   const t = useT();
-  // shortcut: wylogowanie żyje do zamknięcia arkusza (dane urządzeń są stałe); z prawdziwym kontem lista przyjdzie z serwera.
+  // Uproszczenie: wylogowanie żyje do zamknięcia arkusza (dane urządzeń są stałe); z prawdziwym kontem lista przyjdzie z serwera.
   const [out, setOut] = useState(false);
   const date = (daysAgo: number) => formatNumeric(addDays(now, -daysAgo));
   return (

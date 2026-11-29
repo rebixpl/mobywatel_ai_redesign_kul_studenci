@@ -11,7 +11,7 @@ import { useNav } from './useNav';
 /**
  * Plik PDF z urzędu jako podgląd strony: zaświadczenie z KRK ze sprawy albo wyciąg zamówiony w „Wyciągi”.
  * Treść po polsku jak dokument z urzędu; znak „WZÓR”, bo to nie jest prawdziwy dokument.
- * shortcut: podgląd strony w HTML, bez prawdziwego pliku do pobrania; prawdziwy PDF dawałby system urzędu.
+ * Uproszczenie: podgląd strony w HTML, bez prawdziwego pliku do pobrania; prawdziwy PDF dawałby system urzędu.
  */
 export function PdfScreen({ caseId, extractId }: { caseId?: string; extractId?: string }) {
   const { persona, personaState, now } = useApp();
