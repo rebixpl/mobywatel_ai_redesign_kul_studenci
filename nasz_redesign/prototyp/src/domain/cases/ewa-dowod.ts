@@ -22,7 +22,7 @@ export const ewaDowod: CaseDef = {
   authority: 'Urząd Miasta Lublin',
   title: 'Twój dowód traci ważność {D+18}',
   summary:
-    'Dowód osobisty przestaje być ważny za 18 dni. Wniosek o nowy możesz złożyć tutaj. Potem trzeba raz przyjść do urzędu, żeby złożyć odciski palców i podpis.',
+    'Dowód osobisty przestaje być ważny za 18 dni. Wniosek o nowy możesz złożyć tutaj. Po wysłaniu wniosku masz 30 dni na złożenie odcisków palców i podpisu w urzędzie. Kiedy dowód będzie gotowy, odbierzesz go w tym samym urzędzie.',
   sourceLinkLabel: 'Pokaż dowód',
   deadlineInDays: 18,
   sources: [{ label: 'Data ważności w Twoim dowodzie', short: 'Data ważności', icon: 'cards', link: { document: 'mdowod' } }, { label: 'Rejestr Dowodów Osobistych', short: 'Rejestr dowodów', icon: 'db' }],

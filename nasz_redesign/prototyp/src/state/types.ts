@@ -1,9 +1,9 @@
 import type { AgentRef, AnswerStat, AssistantAction } from '../assistant/types';
 import type { Lang } from '../i18n';
-import type { CaseAction, CaseState, PersonaId, Source } from '../domain/types';
+import type { Answer, CaseAction, CaseState, PersonaId, Source } from '../domain/types';
 
 export type Tab = 'today' | 'documents' | 'services' | 'qr';
-export type AssistantContext = { caseId?: string; documentId?: string; serviceId?: string };
+export type AssistantContext = { letterId?: string; caseId?: string; documentId?: string; serviceId?: string };
 export type Screen =
   | { name: 'case'; caseId: string; focusStatus?: boolean } | { name: 'flow'; caseId: string }
   | { name: 'document'; documentId: string; reveal?: boolean; relative?: number } | { name: 'service'; serviceId: string }
@@ -26,6 +26,8 @@ export type SheetState = ((
   | { name: 'discounts'; documentId: string; relative?: number }
 ) & { via?: 'push' | 'pop' }) | null;
 export interface ChatMessage {
+  casePreview?: true;
+  emergency?: true;
   id: string; role: 'user' | 'assistant'; text: string; at: string;
   sources?: Source[]; actions?: AssistantAction[]; mode?: 'scripted' | 'model'; error?: boolean;
   agent?: AgentRef;
@@ -66,7 +68,8 @@ export type AppAction =
   | { type: 'setSetting'; key: SettingToggle; value: boolean } | { type: 'setLang'; lang: Lang } | { type: 'setTheme'; theme: Theme } | { type: 'setDocLayout'; layout: DocLayout }
   | { type: 'setWalletFront'; front: NonNullable<NavState['front']> }
   | { type: 'setDocOrder'; order: string[] } | { type: 'markLetterRead'; letterId: string } | { type: 'deleteLetter'; letterId: string } | { type: 'archiveLetter'; letterId: string; archived: boolean } | { type: 'hideItem'; itemId: string } | { type: 'unhideItem'; itemId: string } | { type: 'payItem'; itemId: string } | { type: 'issueExtract'; extractId: string; at: string }
-  | { type: 'chatAppend'; message: ChatMessage } | { type: 'chatClear' }
+  | { type: 'chatGuideAnswers'; caseId: string; messageId: string; choices: { stepId: string; answer: Answer }[] }
+  | { type: 'chatAppend'; message: ChatMessage } | { type: 'chatClear' } | { type: 'chatRetry'; errorId: string }
   | { type: 'chatNew'; id: string; at: string } | { type: 'chatOpen'; id: string; newId: string; at: string }
   | { type: 'resetPersona' }
   | { type: 'syncFromOtherTab'; byPersona: Record<PersonaId, PersonaState>; settings: Settings };

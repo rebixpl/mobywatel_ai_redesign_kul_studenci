@@ -1,5 +1,5 @@
 import { appReducer, initialAppState } from './appReducer';
-import { STORAGE_KEY, loadState, saveState } from './persistence';
+import { LEGACY_KEY, STORAGE_KEY, loadState, saveState } from './persistence';
 import { safeLocalStorage } from '../lib/storage';
 
 const mem = (): Storage => {
@@ -164,4 +164,15 @@ test.each([false, true])('usunięcie pisma przeżywa odświeżenie (w archiwum: 
   const saved = loadState(st)!.byPersona.marta;
   expect(saved.archivedLetters).toEqual([]);
   expect(saved.deletedLetters).toEqual([action.letterId]);
+});
+
+test('zachowuje postęp po zmianie nazwy aplikacji', () => {
+  const st = mem();
+  const state = initialAppState('jan');
+  st.setItem(LEGACY_KEY, JSON.stringify(state));
+  const loaded = loadState(st)!;
+  expect(loaded.personaId).toBe('jan');
+  saveState(st, loaded);
+  expect(st.getItem(LEGACY_KEY)).toBeNull();
+  expect(loadState(st)).toEqual(loaded);
 });

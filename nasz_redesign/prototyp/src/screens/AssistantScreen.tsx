@@ -1,18 +1,27 @@
+import { isEmergencyMessage } from '../assistant/emergency';
+import { confirmationTurn, defersChoice, exitCorrection, guideAnswer, reviewChoice, reviewAttachments, readStep, requestsSend } from '../assistant/guideAnswer';
+import { appCommand, referencedLetter } from '../assistant/appCommands';
+import { useConnections } from '../assistant/Connections';
+import { isLang, translate } from '../i18n';
+import { interfaceLanguageTurn, languageConfirmation, replyLanguage } from '../assistant/language';
+import { liveReply } from '../assistant/live';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { activeGuideId, guideCaseId, guideIntro, isGuideAnswer, nextGuideMessage } from '../assistant/guide';
 import { DOC_SUGGESTIONS, matchRule, startCase, zusItem } from '../assistant/rules';
 import { scriptedProvider } from '../assistant/scripted';
 import type { RuleId } from '../assistant/rules';
-import type { AnswerStat, AssistantAction, AssistantProvider } from '../assistant/types';
+import type { AnswerStat, AssistantAction, AssistantReply } from '../assistant/types';
+import { requestsDraft } from '../assistant/draftPreview';
+import { replyText } from '../domain/cases/helpers';
 import { CASES } from '../domain/cases';
 import { initialCaseState } from '../domain/caseEngine';
 import { SERVICES } from '../domain/services';
-import type { IconName, Persona, SourceLink } from '../domain/types';
+import type { Answer, IconName, Persona, SourceLink } from '../domain/types';
 import { formatShort } from '../lib/dates';
 import { fillTemplate } from '../lib/template';
 import { normalize } from '../lib/text';
-import { useT } from '../i18n/useT';
+import { ConversationLanguage, useT } from '../i18n/useT';
 import type { T } from '../i18n/useT';
 import { useApp } from '../state/AppProvider';
 import { makeId, useOpenService } from '../state/effects';
@@ -27,6 +36,8 @@ import { Group } from '../ui/Group';
 import { Row } from '../ui/Row';
 import { useNav } from './useNav';
 import { GuideMessage, PaymentMessage, PlanMessage } from './chat/GuideMessage';
+import { revealPanel } from './chat/panelEntrance';
+import { answerProse } from './chat/answerProse';
 import { VoiceMode } from './chat/VoiceMode';
 import { canListen, listen, micProblem, type Listening, type MicProblem } from './useDictation';
 
@@ -36,7 +47,7 @@ const TURN_GAP = 16;
 const MAX_LENGTH = 500;
 /** Do MAX_LENGTH znaków, liczonych po całych znakach: `slice` przecinał emoji na końcu na pół („�”). */
 const clip = (s: string) => Array.from(s).slice(0, MAX_LENGTH).join('');
-const provider: AssistantProvider = scriptedProvider;
+
 /** Tyle widać „Poprzednia rozmowa jest w historii.” z przyciskiem „Cofnij”. */
 const UNDO_MS = 5000;
 /** Ikona podpowiedzi według tematu pytania (reguła, która na nie odpowie); „załatw za mnie” ma znak AI. */
@@ -76,12 +87,18 @@ function emphasize(line: string): ReactNode[] {
 
 /** Akapity i punkty „• ” jako prawdziwa lista (druga linia punktu z wcięciem); `cursor` stoi na końcu tekstu, który się dopisuje. */
 function AnswerBody({ text, cursor }: { text: string; cursor?: boolean }) {
-  const blocks: (string | string[])[] = [];
-  for (const line of text.split('\n')) {
-    const item = /^•\s?(.*)$/u.exec(line);
-    const last = blocks[blocks.length - 1];
-    if (item) Array.isArray(last) ? last.push(item[1] ?? '') : blocks.push([item[1] ?? '']);
-    else if (line.trim()) blocks.push(line);
+  const blocks: (string | { ordered: boolean; items: { text: string; number?: number }[] })[] = [];
+  for (const raw of answerProse(text).split('\n')) {
+    const item = /^(?:([0-9]{1,6})[.)]\s+|[•*-]\s+)(.+)$/u.exec(raw);
+    if (!item) {
+      if (raw) blocks.push(raw);
+      continue;
+    }
+    const ordered = item[1] !== undefined;
+    const entry = { text: item[2]!, number: ordered ? Number(item[1]) : undefined };
+    const last = blocks.at(-1);
+    if (last && typeof last !== 'string' && last.ordered === ordered) last.items.push(entry);
+    else blocks.push({ ordered, items: [entry] });
   }
   // Kursor obejmuje ostatni znak, żeby nie wisiał po spacji ani w pustej linii.
   const line = (s: string, last: boolean) => {
@@ -94,9 +111,9 @@ function AnswerBody({ text, cursor }: { text: string; cursor?: boolean }) {
     <>
       {blocks.map((b, i) => {
         const last = i === blocks.length - 1;
-        return Array.isArray(b)
-          ? <ul key={i}>{b.map((li, j) => <li key={j}><span>{line(li, last && j === b.length - 1)}</span></li>)}</ul>
-          : <p key={i}>{line(b, last)}</p>;
+        if (typeof b === 'string') return <p key={i}>{line(b, last)}</p>;
+        const List = b.ordered ? 'ol' : 'ul';
+        return <List key={i}>{b.items.map((item, j) => <li key={j} value={item.number}><span>{line(item.text, last && j === b.items.length - 1)}</span></li>)}</List>;
       })}
     </>
   );
@@ -186,7 +203,17 @@ function StatView({ stat, text }: { stat: AnswerStat; text: string }) {
   );
 }
 
-function Message({ m, stream, onGrow, onDone, onAction, onSource }: {
+function Thinking() {
+  const t = useT();
+  const label = t('Myślę…');
+  return <p className="chat-msg bot chat-thinking" role="status">
+    <span className="sr-only">{label}</span>
+    <span className="typing-label" aria-hidden="true"><span>{label.replace(/(?:…|\.\.\.)$/, '')}</span><i>.</i><i>.</i><i>.</i></span>
+  </p>;
+}
+
+function Message({ m, stream, onGrow, onDone, onAction, onSource, onRetry }: {
+  onRetry?: () => void;
   m: ChatMessage; stream: boolean; onAction: (a: AssistantAction) => void; onSource: (l: SourceLink) => void;
   onGrow: () => void; onDone: (id: string) => void;
 }) {
@@ -204,7 +231,7 @@ function Message({ m, stream, onGrow, onDone, onAction, onSource }: {
     );
   }
   return (
-    <div className="chat-msg bot">
+    <div className="chat-msg bot" data-panel-id={m.id}>
       <p className="chat-who" aria-hidden="true"><span className="ai-orb chat-av"><AssistantFace /></span>{t('Asystent AI')}</p>
       {m.stat ? <StatView stat={m.stat} text={m.text} /> : null}
       <div className="chat-answer">
@@ -221,7 +248,8 @@ function Message({ m, stream, onGrow, onDone, onAction, onSource }: {
           ))}
         </div>
       ) : null}
-      {!stream ? (
+      {onRetry && <div className="chat-acts"><button type="button" className="n-btn tint" onClick={onRetry}>{t('Spróbuj ponownie')}</button></div>}
+      {!stream && !m.error ? (
         <div className="chat-rate">
           <button type="button" aria-label={t('Pomocna odpowiedź')} aria-pressed={rate === 'up'} onClick={() => setRate(rate === 'up' ? null : 'up')}><Icon name="up" /></button>
           <button type="button" aria-label={t('Niepomocna odpowiedź')} aria-pressed={rate === 'down'} onClick={() => setRate(rate === 'down' ? null : 'down')}><Icon name="down" /></button>
@@ -244,6 +272,7 @@ function subscribeNetwork(change: () => void) {
 
 export function AssistantScreen(p: { context?: AssistantContext; ask?: string; start?: string }) {
   const { state, persona, personaState, dispatch, now } = useApp();
+  const { model, voiceKey } = useConnections();
   const nav = useNav();
   const online = useSyncExternalStore(subscribeNetwork, () => navigator.onLine);
   const offline = state.settings.simulateOffline || !online;
@@ -258,7 +287,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   const [closing, setClosing] = useState(false);
   // Id rozmowy odłożonej do historii przez „Nowa”: „Cofnij” przywraca ją na ekran.
   // `back`: „Cofnij” tylko po przycisku „Nowa”; rozmowa otwarta przyciskiem spoza czatu jest o czym innym, więc sama informacja.
-  const [undo, setUndo] = useState<{ id: string; back: boolean; leaving?: boolean } | null>(null);
+  const [undo, setUndo] = useState<{ id: string; back: boolean; context?: AssistantContext; leaving?: boolean } | null>(null);
   // Arkusz nad rozmową: wszystkie podpowiedzi (✦ przy polu) albo historia rozmów.
   const [panel, setPanel] = useState<'tips' | 'history' | 'voice' | null>(null);
   // Dyktowanie do pola (mikrofon przy polu); tekst dopisuje się na żywo, drugie naciśnięcie kończy.
@@ -284,6 +313,57 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   const guided = guideCaseId(chat);
   const guidedDef = guided ? CASES[guided] : undefined;
   const guidedState = guidedDef && guidedDef.personaId === persona.id ? personaState.cases[guidedDef.id] ?? initialCaseState(guidedDef) : undefined;
+  const [voiceOutlet, setVoiceOutlet] = useState<HTMLDivElement | null>(null);
+  const pendingPanel = useRef<ChatMessage | null>(null);
+  const appendPanel = (message: ChatMessage) => {
+    pendingPanel.current = message;
+    dispatch({ type: 'chatAppend', message });
+  };
+  const pendingGuide = useRef<{ id: string; answer: Answer } | null>(null);
+  const guideId = guided && activeGuideId(chat, guided);
+  const previousStream = useRef(fresh);
+  const lastOutlet = useRef(voiceOutlet);
+  useLayoutEffect(() => {
+    const afterText = panel !== 'voice' && !fresh && previousStream.current === last?.id;
+    previousStream.current = fresh;
+    const enteringVoice = voiceOutlet && voiceOutlet !== lastOutlet.current;
+    lastOutlet.current = voiceOutlet;
+    const scope = panel === 'voice' ? voiceOutlet?.parentElement : scrollRef.current;
+    if (!scope || !last || (pendingPanel.current !== last && !enteringVoice && !afterText)) return;
+    const cards = scope.querySelectorAll<HTMLElement>('[data-panel-id]');
+    for (const card of cards) {
+      if (card.dataset.panelId === last.id || (enteringVoice && card.dataset.panelId === guideId)) {
+        if (animates() && !last.error && !last.emergency) revealPanel(card, afterText);
+        pendingPanel.current = null;
+      }
+    }
+  }, [last, panel, voiceOutlet, guideId, fresh]);
+  const step = guidedState?.status === 'draft' ? guidedDef?.steps[guidedState.stepIndex] : undefined;
+  const payment = last?.agent?.kind === 'payment';
+  const voiceCardId = payment ? last.id : guideId;
+  const voiceStep = guidedState?.status === 'draft' && guidedDef && !payment
+    ? t('Krok {n} z {total}: {stage}', {
+      n: guidedState.stepIndex + 1, total: guidedDef.steps.length + 1, stage: t(step?.short ?? 'Wysyłka'),
+    }) : undefined;
+  const conversationLang = replyLanguage({ text: '', history: chat, lang: t.lang });
+  const savedStepAnswer = step && guidedState?.answers[step.id];
+  const supersededHint = guidedState?.reference && guidedDef && last?.text === t(guidedDef.holdLabel);
+  const voiceResult = !supersededHint && last?.role === 'assistant' && !last.agent ? last : undefined;
+  const voiceResultText = voiceResult ? answerProse([voiceResult.text, ...(voiceResult.actions ?? [])
+    .filter(a => a.kind === 'openLetter').map(a => '• ' + a.label)].join('\n')) : '';
+  const consentText = guidedState && guidedDef && (
+    guidedState.reference ? `${t(guidedDef.sentTitle)}. ${t(guidedDef.refLabel)}: ${guidedState.reference}`
+      : guidedState.status === 'unknown' ? t('Nie wiemy, czy dotarło.')
+      : guidedState.status === 'notSent' ? t('Wysyłka nie dotarła do urzędu. Możesz wysłać ponownie.')
+      : t(guidedDef.holdLabel)
+  );
+  let guideSpeech: string | undefined;
+  if (last?.agent?.kind === 'consent') {
+    guideSpeech = guidedState?.status === 'draft' ? `${last.text}. ${consentText}` : consentText;
+  }
+  if (last?.agent?.kind === 'step' && step?.kind === 'text' && guidedState) {
+    guideSpeech = `${replyText(step, guidedState.answers, now, savedStepAnswer)} ${last.text}`;
+  }
   const guiding = guidedState?.status === 'draft';
   const title = contextTitle(context, persona, now, t);
   const docKind = context?.documentId ? persona.documents.find((d) => d.id === context.documentId)?.kind : undefined;
@@ -303,11 +383,24 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   const suggestions = (context?.caseId ? CASE_SUGGESTIONS : docKind ? DOC_SUGGESTIONS[docKind] : persona.assistantSuggestions).filter((s) => !stale(s));
   const askedTexts = new Set(chat.filter((m) => m.role === 'user' && !m.agent).map((m) => m.text));
   const tips = chat.length === 0 ? suggestions : suggestions.filter((s) => !askedTexts.has(t(s)));
-  const followUps = !fresh && !guiding && last?.role === 'assistant' ? tips : [];
+  const followUps = !fresh && !guiding && last?.role === 'assistant' && !last.error && !isEmergencyMessage(last) ? tips : [];
   // Nad polem tylko najważniejsza podpowiedź (pierwsza); wszystkie są pod ✦ przy polu.
   const chips = (chat.length === 0 ? suggestions : followUps).slice(0, 1);
   // Podpowiedź, po której agent sam zaczyna sprawę, ma znak AI.
   const agentAsk = (s: string) => startCase(normalize(s), { persona, context }) !== undefined;
+
+  const activeCard = chat.find(m => m.id === guideId)?.agent;
+  const activeStep = activeCard?.kind === 'step' && activeCard.stepId === step?.id ? step : undefined;
+  const nextStep = guidedDef && guidedState && !guidedState.returnToReview ? guidedDef.steps[guidedState.stepIndex + 1] : undefined;
+  const applyChoice = (messageId: string, answer: Answer, followUp = activeCard?.kind === 'step' ? activeCard.afterConfirm : undefined) => {
+    if (!activeStep || !guidedDef || !guidedState) return;
+    const choices = [{ stepId: activeStep.id, answer }];
+    if (answer.kind === 'confirm' && answer.value && typeof followUp === 'string' && nextStep) {
+      const next = guideAnswer(nextStep, followUp, guidedState.answers, t.lang);
+      if (next) choices.push({ stepId: nextStep.id, answer: next });
+    }
+    dispatch({ type: 'chatGuideAnswers', caseId: guidedDef.id, messageId, choices });
+  };
 
   /** `fresh`: rozmowa właśnie odłożona do historii, więc niedokończona odpowiedź w niej nie blokuje pytania. */
   const send = (raw: string, fresh = false) => {
@@ -315,7 +408,69 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
     if (offline || !text || (waiting && !fresh)) return;
     followEnd.current = true;
     setFresh(null);
-    dispatch({ type: 'chatAppend', message: { id: makeId(Math.random), role: 'user', text, at: now.toISOString() } });
+    const message = { id: makeId(Math.random), role: 'user' as const, text, at: now.toISOString() };
+    const card = fresh ? undefined : activeCard;
+    const current = fresh ? undefined : activeStep;
+    const pending = pendingGuide.current?.id === guideId ? pendingGuide.current?.answer : undefined;
+    const decisionLang = replyLanguage({ text, history: chat, lang: t.lang });
+    const combined = current && guidedState ? confirmationTurn(current, nextStep, text, guidedState.answers, decisionLang) : undefined;
+    const previewOnly = /^(?:(?:tak|ok|yes|так)[, ]+)?(?:pokaz|napisz|przeczytaj|show|read|покажи|прочитай)/u.test(normalize(text)) && requestsDraft(text);
+    const answer = combined?.confirm ?? (!previewOnly && current && guidedState && guideAnswer(current, text, guidedState.answers, decisionLang, pending));
+    dispatch({ type: 'chatAppend', message });
+    const files = card?.kind === 'consent' && guidedState?.status === 'draft'
+      ? guidedDef?.steps.find(s => s.kind === 'attachments') : undefined;
+    const saved = files && guidedState?.answers[files.id];
+    const revision = files && saved && reviewAttachments(files, saved, text, decisionLang);
+    const choice = card?.kind === 'consent' && guidedState?.status === 'draft' && guidedDef
+      ? reviewChoice(guidedDef.steps.filter(s => guidedDef.review.some(r => r.editStepId === s.id)), text, decisionLang) : undefined;
+    const stoppedStep = card?.kind === 'exit' && guidedState?.status === 'exited' && guidedState.exitStepId === card.stepId
+      ? guidedDef?.steps.find(s => s.id === card.stepId) : undefined;
+    const correction = stoppedStep && exitCorrection(stoppedStep, text, decisionLang, [...chat].reverse().find(m => m.role === 'user')?.text);
+    if (correction && stoppedStep && guidedDef) {
+      dispatch({ type: 'case', caseId: guidedDef.id, action: { type: 'reopen' } });
+      if (correction === 'confirm') {
+        dispatch({ type: 'chatGuideAnswers', caseId: guidedDef.id, messageId: message.id,
+          choices: [{ stepId: stoppedStep.id, answer: { kind: 'confirm', value: true } }] });
+      } else {
+        appendPanel({ id: makeId(Math.random), role: 'assistant', at: message.at, text: fillTemplate(t(stoppedStep.question), now),
+          agent: { kind: 'step', caseId: guidedDef.id, stepId: stoppedStep.id } });
+      }
+    } else if (choice && guidedDef) {
+      dispatch({ type: 'case', caseId: guidedDef.id, action: { type: 'edit', stepId: choice.step.id } });
+      dispatch({ type: 'chatGuideAnswers', caseId: guidedDef.id, messageId: message.id, choices: [{ stepId: choice.step.id, answer: choice.answer }] });
+      appendPanel({ id: makeId(Math.random), role: 'assistant', at: message.at, mode: 'scripted', casePreview: true,
+        text: t(choice.step.short) + ' · ' + t(choice.title) });
+    } else if (revision && files && guidedDef) {
+      dispatch({ type: 'case', caseId: guidedDef.id, action: { type: 'edit', stepId: files.id } });
+      if (revision.answer) {
+        dispatch({ type: 'chatGuideAnswers', caseId: guidedDef.id, messageId: message.id, choices: [{ stepId: files.id, answer: revision.answer }] });
+        const titles = files.items.filter(item => revision.answer.selected.includes(item.id)).map(item => t(item.title));
+        appendPanel({ id: makeId(Math.random), role: 'assistant', at: message.at, mode: 'scripted', casePreview: true,
+          text: titles.length ? t('Załączniki: {n}', { n: titles.length }) + '\n' + titles.join(' · ') : t('Bez załączników') });
+      } else {
+        appendPanel({ id: makeId(Math.random), role: 'assistant', at: message.at, mode: 'scripted',
+          agent: { kind: 'step', caseId: guidedDef.id, stepId: files.id }, text: t(files.question) });
+      }
+    } else if (current && guidedDef && defersChoice(current, text, decisionLang)) {
+      dispatch({ type: 'case', caseId: guidedDef.id, action: { type: 'saveAndExit', at: message.at } });
+      appendPanel({ id: makeId(Math.random), role: 'assistant', at: message.at, text: t('Zapisałem szkic. Wróć, gdy sprawdzisz fakturę.'),
+        agent: { kind: 'paused', caseId: guidedDef.id } });
+    } else if (answer) {
+      applyChoice(message.id, answer, combined?.followUp);
+    } else if (combined && card?.kind === 'step' && current) {
+      appendPanel({ id: makeId(Math.random), role: 'assistant', at: message.at, mode: 'scripted',
+        text: fillTemplate(t(current.question), now, t.lang), agent: { ...card, afterConfirm: combined.followUp } });
+    } else {
+      // Polecenie wysyłki obsługuje karta zgody. Model nie nadaje numerów nadania.
+      const readback = card?.kind === 'step' && step?.id === card.stepId && guidedState
+        ? readStep(text, step, guidedState.answers, pending, now, replyLanguage({ ...inputOf(text), lang: t.lang })) : undefined;
+      if (readback) {
+        appendPanel({ id: makeId(Math.random), role: 'assistant', at: message.at, text: readback, mode: 'scripted' });
+      } else if (card && (requestsSend(text) || (card.kind === 'consent' && /^(tak|ok|potwierdzam|yes|так)[.!]?$/iu.test(text)))) {
+        const hint = card.kind === 'consent' ? consentText : step ? fillTemplate(t(step.question), now, t.lang) : undefined;
+        if (hint) dispatch({ type: 'chatAppend', message: { id: makeId(Math.random), role: 'assistant', at: message.at, text: hint, mode: 'scripted' } });
+      }
+    }
     dictation.current?.abort();
     dictation.current = null;
     setDictating(false);
@@ -357,7 +512,8 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   // „Nowa”: bieżąca rozmowa idzie do historii, ekran zaczyna od nowa.
   const clear = () => {
     const id = makeId(Math.random);
-    setUndo({ id, back: true });
+    setUndo({ id, back: true, context });
+    setContext(undefined);
     setFresh(null);
     followEnd.current = true;
     dispatch({ type: 'chatNew', id, at: now.toISOString() });
@@ -371,7 +527,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
     dispatch({ type: 'chatOpen', id, newId: makeId(Math.random), at: now.toISOString() });
   };
   const restore = () => {
-    if (undo) openChat(undo.id);
+    if (undo) { openChat(undo.id); setContext(undo.context); }
     setUndo(null);
   };
 
@@ -405,30 +561,55 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   useEffect(() => {
     if (offline || !last || last.role !== 'user' || isGuideAnswer(last)) return;
     const ctrl = new AbortController();
-    const input = { persona, caseStates: personaState.cases, paid: personaState.paid, extracts: personaState.extracts, context, history: chat.slice(0, -1), text: last.text, now, lang: t.lang };
+    let disposed = false;
+    const deadline = setTimeout(() => ctrl.abort(), 180000);
+    const editing = activeStep?.kind === 'text' && pendingGuide.current?.id === guideId ? pendingGuide.current?.answer : undefined;
+    const input = { persona, pendingDraft: editing?.kind === 'text' ? editing : undefined, caseStates: personaState.cases, paid: personaState.paid, extracts: personaState.extracts, context, history: chat.slice(0, -1), text: last.text, now, lang: t.lang };
+    const letter = persona.inbox.find(l => l.id === referencedLetter(input) && !personaState.deletedLetters.includes(l.id));
+    if (letter) input.context = { ...context, letterId: letter.id, caseId: letter.caseId };
     let timer: ReturnType<typeof setTimeout> | undefined;
-    void provider.reply(input, ctrl.signal).then((r) => {
+    const languageTurn = interfaceLanguageTurn(input);
+    const command = appCommand(input, personaState);
+    const reply: Promise<AssistantReply> = command ? Promise.resolve(command) : languageTurn
+      ? Promise.resolve({ text: languageTurn.text, mode: 'scripted', sources: [], actions: languageTurn.actions ?? [] })
+      : model ? liveReply(model, input, ctrl.signal) : scriptedProvider.reply(input, ctrl.signal);
+    void reply.then((r) => {
       if (ctrl.signal.aborted) return;
       const publish = () => {
         const id = makeId(Math.random);
-        // Dopisuje się tylko zwykła odpowiedź. Plan agenta i karta płatności stoją od razu w całości,
+        // Tekst dopisuje się tylko w zwykłej odpowiedzi. Karty mają własne wejście,
         // a `fresh` bez dymka, który by je zakończył, blokowałby dopytania pod rozmową.
+        if (r.guideLabel && activeStep && guidedState && r.guideLabel.stepId === activeStep.id) {
+          const pending = pendingGuide.current?.id === guideId ? pendingGuide.current?.answer : undefined;
+          const answer = guideAnswer(activeStep, r.guideLabel.label, guidedState.answers, t.lang, pending);
+          if (answer) { applyChoice(last.id, answer); return; }
+        }
         if (animates() && !r.agent) setFresh(id);
         // Prośba o załatwienie sprawy: sprawa zaczyna się (albo wraca po wyjściu), zanim agent zada pierwsze pytanie.
+        for (const setting of command?.settings ?? []) dispatch({ type: 'setSetting', ...setting });
+        if (languageTurn?.target) dispatch({ type: 'setLang', lang: languageTurn.target });
         if (r.agent?.kind === 'intro') openCase(r.agent.caseId);
-        dispatch({
-          type: 'chatAppend',
-          message: { id, role: 'assistant', text: r.text, at: now.toISOString(), sources: r.sources, actions: r.actions, mode: r.mode, agent: r.agent, stat: r.stat },
-        });
+        appendPanel({ id, role: 'assistant', text: r.text, at: now.toISOString(), sources: r.sources, actions: r.actions,
+          mode: r.mode, casePreview: r.casePreview, emergency: r.emergency, agent: r.agent, stat: r.stat });
+        if (command?.open) act(command.open);
       };
       if (r.simulatedThinkingMs) timer = setTimeout(publish, r.simulatedThinkingMs);
       else publish();
-    });
+    }).catch(() => {
+      if (disposed) return;
+      const lang = replyLanguage(input);
+      const urgent = isEmergencyMessage(input.history.at(-1));
+      const text = translate(lang, ctrl.signal.aborted ? 'Upłynął czas oczekiwania na model.' : 'Model nie odpowiedział. Sprawdź połączenie w panelu demonstracji i ponów pytanie.');
+      dispatch({ type: 'chatAppend', message: { id: makeId(Math.random), role: 'assistant', at: now.toISOString(), error: true,
+        emergency: urgent || undefined, text: urgent ? translate(lang, 'Jeśli nadal grozi Ci niebezpieczeństwo i możesz bezpiecznie napisać, wyślij lokalizację zaufanej osobie i poproś o wezwanie pomocy.') + ' ' + text : text } });
+    }).finally(() => clearTimeout(deadline));
     return () => {
+      disposed = true;
+      clearTimeout(deadline);
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [last?.id, offline]);
+  }, [last?.id, offline, model, t.lang, guideId, activeStep?.id]);
 
   /** Sprawa gotowa do odpowiedzi w rozmowie: nowa się zaczyna, zakończona „nie” wraca. */
   const openCase = (caseId: string) => {
@@ -459,18 +640,24 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
     const caseState = personaState.cases[def.id] ?? initialCaseState(def);
     openCase(def.id);
     const opened = caseState.status === 'new' ? { ...caseState, status: 'draft' as const } : caseState;
-    dispatch({ type: 'chatAppend', message: {
+    appendPanel({
       id: `intro:${def.id}:${chat.length}`, role: 'assistant', at,
       text: guideIntro(def, opened, persona, now, t.lang), agent: { kind: 'intro', caseId: def.id },
-    } });
+    });
     if (archived) setUndo({ id: archived, back: false });
   }, [offline]);
 
   // Kolejny krok albo karta zgody, gdy stan sprawy albo rozmowa tego wymaga.
   useEffect(() => {
     if (offline || !guidedDef || !guidedState) return;
-    const next = nextGuideMessage(guidedDef, guidedState, chat, now, t.lang);
-    if (next) dispatch({ type: 'chatAppend', message: { id: next.id, role: 'assistant', text: next.text, at: now.toISOString(), agent: next.agent } });
+    const next = nextGuideMessage(guidedDef, guidedState, chat, now, conversationLang);
+    // W głosie bieżąca karta jest stale widoczna, także po dopytaniu o szczegóły.
+    if (panel === 'voice' && next && last?.role === 'assistant' && !last.agent) {
+      const active = chat.find(m => m.id === guideId)?.agent;
+      if (active?.kind === 'consent' && next.agent.kind === 'consent') return;
+      if (active?.kind === 'step' && next.agent.kind === 'step' && active.stepId === next.agent.stepId) return;
+    }
+    if (next) appendPanel({ ...next, role: 'assistant', at: now.toISOString() });
   }, [chat, guidedState, guidedDef, offline]);
 
   // Pytanie przekazane z innego ekranu (np. z wyszukiwarki Usług) wysyłamy raz.
@@ -517,9 +704,22 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
   const focusField = () => fieldRef.current?.focus({ preventScroll: true });
 
   const act = (a: AssistantAction) => {
+    if (a.kind === 'setLanguage') {
+      if (isLang(a.lang)) {
+        dispatch({ type: 'setLang', lang: a.lang });
+        dispatch({ type: 'chatAppend', message: {
+          id: makeId(Math.random), role: 'assistant', at: now.toISOString(), text: languageConfirmation[a.lang], mode: 'scripted',
+        } });
+      }
+      return;
+    }
     const below = state.nav.stack[state.nav.stack.length - 2];
+    if (a.kind === 'openLetter' && (!persona.inbox.some(l => l.id === a.letterId) || personaState.deletedLetters.includes(a.letterId))) return;
     nav.pop();
     switch (a.kind) {
+      case 'openLetter':
+        nav.sheet({ name: 'letter', letterId: a.letterId });
+        return;
       case 'openCase':
         if (below?.name !== 'case' || below.caseId !== a.caseId) nav.push({ name: 'case', caseId: a.caseId });
         return;
@@ -614,18 +814,32 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
         ) : null}
 
         <div className="chat-log" role="log" aria-live="polite" aria-label={t('Rozmowa z asystentem')}>
-          {chat.map((m) => m.agent && (m.agent.kind === 'step' || m.agent.kind === 'consent' || m.agent.kind === 'exit' || m.agent.kind === 'paused') ? (
-            <GuideMessage key={m.id} m={m} latest={activeGuideId(chat, m.agent.caseId) === m.id}
+          {chat.map((m) => <ConversationLanguage.Provider key={m.id} value={m.agent ? conversationLang : undefined}>
+          {m.agent && (m.agent.kind === 'step' || m.agent.kind === 'consent' || m.agent.kind === 'exit' || m.agent.kind === 'paused') ? (
+            <GuideMessage key={m.id} m={m} onChoose={(answer, text) => {
+              const id = makeId(Math.random);
+              dispatch({ type: 'chatAppend', message: { id, role: 'user', text, at: now.toISOString() } });
+              applyChoice(id, answer);
+            }} outlet={m.id === voiceCardId ? voiceOutlet : null}
+              setPending={m.id === guideId ? answer => { pendingGuide.current = answer ? { id: m.id, answer } : null; } : undefined}
+              latest={activeGuideId(chat, m.agent.caseId) === m.id}
               onOpenCase={(caseId) => act({ kind: 'openCase', caseId, label: '' })} />
           ) : m.agent?.kind === 'payment' ? (
-            <PaymentMessage key={m.id} m={m} latest={m.id === last?.id} />
+            <PaymentMessage key={m.id} m={m} outlet={m.id === voiceCardId ? voiceOutlet : null} latest={m.id === last?.id} />
           ) : m.agent?.kind === 'intro' ? (
             <PlanMessage key={m.id} m={m} />
           ) : (
             <Message key={m.id} m={m} stream={m.id === fresh} onGrow={scrollToEnd} onDone={finishStream}
-              onAction={act} onSource={(l) => { nav.pop(); nav.openSource(l); }} />
-          ))}
-          {waiting ? <p className="chat-msg bot chat-thinking">{t('Myślę…')}</p> : null}
+              onRetry={m.error && m.id === last?.id ? () => dispatch({ type: 'chatRetry', errorId: m.id }) : undefined}
+              onAction={a => {
+                if (a.kind === 'openLetter') dispatch({ type: 'chatAppend', message: {
+                  id: makeId(Math.random), role: 'assistant', at: now.toISOString(), text: a.label,
+                  sources: [{ label: a.label, link: { letter: a.letterId } }],
+                } });
+                act(a);
+              }} onSource={(l) => { nav.pop(); nav.openSource(l); }} />
+          )}</ConversationLanguage.Provider>)}
+          {waiting ? <Thinking key={last.id} /> : null}
         </div>
       </div>
 
@@ -680,7 +894,7 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
             </button>
           ) : null}
           {/* Jak w ChatGPT: puste pole zamiast „Wyślij” ma rozmowę głosową. */}
-          {mic && !draft.trim() && !dictating ? (
+          {(mic || (voiceKey && typeof MediaRecorder !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function')) && !waiting && !draft.trim() && !dictating ? (
             <button type="button" className="chat-send" aria-label={t('Rozmowa głosowa')} onClick={() => setPanel('voice')}>
               <Icon name="voice" />
             </button>
@@ -691,7 +905,21 @@ export function AssistantScreen(p: { context?: AssistantContext; ask?: string; s
           )}
         </div>
       </form>
-      {panel === 'voice' ? <VoiceMode last={last} onSend={send} onClose={() => { setPanel(null); focusField(); }} /> : null}
+      {panel === 'voice' ? <VoiceMode last={last} onSend={send}
+        caseTitle={payment ? t('Płatność') : guideId && guidedDef ? fillTemplate(t(guidedDef.title), now, t.lang) : undefined}
+        resultText={voiceResult && voiceResultText}
+        result={voiceResult && <article key={voiceResult.id} className="voice-result chat-msg bot" data-panel-id={voiceResult.id}>
+          {voiceResult.stat && <StatView stat={voiceResult.stat} text={voiceResult.text} />}
+          <div className="chat-text"><AnswerBody text={voiceResultText} /></div>
+          {voiceResult.sources?.length ? <SourceNote sources={voiceResult.sources} /> : null}
+          {!guideId && !voiceResult.error && !isEmergencyMessage(voiceResult) && !settled(persona.heroCaseId) &&
+            <button type="button" className="n-btn tint" onClick={() => send(t(persona.assistantSuggestions[0]!))}>
+              {t(persona.assistantSuggestions[0]!)}
+            </button>}
+        </article>}
+        cardRef={setVoiceOutlet} cardId={voiceCardId} stepLabel={voiceStep}
+        guideSpeech={guideSpeech}
+        receipt={guidedState?.reference ? consentText : undefined} onClose={() => { setPanel(null); focusField(); }} /> : null}
       {panel === 'tips' ? (
         <Sheet title={t('Podpowiedzi')} onClose={() => setPanel(null)}>
           <Group>

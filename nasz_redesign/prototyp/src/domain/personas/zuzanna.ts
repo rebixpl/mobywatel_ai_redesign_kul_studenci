@@ -72,7 +72,7 @@ export const zuzanna: Persona = {
       datedDaysAgo: 0,
       receivedDaysAgo: 0,
       body: [
-        'Zaświadczenie o niekaralności jest w załączniku jako plik PDF z podpisem elektronicznym. Wysłaliśmy je też na Twój adres e-mail.',
+        'Zaświadczenie o niekaralności jest w załączniku jako plik PDF z podpisem elektronicznym.',
         'Prześlij plik pracodawcy. Sprawdzi zaświadczenie, skanując jego kod QR. Ma ono taką samą moc jak papierowe.',
       ],
       caseId: 'zuzanna-krk',

@@ -18,7 +18,7 @@ export function ChoiceStep({ def, answer, onAnswer, onDefer }: StepProps<Def>) {
   return (
     <>
       <StepBody>
-        <span id={labelId} className="sr-only" lang="pl">{def.question}</span>
+        <span id={labelId} className="sr-only" lang={pl(def.question)}>{t(def.question)}</span>
         <div className="n-grp choice" role="radiogroup" aria-labelledby={labelId}>
           {def.options.map((o) => {
             const on = selected === o.id;

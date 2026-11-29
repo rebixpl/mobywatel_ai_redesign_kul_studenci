@@ -1,6 +1,7 @@
 import { plural } from '../../i18n';
+import { fillTemplate } from '../../lib/template';
 import { formatPLN } from '../../lib/text';
-import type { Answer, Answers, AttachmentItem, ChoiceStep } from '../types';
+import type { Answer, Answers, AttachmentItem, ChoiceStep, TextStep } from '../types';
 
 export const fullName = (p: { firstName: string; lastName: string }) => `${p.firstName} ${p.lastName}`;
 
@@ -32,3 +33,9 @@ export const textSource = (a: Answers, stepId: string) =>
   answerOf(a, stepId, 'text')?.edited ? 'Twoja treść' : 'szkic asystenta';
 
 export const textValue = (a: Answers, stepId: string) => answerOf(a, stepId, 'text')?.value ?? '–';
+
+/** Użytkownik może edytować tekst dosłownie. Znaczniki dat rozwijamy tylko w szablonie. */
+export function replyText(step: TextStep, answers: Answers, now: Date, answer = answers[step.id]) {
+  if (answer?.kind === 'text' && answer.edited) return answer.value;
+  return fillTemplate(answer?.kind === 'text' ? answer.value : step.draft(answers), now);
+}

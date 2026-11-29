@@ -37,7 +37,7 @@ export function InboxScreen({ archive = false }: { archive?: boolean }) {
   const todo = archive ? [] : letters.filter((l) => dueIn(l) !== undefined);
   const rest = archive ? letters : letters.filter((l) => dueIn(l) === undefined);
 
-  // Nadawca i data w jednej linii, temat na całą szerokość; pod pismem do odpowiedzi termin jak na karcie sprawy na Dziś.
+  // Nadawca i data w jednej linii, temat na całą szerokość; pod pismem do odpowiedzi termin jak na karcie sprawy na ekranie „Dziś”.
   const list = (items: Letter[]) => (
     <ul>
       {items.map((l) => {

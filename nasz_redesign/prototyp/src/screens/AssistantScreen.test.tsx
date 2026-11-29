@@ -38,6 +38,7 @@ test('pytanie wpisane ręcznie, kontekst sprawy i czyszczenie rozmowy', async ()
   expect(await within(log).findByText(/przekroczenie prędkości o 18 km\/h/)).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Nowa rozmowa' }));
   expect(within(screen.getByRole('log')).queryByText('o co chodzi?')).not.toBeInTheDocument();
+  expect(screen.queryByText('Pytasz o: Mandat 200 zł')).not.toBeInTheDocument();
   expect(screen.getByText(AI_NOTE)).toBeInTheDocument();
 });
 
@@ -217,6 +218,10 @@ test('dymek rośnie z tekstem, a źródła, akcje i dopytania pojawiają się po
     await act(async () => { await vi.advanceTimersByTimeAsync(350); });
     expect(visible.textContent).toBe(full.textContent);
     expect(visible.querySelector('.chat-stream-cursor')).toBeNull();
+    const sourceRow = log.querySelector<HTMLElement>('.src-note li')!;
+    const actions = log.querySelector<HTMLElement>('.chat-acts')!;
+    expect(sourceRow).toHaveClass('panel-field-in');
+    expect(parseInt(actions.style.getPropertyValue('--panel-delay'))).toBeGreaterThan(parseInt(sourceRow.style.getPropertyValue('--panel-delay')));
     expect(within(log).getByRole('list', { name: 'Na podstawie' })).toBeInTheDocument();
     expect(within(log).getByRole('button', { name: 'Otwórz sprawę' })).toBeEnabled();
     expect(screen.getByRole('group', { name: 'Możesz też zapytać' })).toBeInTheDocument();
@@ -352,4 +357,54 @@ test('pasek ważności w karcie zapełnia się w miarę zbliżania terminu: 21 d
   const log = screen.getByRole('log');
   await within(log).findByText(/^Badanie techniczne pojazdu/, undefined, { timeout: 3000 });
   expect(parseFloat(log.querySelector<HTMLElement>('.chat-bar i')!.style.width)).toBeGreaterThan(90);
+});
+
+test('polecenie po ukraińsku zmienia język całego interfejsu', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  await user.type(screen.getByRole('textbox', { name: 'Twoje pytanie' }), 'зміни мені пріложуху по українські{Enter}');
+  expect(await screen.findByText('Мову застосунку змінено на українську.')).toBeVisible();
+  expect(screen.getByRole('textbox', { name: 'Ваше запитання' })).toBeVisible();
+});
+
+test('Marta dopytuje o fakturę i otwiera pismo, którego dotyczyła odpowiedź', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  const field = screen.getByRole('textbox', { name: 'Twoje pytanie' });
+  await user.type(field, 'czego chce urząd?{Enter}');
+  expect(await within(screen.getByRole('log')).findByText(/faktury za docieplenie/)).toBeVisible();
+  await user.type(field, 'której faktury brakuje?{Enter}');
+  expect(await screen.findByText(/W plikach są wszystkie faktury.*Docieplenie dachu/)).toBeVisible();
+  await user.type(field, 'pokaż mi to pismo{Enter}');
+  expect(await screen.findByRole('heading', { name: 'Wezwanie do przedłożenia dokumentów' })).toBeVisible();
+});
+
+test('bez wskazania pisma można wybrać tytuł ze skrzynki Marty', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  await user.type(screen.getByRole('textbox', { name: 'Twoje pytanie' }), 'pokaż mi to pismo{Enter}');
+  await user.click(await screen.findByRole('button', { name: 'Decyzja podatkowa 2026' }));
+  expect(await screen.findByRole('heading', { name: 'Decyzja podatkowa 2026' })).toBeVisible();
+});
+
+test('polecenie włącza kontrast i otwiera mDowód', async () => {
+  const { user, container } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  await user.type(screen.getByRole('textbox', { name: 'Twoje pytanie' }), 'włącz wysoki kontrast i pokaż mój dowód{Enter}');
+  expect(await screen.findByRole('heading', { name: 'mDowód' })).toBeVisible();
+  expect(container.querySelector('[data-contrast="on"]')).toBeInTheDocument();
+});
+
+test('„ty mi zmień” po rozmowie o języku zmienia ukraiński interfejs na polski', async () => {
+  const { user } = renderWithApp(<Shell />, { persona: 'marta', now });
+  await user.click(screen.getByRole('button', { name: 'Asystent' }));
+  act(() => setLangForTest('uk'));
+  const field = screen.getByRole('textbox', { name: 'Ваше запитання' });
+  await user.type(field, 'po polsku teraz gadaj jestesmy w polsce{Enter}');
+  await screen.findByRole('button', { name: 'Скопіювати відповідь' });
+  await user.type(field, 'a apka dalej po ukrainsku{Enter}');
+  expect(await screen.findByText('Przełączyć też aplikację na polski?')).toBeVisible();
+  await user.type(field, 'ty mi zmien{Enter}');
+  expect(await screen.findByRole('textbox', { name: 'Twoje pytanie' })).toBeVisible();
+  expect(screen.getByText('Język aplikacji ustawiony na polski.')).toBeVisible();
 });

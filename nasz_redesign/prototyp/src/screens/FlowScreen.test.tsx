@@ -155,7 +155,7 @@ test('„Zmień” ze sprawdzenia, potem „Wstecz”: wraca do sprawdzenia, nie
 test('zaświadczenie z KRK: ekran powitalny z cenami, potem pytania; papierowe kosztuje 30 zł', async () => {
   const { user } = renderWithApp(<FlowScreen caseId="zuzanna-krk" />, { persona: 'zuzanna', now });
   expect(screen.getByRole('heading', { level: 1, name: /Witaj, Zuzanno/ })).toBeInTheDocument();
-  expect(screen.getByText('elektroniczne, PDF w aplikacji i na e-mail').nextSibling).toHaveTextContent('20 zł');
+  expect(screen.getByText('elektroniczne, PDF w aplikacji').nextSibling).toHaveTextContent('20 zł');
   expect(screen.getByText('papierowe, w sądzie albo pocztą').nextSibling).toHaveTextContent('30 zł');
   await user.click(screen.getByRole('button', { name: 'Rozpocznij' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Czy Twoje dane się zgadzają?' })).toBeInTheDocument();

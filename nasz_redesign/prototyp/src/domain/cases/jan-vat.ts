@@ -81,7 +81,7 @@ export const janVat: CaseDef = {
       dependsOn: 'kwota',
       draft: (a) =>
         answerOf(a, 'kwota', 'choice')?.optionId === 'kwota-1230'
-          ? 'Wyjaśniam, że kwota faktury FV 114/2026 w moich dokumentach to 1 230,00 zł. Załączam fakturę i potwierdzenie przelewu.'
+          ? 'Wyjaśniam, że kwota faktury FV 114/2026 w moich dokumentach to 1 230,00 zł.'
           : 'Wyjaśniam, że prawidłowa kwota faktury FV 114/2026 to 1 320,00 zł. W pliku JPK_V7M za {M-3} wpisałem kwotę omyłkowo. Złożę korektę pliku.',
       maxLength: 600,
       keep: 'Zostaw tę treść',

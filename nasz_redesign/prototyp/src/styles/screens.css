@@ -252,7 +252,7 @@
 .lt.unread .lt-top small::before{width:8px;margin-right:7px;opacity:1;transform:none}
 @media (prefers-reduced-motion: reduce){ .lt .lt-top small::before{transition:none} }
 .lt:not(.unread) b{font-weight:500}
-/* Termin pod pismem do odpowiedzi: ta sama linijka co na karcie sprawy na Dziś, mniejsza. */
+/* Termin pod pismem do odpowiedzi: ta sama linijka co na karcie sprawy na ekranie „Dziś”, mniejsza. */
 .lt-due{margin:0 16px;padding:11px 0 13px;border-top:1px solid var(--n-line)}
 .lt-due b{font-size:var(--fs-12)}
 .lt-due small{font-size:var(--fs-11)}
@@ -420,12 +420,14 @@
 .chat-plate{flex:none;white-space:nowrap;padding:1px 6px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--n-ctl);font-size:var(--fs-11);font-weight:650;letter-spacing:.04em;color:var(--n-ink)}
 .chat-av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;box-shadow:none}
 .chat-msg.bot:has(.chat-stream-part){animation:none}
-.chat-msg.bot:has(.chat-stream-part)>:is(.src-note,.chat-acts){animation:fade-in var(--dur-fast) var(--ease-out)}
+.chat-msg.bot:has(.chat-stream-part)>:is(.src-note,.chat-acts):not(.panel-field-in){animation:fade-in var(--dur-fast) var(--ease-out)}
 .chat-text{display:flex;flex-direction:column;gap:8px}
-.chat-text ul{display:flex;flex-direction:column;gap:6px}
+.chat-text :is(ul,ol){display:flex;flex-direction:column;gap:6px}
 /* Kropka w swojej kolumnie: druga linia punktu zaczyna się pod tekstem, nie pod kropką. */
-.chat-text li{display:grid;grid-template-columns:14px minmax(0,1fr)}
-.chat-text li::before{content:"•";color:var(--n-mut)}
+.chat-text ul>li{display:grid;grid-template-columns:14px minmax(0,1fr)}
+.chat-text ul>li::before{content:"•";color:var(--n-mut)}
+.chat-text ol{list-style:decimal;padding-inline-start:1.8em}
+.chat-text ol>li{padding-inline-start:2px}
 .chat-text strong{font-weight:650}
 /* Kursor przy dopisującej się odpowiedzi. */
 .chat-stream-cursor{position:relative}
@@ -450,6 +452,15 @@
 .chat-acts{display:flex;flex-direction:column;gap:8px}
 .chat-acts .n-btn{min-height:var(--btn-h-s);font-size:var(--fs-13)}
 .chat-msg.chat-thinking{font-size:var(--fs-12);color:var(--n-mut)}
+.typing-label{display:inline-flex;align-items:baseline;white-space:nowrap}
+.typing-label span{animation:thinking-word 1.8s ease-in-out infinite}
+.typing-label i{font-style:normal;animation:thinking-dot 1.2s ease-in-out infinite}
+.typing-label i:nth-of-type(2){animation-delay:.16s}
+.typing-label i:nth-of-type(3){animation-delay:.32s}
+@keyframes thinking-word{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes thinking-dot{0%,65%,100%{opacity:.2}30%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.typing-label span,.typing-label i{animation:none}}
+
 .chat-more{animation:fade-in var(--dur-in) var(--ease-out)}
 /* Podpowiedzi nad polem: jeden rząd przewijany w bok, od krawędzi do krawędzi. */
 .chat-compose .chat-sugg{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
@@ -513,10 +524,10 @@
 @media (prefers-reduced-motion:no-preference){ .chat-mic.on{animation:mic-pulse 1.6s ease-in-out infinite} }
 @keyframes mic-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--n-pri) 45%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--n-pri) 0%,transparent)}}
 /* Rozmowa głosowa: cały ekran asystenta, kula z buźką na środku, dwa duże przyciski na dole (jak w ChatGPT). */
-.voice{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;padding:24px 24px max(28px,env(safe-area-inset-bottom));
+.voice{position:absolute;inset:var(--phone-status-height,env(safe-area-inset-top,0px)) 0 0;z-index:40;display:flex;flex-direction:column;align-items:center;padding:24px 24px calc(34px + env(safe-area-inset-bottom,0px));
   background:radial-gradient(90% 60% at 50% 38%,color-mix(in srgb,#87213f 14%,var(--n-bg)) 0%,var(--n-bg) 70%);color:var(--n-ink);
   animation:rise var(--dur-in) var(--ease-out)}
-.voice-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;width:100%;max-width:360px;text-align:center}
+.voice-stage{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;width:100%;max-width:360px;text-align:center}
 .voice-orb{width:168px;height:168px;border-radius:50%;display:grid;place-items:center;font-size:84px;margin-bottom:12px;
   transition:transform .4s var(--ease-out),filter .4s var(--ease-out)}
 .voice.thinking .voice-orb{transform:scale(.9)}
@@ -524,12 +535,22 @@
 .voice-status{font-size:var(--fs-15);font-weight:700;letter-spacing:-.01em}
 .voice-text{min-height:4.4em;font-size:var(--fs-13);line-height:1.45;color:var(--n-mut);
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.voice-bar{display:flex;gap:40px}
+.voice-bar{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;max-width:360px}
+.voice-bar .n-btn{padding-inline:10px}
+.voice.with-case{padding:12px 14px calc(28px + env(safe-area-inset-bottom,0px));gap:10px}
+.voice.with-case .voice-stage{flex:none;overflow:visible;gap:10px;margin:4px 0 14px}
+.voice.with-case .voice-orb{width:clamp(68px,10dvh,88px);height:auto;aspect-ratio:1;font-size:clamp(34px,5dvh,44px);margin:0}
+.voice.with-case .voice-text{min-height:0;-webkit-line-clamp:2}
+.voice.speaking .voice-text{display:block;max-height:22dvh;overflow:auto;white-space:pre-line;overscroll-behavior:contain}
+.voice.with-case .voice-text:empty{display:none}
+.voice-case{width:100%;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 3px 8px}
+.voice-case{mask-image:linear-gradient(to bottom,transparent,#000 var(--fade-top,0px),#000 calc(100% - var(--fade-bottom,0px)),transparent)}
+.voice.with-case .voice-btn{width:48px;height:48px}
 .voice-btn{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--n-sf);color:var(--n-ink);
   box-shadow:0 0 0 1px var(--n-line),0 8px 20px -12px rgba(0,0,0,.4);transition:transform var(--dur-press) var(--ease-out)}
 .voice-btn:active{transform:scale(.94)}
 .voice-btn.on{background:var(--n-ink);color:var(--n-bg)}
-.voice-end{background:var(--h-btnfg);color:var(--n-on-pri);box-shadow:none}
+.voice-end{grid-column:3;background:var(--h-btnfg);color:var(--n-on-pri);box-shadow:none}
 /* Ruch tylko w odpowiedzi na to, co się dzieje (słucha, mówi) i tylko póki trwa ta faza. */
 @media (prefers-reduced-motion:no-preference){
   .voice.listening:not(.muted) .voice-orb{animation:v-breathe 2.4s ease-in-out infinite}
@@ -550,6 +571,9 @@
 .chat-field textarea::placeholder{color:var(--n-ph)}
 .chat-send{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--h-btnfg);color:var(--n-on-pri);font-size:20px}
 .chat-send:disabled{background:var(--n-off)}
+@media (prefers-reduced-motion:no-preference){
+  .chat-send .ic .w{animation-iteration-count:infinite}
+}
 .app[data-theme="dark"][data-contrast="off"] .chat-tips{background:#502438;color:var(--h-sub)}
 .app[data-theme="dark"][data-contrast="off"] .chat-send:enabled{background:#87213f}
 .chat-foot{margin:0 32px 12px;font-size:var(--fs-10);line-height:1.3;color:var(--n-mut);text-align:center;text-wrap:balance}
@@ -558,7 +582,7 @@
 .side-panel{--ts:1;font-family:var(--font);color:var(--n-ink);font-size:var(--fs-13);line-height:1.38;background:var(--n-sf);
   border-radius:28px;box-shadow:0 0 0 1px rgba(21,23,60,.05),0 30px 60px -40px rgba(8,16,36,.45)}
 .demo-body{display:flex;flex-direction:column;min-width:0}
-.side-panel .demo-body{flex:1}
+.side-panel .demo-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin}
 .demo-screen .demo-body{padding:2px 16px 24px;gap:24px}
 .demo-screen :is(.demo-label,.demo-foot){margin-inline:4px}
 .demo-screen .demo-hints{margin-left:4px}
@@ -568,7 +592,7 @@
 .demo-label{margin-bottom:8px;font-size:var(--fs-12);font-weight:650;color:var(--n-mut)}
 .demo-people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .demo-content,.demo-col{display:grid;gap:20px;align-content:start;min-width:0}
-.side-panel .demo-content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:16px 24px}
+.side-panel .demo-content{flex:1 0 auto;padding:16px 24px}
 @container (min-width:560px){
   .side-panel .demo-content{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
   .side-panel .demo-people .demo-person{flex-direction:row;justify-content:center;gap:8px;min-height:56px}
@@ -607,6 +631,14 @@
 .demo-links .n-link{min-height:44px;font-size:var(--fs-12)}
 
 /* ——— Agent w rozmowie: dymek kroku i karta zgody ——— */
+@media (prefers-reduced-motion:no-preference){
+  .panel-field-in{animation:panel-field-in 220ms var(--ease-out) var(--panel-delay) backwards}
+}
+@keyframes panel-field-in{
+  from{visibility:hidden;opacity:0;transform:translateY(5px)}
+  to{visibility:visible;opacity:1;transform:translateY(0)}
+}
+.voice-result + div:not(:empty){margin-top:16px}
 .chat-guide{gap:12px}
 .chat-q{font-weight:600}
 /* Krok sprawy osadzony w dymku: bez marginesów ekranu i „rozpychacza”, przyciski pod treścią. */
@@ -758,3 +790,11 @@
 .n-anim .n-tl li:is(.done:last-child,.done:has(+ .now),.now) .n-dot{animation:stage-pop 440ms var(--ease-std) 260ms both}
 .n-anim .n-tl li.now .n-dot{animation-delay:380ms}
 @media (prefers-reduced-motion:reduce){.n-anim *{animation:none!important}}
+
+.demo-api {font-size:14px;line-height:1.45;color:var(--n-ink);padding-block:8px}
+.demo-api summary {cursor:pointer;font-weight:650}
+.demo-api form,.demo-api label {display:grid;gap:5px}
+.demo-api form {margin-top:14px;gap:8px}
+.demo-api input,.demo-api button {font:inherit;padding:8px 10px;border:1px solid var(--n-line);border-radius:8px;color:inherit;background:var(--n-sf);min-width:0}
+.demo-api button {justify-self:start;cursor:pointer;font-weight:600}
+.demo-api span {overflow-wrap:anywhere}

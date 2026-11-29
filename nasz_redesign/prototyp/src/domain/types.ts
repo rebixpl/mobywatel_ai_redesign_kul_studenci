@@ -13,7 +13,7 @@ export type Tint = 'violet' | 'blue' | 'green' | 'red' | 'amber' | 'teal';
 /** `icon`: rodzaj źródła (rejestr `db`, dokument `cards`, pismo `mail`, wysłany wniosek `send`); domyślnie plik `doc`. */
 /** Dokąd prowadzi kliknięcie źródła: dokument z portfela, pismo ze Skrzynki albo wysłany wniosek. */
 export type SourceLink = { document: string } | { letter: string } | { sent: string };
-/** `short`: nazwa na kafelku karty sprawy na Dziś („Pismo”, „JPK za {M-3}”). */
+/** `short`: nazwa na kafelku karty sprawy na ekranie „Dziś” („Pismo”, „JPK za {M-3}”). */
 export interface Source { label: string; short?: string; detail?: string; icon?: IconName; link?: SourceLink }
 /** Wniosek wysłany wcześniej (przykładowy): pokazuje, co poszło i dokąd. */
 export interface SentDoc { id: string; title: string; to: string; sentDaysAgo: number; reference: string; status: string; fields: Field[] }

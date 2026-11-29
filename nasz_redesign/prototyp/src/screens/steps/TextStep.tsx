@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { Answer, TextStep as Def } from '../../domain/types';
+import { replyText } from '../../domain/cases/helpers';
 import { fillTemplate } from '../../lib/template';
 import { useApp } from '../../state/AppProvider';
 import { useT } from '../../i18n/useT';
@@ -16,7 +17,7 @@ export function TextStep({ def, answer, answers, onAnswer }: StepProps<Def>) {
   const template = def.draft(answers);
   const draft = fillTemplate(template, now);
   const own = answer?.kind === 'text' && answer.edited ? answer.value : null;
-  const shown = own ?? draft;
+  const shown = replyText(def, answers, now, answer);
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(shown);
   const typed = (): Answer => (value.trim() === draft.trim()

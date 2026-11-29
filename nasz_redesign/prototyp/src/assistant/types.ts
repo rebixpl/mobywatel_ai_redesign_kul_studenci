@@ -1,8 +1,10 @@
-import type { CaseState, Persona, Source, Tone } from '../domain/types';
+import type { Answer, CaseState, Persona, Source, Tone } from '../domain/types';
 import type { AssistantContext, ChatMessage, Tab } from '../state/types';
 import type { Lang } from '../i18n';
 
 export type AssistantAction =
+  | { kind: 'setLanguage'; lang: Lang; label: string }
+  | { kind: 'openLetter'; letterId: string; label: string }
   | { kind: 'openCase'; caseId: string; label: string }
   | { kind: 'openDocument'; documentId: string; label: string; discounts?: true }
   | { kind: 'openService'; serviceId: string; label: string }
@@ -18,7 +20,7 @@ export type AssistantAction =
  */
 export type AgentRef =
   | { kind: 'intro'; caseId: string }
-  | { kind: 'step'; caseId: string; stepId: string }
+  | { kind: 'step'; caseId: string; stepId: string; afterConfirm?: string }
   | { kind: 'consent'; caseId: string }
   | { kind: 'answer'; caseId: string; stepId: string }
   | { kind: 'paused'; caseId: string }
@@ -35,6 +37,7 @@ export type AnswerStat =
 export interface StatRow { title: string; detail?: string; note?: string; value: string; days?: number; due?: string; tone?: Tone }
 
 export interface AssistantInput {
+  pendingDraft?: Extract<Answer, { kind: 'text' }>;
   persona: Persona; caseStates: Record<string, CaseState>;
   context?: AssistantContext; history: ChatMessage[]; text: string; now: Date;
   /** Pozycje z Dziś zapłacone przez asystenta. */
@@ -45,6 +48,9 @@ export interface AssistantInput {
   extracts?: Record<string, string>;
 }
 export interface AssistantReply {
+  casePreview?: true;
+  guideLabel?: { stepId: string; label: string };
+  emergency?: true;
   text: string; sources: Source[]; actions: AssistantAction[]; mode: 'scripted' | 'model';
   agent?: AgentRef;
   stat?: AnswerStat;

@@ -1,8 +1,8 @@
 {
-  "name": "sprawy-na-dzis",
+  "name": "mobywatel",
   "private": true,
   "version": "1.0.0",
-  "description": "Klikalny prototyp „Sprawy na dziś\" – koncepcja konkursowa zespołu studentów KUL (mObywatel Challenge).",
+  "description": "Klikalny prototyp mObywatel – koncepcja konkursowa zespołu studentów KUL (mObywatel Challenge).",
   "type": "module",
   "repository": {
     "type": "git",
@@ -15,6 +15,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "n2words": "6.3.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

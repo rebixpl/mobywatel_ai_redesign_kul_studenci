@@ -15,8 +15,8 @@ export function ConfirmStep({ def, onAnswer }: StepProps<Def>) {
   return (
     <>
       <StepBody>
-        <Group className="facts" lang="pl">
-          {def.facts.map((f) => <InfoRow key={f.label} label={f.label} value={keepHyphen(fillTemplate(f.value, now))} />)}
+        <Group className="facts" lang={t.lang}>
+          {def.facts.map((f) => <InfoRow key={f.label} label={t(f.label)} value={keepHyphen(fillTemplate(t(f.value), now, t.lang))} />)}
         </Group>
       </StepBody>
       <StepFooter>

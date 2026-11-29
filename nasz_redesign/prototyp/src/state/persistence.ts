@@ -7,7 +7,8 @@ import type { Answers, CaseDef, CaseState, CaseStatus, LogEntry, PersonaId, Step
 import { DEFAULT_SETTINGS, defaultNav, initialPersonaState } from './appReducer';
 import type { AppState, ChatMessage, DocLayout, PersonaState, Theme } from './types';
 
-export const STORAGE_KEY = 'sprawy-na-dzis:v1';
+export const STORAGE_KEY = 'mobywatel:v1';
+export const LEGACY_KEY = 'sprawy-na-dzis:v1';
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isPersonaId = (v: unknown): v is PersonaId => typeof v === 'string' && (PERSONA_ORDER as string[]).includes(v);
@@ -122,7 +123,7 @@ function readPersona(id: PersonaId, raw: unknown): PersonaState | null {
 export function loadState(storage: Storage | null): AppState | null {
   if (!storage) return null;
   try {
-    const raw = storage.getItem(STORAGE_KEY);
+    const raw = storage.getItem(STORAGE_KEY) ?? storage.getItem(LEGACY_KEY);
     if (!raw) return null;
     const data: unknown = JSON.parse(raw);
     if (!isObject(data) || data.version !== 1 || !isPersonaId(data.personaId) || !isObject(data.byPersona)) return null;
@@ -151,6 +152,7 @@ export function saveState(storage: Storage | null, state: AppState): void {
   try {
     const { nav: _nav, ...rest } = state;
     storage.setItem(STORAGE_KEY, JSON.stringify(rest));
+    storage.removeItem(LEGACY_KEY);
   } catch {
     /* brak miejsca albo blokada: aplikacja działa dalej w pamięci */
   }

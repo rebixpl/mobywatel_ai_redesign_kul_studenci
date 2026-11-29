@@ -23,7 +23,7 @@ export function UploadStep({ def, answer, onAnswer }: StepProps<Def>) {
   return (
     <>
       <StepBody>
-        <p className="step-desc" lang="pl">{def.description}</p>
+        <p className="step-desc" lang={t.lang}>{t(def.description)}</p>
         {file ? (
           <Group>
             <div className="n-r upload-row">

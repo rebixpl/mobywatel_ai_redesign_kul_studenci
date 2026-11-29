@@ -36,7 +36,7 @@ export function activeGuideId(chat: ChatMessage[], caseId: string): string | und
 export function guideIntro(def: CaseDef, state: CaseState, persona: Persona, now: Date, lang: Lang): string {
   const tr = (key: string) => translate(lang, key);
   const have = reviewRows(def, state, persona, now, lang).filter((r) => !r.editStepId).map((r) => `✓ ${r.label}: ${r.value} (${r.source})`);
-  const need = def.steps.filter((s) => !state.answers[s.id]).map((s) => `○ ${fillTemplate(s.question, now)}`);
+  const need = def.steps.filter((s) => !state.answers[s.id]).map((s) => `○ ${fillTemplate(tr(s.question), now, lang)}`);
   return [
     tr('Przygotuję to za Ciebie. Na końcu wszystko sprawdzisz i zatwierdzisz.'),
     ...(have.length ? [tr('Mam już:'), ...have] : []),
@@ -66,22 +66,23 @@ export function nextGuideMessage(def: CaseDef, state: CaseState, chat: ChatMessa
   if (exited) {
     const step = def.steps.find((s) => s.id === state.exitStepId);
     if (guide?.kind === 'exit' || step?.kind !== 'confirm') return null;
-    return { id: `guide:${def.id}:exit:${chat.length}`, text: step.exit.title, agent: { kind: 'exit', caseId: def.id, stepId: step.id } };
+    return { id: `guide:${def.id}:exit:${chat.length}`, text: translate(lang, step.exit.title), agent: { kind: 'exit', caseId: def.id, stepId: step.id } };
   }
 
   const review = isReview(def, state) || state.status !== 'draft';
   const step = def.steps[state.stepIndex];
   const target: AgentRef = review || !step
     ? { kind: 'consent', caseId: def.id }
-    : { kind: 'step', caseId: def.id, stepId: step.id };
+    : { kind: 'step', caseId: def.id, stepId: step.id,
+      ...(guide?.kind === 'step' && guide.stepId === step.id && guide.afterConfirm ? { afterConfirm: guide.afterConfirm } : {}) };
 
   // Odłożone: czeka na człowieka, chyba że kliknął „Wracam do pytania” (odpowiedź przyciskiem pod wiadomością o szkicu).
   if (guide?.kind === 'paused' && !humanSince && !chat.slice(guideAt + 1).some(isGuideAnswer)) return null;
   const same = guide?.kind === target.kind && (target.kind !== 'step' || (guide.kind === 'step' && guide.stepId === target.stepId));
-  if (same && !humanSince) return null;
+  if (same && (!humanSince || last?.casePreview)) return null;
 
   const text = target.kind === 'step'
-    ? fillTemplate(step!.question, now)
+    ? fillTemplate(translate(lang, step!.question), now, lang)
     : translate(lang, 'Gotowe do wysłania: {title}', { title: fillTemplate(translate(lang, def.title), now, lang) });
   const key = target.kind === 'step' ? target.stepId : 'consent';
   return { id: `guide:${def.id}:${key}:${chat.length}`, text, agent: target };

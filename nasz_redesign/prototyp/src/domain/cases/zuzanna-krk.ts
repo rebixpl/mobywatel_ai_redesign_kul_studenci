@@ -4,7 +4,7 @@ import { answerOf, fullName, optionTitle } from './helpers';
 
 /**
  * Zaświadczenie z Krajowego Rejestru Karnego. Dziś: e-KRK z profilem zaufanym, 20 zł, plik XML (gov.pl, sprawdzone 26.11.2026).
- * Wzór z Diia (витяг про несудимість): dane z rejestrów, automatyczne sprawdzenie w kilka minut, wynik w aplikacji z kodem QR i na e-mail.
+ * Wzór z Diia (витяг про несудимість): dane z rejestrów, automatyczne sprawdzenie w kilka minut, wynik w aplikacji z kodem QR.
  */
 // Cele jak w formularzu KRK („cel uzyskania informacji”) i w liście celów Diia (мета запиту).
 const cel: ChoiceStep = {
@@ -36,7 +36,7 @@ const forma: ChoiceStep = {
   question: 'W jakiej formie chcesz zaświadczenie?',
   why: 'Elektroniczne ma podpis elektroniczny i taką samą moc jak papierowe. Papierowe odbierzesz w sądzie albo przyjdzie pocztą.',
   options: [
-    { id: 'elektroniczne', title: 'Elektroniczne', meta: 'PDF w aplikacji i na e-mail · 20 zł' },
+    { id: 'elektroniczne', title: 'Elektroniczne', meta: 'PDF w aplikacji · 20 zł' },
     { id: 'sad', title: 'Papierowe, odbiór w sądzie', meta: 'Punkt informacyjny KRK w Sądzie Okręgowym w Poznaniu · 30 zł' },
     { id: 'poczta', title: 'Papierowe, pocztą', meta: 'List polecony na Twój adres · 30 zł' },
   ],
@@ -67,7 +67,7 @@ export const zuzannaKrk: CaseDef = {
   authority: 'Krajowy Rejestr Karny',
   title: 'Przedszkole prosi o zaświadczenie o niekaralności',
   summary:
-    'Przed pierwszym dniem pracy {D+7} przedszkole potrzebuje zaświadczenia z Krajowego Rejestru Karnego. Wniosek złożysz tutaj, bez wizyty w sądzie. Elektroniczne kosztuje 20 zł i trafi do aplikacji jako PDF i na e-mail, zwykle tego samego dnia.',
+    'Przed pierwszym dniem pracy {D+7} przedszkole potrzebuje zaświadczenia z Krajowego Rejestru Karnego. Wniosek złożysz tutaj, bez wizyty w sądzie. Elektroniczne kosztuje 20 zł i trafi do aplikacji jako PDF, zwykle tego samego dnia.',
   sourceLinkLabel: 'Pokaż pismo',
   letterId: 'zuzanna-przedszkole',
   deadlineInDays: 7,
@@ -113,8 +113,8 @@ export const zuzannaKrk: CaseDef = {
     { label: 'Nazwisko rodowe i imiona rodziców', source: () => 'z rejestru PESEL', value: () => 'Wójcik; Paweł, Beata' },
     { label: 'Cel', source: () => 'Twój wybór', value: (a) => optionTitle(cel, a), editStepId: 'cel' },
     { label: 'Forma', source: () => 'Twój wybór', value: (a) => optionTitle(forma, a), editStepId: 'forma' },
-    { label: 'Gdzie trafi zaświadczenie', source: () => 'z Twoich danych kontaktowych',
-      value: (a, p) => (electronic(a) ? `PDF w mObywatelu i ${p.contact.email}` : answerOf(a, 'forma', 'choice')?.optionId === 'sad' ? 'Sąd Okręgowy w Poznaniu, punkt informacyjny KRK' : p.address), editStepId: 'forma' },
+    { label: 'Gdzie trafi zaświadczenie', source: () => 'Twój wybór',
+      value: (a, p) => (electronic(a) ? 'PDF w mObywatelu' : answerOf(a, 'forma', 'choice')?.optionId === 'sad' ? 'Sąd Okręgowy w Poznaniu, punkt informacyjny KRK' : p.address), editStepId: 'forma' },
     { label: 'Opłata', source: () => 'z cennika KRK', value: fee, editStepId: 'forma' },
     { label: 'Sposób płatności', source: () => 'Twój wybór', value: (a) => optionTitle(platnosc, a), editStepId: 'platnosc' },
   ],
@@ -128,7 +128,7 @@ export const zuzannaKrk: CaseDef = {
   afterNote: 'Teraz nie musisz nic robić. Zwykle zaświadczenie jest gotowe tego samego dnia. Damy znać, gdy będzie.',
   deliveredLabel: 'Zaświadczenie gotowe',
   deliveredNote: (a) => (electronic(a)
-    ? 'Zaświadczenie w PDF jest tutaj i na Twoim e-mailu. Prześlij je przedszkolu.'
+    ? 'Zaświadczenie w PDF jest tutaj. Prześlij je przedszkolu.'
     : answerOf(a, 'forma', 'choice')?.optionId === 'sad'
       ? 'Zaświadczenie czeka w punkcie informacyjnym KRK w Sądzie Okręgowym w Poznaniu. Weź dowód osobisty.'
       : 'Zaświadczenie wysłaliśmy listem poleconym na Twój adres.'),
@@ -146,7 +146,7 @@ export const zuzannaKrk: CaseDef = {
     ],
     time: 'Zwykle zaświadczenie jest gotowe tego samego dnia. Czasem dane wymagają dodatkowego sprawdzenia i trzeba poczekać dłużej.',
     prices: [
-      { label: 'elektroniczne, PDF w aplikacji i na e-mail', value: '20 zł' },
+      { label: 'elektroniczne, PDF w aplikacji', value: '20 zł' },
       { label: 'papierowe, w sądzie albo pocztą', value: '30 zł' },
     ],
   },

@@ -18,6 +18,26 @@ export function hasKeyword(text: string, keyword: string): boolean {
   return new RegExp(`(^|[^a-z0-9])${keyword}($|[^a-z0-9])`).test(text);
 }
 
+/** Cała wiadomość jest powitaniem; „hej, zapłać mandat” ma własną intencję. */
+export function isGreeting(text: string): boolean {
+  const words = normalize(text).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return /^(?:siema|siemka|siemanko|czesc|hej(?:ka)?|witam|dzien dobry|dobry wieczor|hi|hey|hello|good morning|привіт|вітаю|добрий день)$/.test(words);
+}
+
+export function asksIdentity(text: string): boolean {
+  return /(?:kim jestes|jakim (?:modelem|asystentem) jestes|z jakiego modelu (?:korzystasz|uzywasz)|jakiego modelu uzywasz|who are you|what model are you|which model do you use|хто ти|яка ти модель|яку модель ти використовуєш)/u.test(normalize(text));
+}
+
+export function asksCapabilities(text: string): boolean {
+  const words = normalize(text).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return /^(?:(?:hej|siema|a|ok) )?(?:co (?:ty )?(?:mozesz|potrafisz|umiesz)(?: (?:dla mnie )?(?:z\p{L}{3,7}|robic))(?: dla mnie)?|co (?:ty )?(?:mozesz|potrafisz|umiesz)|(?:jak|w czym) mozesz (?:mi )?pomoc|(?:jakie (?:sa|masz) )?(?:twoje )?(?:funkcje|mozliwosci)|what can you do(?: for me)?|how can you help(?: me)?|що ти (?:вмієш|можеш)(?: зробити)?|чим (?:ти )?можеш (?:мені )?допомогти)$/u.test(words);
+}
+
+export function wantsBulletList(text: string): boolean {
+  const words = normalize(text);
+  return /\bw (?:punktach|podpunktach)\b/.test(words) && !/\bkarn/.test(words);
+}
+
 const any = (text: string, keywords: string[]) => keywords.some((k) => hasKeyword(text, k));
 
 /** Składki ZUS z „Dziś" (ma je tylko Jan). */
@@ -85,7 +105,7 @@ const RULES: Rule[] = [
     && ['mdowod', 'prawo-jazdy', 'legitymacja'].includes(docKindOf(t, i) ?? '') },
   { id: 'sell', test: (t) => any(t, ['sprzeda', 'zbyci']) },
   { id: 'crash', test: (t) => any(t, ['stluczk', 'stluczc', 'kolizj']) },
-  { id: 'points', test: (t) => any(t, ['punkt']) },
+  { id: 'points', test: (t) => !wantsBulletList(t) && any(t, ['punkt']) },
   { id: 'oc', test: (t) => any(t, ['oc', 'ubezpiecz']) },
   { id: 'inspection', test: (t) => any(t, ['badanie', 'przeglad']) },
   { id: 'id-valid', test: (t) => any(t, ['dowod']) && any(t, ['wazn', 'kiedy']) },
@@ -99,16 +119,36 @@ const RULES: Rule[] = [
   { id: 'zus-pay', test: (t) => any(t, ['zaplac', 'oplac']) && any(t, ['zus', 'skladk']) && !any(t, ['ile', 'kiedy', 'jak']) },
   { id: 'zus', test: (t, i) => any(t, ['zus', 'skladk']) && zusItem(i.persona) !== undefined },
   { id: 'sms', test: (t) => any(t, ['sms', 'oszust', 'dziwn']) },
-  { id: 'hello', test: (t) => any(t, ['czesc', 'dzien dobry', 'pomoz', 'w czym']) },
+  { id: 'hello', test: (t) => asksCapabilities(t) || any(t, ['czesc', 'dzien dobry', 'pomoz', 'w czym']) },
 ];
 
 /**
  * Sprawa osoby, o której załatwienie prosi tekst (po `normalize`): fraza sprawy albo „załatw” w kontekście sprawy.
  * Wysłana też pasuje: odpowiedź mówi wtedy, co dalej.
  */
+export function asksToGuide(text: string) {
+  const q = normalize(text).replace(/[.,!?]+/gu, ' ').trim().replace(/\s+/gu, ' ');
+  if (/\b(?:nie|jak|dlaczego|why|how do i|don t|do not)\b|не хочу/u.test(q)) return false;
+  const request = q.replace(/^(?:(?:no|dobra|ok|teraz|to|prosze|please|chce|zebys|czy mozesz|mozesz) )+/u, '');
+  const guide = /^(?:dokoncz(?:yc)?|zalatw(?:ic)?|zacznij|rozpocznij|wznow|kontynuuj|zrobmy|pomoz mi (?:z|wypelnic|dokonczyc|zalatwic|zlozyc)|poprowadz mnie|przeprowadz mnie|przejdzmy|start|resume|finish|help me with|walk me through|розпочни|продовж|допоможи завершити) /u;
+  const subject = /\b(?:spraw(?:a|e|ie|y)|wnios(?:ek|kiem|ku)|scenariusz|case|application)\b|справу/u;
+  return guide.test(request) && subject.test(request);
+}
+
+/** Prośba o wymianę dowodu, także w formie pytania „czy możesz mi przedłużyć dowód?”. */
+export function requestsIdRenewal(text: string) {
+  const q = normalize(text);
+  if (/\b(?:nie|jak|kiedy|gdzie|ile|dlaczego|czy moge|czy trzeba)\b/u.test(q)) return false;
+  return /\b(?:dowod|dowodu)\b/u.test(q)
+    && /\b(?:przedluz(?:yc|enie|enia)?|odnow(?:ic|ienie|ienia|ieniu)?|wymien(?:ic)?|wyrob(?:ic)?)\b/u.test(q)
+    && !/\b(?:rejestracyjn|pojazd)/u.test(q);
+}
+
 export function startCase(text: string, input: Pick<AssistantInput, 'persona' | 'context'>): string | undefined {
   const own = Object.values(CASES).filter((d) => d.personaId === input.persona.id);
   const fromContext = own.find((d) => d.id === input.context?.caseId);
+  if (input.persona.heroCaseId === 'ewa-dowod' && requestsIdRenewal(text)) return input.persona.heroCaseId;
+  if (asksToGuide(text)) return fromContext?.id ?? input.persona.heroCaseId;
   if (fromContext && text.includes('zalatw')) return fromContext.id;
   return own.find((d) => d.intents.some((k) => text.includes(k)))?.id;
 }

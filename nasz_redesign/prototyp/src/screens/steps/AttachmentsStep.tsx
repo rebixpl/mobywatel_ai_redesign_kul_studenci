@@ -14,26 +14,26 @@ import { Group } from '../../ui/Group';
 export function AttachmentsStep({ def, answer, onAnswer }: StepProps<Def>) {
   const { now } = useApp();
   const tr = useT();
-  const t = (s: string) => fillTemplate(s, now);
+  const t = (s: string) => fillTemplate(tr(s), now, tr.lang);
   const all = def.items.map((i) => i.id);
   const [selected, setSelected] = useState<string[]>(answer?.kind === 'attachments' ? answer.selected : all);
   const [preview, setPreview] = useState(false);
   // Przy pytaniu z decyzją odpowiedź daje tylko przycisk, więc nie ma czego zapisywać.
   usePendingAnswer(def.decision ? null : { kind: 'attachments', selected: all.filter((id) => selected.includes(id)) });
   const meta = (m: string, amount?: number, flag?: string) =>
-    [t(m), amount !== undefined ? formatPLN(amount) : null, flag].filter(Boolean).join(', ');
+    [t(m), amount !== undefined ? formatPLN(amount) : null, flag && tr(flag)].filter(Boolean).join(', ');
 
   if (def.decision) {
     const flagged = def.items.find((i) => i.id === def.decision!.itemId);
     return (
       <>
         <StepBody>
-          <Group lang="pl">
+          <Group lang={tr.lang}>
             {def.items.map((i) => (
               <div key={i.id} className={`n-r${i.flag ? ' ask' : ''}`}>
                 <span className="n-box" aria-hidden="true">{i.flag ? null : <Icon name="check" />}</span>
                 <span className="tx">
-                  <b>{i.title}</b>
+                  <b>{tr(i.title)}</b>
                   <small>{meta(i.meta, i.amount, i.flag)}</small>
                   <span className="sr-only" lang={tr.lang}>{tr(i.flag ? ', czeka na Twoją decyzję' : ', dołączona')}</span>
                 </span>
@@ -70,12 +70,12 @@ export function AttachmentsStep({ def, answer, onAnswer }: StepProps<Def>) {
   return (
     <>
       <StepBody>
-        <Group lang="pl">
+        <Group lang={tr.lang}>
           {def.items.map((i) => (
             <label key={i.id} className="n-r check-row">
               <input type="checkbox" checked={selected.includes(i.id)} onChange={() => toggle(i.id)} />
               <span className="n-box" aria-hidden="true">{selected.includes(i.id) ? <Icon name="check" /> : null}</span>
-              <span className="tx"><b>{i.title}</b><small>{meta(i.meta, i.amount)}</small></span>
+              <span className="tx"><b>{tr(i.title)}</b><small>{meta(i.meta, i.amount)}</small></span>
             </label>
           ))}
         </Group>

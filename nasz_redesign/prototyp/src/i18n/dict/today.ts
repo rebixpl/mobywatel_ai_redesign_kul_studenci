@@ -8,7 +8,7 @@ const uk: Record<string, string> = {
   'Pliki': 'Файли',
   'Firma': 'Фірма',
   'Faktury': 'Рахунки',
-  // Karta sprawy na Dziś: co asystent już ma (kafelki), ile zostało pytań, etapy po wysłaniu.
+  // Karta sprawy na ekranie „Dziś”: co asystent już ma (kafelki), ile zostało pytań, etapy po wysłaniu.
   'Asystent ma już': 'Асистент уже має',
   'ok. {n} min': 'бл. {n} хв',
   'Etapy sprawy': 'Етапи справи',
@@ -138,7 +138,7 @@ const uk: Record<string, string> = {
   'Dokumenty przed rozpoczęciem pracy': 'Документи перед початком роботи',
   'Zaświadczenie o niekaralności jest gotowe': 'Довідка про несудимість готова',
   // Zaświadczenie z KRK, profil kandydata na kierowcę, kasa samoobsługowa
-  'Przed pierwszym dniem pracy {D+7} przedszkole potrzebuje zaświadczenia z Krajowego Rejestru Karnego. Wniosek złożysz tutaj, bez wizyty w sądzie. Elektroniczne kosztuje 20 zł i trafi do aplikacji jako PDF i na e-mail, zwykle tego samego dnia.': 'Перед першим робочим днем {D+7} дитсадку потрібна довідка з Національного реєстру судимостей. Заяву подасте тут, без візиту до суду. Електронна коштує 20 zł і надійде в застосунок як PDF і на е-пошту, зазвичай того ж дня.',
+  'Przed pierwszym dniem pracy {D+7} przedszkole potrzebuje zaświadczenia z Krajowego Rejestru Karnego. Wniosek złożysz tutaj, bez wizyty w sądzie. Elektroniczne kosztuje 20 zł i trafi do aplikacji jako PDF, zwykle tego samego dnia.': 'Перед першим робочим днем {D+7} дитсадку потрібна довідка з Національного реєстру судимостей. Заяву подасте тут, без візиту до суду. Електронна коштує 20 zł і надійде в застосунок як PDF, зазвичай того ж дня.',
   'Potrzebuję zaświadczenia o niekaralności': 'Мені потрібна довідка про несудимість',
   'Czy muszę iść do sądu po zaświadczenie?': 'Чи треба йти до суду по довідку?',
   'Ile kosztuje zaświadczenie o niekaralności?': 'Скільки коштує довідка про несудимість?',
@@ -157,7 +157,7 @@ const en: Record<string, string> = {
   'Pliki': 'Files',
   'Firma': 'Company',
   'Faktury': 'Invoices',
-  // Karta sprawy na Dziś: co asystent już ma (kafelki), ile zostało pytań, etapy po wysłaniu.
+  // Karta sprawy na ekranie „Dziś”: co asystent już ma (kafelki), ile zostało pytań, etapy po wysłaniu.
   'Asystent ma już': 'The assistant already has',
   'ok. {n} min': 'about {n} min',
   'Etapy sprawy': 'Case stages',
@@ -287,7 +287,7 @@ const en: Record<string, string> = {
   'Dokumenty przed rozpoczęciem pracy': 'Documents before you start work',
   'Zaświadczenie o niekaralności jest gotowe': 'The criminal record certificate is ready',
   // Zaświadczenie z KRK, profil kandydata na kierowcę, kasa samoobsługowa
-  'Przed pierwszym dniem pracy {D+7} przedszkole potrzebuje zaświadczenia z Krajowego Rejestru Karnego. Wniosek złożysz tutaj, bez wizyty w sądzie. Elektroniczne kosztuje 20 zł i trafi do aplikacji jako PDF i na e-mail, zwykle tego samego dnia.': 'Before your first day at work on {D+7} the kindergarten needs a certificate from the National Criminal Register. Apply here, without going to court. The electronic one costs 20 zł and arrives in the app as a PDF and by email, usually the same day.',
+  'Przed pierwszym dniem pracy {D+7} przedszkole potrzebuje zaświadczenia z Krajowego Rejestru Karnego. Wniosek złożysz tutaj, bez wizyty w sądzie. Elektroniczne kosztuje 20 zł i trafi do aplikacji jako PDF, zwykle tego samego dnia.': 'Before your first day at work on {D+7} the kindergarten needs a certificate from the National Criminal Register. Apply here, without going to court. The electronic one costs 20 zł and arrives in the app as a PDF, usually the same day.',
   'Potrzebuję zaświadczenia o niekaralności': 'I need a criminal record certificate',
   'Czy muszę iść do sądu po zaświadczenie?': 'Do I have to go to court for the certificate?',
   'Ile kosztuje zaświadczenie o niekaralności?': 'How much is a criminal record certificate?',
