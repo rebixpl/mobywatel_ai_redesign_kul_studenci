@@ -1,6 +1,6 @@
 # Agent AI w prototypie mObywatel: projekt
 
-Branch: `ai-asystent-krystian` (z `ui-skill-rework-krystian`). Prototyp: [prototyp/](prototyp/). Założenia całości: [projekt-prototypu.md](projekt-prototypu.md).
+Prototyp: [prototyp/](prototyp/). Założenia całości: [projekt-prototypu.md](projekt-prototypu.md).
 
 ## Po co
 
@@ -56,7 +56,6 @@ Ustalone na makietach (w kolejności):
 5. **Zakres: głębia i szerokość.** Cztery sprawy w pełni z czatu oraz kilka prostych czynności jednym ruchem.
 6. **Główna droga do sprawy prowadzi przez czat.** Główny przycisk sprawy na ekranie „Dziś”, w piśmie w Skrzynce i na ekranie sprawy to „Załatw z asystentem”. Otwiera asystenta z kontekstem sprawy, a agent od razu zaczyna rozmowę prowadzącą (bez czekania na pytanie). Obok jest mniejszy przycisk „Wypełnię sam”, który prowadzi do obecnych kroków (`flow`). Gdy sprawa jest w toku, przyciski mówią „Dokończ z asystentem” / „Dokończ sam”. Po wysłaniu zostaje obecne zachowanie.
 
-Makiety: `scratchpad/ai-makiety/.../content/` (`znak-ai.html`, `karta-zgody.html`, `ekrany-glowne.html`). To pliki robocze; ten dokument jest wiążący.
 
 ## Jak to działa
 
