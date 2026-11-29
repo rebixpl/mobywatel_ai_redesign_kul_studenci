@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 /**
  * Face ID po przytrzymaniu. Miejsce jak w iPhone'ach z Dynamic Island: wyspa u góry rośnie w czarny kwadrat i na końcu do niej wraca.
  * W środku animacja z wzoru (short „How I recreated Apple's Face ID animation”), cała na zielono: buźka, jej narożniki łączą się w ramkę,
- * ramka staje się pierścieniami, które kręcą się w 3D, potem kółko i ptaszek. Odtworzone w SVG przez Codex; bez bibliotek. Tylko wygląd.
+ * ramka staje się pierścieniami, które kręcą się w 3D, potem kółko i ptaszek. Odtworzone w SVG, bez bibliotek. Tylko wygląd.
  */
 const GLYPH_FROM = 150, GLYPH_MS = 2900, CLOSE = 250;
 export const FACE_ID_MS = GLYPH_FROM + GLYPH_MS - 50 + CLOSE;

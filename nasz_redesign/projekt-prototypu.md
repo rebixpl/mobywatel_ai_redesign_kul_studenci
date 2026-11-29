@@ -1,12 +1,11 @@
-# Projekt prototypu „Sprawy na dziś"
+# Projekt prototypu mObywatel
 
 Stan: 17.11.2026, wersja 2 (po akceptacji kierunku i rozszerzeniu zakresu). Termin zgłoszenia: 30.11.2026.
 
 Powiązane pliki:
 
-- wygląd: [koncepcje/sprawy-na-dzis.html](koncepcje/sprawy-na-dzis.html), ton „z kolorem" (zaakceptowany stylistycznie, układ ekranów do dopracowania według tego dokumentu),
+- wygląd: [koncepcje/mobywatel.html](koncepcje/mobywatel.html), ton „z kolorem" (zaakceptowany stylistycznie, układ ekranów do dopracowania według tego dokumentu),
 - treści: [tresci-person.md](tresci-person.md),
-- plan budowy: [plan-implementacji.md](plan-implementacji.md),
 - research: [../dokumentacja/README.md](../dokumentacja/README.md).
 
 ## Po co
