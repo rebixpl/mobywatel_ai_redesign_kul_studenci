@@ -22,7 +22,7 @@ Uczniowie lub studenci
 
 ## Tytuł koncepcji *
 
-mObywatel, który odzywa się pierwszy – sprawy na dziś z asystentem AI
+Nowy mObywatel z asystentem AI
 
 ## Opis * (limit 4000 znaków)
 
