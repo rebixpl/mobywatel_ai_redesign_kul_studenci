@@ -79,7 +79,6 @@ Po scaleniu zmian do gałęzi `main` strona na GitHub Pages aktualizuje się sam
 | `nasz_redesign/zgloszenie-formularz.md` | odpowiedzi do formularza konkursu |
 | `nasz_redesign/koncepcje/` | wczesne makiety wyglądu |
 | `film/` | kod filmu prezentującego prototyp |
-| `dokumentacja/` | research konkursu i ocena prototypu odniesienia |
 
 ## Zespół
 

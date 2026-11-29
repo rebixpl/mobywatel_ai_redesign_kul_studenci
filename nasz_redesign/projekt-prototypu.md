@@ -5,8 +5,7 @@ Stan: 17.11.2026, wersja 2 (po akceptacji kierunku i rozszerzeniu zakresu). Term
 Powiązane pliki:
 
 - wygląd: [koncepcje/mobywatel.html](koncepcje/mobywatel.html), ton „z kolorem" (zaakceptowany stylistycznie, układ ekranów do dopracowania według tego dokumentu),
-- treści: [tresci-person.md](tresci-person.md),
-- research: [../dokumentacja/README.md](../dokumentacja/README.md).
+- treści: [tresci-person.md](tresci-person.md).
 
 ## Po co
 
